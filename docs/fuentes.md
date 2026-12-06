@@ -249,3 +249,71 @@ Mendoza en docs/investigacion-2026-11.md). No se copió ningún patrón.
   −10 % en agujas (el punto estira más); bolsitas: +1 cm de ancho y de alto
   (notebook +2 cm de ancho), cartuchera sin holgura (sus medidas son las de la
   cartuchera).
+
+# Fuentes de convenciones de corte y confeccion (tela plana)
+
+Seccion agregada el 2026-12-06 con el motor de corte (`engine/corte/`).
+
+## Bloques base de trazado
+
+- **Fuente:** serie de trazados de gedwoods en BurdaStyle, adaptada de
+  Winifred Aldrich, *Metric Pattern Cutting for Women's Wear*, 5a ed.,
+  Blackwell, 2008:
+  - Pollera: <http://www.burdastyle.com/techniques/drafting-the-basic-skirt>
+    (PDF: <http://assets.burdastyle.com/pdf_files/assets/000/091/366/drafting-the-basic-skirt_original.pdf>, leido el 2026-12-06).
+  - Pantalon: <http://www.burdastyle.com/techniques/constructing-the-basic-trouser-block>
+    (PDF: <https://assets.burdastyle.com/pdf_files/assets/000/101/886/constructing-the-basic-trouser-block_original.pdf>, leido el 2026-12-06).
+  - Corpino y manga (base de la remera): <http://www.burdastyle.com/techniques/constructing-the-basic-bodice-block>
+    (PDF: <https://assets.burdastyle.com/pdf_files/assets/000/103/587/constructing-the-basic-bodice-block_original.pdf>)
+    y <https://assets.burdastyle.com/pdf_files/assets/000/103/585/drafting-sleeve-for-basic-bodice-block_original.pdf>, leidos el 2026-12-06.
+- **Uso:** las formulas de cada paso estan implementadas en
+  `engine/corte/pollera.py`, `pantalon.py` y `remera.py` con la cita del
+  paso en comentarios. Las operaciones manuales ("medir sobre la curva",
+  "pivotar la regla") se computan de forma exacta (longitud de Bezier por
+  subdivision, interseccion circulo-linea).
+
+## Estimaciones de medidas (corte)
+
+- **Fuente:** las tablas de estimacion del propio gedwoods: sisa =
+  19,8 + 0,1*(busto - 76); nuca a cintura = 41 + 0,1*(busto - 88);
+  cuello = 37 + 0,25*(busto - 88); hombro = 12,25 + 0,0625*(busto - 88);
+  espalda = 34,4 + 0,25*(busto - 88); tiro = 0,175*cintura + 15,4;
+  boca de pierna = 0,125*cintura + 13.
+- **ASUNCION:** cintura-cadera = 20 cm y cintura-suelo = 104 cm en todos
+  los talles (gedwoods no publica estimacion; el PDF del pantalon dice
+  explicitamente que cintura-suelo no conviene estimarla). Editables por
+  la usuaria en `MedidasCuerpo`.
+
+## Holguras de prenda (corte)
+
+- Pollera: +3 cm en cadera (toda al panel trasero) y +1 cm en cintura,
+  segun la fuente (pasos 1, 6, 7 y 15).
+- Pantalon: +4 cm en cadera (+0,5 delantero, +1,5 espalda por lado) y
+  +1 cm en cintura, segun la fuente (pasos 9, 12, 17 y 20).
+- **ASUNCION:** remera de punto: +8 cm en busto (horma clasica de
+  camiseta); la fuente del corpino es para tela plana con pinzas y la
+  remera las elimina.
+
+## Decisiones propias de la remera (sin fuente directa)
+
+Todas marcadas ASUNCION en `engine/corte/remera.py`: caida del escote
+delantero (cuello/5 + 3), ancho extra de escote (+0,5), huecos de sisa
+(2 cm espalda, 3 cm delantera), altura de copa 0,55*sisa, boca de manga
+corta = biceps - 2, cuello de rib al 85 % del escote. La copa se ajusta
+por calculo: su largo iguala la suma de sisas (biseccion determinista).
+
+## Aproximaciones de curva (corte)
+
+- **ASUNCION:** donde la fuente dice "curvar levemente" o "desviar como
+  maximo X cm", se usa una Bezier cubica que pasa por el desvio indicado
+  (`curve_bulge` / `curve_through` en `engine/corte/trazado.py`). Las
+  curvas de tiro pasan por el extremo de la diagonal de construccion, como
+  indica la fuente, pero sin garantizar las tangentes exactas del trazado
+  a mano.
+- **ASUNCION:** tolerancias del verificador: costuras 0,5 cm; cintura de
+  la pollera 0,75 cm (la cintura curva queda ~0,5 cm mas larga que el
+  recto de la formula y se ajusta al coser).
+- La espalda del pantalon queda construida con las holguras de la fuente
+  (1 cm extra en rodilla y bajo); la verificacion midio diferencias
+  delantera-espalda dentro de 0,5 cm en todos los talles, asi que no se
+  declara embebido (D051).

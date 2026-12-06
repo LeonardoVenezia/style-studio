@@ -953,3 +953,45 @@ otros talles usan el texto estandar. Evaluacion real: 19/19 casos.
   permitir subir fuentes o URLs de imágenes (superficie de ataque y copyright).
 - **Motivo:** el agente solo puede combinar lo que la persona subió; mantiene "la IA no dibuja"
   y hace el PDF idéntico a la vista previa.
+
+## D051 — Motor de patrones de corte: geometria, pollera, pantalon y remera (2026-12-06)
+
+**Contexto.** Style Studio amplia el alcance de patronaje (tejido) a
+patrones para todo tipo de tejidos. Leo pidio arrancar por el motor de
+patrones de corte (remera, pollera, pantalon) y dejar afuera el 3D (el
+visor), que otro agente itera en paralelo.
+
+**Decision.** Nuevo paquete `engine/corte/` separado del motor de tejido,
+con el mismo principio rector (la IA interpreta; el codigo calcula) y la
+misma idea de verificacion obligatoria antes de entregar:
+
+- `geometry.py`: puntos, rectas y Beziers cubicas, contornos encadenados,
+  largo de curva por subdivision, interseccion circulo-linea y offset de
+  margen. Las operaciones del trazado a regla se vuelven calculos exactos.
+- `patron.py`: modelo de patron de corte: piezas cerradas con pinzas,
+  piques e hilo de tela; pares de costuras a coser con embebido declarado;
+  medidas objetivo con tolerancia.
+- `medidas.py`: medidas del cuerpo derivadas de `BODY_SIZES` con las
+  formulas de estimacion de gedwoods/Aldrich (citadas en docs/fuentes.md);
+  todo campo editable por medida real.
+- `pollera.py`, `pantalon.py`: trazados de la fuente, paso a paso.
+- `remera.py`: bloque de punto sin pinzas derivado del corpino base;
+  decisiones propias marcadas ASUNCION; la copa de manga se calcula por
+  biseccion para igualar la suma de sisas.
+- `verificar.py`: piezas cerradas con area positiva, costuras que se cosen
+  entre si dentro de 0,5 cm (o del embebido declarado) y medidas objetivo
+  dentro de tolerancia, descontando pinzas.
+- `svg.py`: dibujo de piezas con pinzas, piques, hilo de tela y etiquetas
+  es/en.
+
+**Alternativas consideradas.** (a) Usar GarmentCode como motor: queda para
+el frente 3D; para el patron 2D imprimible las formulas de trazado
+clasicas son directas, auditables y sin dependencias. (b) Parametrizar por
+medidas de GarmentCodeData: postergado hasta integrar percepcion.
+
+**Limitaciones declaradas.** Curvas "a regla francesa" aproximadas con
+Bezier por puntos de paso (sin tangentes garantizadas en el tiro);
+cintura-suelo y cintura-cadera con valores de trabajo editables; remera
+con varias ASUNCIONES propias; sin margenes de costura en el SVG (el
+offset existe pero no se dibuja todavia); sin integracion con la API ni
+con la web.

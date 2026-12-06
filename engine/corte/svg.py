@@ -1,0 +1,151 @@
+"""Render SVG de patrones de corte.
+
+Dibuja cada pieza con su contorno de costura, pinzas, piques, hilo de tela
+y etiqueta. Las piezas se disponen en fila, separadas por un margen fijo.
+Determinista: el dibujo sale solo de la geometria verificada.
+"""
+
+from __future__ import annotations
+
+import html
+
+from engine.corte.geometry import Cubic, Outline, P
+from engine.corte.patron import CortePattern, Piece
+
+_MARGEN = 3.0
+_PAD = 4.0
+
+NOMBRES = {
+    "es": {
+        "trasera": "Trasera",
+        "delantera": "Delantera",
+        "espalda": "Espalda",
+        "manga": "Manga",
+        "cuello": "Cuello (rib)",
+        "cinturilla": "Cinturilla",
+        "al_hilo": "cortar al hilo doblado",
+        "cortar": "cortar {n}",
+        "hilo_tela": "hilo de tela",
+    },
+    "en": {
+        "trasera": "Back",
+        "delantera": "Front",
+        "espalda": "Back",
+        "manga": "Sleeve",
+        "cuello": "Neckband (rib)",
+        "cinturilla": "Waistband",
+        "al_hilo": "cut on fold",
+        "cortar": "cut {n}",
+        "hilo_tela": "grainline",
+    },
+}
+
+FAMILIAS = {
+    "es": {"pollera": "Pollera recta", "pantalon": "Pantalon", "remera": "Remera"},
+    "en": {"pollera": "Straight skirt", "pantalon": "Trousers", "remera": "T-shirt"},
+}
+
+
+def _path_d(outline: Outline, off: P) -> str:
+    parts: list[str] = []
+    for i, seg in enumerate(outline.segments):
+        if i == 0:
+            parts.append(f"M {seg.a[0]+off[0]:.2f} {seg.a[1]+off[1]:.2f}")
+        if isinstance(seg, Cubic):
+            parts.append(
+                f"C {seg.c1[0]+off[0]:.2f} {seg.c1[1]+off[1]:.2f} "
+                f"{seg.c2[0]+off[0]:.2f} {seg.c2[1]+off[1]:.2f} "
+                f"{seg.b[0]+off[0]:.2f} {seg.b[1]+off[1]:.2f}"
+            )
+        else:
+            parts.append(f"L {seg.b[0]+off[0]:.2f} {seg.b[1]+off[1]:.2f}")
+    parts.append("Z")
+    return " ".join(parts)
+
+
+def _bbox(outline: Outline) -> tuple[float, float, float, float]:
+    pts = outline.points(n=24)
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _fmt(v: float) -> str:
+    return f"{v:.2f}"
+
+
+def _piece_svg(piece: Piece, off: P, lang: str) -> str:
+    t = NOMBRES[lang]
+    out: list[str] = []
+    d = _path_d(piece.outline, off)
+    out.append(f'<path d="{d}" fill="#fdf6ec" stroke="#2b2b2b" stroke-width="0.15"/>')
+    for dart in piece.darts:
+        p1 = (dart.p1[0] + off[0], dart.p1[1] + off[1])
+        p2 = (dart.p2[0] + off[0], dart.p2[1] + off[1])
+        ap = (dart.apex[0] + off[0], dart.apex[1] + off[1])
+        out.append(
+            f'<path d="M {_fmt(p1[0])} {_fmt(p1[1])} L {_fmt(ap[0])} {_fmt(ap[1])} '
+            f'L {_fmt(p2[0])} {_fmt(p2[1])}" fill="none" stroke="#b3541e" '
+            f'stroke-width="0.1" stroke-dasharray="0.6 0.3"/>'
+        )
+    for nch in piece.notches:
+        nx, ny = nch[0] + off[0], nch[1] + off[1]
+        out.append(
+            f'<path d="M {_fmt(nx - 0.4)} {_fmt(ny)} L {_fmt(nx + 0.4)} {_fmt(ny)}" '
+            f'stroke="#2b2b2b" stroke-width="0.2"/>'
+        )
+    if piece.grainline:
+        (gx0, gy0), (gx1, gy1) = piece.grainline
+        out.append(
+            f'<path d="M {_fmt(gx0 + off[0])} {_fmt(gy0 + off[1])} '
+            f'L {_fmt(gx1 + off[0])} {_fmt(gy1 + off[1])}" stroke="#4a6fa5" '
+            f'stroke-width="0.08" marker-end="url(#flecha)" marker-start="url(#flecha)"/>'
+        )
+    nombre = t.get(piece.key, piece.key)
+    detalle = t["al_hilo"] if piece.fold else t["cortar"].format(n=piece.cut)
+    x0, y0, x1, y1 = _bbox(piece.outline)
+    cx = (x0 + x1) / 2.0 + off[0]
+    cy = (y0 + y1) / 2.0 + off[1]
+    out.append(
+        f'<text x="{_fmt(cx)}" y="{_fmt(cy)}" text-anchor="middle" '
+        f'font-size="2.6" font-family="sans-serif">{html.escape(nombre)}</text>'
+    )
+    out.append(
+        f'<text x="{_fmt(cx)}" y="{_fmt(cy + 3.0)}" text-anchor="middle" '
+        f'font-size="2.0" font-family="sans-serif" fill="#555">{html.escape(detalle)}</text>'
+    )
+    return "\n".join(out)
+
+
+def pattern_svg(pattern: CortePattern, lang: str = "es") -> str:
+    """Devuelve el SVG completo del patron, piezas en fila (cm = 10 px)."""
+    scale = 10.0
+    layouts: list[tuple[Piece, P, float, float]] = []
+    x_cursor = _PAD
+    alto = 0.0
+    for piece in pattern.pieces:
+        x0, y0, x1, y1 = _bbox(piece.outline)
+        w = x1 - x0
+        h = y1 - y0
+        off = (x_cursor - x0, _PAD - y0)
+        layouts.append((piece, off, w, h))
+        x_cursor += w + _MARGEN
+        alto = max(alto, h)
+    ancho_total = x_cursor - _MARGEN + _PAD
+    alto_total = alto + 2 * _PAD + 6.0
+
+    titulo = FAMILIAS[lang].get(pattern.familia, pattern.familia)
+    body = "\n".join(_piece_svg(piece, off, lang) for piece, off, _, _ in layouts)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg"
+  width="{_fmt(ancho_total * scale)}mm" height="{_fmt(alto_total * scale)}mm"
+  viewBox="0 0 {_fmt(ancho_total)} {_fmt(alto_total)}">
+<defs>
+  <marker id="flecha" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+    <path d="M 0 0 L 6 3 L 0 6 z" fill="#4a6fa5"/>
+  </marker>
+</defs>
+<text x="{_fmt(_PAD)}" y="{_fmt(alto_total - 2.0)}" font-size="3" font-family="sans-serif">
+{html.escape(titulo)} - {html.escape(pattern.talle)}</text>
+{body}
+</svg>
+"""

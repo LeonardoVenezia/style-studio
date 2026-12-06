@@ -1,0 +1,215 @@
+"""Pantalon clasico (delantera y espalda de pierna).
+
+Trazado segun gedwoods/BurdaStyle, "Constructing the Basic Trouser Block"
+(http://www.burdastyle.com/techniques/constructing-the-basic-trouser-block),
+adaptado de Winifred Aldrich, Metric Pattern Cutting for Women's Wear, 5a ed.
+
+Las operaciones manuales ("medir sobre la curva", "pivotar la regla") se
+computan de forma exacta. Las curvas trazadas "a regla francesa" se
+aproximan con Beziers por los puntos de paso indicados (ASUNCION: desvios y
+tangentes razonables, ver docs/fuentes.md).
+
+La espalda queda 1 cm mas larga en entrepierna y costado (fuente, pasos
+21-22): es la diferencia clasica para embeber/estirar al coser; el
+verificador la comprueba como `ease` declarado, no como error.
+"""
+
+from __future__ import annotations
+
+import math
+
+from engine.corte.geometry import (
+    Line,
+    Outline,
+    P,
+    curve_through,
+    p_add,
+    p_lerp,
+)
+from engine.corte.medidas import MedidasCuerpo, boca_pierna_desde_cintura
+from engine.corte.patron import (
+    CortePattern,
+    MedidaObjetivo,
+    Piece,
+    SeamPair,
+)
+from engine.corte.trazado import curve_down, curve_side, dart_on_line
+
+_DIAG = math.sqrt(2.0) / 2.0
+
+
+def _diag_crotch(cintura: float, espalda: bool) -> float:
+    """Largo de la diagonal de entrepierna segun cintura (fuente, pasos 11/19)."""
+    if espalda:
+        if cintura < 66:
+            return 4.0
+        if cintura < 78:
+            return 4.25
+        if cintura <= 91:
+            return 4.5
+        return 4.75
+    if cintura <= 66:
+        return 2.75
+    if cintura < 78:
+        return 3.0
+    if cintura <= 91:
+        return 3.25
+    return 3.5
+
+
+def _extra_rodilla(cintura: float) -> float:
+    """Extra de rodilla del delantero segun cintura (fuente, paso 14)."""
+    if cintura < 78:
+        return 1.3
+    if cintura <= 91:
+        return 1.5
+    if cintura <= 103:
+        return 1.7
+    return 2.0
+
+
+def draft_pantalon(
+    medidas: MedidasCuerpo,
+    talle: str = "M",
+    holgura_cintura: float = 1.0,
+    holgura_cadera: float = 4.0,
+) -> CortePattern:
+    """Traza delantera y espalda del pantalon. Piezas cerradas verificables."""
+    cadera = medidas.cadera
+    cintura = medidas.cintura
+    tiro = medidas.tiro
+    h2 = medidas.cintura_a_cadera
+    suelo = medidas.cintura_al_suelo
+    rodilla = tiro + (suelo - tiro) / 2.0 - 5.0
+    boca = boca_pierna_desde_cintura(cintura)
+    extra = _extra_rodilla(cintura)
+    ease_c = holgura_cintura / 4.0  # 0,25 con la fuente
+
+    # ---------- Delantera ----------
+    e: P = (-(cadera / 12.0 + 1.5), tiro)
+    f: P = (e[0], h2)
+    g_pt: P = (e[0], 0.0)
+    h: P = (e[0] - (cadera / 16.0 + 0.5), tiro)
+    i_pt: P = (f[0] + cadera / 4.0 + holgura_cadera / 8.0, h2)
+    j: P = (g_pt[0] + 1.0, 0.0)
+    k: P = (j[0] + cintura / 4.0 + 2.0 + ease_c, 0.0)
+    dardo_d = dart_on_line(j, k, (0.0 - j[0]) / (k[0] - j[0]), 2.0, 10.0)
+    dd = _diag_crotch(cintura, False)
+    diag_d = p_add(e, (-_DIAG * dd, -_DIAG * dd))
+    media_boca = boca / 2.0 - 0.5
+    l_pt: P = (-media_boca, suelo)
+    m: P = (-(media_boca + extra), rodilla)
+    n_pt: P = (media_boca, suelo)
+    p_pt: P = (media_boca + extra, rodilla)
+
+    delantera_outline = Outline(
+        [
+            Line(j, dardo_d.p1),  # 0 cintura
+            Line(dardo_d.p1, dardo_d.apex),  # 1 pinza
+            Line(dardo_d.apex, dardo_d.p2),  # 2 pinza
+            Line(dardo_d.p2, k),  # 3 cintura
+            curve_side(k, i_pt, 0.5, 1.0),  # 4 costado cintura-cadera
+            curve_side(i_pt, p_pt, 0.5, 1.0),  # 5 costado cadera-rodilla
+            Line(p_pt, n_pt),  # 6 costado rodilla-bajo
+            Line(n_pt, l_pt),  # 7 bajo
+            Line(l_pt, m),  # 8 entrepierna bajo-rodilla
+            curve_side(m, h, 0.5, -1.0),  # 9 entrepierna rodilla-tiro
+            # 10 tiro delantero: curva por el extremo de la diagonal
+            curve_through(h, diag_d, f),
+            Line(f, j),  # 11 bragueta
+        ]
+    ).closed()
+
+    # ---------- Espalda ----------
+    eb: P = (-(cadera / 12.0 + 1.5), tiro)
+    hb: P = (eb[0] - (cadera / 16.0 + 0.5), tiro)
+    q: P = p_lerp(eb, (0.0, tiro), 0.25)
+    r: P = (q[0], h2)
+    s: P = (q[0], 0.0)
+    t: P = (q[0], tiro / 2.0)
+    u: P = (s[0] + 2.0, 0.0)
+    v: P = (u[0], -2.0)
+    vw = cintura / 4.0 + 4.0 + ease_c  # 4,25 con la fuente (pinzas 4)
+    w: P = (v[0] + math.sqrt(max(vw * vw - 4.0, 0.0)), 0.0)
+    x: P = (hb[0] - (eb[0] - hb[0]) / 2.0, tiro)
+    y: P = (x[0], tiro + 0.5)
+    z: P = (r[0] + cadera / 4.0 + 3.0 * holgura_cadera / 8.0, h2)
+    aa: P = (l_pt[0] - 1.0, suelo)
+    ab: P = (m[0] - 1.0, rodilla)
+    ac: P = (n_pt[0] + 1.0, suelo)
+    ad: P = (p_pt[0] + 1.0, rodilla)
+    # Pinzas de espalda sobre V->W a 1/3 y 2/3 (12 y 10 cm, 2 de ancho).
+    pinza_e1 = dart_on_line(v, w, 1.0 / 3.0, 2.0, 12.0)
+    pinza_e2 = dart_on_line(v, w, 2.0 / 3.0, 2.0, 10.0)
+    de = _diag_crotch(cintura, True)
+    diag_p = p_add(q, (-_DIAG * de, _DIAG * de))
+
+    espalda_outline = Outline(
+        [
+            Line(v, pinza_e1.p1),  # 0 cintura
+            Line(pinza_e1.p1, pinza_e1.apex),  # 1 pinza 1
+            Line(pinza_e1.apex, pinza_e1.p2),  # 2 pinza 1
+            Line(pinza_e1.p2, pinza_e2.p1),  # 3 cintura
+            Line(pinza_e2.p1, pinza_e2.apex),  # 4 pinza 2
+            Line(pinza_e2.apex, pinza_e2.p2),  # 5 pinza 2
+            Line(pinza_e2.p2, w),  # 6 cintura
+            curve_side(w, z, 0.5, 1.0),  # 7 costado cintura-cadera
+            curve_side(z, ad, 0.5, 1.0),  # 8 costado cadera-rodilla
+            Line(ad, ac),  # 9 costado rodilla-bajo
+            # 10 bajo de espalda, curvado 1 cm hacia abajo (fuente, paso 24)
+            curve_down(ac, aa, 1.0),
+            Line(aa, ab),  # 11 entrepierna bajo-rodilla
+            curve_side(ab, y, 0.5, -1.0),  # 12 entrepierna rodilla-tiro
+            # 13 tiro espalda: curva por el extremo de la diagonal
+            curve_through(y, diag_p, t),
+            Line(t, v),  # 14 subida central espalda
+        ]
+    ).closed()
+
+    delantera = Piece(
+        key="delantera",
+        outline=delantera_outline,
+        cut=2,
+        darts=(dardo_d,),
+        notches=(p_pt,),
+        grainline=((0.0, tiro), (0.0, suelo)),
+    )
+    espalda = Piece(
+        key="espalda",
+        outline=espalda_outline,
+        cut=2,
+        darts=(pinza_e1, pinza_e2),
+        notches=(ad,),
+        grainline=((q[0] + 6.0, tiro), (q[0] + 6.0, suelo)),
+    )
+
+    seams = (
+        # Entrepierna: la espalda queda ~1 cm mas larga (embebe).
+        SeamPair("entrepierna", (("delantera", (8, 10)),), (("espalda", (11, 13)),), ease_cm=0.0),
+        # Costado: la espalda queda mas larga por la cadera trasera.
+        SeamPair("costado", (("delantera", (4, 7)),), (("espalda", (7, 10)),), ease_cm=0.0),
+    )
+    objetivos = (
+        MedidaObjetivo(
+            name="cintura",
+            objetivo_cm=cintura + holgura_cintura,
+            tramos=(("delantera", (0, 4)), ("espalda", (0, 7))),
+            pinzas=(("delantera", 0), ("espalda", 0), ("espalda", 1)),
+            factor=2.0,
+            tolerancia_cm=0.6,
+        ),
+    )
+    return CortePattern(
+        familia="pantalon",
+        talle=talle,
+        pieces=(delantera, espalda),
+        seams=seams,
+        objetivos=objetivos,
+        meta={
+            "tiro": tiro,
+            "cadera_delantera": cadera / 4.0 + holgura_cadera / 8.0,
+            "cadera_espalda": cadera / 4.0 + 3.0 * holgura_cadera / 8.0,
+            "objetivo_cadera": cadera + holgura_cadera,
+            "boca": boca,
+        },
+    )

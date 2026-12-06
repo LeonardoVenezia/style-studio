@@ -551,3 +551,52 @@ Fuente: `MEJORAS.md` §4 (zoom de Leo sobre el gráfico unificado,
   H3 (agente) y H4 (prosa) hechos el 2026-12-01. Verificado: suite completa en verde salvo un
   test previo ajeno (`test_base_stitch_and_weight_always_simulate`); `make eval-agente`
   con IA real 19/19. Falta la web (H5) y el cierre (H6).
+
+## Hito C1 — Motor de patrones de corte (2026-12-06)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde (suite
+completa, incluidos los tests nuevos).
+
+Primer hito de Style Studio como generador para todo tipo de tejidos.
+Pedido de Leo: motor de patrones de corte (remera, pollera, pantalon),
+sin la parte 3D (el visor lo itera otro agente en paralelo).
+
+- [x] `engine/corte/geometry.py`: contornos de rectas y Beziers, largo de
+  curva, interseccion circulo-linea, offset de margen, espejado.
+- [x] `engine/corte/patron.py`: piezas con pinzas/piques/hilo de tela,
+  pares de costuras con embebido, medidas objetivo.
+- [x] `engine/corte/medidas.py`: medidas por talle con estimaciones
+  gedwoods/Aldrich documentadas; todo editable por medida real.
+- [x] `engine/corte/pollera.py`: pollera recta con 2 pinzas atras, 1
+  adelante y cinturilla; verificada en los 7 talles.
+- [x] `engine/corte/pantalon.py`: delantera y espalda con tiro, bragueta,
+  pinzas y bajo curvado; verificado en los 7 talles.
+- [x] `engine/corte/remera.py`: espalda y delantera al hilo, manga con
+  copa calculada por biseccion contra la sisa, cuello de rib; verificada
+  en los 7 talles.
+- [x] `engine/corte/verificar.py`: costuras iguales dentro de 0,5 cm,
+  cintura/busto contra objetivo, piezas cerradas con area.
+- [x] `engine/corte/svg.py`: SVG de piezas con pinzas, piques, hilo de
+  tela y etiquetas es/en; inspeccion visual de las 3 familias en M.
+- [x] Tests: geometria, verificacion por familia en todos los talles,
+  golden del talle M contra las formulas de la fuente, SVG valido.
+
+**Fuentes:** bloques de gedwoods/BurdaStyle adaptados de Aldrich, Metric
+Pattern Cutting 5a ed. (URLs en docs/fuentes.md). ASUNCIONES declaradas
+alli y en DECISIONS.md D051 (curvas aproximadas, cintura-suelo/cadera de
+trabajo, decisiones propias de la remera).
+
+**Limitaciones:** sin margenes de costura dibujados (el offset existe,
+falta el render), sin integracion con API/web/PDF, sin percepcion desde
+foto para corte. La espalda del pantalon presenta un pico en la union
+tiro/entrepierna (esperable por la construccion; revisar suavidad en un
+hito de calidad de curvas).
+
+**Proximos pasos, en orden:**
+1. Margenes de costura y dobladillo dibujados + PDF imprimible a escala
+   (paginado A4/carta con marcas de empalme).
+2. Endpoint `/corte/{familia}.svg|pdf` y entrada en la web.
+3. Variantes: pollera evase/media campana, pantalon recto vs. chupin,
+   remera manga larga y escote V.
+4. Percepcion: GarmentSpec de corte desde foto (familia, largos, ajuste).
+5. Suavidad de curvas de tiro y sisa (tangentes continuas).

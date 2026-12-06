@@ -1,0 +1,104 @@
+"""Modelo de un patron de corte: piezas, pinzas, costuras a verificar.
+
+A diferencia del motor de tejido (grilla de puntos), un patron de corte es
+un conjunto de piezas 2D (paneles de tela) con su contorno, pinzas, piques
+y hilo de tela. La "simulacion" es la verificacion geometrica: costuras que
+se cosen entre si deben medir lo mismo (o la diferencia declarada para
+embeber), y las circunferencias del patron deben cerrar contra las medidas
+objetivo dentro de tolerancia.
+
+Todo numero sale de codigo determinista (ver AGENTS.md): las formulas de
+trazado estan documentadas en docs/fuentes.md.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from engine.corte.geometry import Outline, P
+
+
+@dataclass(frozen=True)
+class Dart:
+    """Pinza: ancho en el borde y punta.
+
+    `p1` y `p2` son los puntos del borde entre los que se cierra la pinza;
+    `apex` es la punta. El ancho es la distancia p1-p2 sobre el borde.
+    """
+
+    p1: P
+    p2: P
+    apex: P
+
+
+@dataclass(frozen=True)
+class Piece:
+    """Una pieza de tela a cortar.
+
+    - `outline`: contorno de costura (sin margen), cerrado.
+    - `cut`: cuantas veces se corta (2 = par).
+    - `fold`: si se corta con el borde `start->end` al hilo doblado.
+    - `darts`: pinzas a coser antes de armar.
+    - `notches`: piques de empalme (posicion sobre el contorno).
+    - `grainline`: par de puntos que marca el hilo de tela.
+    """
+
+    key: str
+    outline: Outline
+    cut: int = 2
+    fold: bool = False
+    darts: tuple[Dart, ...] = ()
+    notches: tuple[P, ...] = ()
+    grainline: tuple[P, P] | None = None
+
+
+@dataclass(frozen=True)
+class SeamPair:
+    """Dos tramos de contorno que se cosen entre si.
+
+    Cada lado es una lista de rangos de segmentos (pieza, (i, j)) cuya
+    suma de largos se compara. `ease_cm` es la diferencia de largo
+    permitida a proposito (embebido): |largo_a - largo_b - ease| debe
+    quedar dentro de la tolerancia del verificador.
+    """
+
+    name: str
+    lado_a: tuple[tuple[str, tuple[int, int]], ...]
+    lado_b: tuple[tuple[str, tuple[int, int]], ...]
+    ease_cm: float = 0.0
+
+
+@dataclass(frozen=True)
+class MedidaObjetivo:
+    """Circunferencia o largo que el patron debe cumplir.
+
+    `segs` son tramos (pieza, (i, j)) cuya suma de largos, menos el ancho
+    de las pinzas que caen dentro, debe dar `objetivo_cm` dentro de
+    `tolerancia_cm`.
+    """
+
+    name: str
+    objetivo_cm: float
+    tramos: tuple[tuple[str, tuple[int, int]], ...]
+    pinzas: tuple[tuple[str, int], ...] = ()  # (piece key, dart index)
+    factor: float = 1.0  # 2 si el tramo dibujado es media prenda
+    tolerancia_cm: float = 0.5
+
+
+@dataclass(frozen=True)
+class CortePattern:
+    """Patron de corte completo, listo para verificar y dibujar."""
+
+    familia: str
+    talle: str
+    pieces: tuple[Piece, ...]
+    seams: tuple[SeamPair, ...] = ()
+    objetivos: tuple[MedidaObjetivo, ...] = ()
+    warnings: tuple[str, ...] = ()
+    meta: dict[str, float] = field(default_factory=dict)
+
+    def piece(self, key: str) -> Piece:
+        for p in self.pieces:
+            if p.key == key:
+                return p
+        raise KeyError(f"pieza desconocida: {key}")

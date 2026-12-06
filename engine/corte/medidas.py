@@ -1,0 +1,140 @@
+"""Medidas del cuerpo para patrones de corte y estimaciones documentadas.
+
+Las formulas de estimacion salen de la serie de trazados de gedwoods en
+BurdaStyle, adaptada de Winifred Aldrich, "Metric Pattern Cutting for
+Women's Wear", 5a ed. (2008). Cada una esta citada en docs/fuentes.md.
+
+Todo en cm. Nada de esto viene de un modelo de IA.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+
+from engine.sizes import BODY_SIZES
+
+
+def sisa_desde_busto(busto: float) -> float:
+    """Profundidad de sisa (armscye depth): +0,4 cm por cada 4 cm de busto.
+
+    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 3 (tabla 76->19,8
+    con incremento 0,4 por 4 cm).
+    """
+    return 19.8 + 0.1 * (busto - 76.0)
+
+
+def nuca_a_cintura(busto: float) -> float:
+    """Nuca a cintura: 41 cm en busto 88, +/-0,4 cm por 4 cm de busto.
+
+    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 6.
+    """
+    return 41.0 + 0.1 * (busto - 88.0)
+
+
+def cuello_desde_busto(busto: float) -> float:
+    """Contorno de cuello: 37 cm en busto 88, +/-1 cm por 4 cm de busto.
+
+    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 8.
+    """
+    return 37.0 + 0.25 * (busto - 88.0)
+
+
+def hombro_desde_busto(busto: float) -> float:
+    """Largo de hombro: 12,25 cm en busto 88, +/-0,25 cm por 4 cm de busto.
+
+    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 11.
+    """
+    return 12.25 + 0.0625 * (busto - 88.0)
+
+
+def espalda_desde_busto(busto: float) -> float:
+    """Ancho de espalda: 34,4 cm en busto 88, +/-1 cm por 4 cm de busto.
+
+    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 14.
+    """
+    return 34.4 + 0.25 * (busto - 88.0)
+
+
+def tiro_desde_cintura(cintura: float) -> float:
+    """Profundidad de tiro (body rise): 0,175 * cintura + 15,4 cm.
+
+    Fuente: gedwoods/BurdaStyle, bloque de pantalon, paso 2.
+    """
+    return 0.175 * cintura + 15.4
+
+
+def boca_pierna_desde_cintura(cintura: float) -> float:
+    """Ancho de boca de pierna: 0,125 * cintura + 13 cm.
+
+    Fuente: gedwoods/BurdaStyle, bloque de pantalon, paso 13.
+    """
+    return 0.125 * cintura + 13.0
+
+
+@dataclass(frozen=True)
+class MedidasCuerpo:
+    """Medidas del cuerpo para corte. Los defaults derivan de BODY_SIZES.
+
+    Todo campo puede pisarse con medidas reales de la persona; las
+    estimaciones estan marcadas con su fuente arriba.
+    """
+
+    busto: float
+    cintura: float
+    cadera: float
+    # Verticales
+    cintura_a_cadera: float
+    tiro: float
+    cintura_al_suelo: float
+    nuca_a_cintura: float
+    # Horizontales / superiores
+    cuello: float
+    hombro: float
+    espalda: float
+    sisa: float
+    muneca: float
+    largo_manga: float
+
+    @classmethod
+    def desde_talle(cls, talle: str) -> MedidasCuerpo:
+        if talle not in BODY_SIZES:
+            raise KeyError(f"talle desconocido: {talle}")
+        s = BODY_SIZES[talle]
+        # ASUNCION: cintura-cadera 20 cm y cintura-suelo 104 cm en todos los
+        # talles (gedwoods no publica estimacion para estas; ver
+        # docs/fuentes.md). Editable por la usuaria.
+        return cls(
+            busto=s.bust_cm,
+            cintura=s.waist_cm,
+            cadera=s.hip_cm,
+            cintura_a_cadera=20.0,
+            tiro=tiro_desde_cintura(s.waist_cm),
+            cintura_al_suelo=104.0,
+            nuca_a_cintura=nuca_a_cintura(s.bust_cm),
+            cuello=cuello_desde_busto(s.bust_cm),
+            hombro=hombro_desde_busto(s.bust_cm),
+            espalda=espalda_desde_busto(s.bust_cm),
+            sisa=sisa_desde_busto(s.bust_cm),
+            muneca=s.wrist_cm,
+            largo_manga=s.sleeve_length_cm,
+        )
+
+    def con(self, **cambios: float) -> MedidasCuerpo:
+        return replace(self, **cambios)
+
+
+@dataclass(frozen=True)
+class ParametrosCorte:
+    """Parametros de prenda para el motor de corte."""
+
+    # Largos de prenda (cm)
+    largo_pollera: float = 60.0
+    largo_remera: float = 62.0
+    largo_manga_remera: float = 20.0  # manga corta desde el hombro
+    # Holguras de prenda (cm sobre el contorno del cuerpo, totales)
+    holgura_busto: float = 8.0  # remera tejido de punto: ajustada-comoda
+    holgura_cintura: float = 2.0  # pollera/pantalon
+    holgura_cadera: float = 4.0  # pollera/pantalon (minimo para caminar)
+    # Margen de costura y dobladillo (se agregan al dibujar, no al trazado)
+    margen_costura: float = 1.0
+    margen_dobladillo: float = 3.0
