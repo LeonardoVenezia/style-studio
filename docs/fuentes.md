@@ -1,0 +1,251 @@
+# Fuentes de convenciones de tejido
+
+Cada convencion usada por el motor se documenta aca. Lo que no tiene fuente
+publica verificada se marca **ASUNCION**.
+
+## Densidad por grosor de hilo
+
+- **Fuente:** Craft Yarn Council, *Standard Yarn Weight System* (rangos de
+  muestra por categoria de hilo).
+- **Uso:** `engine/gauge.py` toma el punto medio de cada rango, expresado en
+  puntos y vueltas por 10 cm. Son valores de referencia editables por la
+  persona; no reemplazan la muestra real.
+- **Valores:** lace 36/48, fingering 30/40, sport 24/32, dk 22/30,
+  worsted 18/24, bulky 14/18, super bulky 9/12.
+
+## Densidad de crochet, agujas y ganchillos
+
+- **Fuente:** Craft Yarn Council, *Standard Yarn Weight System*
+  (<https://www.craftyarncouncil.com/standards/yarn-weight-system>,
+  verificado el 2026-11-11). Rangos de punto bajo por 4 in y tamanos de aguja
+  y ganchillo por categoria.
+- **Uso:** `engine/gauge.py` (`CROCHET_SC_PER_10CM`, punto medio del rango) y
+  `engine/materials.py` (aguja/ganchillo cerca del punto medio del rango).
+  Los patrones de crochet sin muestra medida usan esta referencia y no la de
+  dos agujas.
+- **ASUNCION:** CYC no publica vueltas. Alto y ancho relativos al punto bajo:
+  pb 1,0 x 1,1; pma 0,95 x 0,75; pa 0,9 x 0,55. Lace (publicado en pa) se
+  toma como 32 pb.
+
+## Tabla de talles
+
+- **Fuente de los rangos:** Craft Yarn Council, *Standard Body Measurements*
+  (contornos de pecho/cintura/cadera por talle).
+- **Uso:** `engine/sizes.py` usa puntos medios redondeados de esos rangos.
+- **ASUNCION:** largos de cuerpo, largo de manga, contorno de brazo, cuello y
+  espalda son valores intermedios de trabajo, no una tabla publicada.
+
+## Holgura (ease)
+
+- **ASUNCION:** entallado -2 cm, regular +6 cm, holgado +12 cm, muy holgado
+  +20 cm sobre el contorno de pecho.
+- **Motivo:** son valores habituales en patronaje de punto, pero no se
+  verificaron contra una fuente unica. La persona puede sobrescribirlos con
+  `PatternParams.ease_cm`.
+
+## Abreviaturas y nombres de puntos
+
+- **Fuente:** convenciones habituales de tejido a dos agujas y crochet en
+  espanol e ingles (der/rev, k/p, pb/sc, pa/dc, etc.).
+- **Uso:** `engine/i18n/es.py` y `engine/i18n/en.py`, con variante
+  principiante (nombres completos) y experta (abreviaturas).
+
+## Formulas de reparto de aumentos y disminuciones
+
+- **ASUNCION documentada:** `engine/distribution.py`. Grupos lo mas parejos
+  posible (diferencia maxima 1), resto repartido desde el centro hacia afuera,
+  aumentos simetricos M1L/M1R. Es un algoritmo propio, deterministico y
+  testeado, no una formula publicada.
+
+## Construcciones
+
+- Raglan top-down: reparto de canesu en 30 % espalda, 30 % delantero, 20 % por
+  manga (ASUNCION), linea de raglan de 1 punto, 8 aumentos cada dos vueltas.
+  **ASUNCION:** canesu compuesto (aumentos de cuerpo y manga pueden separarse),
+  4 cm de axila, 4 cm de holgura de brazo, 4 cm de ruedo/puno, 3 cm de cuello
+  (8 cm en cuello alto), mangas corta/tres cuartos/larga; si el canesu estandar
+  no deja lugar para la manga pedida, se aumenta en cada vuelta. Sin mangas se
+  rechaza (familia chaleco). Ver `DECISIONS.md` D010.
+- Hombro caido: mangas rectangulares, sisa recta, sin copa (ASUNCION de
+  proporcion: largo de sisa = 18-24 % del contorno de pecho).
+- Canesu circular: profundidad objetivo = sisa de la tabla + 4 cm; para manga
+  corta se reduce para que entren copa y puno (ASUNCION).
+- Manga encajada (construccion clasica de abajo hacia arriba): la sisa quita
+  por lado la diferencia entre el medio contorno y el ancho de espalda de la
+  tabla; **ASUNCION:** 40 % se cierra al inicio de las 2 hileras siguientes y
+  el resto con 1 disminucion por lado en hileras del LD; luego recto hasta la
+  profundidad de sisa. Copa: mismo cierre, disminuciones en hileras del LD,
+  2 pts cerrados al inicio de 4 hileras y cierre del resto; alto de copa =
+  65 % de la sisa (**ASUNCION**). Escote recto (los pts centrales quedan
+  libres al coser los hombros).
+- Piezas planas: cuerpo, mangas, cuello y tapas de botones rectangulares; sin
+  forma de sisa, escote ni ojales en esta version (ASUNCION).
+- Gorro: 10 % de holgura negativa sobre el contorno de cabeza y corona con
+  4 disminuciones por vuelta hasta 4 puntos (ASUNCION). El contorno de cabeza
+  por talle es una ASUNCION.
+- Bufanda, chal y manta: dimensiones rectangulares por defecto (25x180,
+  60x180 y 100x120 cm) editables por `dimensiones_cm` (ASUNCION).
+- Mitones: piezas planas de mano y pulgar, sin dedos individuales (ASUNCION).
+- Medias: tubo con puno, pierna, pie y puntera; sin talon en esta version
+  (ASUNCION).
+- Amigurumi (juguete en piezas, `engine/garments/toy.py`): en crochet, anillo
+  magico de 6 pb, espiral sin punto enano y +/-6 pts por vuelta (la
+  convencion amigurumi: un circulo plano de pb crece 6 pts por vuelta). Con
+  dos agujas, cada pieza en plano y en jersey desde 8 pts montados, +/-8 pts
+  por hilera del derecho con kfb y 2pjd, extremos fruncidos y costura con
+  punto colchonero. ASUNCIONES (D033): proporciones de las plantillas (cabeza
+  0,52 x la altura sentado, cuerpo 0,38, etc.), altura por defecto segun el
+  grosor (10-40 cm), tejido apretado (pb x 1,25 y jersey x 1,15 sobre la tabla
+  CYC, con ganchillo/agujas mas finos: DK 3 mm / 3,25 mm), 8 aumentos por
+  hilera en agujas (cerca del circulo plano en jersey: 2 pi x pts/cm /
+  hileras/cm x 2 ~ 9), posicion de ojos (56 % del alto de la cabeza),
+  orejas, brazos y piernas, y tamano de ojos de seguridad (~1 mm por cm de
+  cabeza).
+
+Todas las ASUNCIONES estan registradas tambien en `DECISIONS.md`.
+
+## Granny square clasico
+
+- **Construccion:** granny square tradicional en redondo: vuelta 1 con
+  4 grupos de 3 pa separados por 2 cad en un anillo; cada vuelta siguiente
+  teje (3 pa, 2 cad, 3 pa) en cada esquina y 3 pa en cada espacio de 1 cad.
+  Es la construccion de dominio publico mas difundida en crochet.
+- **Conteo:** vuelta n = 4n grupos (12n pa) y 4n + 4 cad. El simulador lo
+  verifica como 16n + 4 puntos.
+- **ASUNCION:** cada vuelta agrega el alto de una vuelta de pa a cada lado del
+  cuadrado (lado = 2 x vueltas x alto de pa). El anillo se considera absorbido
+  en la primera vuelta.
+
+## Paneles de textura en el cuerpo
+
+- **Uso:** `engine/garments/panels.py`. Trenzas, calados, bodoques y nido de
+  abeja vistos en la foto se tejen como un panel centrado en la espalda y el
+  delantero del cuerpo (raglán y canesú circular), con 2 pts rev de borde y,
+  en trenzas, 2 rev entre columnas. El panel ocupa cerca del 40 % del ancho
+  de cada parte.
+- **Redondo:** las hileras del revés de la versión plana se tejen con el
+  punto contrario y en orden inverso (convención estándar).
+- **Compensación del ancho:** no se usa una regla genérica (no hay una fuente
+  confiable de cuánto cierra cada trenza). Si la persona mide el ancho de
+  una repetición del gráfico en su muestra (`params.panel_motivo_cm`), el
+  panel de W pts equivale a E pts de jersey y se agregan W − E pts junto al
+  panel al empezar, que se quitan antes del borde, la sisa recta final o el
+  escote. Sin ese dato no se compensa y el patrón lo avisa. Si el motivo no
+  cierra (calados), no se compensa.
+- El canesú y las mangas quedan en jersey.
+
+## Elasticos y jersey en plano
+
+- La hilera del reves se teje "como se presentan los puntos": vista desde el
+  LD (invertida y con der <-> rev) coincide con la del LD. Test:
+  `tests/test_catalog.py::test_flat_ribs_keep_their_columns`. Antes los
+  elasticos 1x1, 2x2 y 3x1 en plano tejian arroz o damero.
+
+## Escote redondo en piezas planas
+
+- **Uso:** `engine/garments/rows.py` (`plan_crew_neck`, `neck_sections`) en
+  manga encajada, hombro caído y chaleco. Se cierran los pts centrales del
+  delantero y cada hombro se teje por separado, disminuyendo 1 pt del lado
+  del escote en las hileras del LD hasta los pts de hombro de la espalda (el
+  simulador verifica la unión).
+- **ASUNCION:** 7 cm de profundidad; 20 % del ancho del escote se disminuye
+  por lado; la tira levanta todos los pts cerrados y 3 de cada 4 hileras de
+  los costados del escote. La espalda termina recta. Si hay panel de
+  textura, termina en el escote (los pts centrales se cierran).
+
+## Calidad de la foto (vision/quality.py)
+
+- **ASUNCION:** umbrales a ojo sobre fotos de celular: lado menor < 480 px
+  (poca resolución), varianza del laplaciano < 40 a 512 px (desenfocada),
+  brillo medio < 55 (oscura) o > 215 (muy clara). Solo avisan; no deciden.
+
+## Prendas de crochet en rectángulos
+
+- **ASUNCION:** punto base medio punto alto si la foto no muestra otro;
+  abertura de cuello barco = 65 % del contorno de cuello (mínimo 24 cm);
+  mangas rectas con 6 cm de holgura sobre el brazo. Gorro: 92 % del
+  contorno de cabeza; coronilla plana con aumentos por vuelta =
+  2π × alto de vuelta × pts/cm (da 6 en pb, 8 en mpa, 12 en pa, valores
+  clásicos de círculo plano).
+
+## Escote del cárdigan
+
+- **ASUNCION:** la V empieza a la altura de la sisa del talle y baja la
+  mitad del escote de la espalda por delantero; el redondo usa los mismos
+  7 cm y 20 % del escote redondo en piezas.
+
+## Guardas de jacquard del canesú (engine/colorwork.py)
+
+- Motivos geométricos originales definidos por reglas en código (damero,
+  puntitos, crucecitas, zigzag, rombos, abetos, estrellas de 8 puntas por
+  simetría); no se copió ningún gráfico publicado.
+- **ASUNCION:** flote máximo de 5 puntos (límite habitual recomendado para
+  jacquard en prendas); los tramos más largos se cortan con un punto del otro
+  color en el medio.
+- **ASUNCION:** disposición de las guardas (borde después del último aumento,
+  guarda principal en el tramo anterior, guardas chicas más arriba) y una
+  vuelta lisa antes y después de cada guarda.
+- **ASUNCION:** metraje del contraste = puntos de contraste + un tercio de
+  punto por cada punto de flote.
+
+## Motivos radiales de crochet (engine/garments/motif.py)
+
+- Círculo plano: puntos por vuelta = 2π × radio / ancho de punto, la misma
+  regla que da los aumentos clásicos (6 por vuelta en pb).
+- **ASUNCION:** alto relativo al pb de referencia: pad 0,40, puff 0,65 (pb,
+  mpa y pa como en `engine/gauge.py`). Vuelta que cuadra: esquina de
+  (2 pad, 2 cad, 2 pad) en un pt y lados escalonados pad/pa/mpa/pb (12 %
+  de cada uno); después, esquinas de 2 cad. En la parte cuadrada, los puntos
+  calados se tejen como pa.
+
+## Terminología en francés, alemán e italiano (engine/i18n/fr.py, de.py, it.py)
+
+Abreviaturas y términos tal como aparecen en patrones publicados en cada idioma. ASUNCIÓN: las traducciones las hizo un agente a partir de convenciones conocidas; falta revisión de una tejedora nativa de cada idioma.
+- DROPS Design (patrones y glosarios en fr/de/it): https://www.garnstudio.com/
+- Wikipedia FR, "Glossaire du tricot": https://fr.wikipedia.org/wiki/Glossaire_du_tricot
+- Wikipedia IT, "Lavoro a maglia" y "Uncinetto": https://it.wikipedia.org/wiki/Lavoro_a_maglia
+- Craft Yarn Council, abreviaturas internacionales que se conservan (ssk, m1l/m1r, kfb): https://www.craftyarncouncil.com/standards/knitting-abbreviations
+- DROPS, diccionario de tejido alemán: https://www.garnstudio.com/dictionary.php?lang=de
+- für Sie, "Strickschrift lesen" (símbolos y abreviaturas en alemán): https://www.fuersie.de/stricken/strickschrift-lesen-das-bedeuten-die-zeichen-122.html
+
+## Hogar (engine/garments/home.py)
+
+Construcciones habituales de patrones publicados de hogar (posavasos,
+individuales, agarraderas, fundas, canastos): círculo plano desde un anillo,
+óvalo alrededor de una cadena, rectángulo en hileras, base + paredes con una
+vuelta por la hebra de atrás (crochet) o una vuelta al revés (agujas). Las
+fundas de mate y termo son muy comunes en Argentina y Uruguay (catálogo de
+Mendoza en docs/investigacion-2026-11.md). No se copió ningún patrón.
+
+- Círculo plano de crochet: aumentos por vuelta = 2π × alto de vuelta ×
+  pts/cm (la regla de los motivos: 6 en pb, 8 en mpa, 12 en pa). **ASUNCION:**
+  en las vueltas pares los aumentos se corren medio tramo (convención habitual
+  para que el círculo no quede hexagonal; sin fuente verificada en esta sesión).
+- Círculo de agujas desde el centro: 8 gajos, aumentos repartidos parejo en las
+  vueltas (como el círculo de los juguetes); 2 vueltas finales en punto bobo.
+- Óvalo de crochet: cadena = largo − ancho (en pts) + 2; en la primera vuelta
+  cada cadena de los extremos recibe la mitad de los aumentos de un círculo
+  (3 en pb, 4 en mpa, 6 en pa) y después cada extremo suma esos mismos
+  aumentos por vuelta (medio círculo); los lados rectos van sin aumentos.
+- **ASUNCION:** punto bobo con 2 hileras (un lomo) por cada punto de ancho
+  (el lomo es casi cuadrado; es lo que hace funcionar los cuadrados en
+  inglete). Se usa para piezas planas, alfombras rectangulares y la correa.
+- **ASUNCION:** canasto y agarradera se tejen apretados como los juguetes
+  (pb × 1,25 o jersey × 1,15, ganchillo/agujas de `engine/garments/toy.py`).
+- **ASUNCION:** medidas por defecto. Posavasos 10 cm; individual 45 × 32 cm
+  (35 cm redondo); agarradera 20 cm (doble capa + presilla de 6 cm); paño 25 cm;
+  carpetita 30 cm; alfombra 60 cm redonda o 90 × 60 cm; almohadón de 40 × 40 cm
+  (50 × 30 rectangular), funda 2 cm más chica que el relleno y espalda en sobre
+  de dos mitades del 60 % del alto (se superponen 20 %) con 3 cm de elástico
+  1x1; canasto de 20 cm de diámetro (25 × 18 cm rectangular) y 15 cm de alto,
+  asas de 8 cm a 2,5 cm del borde desde 12 cm de alto.
+- **ASUNCION:** objetos de las fundas. Mate de calabaza o camionero: 8 cm de
+  panza, 9 cm a cubrir, boca de 6,5 cm (el tercio de arriba se cierra hacia la
+  boca); termo de 1 l: 9 cm × 25 cm de cuerpo, correa de 100 cm × 2,5 cm;
+  vaso: 8 × 9,5 cm; botella: 7 × 18 cm; celular 7,5 × 15,5 × 1 cm; anteojos
+  6,5 × 15,5 × 4 cm; cartuchera 20 × 9 × 3 cm; notebook de 13" 30,5 × 21,5 ×
+  1,6 cm con solapa del 40 % del alto.
+- **ASUNCION:** holgura de las fundas redondas: −5 % del contorno al crochet y
+  −10 % en agujas (el punto estira más); bolsitas: +1 cm de ancho y de alto
+  (notebook +2 cm de ancho), cartuchera sin holgura (sus medidas son las de la
+  cartuchera).
