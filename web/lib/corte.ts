@@ -7,6 +7,10 @@ export type CorteRequest = {
   talle: string;
   medidas: Record<string, number>;
   largo?: number;
+  largo_manga?: number;
+  holgura_cintura?: number;
+  holgura_cadera?: number;
+  holgura_busto?: number;
 };
 
 export type CorteResumen = {

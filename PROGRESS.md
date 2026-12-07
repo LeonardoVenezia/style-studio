@@ -671,3 +671,8 @@ en el motor de tejido.
 - Verificado en Chrome (puppeteer): movil y escritorio, error por medidas
   incoherentes, descarga real de PDF (A4, 18 paginas para pollera M con
   cintura 80 / cadera 104).
+
+**C4b (UI):** medidas propias extra por prenda (pollera: cintura, cadera,
+cintura-cadera; pantalon: + tiro y cintura-piso; remera: busto, hombro, cuello,
+sisa) y holguras editables, largo de manga en remera. Verificado en Chrome
+(remera con 7 campos, PDF de 16 paginas). Sin deploy: a la espera de Leo.

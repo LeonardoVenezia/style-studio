@@ -69,3 +69,16 @@ def test_corte_medidas_incoherentes_rechazadas(client: TestClient) -> None:
 def test_corte_invalido_422(client: TestClient, body: dict[str, object]) -> None:
     assert client.post("/corte", json=body).status_code == 422
     assert client.post("/corte/pdf", json=body).status_code == 422
+
+
+def test_corte_remera_medidas_y_holguras_de_la_ui(client: TestClient) -> None:
+    """Lo mismo que manda la pantalla: medidas propias, holgura, manga y largo."""
+    body = {
+        "familia": "remera",
+        "medidas": {"busto": 100, "hombro": 13, "cuello": 38, "sisa": 22},
+        "largo": 65,
+        "largo_manga": 25,
+        "holgura_busto": 10,
+    }
+    assert client.post("/corte", json=body).status_code == 200
+    assert client.post("/corte/pdf", json=body).status_code == 200

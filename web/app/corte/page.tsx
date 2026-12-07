@@ -11,10 +11,25 @@ import {
   type Familia,
 } from "@/lib/corte";
 
-const MEDIDAS: Record<Familia, [string, string][]> = {
-  pollera: [["cintura", "Cintura"], ["cadera", "Cadera"]],
-  pantalon: [["cintura", "Cintura"], ["cadera", "Cadera"]],
-  remera: [["busto", "Busto"], ["hombro", "Hombro"]],
+type Campo = [string, string];
+
+const MEDIDAS: Record<Familia, Campo[]> = {
+  pollera: [["cintura", "Cintura"], ["cadera", "Cadera"], ["cintura_a_cadera", "De cintura a cadera"]],
+  pantalon: [
+    ["cintura", "Cintura"],
+    ["cadera", "Cadera"],
+    ["cintura_a_cadera", "De cintura a cadera"],
+    ["tiro", "Tiro (alto de entrepierna)"],
+    ["cintura_al_suelo", "De cintura al piso"],
+  ],
+  remera: [["busto", "Busto"], ["hombro", "Largo de hombro"], ["cuello", "Contorno de cuello"], ["sisa", "Alto de sisa"]],
+};
+
+// Holgura = centímetros de aire que se suman a tu medida.
+const HOLGURAS: Record<Familia, [string, string, string][]> = {
+  pollera: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "3"]],
+  pantalon: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "4"]],
+  remera: [["holgura_busto", "Holgura en busto", "8"]],
 };
 
 export default function Corte() {
@@ -23,6 +38,8 @@ export default function Corte() {
   const [propias, setPropias] = useState(false);
   const [medidas, setMedidas] = useState<Record<string, string>>({});
   const [largo, setLargo] = useState("");
+  const [manga, setManga] = useState("");
+  const [holg, setHolg] = useState<Record<string, string>>({});
   const [res, setRes] = useState<CorteResumen | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,8 +53,15 @@ export default function Corte() {
         const n = Number(v.replace(",", "."));
         if (v.trim() && Number.isFinite(n)) m[k] = n;
       }
-    const l = Number(largo.replace(",", "."));
-    return { familia, talle, medidas: m, ...(prenda.largo && largo.trim() && l > 0 ? { largo: l } : {}) };
+    const num = (v: string) => Number(v.replace(",", "."));
+    const extra: Record<string, number> = {};
+    if (prenda.largo && largo.trim() && num(largo) > 0) extra.largo = num(largo);
+    if (familia === "remera" && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
+    for (const [k] of HOLGURAS[familia]) {
+      const v = holg[k];
+      if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
+    }
+    return { familia, talle, medidas: m, ...extra };
   }
 
   async function run(job: () => Promise<void>) {
@@ -84,6 +108,8 @@ export default function Corte() {
                   setFamilia(p.id);
                   setMedidas({});
                   setLargo("");
+                  setManga("");
+                  setHolg({});
                   setRes(null);
                   setError("");
                 }}
@@ -123,6 +149,26 @@ export default function Corte() {
                 </label>
               ))}
             </div>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            {HOLGURAS[familia].map(([k, n, d]) => (
+              <label key={k}>
+                {n} (cm)
+                <input
+                  inputMode="decimal"
+                  className={campo}
+                  placeholder={d}
+                  value={holg[k] ?? ""}
+                  onChange={(e) => setHolg({ ...holg, [k]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+          {familia === "remera" && (
+            <label className="block">
+              Largo de la manga en cm (opcional)
+              <input inputMode="decimal" className={campo} placeholder="20" value={manga} onChange={(e) => setManga(e.target.value)} />
+            </label>
           )}
           {prenda.largo && (
             <label className="block">
