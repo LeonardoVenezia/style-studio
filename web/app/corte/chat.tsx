@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { bajarPdf, chatCorte, type Armado, type Brief, type CorteRequest } from "@/lib/corte";
+import { bajarPdf, chatCorte, guardarClave, leerClave, type Armado, type Brief, type CorteRequest } from "@/lib/corte";
 
 type Mensaje = { rol: "persona" | "asistente"; texto: string };
 
@@ -25,9 +25,14 @@ export default function Chat() {
   const [pedido, setPedido] = useState<CorteRequest | null>(null);
   const [armado, setArmado] = useState<Armado | null>(null);
   const [hojas, setHojas] = useState(0);
+  const [modelo, setModelo] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const fin = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    leerClave();
+  }, []);
 
   useEffect(() => {
     fin.current?.scrollIntoView({ block: "end" });
@@ -43,6 +48,7 @@ export default function Chat() {
     try {
       const r = await chatCorte(msg, brief);
       setBrief(r.brief);
+      setModelo(r.modelo ?? false);
       setMensajes((m) => [...m, { rol: "asistente", texto: r.mensaje }]);
       if (r.listo && r.svg && r.pedido) {
         setSvg(r.svg);
@@ -119,6 +125,19 @@ export default function Chat() {
             Enviar
           </button>
         </form>
+        <p className="text-sm text-sage">
+          {modelo ? "Interpretación con IA activa. " : "Modo básico (sin IA). "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              const c = window.prompt("Clave de acceso (activa la IA)");
+              if (c) guardarClave(c);
+            }}
+          >
+            Ingresar clave
+          </button>
+        </p>
         <div ref={fin} />
       </section>
 

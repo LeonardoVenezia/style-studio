@@ -7,7 +7,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import Response
@@ -20,7 +20,15 @@ from ai.extractor import DESCRIPTION_MAX, MAX_PHOTOS, Hints, extract_garment
 from ai.guide import write_guide
 from ai.probe import CapabilityProbe
 from ai.writer import write_pattern_text
-from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno, pdf_corte, resumen_corte
+from api.corte import (
+    ChatRequest,
+    CorteRequest,
+    acceso_valido,
+    armar_corte,
+    chat_turno,
+    pdf_corte,
+    resumen_corte,
+)
 from api.proyectos import pedidos_router
 from api.proyectos import router as proyectos_router
 from api.ratelimit import limiter_from_env
@@ -51,7 +59,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins(),
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Acceso-Chat"],
 )
 limiter = limiter_from_env()
 app.include_router(proyectos_router)
@@ -458,7 +466,9 @@ async def create_corte_pdf(request: Request, payload: CorteRequest) -> Response:
 
 
 @app.post("/corte/chat")
-async def corte_chat(request: Request, payload: ChatRequest) -> dict[str, object]:
+async def corte_chat(
+    request: Request, payload: ChatRequest, x_acceso_chat: str | None = Header(default=None)
+) -> dict[str, object]:
     if not limiter.allow(_client_key(request)):
         raise HTTPException(status_code=429, detail="demasiadas solicitudes")
-    return chat_turno(payload)
+    return chat_turno(payload, acceso_valido(x_acceso_chat))

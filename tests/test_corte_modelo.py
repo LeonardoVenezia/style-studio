@@ -43,7 +43,21 @@ def test_modelo_y_avisos_de_reglas(monkeypatch: pytest.MonkeyPatch) -> None:
         "_llamar",
         lambda *a, **k: {"prenda": "pollera", "vuelo": "marcado", "largo": "largo"},
     )
-    out = chat_turno(ChatRequest(mensaje="pollera de fiesta con volado"))
+    out = chat_turno(ChatRequest(mensaje="pollera de fiesta con volado"), usar_modelo=True)
     assert out["pedido"]["vuelo"] == 14.0  # type: ignore[index]
     assert out["no_soportado"]  # el aviso de volado viene de las reglas
     assert interpretar("x").prenda is None
+
+
+def test_modelo_solo_con_clave_de_acceso(monkeypatch: pytest.MonkeyPatch) -> None:
+    from api.corte import acceso_valido
+
+    monkeypatch.setenv("SUBQ_API_KEY", "x")
+    monkeypatch.setattr(modelo, "_llamar", lambda *a, **k: {"prenda": "remera"})
+    monkeypatch.delenv("CHAT_ACCESS_KEY", raising=False)
+    assert not acceso_valido("") and not acceso_valido("cualquiera")
+    monkeypatch.setenv("CHAT_ACCESS_KEY", "secreta")
+    assert acceso_valido("secreta") and not acceso_valido("otra") and not acceso_valido(None)
+    req = ChatRequest(mensaje="algo para arriba")
+    assert chat_turno(req, usar_modelo=False)["modelo"] is False
+    assert chat_turno(req, usar_modelo=True)["modelo"] is True

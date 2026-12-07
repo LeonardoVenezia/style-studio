@@ -95,14 +95,34 @@ export type ChatRespuesta = {
   resumen?: { paginas_a4: number; piezas: string[]; talle: string; familia: Familia };
   svg?: string;
   armado?: Armado;
+  modelo?: boolean;
 };
+
+const CLAVE = "corte_clave_acceso";
+
+/** La clave de acceso habilita el modelo de IA. Viene en el link (?clave=...) y se guarda en el navegador. */
+export function leerClave(): string {
+  if (typeof window === "undefined") return "";
+  const url = new URL(window.location.href);
+  const nueva = url.searchParams.get("clave");
+  if (nueva) {
+    window.localStorage.setItem(CLAVE, nueva);
+    url.searchParams.delete("clave");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+  return window.localStorage.getItem(CLAVE) ?? "";
+}
+
+export function guardarClave(c: string) {
+  window.localStorage.setItem(CLAVE, c.trim());
+}
 
 export async function chatCorte(mensaje: string, brief: Brief | null): Promise<ChatRespuesta> {
   let r: Response;
   try {
     r = await fetch(`${API_URL}/corte/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(leerClave() ? { "X-Acceso-Chat": leerClave() } : {}) },
       body: JSON.stringify({ mensaje, brief }),
     });
   } catch {

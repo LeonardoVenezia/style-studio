@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import os
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from api.corte import (
     ChatRequest,
     CorteRequest,
+    acceso_valido,
     armar_corte,
     chat_turno,
     pdf_corte,
@@ -30,7 +31,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_origenes,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Acceso-Chat"],
 )
 
 
@@ -65,5 +66,7 @@ async def corte_pdf(payload: CorteRequest) -> Response:
 
 
 @app.post("/corte/chat")
-async def corte_chat(payload: ChatRequest) -> dict[str, object]:
-    return chat_turno(payload)
+async def corte_chat(
+    payload: ChatRequest, x_acceso_chat: str | None = Header(default=None)
+) -> dict[str, object]:
+    return chat_turno(payload, acceso_valido(x_acceso_chat))

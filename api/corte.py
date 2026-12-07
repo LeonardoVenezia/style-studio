@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hmac
+import os
 from dataclasses import fields
 from typing import Literal
 
@@ -198,14 +200,26 @@ def _armado_dict(patron: CortePattern, params: ParametrosCorte) -> dict[str, obj
     }
 
 
-def chat_turno(req: ChatRequest) -> dict[str, object]:
+def acceso_valido(clave: str | None) -> bool:
+    """La clave de acceso habilita el modelo (que gasta credito). Sin CHAT_ACCESS_KEY
+    configurada, nadie la tiene: el chat anda solo con reglas."""
+    esperada = os.environ.get("CHAT_ACCESS_KEY", "")
+    return bool(esperada) and hmac.compare_digest(clave or "", esperada)
+
+
+def chat_turno(req: ChatRequest, usar_modelo: bool = False) -> dict[str, object]:
     """Un turno del chat de diseno. Sin estado: el cliente devuelve el brief."""
     if req.brief is None and pide_ayuda(req.mensaje):
         return {"mensaje": AYUDA, "brief": Brief().model_dump(), "listo": False}
     reglas = interpretar(req.mensaje, req.brief)
-    brief = interpretar_con_modelo(req.mensaje, req.brief, reglas) or reglas
+    con_modelo = interpretar_con_modelo(req.mensaje, req.brief, reglas) if usar_modelo else None
+    brief = con_modelo or reglas
     d = disenar(brief)
-    out: dict[str, object] = {"brief": brief.model_dump(), "listo": False}
+    out: dict[str, object] = {
+        "brief": brief.model_dump(),
+        "listo": False,
+        "modelo": con_modelo is not None,
+    }
     if not d.listo:
         out["mensaje"] = _texto_resultado(d, None, None, ())
         return out
