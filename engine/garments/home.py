@@ -86,23 +86,48 @@ Dims = tuple[float, float]  # (ancho, largo) en cm; circulo: (diametro, diametro
 FLAT_ITEMS: dict[FlatItem, tuple[FlatShape, dict[FlatShape, Dims]]] = {
     FlatItem.COASTER: (
         FlatShape.CIRCLE,
-        {FlatShape.CIRCLE: (10, 10), FlatShape.SQUARE: (10, 10), FlatShape.RECTANGLE: (12, 9), FlatShape.OVAL: (12, 9)},
+        {
+            FlatShape.CIRCLE: (10, 10),
+            FlatShape.SQUARE: (10, 10),
+            FlatShape.RECTANGLE: (12, 9),
+            FlatShape.OVAL: (12, 9),
+        },
     ),
     FlatItem.PLACEMAT: (
         FlatShape.RECTANGLE,
-        {FlatShape.CIRCLE: (35, 35), FlatShape.SQUARE: (35, 35), FlatShape.RECTANGLE: (45, 32), FlatShape.OVAL: (45, 32)},
+        {
+            FlatShape.CIRCLE: (35, 35),
+            FlatShape.SQUARE: (35, 35),
+            FlatShape.RECTANGLE: (45, 32),
+            FlatShape.OVAL: (45, 32),
+        },
     ),
     FlatItem.POTHOLDER: (
         FlatShape.SQUARE,
-        {FlatShape.CIRCLE: (20, 20), FlatShape.SQUARE: (20, 20), FlatShape.RECTANGLE: (22, 18), FlatShape.OVAL: (22, 18)},
+        {
+            FlatShape.CIRCLE: (20, 20),
+            FlatShape.SQUARE: (20, 20),
+            FlatShape.RECTANGLE: (22, 18),
+            FlatShape.OVAL: (22, 18),
+        },
     ),
     FlatItem.DISHCLOTH: (
         FlatShape.SQUARE,
-        {FlatShape.CIRCLE: (25, 25), FlatShape.SQUARE: (25, 25), FlatShape.RECTANGLE: (30, 22), FlatShape.OVAL: (30, 22)},
+        {
+            FlatShape.CIRCLE: (25, 25),
+            FlatShape.SQUARE: (25, 25),
+            FlatShape.RECTANGLE: (30, 22),
+            FlatShape.OVAL: (30, 22),
+        },
     ),
     FlatItem.DOILY: (
         FlatShape.CIRCLE,
-        {FlatShape.CIRCLE: (30, 30), FlatShape.SQUARE: (30, 30), FlatShape.RECTANGLE: (40, 30), FlatShape.OVAL: (40, 28)},
+        {
+            FlatShape.CIRCLE: (30, 30),
+            FlatShape.SQUARE: (30, 30),
+            FlatShape.RECTANGLE: (40, 30),
+            FlatShape.OVAL: (40, 28),
+        },
     ),
 }
 # Punto de crochet por objeto si la foto no dice otro: pb para lo firme
@@ -222,7 +247,9 @@ def context(
         stitch_id = "garter" if garter else "stockinette"
         base = DEFAULT_GAUGES.get(params.peso_hilo.value, DEFAULT_GAUGES["dk"])
         if garter:
-            base = Gauge(stitches_per_10cm=base.stitches_per_10cm, rows_per_10cm=2 * base.stitches_per_10cm)
+            base = Gauge(
+                stitches_per_10cm=base.stitches_per_10cm, rows_per_10cm=2 * base.stitches_per_10cm
+            )
         factor = KNIT_TIGHTNESS if tight else 1.0
         kind = StitchKind.KNIT
     if params.densidad is None:
@@ -232,7 +259,9 @@ def context(
         )
         params = params.model_copy(update={"densidad": gauge})
     assert params.densidad is not None
-    return Ctx(spec, params, params.densidad, craft, kind, stitch_id, tight, garter and craft == "knit")
+    return Ctx(
+        spec, params, params.densidad, craft, kind, stitch_id, tight, garter and craft == "knit"
+    )
 
 
 def _dim(params: PatternParams, *keys: str, default: float) -> float:
@@ -312,7 +341,13 @@ def _section(
 
 
 def circle_piece(
-    ctx: Ctx, diameter: float, section_id: str, name_key: str, *, copies: int = 1, bind_off: bool = True
+    ctx: Ctx,
+    diameter: float,
+    section_id: str,
+    name_key: str,
+    *,
+    copies: int = 1,
+    bind_off: bool = True,
 ) -> Shaped:
     if ctx.craft == "crochet":
         inc = circle_increase(ctx.spc, ctx.rpc)
@@ -341,7 +376,14 @@ def circle_piece(
 
 
 def oval_piece(
-    ctx: Ctx, width: float, length: float, section_id: str, name_key: str, *, copies: int = 1, bind_off: bool = True
+    ctx: Ctx,
+    width: float,
+    length: float,
+    section_id: str,
+    name_key: str,
+    *,
+    copies: int = 1,
+    bind_off: bool = True,
 ) -> Shaped:
     """Ovalo de crochet; la cadena va a lo largo de la medida mayor."""
     long, short = max(width, length), min(width, length)
@@ -387,7 +429,9 @@ def rows_piece(
     if ctx.garter:
         rows = max(2, 2 * round_half_up(length * ctx.rpc / 2))  # lomos completos
     start_kind = StitchKind.CH if ctx.craft == "crochet" else StitchKind.CAST_ON
-    first_note = "home.note.crochet_chain" if ctx.craft == "crochet" else "pattern.note.cast_on_panel"
+    first_note = (
+        "home.note.crochet_chain" if ctx.craft == "crochet" else "pattern.note.cast_on_panel"
+    )
     steps = [build_step(1, 0, (Op(start_kind, times=stitches),), note_key=first_note)]
     band_rows = 0
     if band is not None:
@@ -396,7 +440,11 @@ def rows_piece(
         band_pattern = get_stitch(band[0])
         for row in range(1, band_rows + 1):
             note = "home.note.band" if row == 1 else None
-            steps.append(build_step(row + 1, stitches, expand_row(band_pattern, stitches, row), note_key=note))
+            steps.append(
+                build_step(
+                    row + 1, stitches, expand_row(band_pattern, stitches, row), note_key=note
+                )
+            )
     for row in range(1, rows - band_rows + 1):
         note = None
         if row == 1 and ctx.garter:
@@ -436,7 +484,9 @@ def shape_piece(
     if shape is FlatShape.CIRCLE:
         return circle_piece(ctx, width, section_id, name_key, copies=copies, bind_off=bind_off)
     if shape is FlatShape.OVAL:
-        return oval_piece(ctx, width, length, section_id, name_key, copies=copies, bind_off=bind_off)
+        return oval_piece(
+            ctx, width, length, section_id, name_key, copies=copies, bind_off=bind_off
+        )
     return rows_piece(ctx, width, length, section_id, name_key, copies=copies, bind_off=bind_off)
 
 
@@ -445,12 +495,16 @@ def _shape_measurements(shape: FlatShape, piece: Shaped, dims: Dims, ctx: Ctx) -
     if shape is FlatShape.CIRCLE:
         return [
             Measurement("diameter", piece.width_cm, dims[0], max(1.0, 2 * row_tol), "width"),
-            Measurement("circumference", piece.section.end_stitches / ctx.spc, None, 0.0, "circumference"),
+            Measurement(
+                "circumference", piece.section.end_stitches / ctx.spc, None, 0.0, "circumference"
+            ),
         ]
     if shape is FlatShape.OVAL:
         long, short = max(dims), min(dims)
         return [
-            Measurement("length", piece.width_cm, long, max(1.0, 2 * row_tol + 0.5 / ctx.spc), "length"),
+            Measurement(
+                "length", piece.width_cm, long, max(1.0, 2 * row_tol + 0.5 / ctx.spc), "length"
+            ),
             Measurement("width", piece.length_cm, short, max(1.0, 2 * row_tol), "width"),
         ]
     return [
@@ -581,7 +635,8 @@ def generate_flat_item(spec: GarmentSpec, params: PatternParams) -> Pattern:
         motif = spec.motivo.model_copy(update={"forma": MotifShape(shape.value)})
         size = {"size": dims[0], **params.dimensiones_cm}
         return generate_crochet_motif(
-            spec.model_copy(update={"motivo": motif}), params.model_copy(update={"dimensiones_cm": size})
+            spec.model_copy(update={"motivo": motif}),
+            params.model_copy(update={"dimensiones_cm": size}),
         )
     potholder = item is FlatItem.POTHOLDER
     ctx = context(
@@ -664,7 +719,13 @@ def generate_pillow(spec: GarmentSpec, params: PatternParams) -> Pattern:
             warnings.append(Warning("home_stitch", "warning.home.stitch", severity="info"))
         multiple = lcm(get_stitch(stitch).multiple, get_stitch("rib_1x1").multiple)
         front = rows_piece(
-            ctx, dims[0], dims[1], "front", "section.home_pillow_front", stitch_id=stitch, multiple=multiple
+            ctx,
+            dims[0],
+            dims[1],
+            "front",
+            "section.home_pillow_front",
+            stitch_id=stitch,
+            multiple=multiple,
         )
         back = rows_piece(
             ctx,
@@ -680,12 +741,20 @@ def generate_pillow(spec: GarmentSpec, params: PatternParams) -> Pattern:
         sections = [front.section, back.section]
         measurements = [
             Measurement(
-                "width", front.width_cm, dims[0], max(1.5, 1.0 / ctx.spc, multiple / ctx.spc + 0.01), "width"
+                "width",
+                front.width_cm,
+                dims[0],
+                max(1.5, 1.0 / ctx.spc, multiple / ctx.spc + 0.01),
+                "width",
             ),
-            Measurement("length", front.length_cm, dims[1], max(1.0, 1.0 / ctx.rpc + 0.01), "length"),
+            Measurement(
+                "length", front.length_cm, dims[1], max(1.0, 1.0 / ctx.rpc + 0.01), "length"
+            ),
         ]
         finishing = [Note("finishing.home.pillow_envelope", {"n": back.section.meta["band_rows"]})]
-        joins = [JoinCheck("join.home_pillow", (CountRef("front", "end"),), (CountRef("back", "end"),))]
+        joins = [
+            JoinCheck("join.home_pillow", (CountRef("front", "end"),), (CountRef("back", "end"),))
+        ]
     warnings.append(
         Warning(
             "home_pillow_insert",
@@ -720,13 +789,24 @@ def _base_and_pickup(
     centro de la primera asa en pts desde el comienzo de la vuelta)."""
     if shape in {FlatShape.SQUARE, FlatShape.RECTANGLE}:
         width, depth = max(dims), min(dims)
-        base = rows_piece(ctx, width, depth, "base", "section.home_base", bind_off=False, stitch_id=(
-            ctx.stitch_id if ctx.craft == "crochet" else "stockinette"
-        ))
+        base = rows_piece(
+            ctx,
+            width,
+            depth,
+            "base",
+            "section.home_base",
+            bind_off=False,
+            stitch_id=(ctx.stitch_id if ctx.craft == "crochet" else "stockinette"),
+        )
         long = base.section.end_stitches
         side = ctx.sts(depth, minimum=2)
         edge = StitchKind.CROCHET_EDGE if ctx.craft == "crochet" else StitchKind.PICK_UP
-        pickup: list[Item] = [Op(ctx.kind, times=long), Op(edge, times=side), Op(edge, times=long), Op(edge, times=side)]
+        pickup: list[Item] = [
+            Op(ctx.kind, times=long),
+            Op(edge, times=side),
+            Op(edge, times=long),
+            Op(edge, times=side),
+        ]
         count = 2 * (long + side)
         # Asas centradas en los lados cortos si entran; si no, en los largos.
         center = long + side / 2 if side > ctx.sts(HANDLE_WIDTH_CM) + 4 else long / 2
@@ -791,18 +871,29 @@ def _walls(
     pattern = get_stitch(stitch_id) if stitch_id else None
     plain = total - len(steps) - len(shaping) - edge
     if plain < 0:
-        raise ImpossibleProportionsError("error.too_small_for_yarn", weight=ctx.params.peso_hilo.value, target=round(height, 1))
+        raise ImpossibleProportionsError(
+            "error.too_small_for_yarn", weight=ctx.params.peso_hilo.value, target=round(height, 1)
+        )
     row = 0
     while row < plain:
         if len(steps) == handle_at and handle_w >= 2 and row + 2 <= plain:
             opened, closed = handle_round(
-                number, count, handle_w, round_half_up(handles_center or 0), ctx.kind, craft=ctx.craft
+                number,
+                count,
+                handle_w,
+                round_half_up(handles_center or 0),
+                ctx.kind,
+                craft=ctx.craft,
             )
             steps += [opened, closed]
             number += 2
             row += 2
             continue
-        items = expand_row(pattern, count, row + 1, in_the_round=True) if pattern else (Op(ctx.kind, times=count),)
+        items = (
+            expand_row(pattern, count, row + 1, in_the_round=True)
+            if pattern
+            else (Op(ctx.kind, times=count),)
+        )
         steps.append(build_step(number, count, items))
         number += 1
         row += 1
@@ -860,21 +951,36 @@ def generate_basket(spec: GarmentSpec, params: PatternParams) -> Pattern:
         note_keys=("home.note.walls_continue",),
     )
     measurements = _base_measurements(shape, base, dims, ctx)
-    measurements.append(Measurement("height", rounds / ctx.rpc, height, max(1.0, 0.5 / ctx.rpc + 0.01), "length"))
+    measurements.append(
+        Measurement("height", rounds / ctx.rpc, height, max(1.0, 0.5 / ctx.rpc + 0.01), "length")
+    )
     if handles:
         warnings.append(Warning("home_handles", "warning.home.handles", severity="info"))
     return _pattern(
-        ctx, "home_basket", "title.home_basket", [base.section, walls], measurements, warnings=warnings
+        ctx,
+        "home_basket",
+        "title.home_basket",
+        [base.section, walls],
+        measurements,
+        warnings=warnings,
     )
 
 
 def _base_measurements(shape: FlatShape, base: Shaped, dims: Dims, ctx: Ctx) -> list[Measurement]:
     if shape is FlatShape.CIRCLE:
-        return [Measurement("diameter", base.width_cm, dims[0], max(1.0, 1.0 / ctx.rpc + 0.01), "width")]
+        return [
+            Measurement("diameter", base.width_cm, dims[0], max(1.0, 1.0 / ctx.rpc + 0.01), "width")
+        ]
     long, short = max(dims), min(dims)
     if shape is FlatShape.OVAL:
         return [
-            Measurement("length", base.width_cm, long, max(1.0, 1.0 / ctx.rpc + 0.5 / ctx.spc + 0.01), "length"),
+            Measurement(
+                "length",
+                base.width_cm,
+                long,
+                max(1.0, 1.0 / ctx.rpc + 0.5 / ctx.spc + 0.01),
+                "length",
+            ),
             Measurement("width", base.length_cm, short, max(1.0, 1.0 / ctx.rpc + 0.01), "width"),
         ]
     return [
@@ -900,7 +1006,11 @@ def _round_cozy(spec: GarmentSpec, params: PatternParams, item: CozyItem) -> Pat
     default_d, default_h, default_top, default_strap = COZY_ROUND[item]
     diameter = _dim(params, "diameter", "width", default=default_d)
     height = _dim(params, "height", "length", default=default_h)
-    top = _dim(params, "top_diameter", default=default_top or diameter) if default_top or "top_diameter" in params.dimensiones_cm else None
+    top = (
+        _dim(params, "top_diameter", default=default_top or diameter)
+        if default_top or "top_diameter" in params.dimensiones_cm
+        else None
+    )
     strap = _dim(params, "strap", default=default_strap)
     warnings: list[Warning] = []
     # Paredes en jersey (o en elastico si la foto lo muestra).
@@ -968,21 +1078,35 @@ def _round_cozy(spec: GarmentSpec, params: PatternParams, item: CozyItem) -> Pat
     if top_count is not None and top is not None:
         measurements.append(
             Measurement(
-                "home_top", top_count / ctx.spc, circumference(top), sectors / ctx.spc / 2 + 0.01, "circumference"
+                "home_top",
+                top_count / ctx.spc,
+                circumference(top),
+                sectors / ctx.spc / 2 + 0.01,
+                "circumference",
             )
         )
     finishing: list[Note] = []
     if strap > 0:
         strap_sts = ctx.sts(strap, minimum=10)
         # Agujas: punto bobo, un lomo (2 hileras) por cada punto de ancho.
-        strap_rows = ctx.rows(STRAP_WIDTH_CM, minimum=2) if craft == "crochet" else 2 * ctx.sts(STRAP_WIDTH_CM, minimum=3)
+        strap_rows = (
+            ctx.rows(STRAP_WIDTH_CM, minimum=2)
+            if craft == "crochet"
+            else 2 * ctx.sts(STRAP_WIDTH_CM, minimum=3)
+        )
         strap_kind = StitchKind.CH if craft == "crochet" else StitchKind.CAST_ON
-        strap_steps = [build_step(1, 0, (Op(strap_kind, times=strap_sts),), note_key="home.note.strap_start")]
+        strap_steps = [
+            build_step(1, 0, (Op(strap_kind, times=strap_sts),), note_key="home.note.strap_start")
+        ]
         row_kind = ctx.kind
         for row in range(strap_rows):
             strap_steps.append(build_step(row + 2, strap_sts, (Op(row_kind, times=strap_sts),)))
-        sections.append(_section("strap", "section.home_strap", "flat", strap_steps, row_count=strap_rows))
-        measurements.append(Measurement("home_strap", strap_sts / ctx.spc, strap, 1.0 / ctx.spc + 0.01, "length"))
+        sections.append(
+            _section("strap", "section.home_strap", "flat", strap_steps, row_count=strap_rows)
+        )
+        measurements.append(
+            Measurement("home_strap", strap_sts / ctx.spc, strap, 1.0 / ctx.spc + 0.01, "length")
+        )
         finishing.append(Note("finishing.home.strap", {"n": walls.end_stitches // 2}))
     finishing.append(Note(f"finishing.home.cozy_round.{item.value}", {}))
     return _pattern(
@@ -992,7 +1116,10 @@ def _round_cozy(spec: GarmentSpec, params: PatternParams, item: CozyItem) -> Pat
         sections,
         measurements,
         finishing=finishing,
-        warnings=[*warnings, Warning("home_cozy_fit", f"warning.home.cozy_fit.{craft}", severity="info")],
+        warnings=[
+            *warnings,
+            Warning("home_cozy_fit", f"warning.home.cozy_fit.{craft}", severity="info"),
+        ],
     )
 
 
@@ -1014,9 +1141,15 @@ def _pouch(spec: GarmentSpec, params: PatternParams, item: CozyItem) -> Pattern:
     if craft == "crochet":
         chain = ctx.sts(flat_w, minimum=3)
         rounds = ctx.rows(flat_h, minimum=3)
-        steps = [build_step(1, 0, (Op(StitchKind.CH, times=chain),), note_key="home.note.crochet_chain")]
+        steps = [
+            build_step(1, 0, (Op(StitchKind.CH, times=chain),), note_key="home.note.crochet_chain")
+        ]
         first: list[Item] = [Op(ctx.kind, times=chain), Op(StitchKind.CROCHET_EDGE, times=chain)]
-        steps.append(build_step(2, chain, first, note_key="home.note.pouch_first", note_params=(("n", str(chain)),)))
+        steps.append(
+            build_step(
+                2, chain, first, note_key="home.note.pouch_first", note_params=(("n", str(chain)),)
+            )
+        )
         steps += plain_rounds(3, 2 * chain, rounds - 1, ctx.kind)
         sections.append(
             _section(
@@ -1061,14 +1194,25 @@ def _pouch(spec: GarmentSpec, params: PatternParams, item: CozyItem) -> Pattern:
         side_rows = ctx.rows(flat_h, minimum=4)
         total = 2 * side_rows + (ctx.rows(flap, minimum=2) if flap else 0)
         edge = KNIT_POUCH_EDGE_ROWS
-        steps = [build_step(1, 0, (Op(StitchKind.CAST_ON, times=stitches),), note_key="home.note.garter_edge_rows")]
+        steps = [
+            build_step(
+                1,
+                0,
+                (Op(StitchKind.CAST_ON, times=stitches),),
+                note_key="home.note.garter_edge_rows",
+            )
+        ]
         stock = get_stitch("stockinette")
         for row in range(1, total + 1):
             in_edge = row <= edge or row > total - edge
             note = None
             if row == edge + 1:
                 note = "pattern.note.flat_panel"
-            items = (Op(StitchKind.KNIT, times=stitches),) if in_edge else expand_row(stock, stitches, row - edge)
+            items = (
+                (Op(StitchKind.KNIT, times=stitches),)
+                if in_edge
+                else expand_row(stock, stitches, row - edge)
+            )
             steps.append(build_step(row + 1, stitches, items, note_key=note))
         sections.append(
             _section(
@@ -1080,7 +1224,9 @@ def _pouch(spec: GarmentSpec, params: PatternParams, item: CozyItem) -> Pattern:
                 row_count=total,
             )
         )
-        finishing.append(Note("finishing.home.pouch_fold", {"n": side_rows, "cm": f"{side_rows / ctx.rpc:.1f}"}))
+        finishing.append(
+            Note("finishing.home.pouch_fold", {"n": side_rows, "cm": f"{side_rows / ctx.rpc:.1f}"})
+        )
         width_sts = stitches
         height_cm = side_rows / ctx.rpc
     measurements = [
@@ -1089,7 +1235,15 @@ def _pouch(spec: GarmentSpec, params: PatternParams, item: CozyItem) -> Pattern:
     ]
     notions: tuple[str, ...] = ()
     if flap:
-        measurements.append(Measurement("home_flap", ctx.rows(flap, minimum=2) / ctx.rpc, flap, max(1.0, 0.5 / ctx.rpc + 0.01), "length"))
+        measurements.append(
+            Measurement(
+                "home_flap",
+                ctx.rows(flap, minimum=2) / ctx.rpc,
+                flap,
+                max(1.0, 0.5 / ctx.rpc + 0.01),
+                "length",
+            )
+        )
         finishing.append(_loop_note(ctx, "finishing.home.button_loop"))
         notions = ("notion.home.button",)
     if item is CozyItem.PENCIL_CASE:

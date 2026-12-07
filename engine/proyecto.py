@@ -41,7 +41,9 @@ class Estado:
     spec: GarmentSpec
     params: PatternParams
     receta: Receta
-    fotos: tuple[str, ...] = ()  # ids de las fotos del proyecto (viven en el almacen, no en la receta)
+    fotos: tuple[
+        str, ...
+    ] = ()  # ids de las fotos del proyecto (viven en el almacen, no en la receta)
 
 
 # ---------------------------------------------------------------------------
@@ -184,7 +186,9 @@ def aplicar_accion(estado: Estado, accion: Accion) -> Estado:
         case MostrarOcultarGrafico():
             hidden_charts = set(receta.graficos_ocultos)
             (hidden_charts.discard if accion.visible else hidden_charts.add)(accion.id)
-            return replace(estado, receta=receta.model_copy(update={"graficos_ocultos": hidden_charts}))
+            return replace(
+                estado, receta=receta.model_copy(update={"graficos_ocultos": hidden_charts})
+            )
         case CambiarEsquema():
             return replace(estado, receta=receta.model_copy(update={"esquema": accion.variante}))
         case CambiarEstilo():
@@ -219,9 +223,11 @@ def aplicar_accion(estado: Estado, accion: Accion) -> Estado:
         case AplicarProsa():
             return replace(estado, receta=_con_prosa(estado, accion))
         case RestaurarTexto():
-            kept = {} if accion.idioma == "todos" else {
-                k: v for k, v in receta.prosa.items() if k != accion.idioma
-            }
+            kept = (
+                {}
+                if accion.idioma == "todos"
+                else {k: v for k, v in receta.prosa.items() if k != accion.idioma}
+            )
             update = {"prosa": kept, **({"tono": "abreviado"} if not kept else {})}
             return replace(estado, receta=_validar_receta(receta, update))
     raise ProyectoError("accion desconocida")  # pragma: no cover
@@ -229,10 +235,14 @@ def aplicar_accion(estado: Estado, accion: Accion) -> Estado:
 
 def _con_prosa(estado: Estado, accion: AplicarProsa) -> Receta:
     """Acepta solo reescrituras de pasajes que existen y con las mismas cifras."""
-    base = estado.receta.model_copy(update={"prosa": {}, "ocultas": set(), "graficos_ocultos": set()})
+    base = estado.receta.model_copy(
+        update={"prosa": {}, "ocultas": set(), "graficos_ocultos": set()}
+    )
     doc = documento(replace(estado, receta=base), accion.idioma)
     glos = glosario(doc)
-    originals = {clave(doc.blocks[i].text): doc.blocks[i].text for u in unidades(doc) for i in u.bloques}
+    originals = {
+        clave(doc.blocks[i].text): doc.blocks[i].text for u in unidades(doc) for i in u.bloques
+    }
     for key, text in accion.textos.items():
         if key not in originals:
             raise ProyectoError("reescritura de un pasaje que no existe (el patrón cambió)")

@@ -256,11 +256,19 @@ _CORNERS = {
     StitchKind.HEX_CORNER_SC,
 }
 # Piezas que se tejen iguales: mismo conteo en cada vuelta.
-_PAIRS = (("sleeve_left", "sleeve_right"), ("cuff_left", "cuff_right"), ("button_band_left", "button_band_right"))
+_PAIRS = (
+    ("sleeve_left", "sleeve_right"),
+    ("cuff_left", "cuff_right"),
+    ("button_band_left", "button_band_right"),
+)
 # Piezas en espejo tejidas en plano: los cierres van al principio de una hilera
 # de su lado, asi que una pieza puede ir UNA hilera corrida respecto de la
 # otra (es lo habitual en patrones publicados), nunca mas, y terminan iguales.
-_MIRRORS = (("left_front", "right_front"), ("front_left", "front_right"), ("neck_left", "neck_right"))
+_MIRRORS = (
+    ("left_front", "right_front"),
+    ("front_left", "front_right"),
+    ("neck_left", "neck_right"),
+)
 
 
 def _mirrored(a: list[int], b: list[int]) -> bool:
@@ -283,7 +291,8 @@ def _check_symmetry(pattern: Pattern, issues: list[Issue]) -> None:
                 continue
             ends = [*corners[1:], corners[0] + len(ops)]
             sides = [
-                sum(ops[k % len(ops)].produces for k in range(a + 1, b)) for a, b in zip(corners, ends, strict=True)
+                sum(ops[k % len(ops)].produces for k in range(a + 1, b))
+                for a, b in zip(corners, ends, strict=True)
             ]
             if len(set(sides)) > 1:
                 issues.append(
@@ -301,9 +310,15 @@ def _check_symmetry(pattern: Pattern, issues: list[Issue]) -> None:
             continue
         counts_a = [st.stitch_count_end for st in a.steps]
         counts_b = [st.stitch_count_end for st in b.steps]
-        if counts_a != counts_b and not ((left, right) in _MIRRORS and _mirrored(counts_a, counts_b)):
+        if counts_a != counts_b and not (
+            (left, right) in _MIRRORS and _mirrored(counts_a, counts_b)
+        ):
             issues.append(
-                Issue(code="pair_mismatch", message=f"{left} y {right} no tienen los mismos conteos", section=right)
+                Issue(
+                    code="pair_mismatch",
+                    message=f"{left} y {right} no tienen los mismos conteos",
+                    section=right,
+                )
             )
 
 
@@ -330,18 +345,14 @@ def simulate(pattern: Pattern) -> SimulationReport:
     final_counts: dict[str, int] = {}
     steps_checked = 0
     for section in pattern.sections:
-        final_counts[section.id] = _check_section(
-            section, gauge_sts, gauge_rows, issues
-        )
+        final_counts[section.id] = _check_section(section, gauge_sts, gauge_rows, issues)
         steps_checked += len(section.steps)
     _check_symmetry(pattern, issues)
 
     for measurement in pattern.measurements:
         if measurement.target_cm is None:
             continue
-        if abs(measurement.value_cm - measurement.target_cm) > (
-            measurement.tolerance_cm + 1e-9
-        ):
+        if abs(measurement.value_cm - measurement.target_cm) > (measurement.tolerance_cm + 1e-9):
             issues.append(
                 Issue(
                     code="measurement",
@@ -404,10 +415,7 @@ def simulate(pattern: Pattern) -> SimulationReport:
             issues.append(
                 Issue(
                     code="join_mismatch",
-                    message=(
-                        f"union {join.label_key}: {left} puntos de un lado, "
-                        f"{right} del otro"
-                    ),
+                    message=(f"union {join.label_key}: {left} puntos de un lado, {right} del otro"),
                 )
             )
 

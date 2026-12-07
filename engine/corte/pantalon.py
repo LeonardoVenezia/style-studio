@@ -73,6 +73,7 @@ def draft_pantalon(
     talle: str = "M",
     holgura_cintura: float = 1.0,
     holgura_cadera: float = 4.0,
+    boca: float | None = None,
 ) -> CortePattern:
     """Traza delantera y espalda del pantalon. Piezas cerradas verificables."""
     cadera = medidas.cadera
@@ -81,7 +82,7 @@ def draft_pantalon(
     h2 = medidas.cintura_a_cadera
     suelo = medidas.cintura_al_suelo
     rodilla = tiro + (suelo - tiro) / 2.0 - 5.0
-    boca = boca_pierna_desde_cintura(cintura)
+    boca = boca if boca is not None else boca_pierna_desde_cintura(cintura)
     extra = _extra_rodilla(cintura)
     ease_c = holgura_cintura / 4.0  # 0,25 con la fuente
 

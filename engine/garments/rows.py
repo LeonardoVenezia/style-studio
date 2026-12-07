@@ -236,7 +236,11 @@ def neck_side(stitches: int, decreases: int, rows: int, *, neck_at_start: bool) 
     done = 0
     for _ in range(rows):
         if side.right_side and done < decreases:
-            side.row(dec_start=neck_at_start, dec_end=not neck_at_start, note="pattern.note.neck_decrease" if done == 0 else None)
+            side.row(
+                dec_start=neck_at_start,
+                dec_end=not neck_at_start,
+                note="pattern.note.neck_decrease" if done == 0 else None,
+            )
             done += 1
         else:
             side.plain()
@@ -270,7 +274,9 @@ def neckband_stitches(neck_center: int, center_bo: int, depth: int) -> int:
     return total + total % 2
 
 
-def neck_sections(before: int, after: int, decreases: int, rows: int, shoulder: int) -> tuple[Section, Section]:
+def neck_sections(
+    before: int, after: int, decreases: int, rows: int, shoulder: int
+) -> tuple[Section, Section]:
     """Los dos hombros del escote redondo, cada uno tejido por separado.
 
     Primero los pts del final de la hilera de cierre (hombro derecho, con el
@@ -284,7 +290,9 @@ def neck_sections(before: int, after: int, decreases: int, rows: int, shoulder: 
     ):
         steps = neck_side(sts, decreases, rows, neck_at_start=at_start)
         if steps[-1].stitch_count_end != shoulder:
-            raise RuntimeError(f"{side_id}: termina con {steps[-1].stitch_count_end}, se esperaban {shoulder}")
+            raise RuntimeError(
+                f"{side_id}: termina con {steps[-1].stitch_count_end}, se esperaban {shoulder}"
+            )
         sections.append(
             Section(
                 id=side_id,
@@ -339,7 +347,11 @@ def front_neck_rows(
     first = True
     while len(flat.steps) - 1 < end:
         if flat.number in chosen:
-            note = ("pattern.note.v_neck_decrease" if spread else "pattern.note.neck_decrease") if first else None
+            note = (
+                ("pattern.note.v_neck_decrease" if spread else "pattern.note.neck_decrease")
+                if first
+                else None
+            )
             flat.row(dec_start=neck_at_start, dec_end=not neck_at_start, note=note)
             first = False
         else:

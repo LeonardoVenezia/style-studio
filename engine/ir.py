@@ -138,12 +138,14 @@ def build_step(
     todos los puntos (o consume de mas), falla aca y no llega al simulador.
     """
     step = Step(
-        number=number, items=tuple(items), stitch_count_end=0, note_key=note_key, note_params=note_params
+        number=number,
+        items=tuple(items),
+        stitch_count_end=0,
+        note_key=note_key,
+        note_params=note_params,
     )
     if step.consumes != start_stitches:
-        raise ValueError(
-            f"vuelta {number}: consume {step.consumes} puntos, hay {start_stitches}"
-        )
+        raise ValueError(f"vuelta {number}: consume {step.consumes} puntos, hay {start_stitches}")
     end = start_stitches - step.consumes + step.produces
     return replace(step, stitch_count_end=end)
 

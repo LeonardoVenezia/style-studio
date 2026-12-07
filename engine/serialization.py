@@ -122,14 +122,8 @@ def pattern_to_dict(pattern: Pattern) -> dict[str, Any]:
         "joins": [
             {
                 "label_key": join.label_key,
-                "left": [
-                    {"section": ref.section, "field": ref.field}
-                    for ref in join.left
-                ],
-                "right": [
-                    {"section": ref.section, "field": ref.field}
-                    for ref in join.right
-                ],
+                "left": [{"section": ref.section, "field": ref.field} for ref in join.left],
+                "right": [{"section": ref.section, "field": ref.field} for ref in join.right],
             }
             for join in pattern.joins
         ],
@@ -238,12 +232,10 @@ def pattern_from_dict(data: dict[str, Any]) -> Pattern:
             JoinCheck(
                 label_key=join["label_key"],
                 left=tuple(
-                    CountRef(section=ref["section"], field=ref["field"])
-                    for ref in join["left"]
+                    CountRef(section=ref["section"], field=ref["field"]) for ref in join["left"]
                 ),
                 right=tuple(
-                    CountRef(section=ref["section"], field=ref["field"])
-                    for ref in join["right"]
+                    CountRef(section=ref["section"], field=ref["field"]) for ref in join["right"]
                 ),
             )
             for join in data.get("joins", ())

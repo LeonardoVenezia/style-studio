@@ -129,9 +129,7 @@ def _even(value: float) -> int:
     return max(2, round_half_up(value / 2.0) * 2)
 
 
-def plan_set_in(
-    spec: GarmentSpec, params: PatternParams
-) -> tuple[SetInPlan, Gauge, BodySize]:
+def plan_set_in(spec: GarmentSpec, params: PatternParams) -> tuple[SetInPlan, Gauge, BodySize]:
     """Manga encajada clasica, de abajo hacia arriba en piezas.
 
     Sisa: se cierran pts al inicio de las 2 hileras siguientes (ASUNCION: 40 %
@@ -216,7 +214,9 @@ def plan_set_in(
         cuff_sts = sleeve_upper_sts
         sleeve_incs = 0
     sleeve_body_cm = sleeve_length_cm - cuff_cm - cap_cm
-    sleeve_body_rows = 2 if style is SleeveStyle.CAP else gauge.rows_for_cm(max(0.0, sleeve_body_cm))
+    sleeve_body_rows = (
+        2 if style is SleeveStyle.CAP else gauge.rows_for_cm(max(0.0, sleeve_body_cm))
+    )
     if sleeves and sleeve_body_rows < 2:
         raise fail()
     puff_sts = 0
@@ -356,7 +356,9 @@ def _body_panel(
             continue
         rows.plain()
     if rows.current != plan.cross_sts:
-        raise RuntimeError(f"{section_id}: termina con {rows.current}, se esperaban {plan.cross_sts}")
+        raise RuntimeError(
+            f"{section_id}: termina con {rows.current}, se esperaban {plan.cross_sts}"
+        )
     shoulder = (plan.cross_sts - plan.neck_center) // 2
     if neck:
         sides: tuple[Section, Section]
@@ -397,36 +399,40 @@ def _body_panel(
             },
         )
         return (front, *sides)
-    return (Section(
-        id=section_id,
-        name_key=name_key,
-        mode="flat",
-        steps=tuple(rows.steps),
-        start_stitches=0,
-        end_stitches=rows.current,
-        target=SectionTarget(
-            measurement_key=f"{section_id}_length",
-            target_cm=plan.body_length_cm,
-            tolerance_cm=1.0,
-            dimension="length",
+    return (
+        Section(
+            id=section_id,
+            name_key=name_key,
+            mode="flat",
+            steps=tuple(rows.steps),
+            start_stitches=0,
+            end_stitches=rows.current,
+            target=SectionTarget(
+                measurement_key=f"{section_id}_length",
+                target_cm=plan.body_length_cm,
+                tolerance_cm=1.0,
+                dimension="length",
+            ),
+            meta={
+                "row_count": len(rows.steps) - 1,
+                "cast_on": width,
+                "armhole_bo": plan.armhole_bo,
+                "shoulder": shoulder,
+                "neck_center": plan.neck_center,
+                **rows.panel_meta(panel_start, plan.cross_sts),
+            },
+            bind_off=True,
         ),
-        meta={
-            "row_count": len(rows.steps) - 1,
-            "cast_on": width,
-            "armhole_bo": plan.armhole_bo,
-            "shoulder": shoulder,
-            "neck_center": plan.neck_center,
-            **rows.panel_meta(panel_start, plan.cross_sts),
-        },
-        bind_off=True,
-    ),)
+    )
 
 
 def _cuff(side: str, plan: SetInPlan) -> Section:
     rib = get_stitch(
         "garter"
         if plan.sleeve_style is SleeveStyle.BELL
-        else "rib_2x2" if plan.cuff_sts % 4 == 0 else "rib_1x1"
+        else "rib_2x2"
+        if plan.cuff_sts % 4 == 0
+        else "rib_1x1"
     )
     steps: list[Step] = [
         build_step(
@@ -494,7 +500,9 @@ def _sleeve(side: str, plan: SetInPlan) -> Section:
     for index in range(4):
         rows.bind_off_start(2, "pattern.note.cap_top" if index == 0 else None)
     if rows.current != plan.cap_top:
-        raise RuntimeError(f"manga {side}: copa termina con {rows.current}, se esperaban {plan.cap_top}")
+        raise RuntimeError(
+            f"manga {side}: copa termina con {rows.current}, se esperaban {plan.cap_top}"
+        )
     return Section(
         id=f"sleeve_{side}",
         name_key=f"section.sleeve_{side}",
@@ -523,21 +531,30 @@ def _puff_sleeve_body(rows: _Rows, plan: SetInPlan) -> None:
     first = True
     while rows.current < plan.puff_sts:
         count = min(plan.puff_sts - rows.current, rows.current)
-        rows.add(spread_increases(rows.current, count), "garments.note.puff_increase" if first else None)
+        rows.add(
+            spread_increases(rows.current, count), "garments.note.puff_increase" if first else None
+        )
         rows.plain()
         first = False
     gathers = gather_rounds(plan.puff_sts, plan.sleeve_upper_sts)
     while len(rows.steps) < plan.sleeve_body_rows - 2 * len(gathers):
         rows.plain()
     for index, count in enumerate(gathers):
-        rows.add(spread_decreases(rows.current, count), "garments.note.puff_gather" if index == 0 else None)
+        rows.add(
+            spread_decreases(rows.current, count),
+            "garments.note.puff_gather" if index == 0 else None,
+        )
         rows.plain()
 
 
 def _armhole_band(side: str, plan: SetInPlan) -> Section:
     rib = get_stitch("rib_1x1")
     sts = plan.armhole_band_sts
-    steps: list[Step] = [build_step(1, 0, (Op(StitchKind.CAST_ON, times=sts),), note_key="pattern.note.cast_on_panel")]
+    steps: list[Step] = [
+        build_step(
+            1, 0, (Op(StitchKind.CAST_ON, times=sts),), note_key="pattern.note.cast_on_panel"
+        )
+    ]
     for number in range(2, plan.armhole_band_rows + 2):
         steps.append(
             build_step(
@@ -577,7 +594,9 @@ def _neckband(plan: SetInPlan, spec: GarmentSpec) -> Section:
                 number,
                 plan.neck_sts,
                 expand_row(rib, plan.neck_sts, number - 1),
-                note_key=(polo_note if polo else "pattern.note.neckband_sew") if number == 2 else None,
+                note_key=(polo_note if polo else "pattern.note.neckband_sew")
+                if number == 2
+                else None,
             )
         )
     return Section(
@@ -620,7 +639,9 @@ def _warnings(
         warnings.append(
             Warning(
                 "texture_panel",
-                "warning.texture_panel_compensated" if params.panel_motivo_cm else "warning.texture_panel_flat",
+                "warning.texture_panel_compensated"
+                if params.panel_motivo_cm
+                else "warning.texture_panel_flat",
                 params={
                     "stitch": t(get_stitch(motif).name_key, params.idioma),
                     "cm": f"{params.panel_motivo_cm or 0:g}",
@@ -665,10 +686,20 @@ def _measurements(
         )
     hem: tuple[Measurement, ...] = ()
     if spec.categoria is Category.DRESS or spec.forma is Shape.A_LINE:
-        hem = (Measurement("hem", gauge.cm_for_stitches(2 * plan.hem_sts), None, tol, "circumference"),)
+        hem = (
+            Measurement("hem", gauge.cm_for_stitches(2 * plan.hem_sts), None, tol, "circumference"),
+        )
     return (
-        Measurement("bust", gauge.cm_for_stitches(2 * plan.body_sts), size.bust_cm + plan.ease, tol, "circumference"),
-        Measurement("body_length", gauge.cm_for_rows(plan.body_rows), plan.body_length_cm, 1.5, "length"),
+        Measurement(
+            "bust",
+            gauge.cm_for_stitches(2 * plan.body_sts),
+            size.bust_cm + plan.ease,
+            tol,
+            "circumference",
+        ),
+        Measurement(
+            "body_length", gauge.cm_for_rows(plan.body_rows), plan.body_length_cm, 1.5, "length"
+        ),
         *sleeve,
         Measurement(
             "cross_back",
@@ -677,8 +708,12 @@ def _measurements(
             tol,
             "width",
         ),
-        Measurement("armhole", gauge.cm_for_rows(plan.armhole_rows), plan.armhole_cm, 1.5, "length"),
-        Measurement("neck", gauge.cm_for_stitches(2 * plan.neck_center), neck_target, tol, "circumference"),
+        Measurement(
+            "armhole", gauge.cm_for_rows(plan.armhole_rows), plan.armhole_cm, 1.5, "length"
+        ),
+        Measurement(
+            "neck", gauge.cm_for_stitches(2 * plan.neck_center), neck_target, tol, "circumference"
+        ),
         *hem,
     )
 
@@ -698,21 +733,26 @@ def generate_set_in(spec: GarmentSpec, params: PatternParams) -> Pattern:
             for side in ("right", "left")
         ]
     if plan.sleeves:
-        pieces += [_cuff("left", plan), _sleeve("left", plan), _cuff("right", plan), _sleeve("right", plan)]
+        pieces += [
+            _cuff("left", plan),
+            _sleeve("left", plan),
+            _cuff("right", plan),
+            _sleeve("right", plan),
+        ]
     else:
         pieces += [_armhole_band("left", plan), _armhole_band("right", plan)]
     pieces.append(_neckband(plan, spec))
     sections = tuple(pieces)
-    body_area = (
-        2
-        * gauge.cm_for_stitches(plan.body_sts)
-        * gauge.cm_for_rows(plan.body_rows)
-    )
+    body_area = 2 * gauge.cm_for_stitches(plan.body_sts) * gauge.cm_for_rows(plan.body_rows)
     sleeve_area = (
-        2
-        * gauge.cm_for_stitches(max(plan.sleeve_upper_sts, plan.puff_sts, plan.cuff_sts))
-        * gauge.cm_for_rows(plan.sleeve_body_rows + plan.cap_rows)
-    ) if plan.sleeves else 2 * gauge.cm_for_stitches(plan.armhole_band_sts) * ARMHOLE_BAND_CM
+        (
+            2
+            * gauge.cm_for_stitches(max(plan.sleeve_upper_sts, plan.puff_sts, plan.cuff_sts))
+            * gauge.cm_for_rows(plan.sleeve_body_rows + plan.cap_rows)
+        )
+        if plan.sleeves
+        else 2 * gauge.cm_for_stitches(plan.armhole_band_sts) * ARMHOLE_BAND_CM
+    )
     band_area = gauge.cm_for_stitches(plan.neck_sts) * plan.neckband_cm
     meters, grams = estimate_yarn(body_area + sleeve_area + band_area, params.peso_hilo)
     notions = (

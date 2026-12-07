@@ -345,3 +345,11 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
 - **ASUNCION:** tile de 19 x 27,7 cm (A4 menos 1 cm de margen fisico por
   lado) y cuadrado de control de 5 x 5 cm (convencion habitual de
   patrones PDF caseros).
+
+## Instrucciones de armado (engine/corte/armado.py)
+
+- Orden de costura habitual (pinzas, costuras de centro y costados, cinturilla,
+  dobladillo; en punto: hombros, cuello, mangas, costados) segun guias de
+  costura basica; margenes de costura segun https://www.burdastyle.com/seam-allowances.
+- **ASUNCION:** tela de 140 cm de ancho, doblada al medio, +10 cm de sobrante;
+  cierre de 18 cm (pollera) y 15 cm (pantalon). El metraje es una estimacion.

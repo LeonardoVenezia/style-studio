@@ -48,22 +48,58 @@ CYC_CATEGORY: dict[YarnWeight, int] = {
 # Craft Yarn Council, Hooks and Needles (verificado 2026-11-11). Solo los
 # tamanos con equivalencia publicada; el resto se da solo en mm.
 US_NEEDLE: dict[float, str] = {
-    1.5: "000", 1.75: "00", 2.0: "0", 2.25: "1", 2.75: "2", 3.25: "3",
-    3.5: "4", 3.75: "5", 4.0: "6", 4.5: "7", 5.0: "8", 5.5: "9", 6.0: "10",
-    6.5: "10.5", 8.0: "11", 9.0: "13", 10.0: "15", 12.75: "17", 15.0: "19",
+    1.5: "000",
+    1.75: "00",
+    2.0: "0",
+    2.25: "1",
+    2.75: "2",
+    3.25: "3",
+    3.5: "4",
+    3.75: "5",
+    4.0: "6",
+    4.5: "7",
+    5.0: "8",
+    5.5: "9",
+    6.0: "10",
+    6.5: "10.5",
+    8.0: "11",
+    9.0: "13",
+    10.0: "15",
+    12.75: "17",
+    15.0: "19",
 }
 US_HOOK: dict[float, str] = {
-    2.25: "B-1", 2.75: "C-2", 3.25: "D-3", 3.5: "E-4", 3.75: "F-5", 4.0: "G-6",
-    4.5: "7", 5.0: "H-8", 5.5: "I-9", 6.0: "J-10", 6.5: "K-10.5", 8.0: "L-11",
-    9.0: "M/N-13", 10.0: "N/P-15", 11.5: "P-16", 15.0: "P/Q",
+    2.25: "B-1",
+    2.75: "C-2",
+    3.25: "D-3",
+    3.5: "E-4",
+    3.75: "F-5",
+    4.0: "G-6",
+    4.5: "7",
+    5.0: "H-8",
+    5.5: "I-9",
+    6.0: "J-10",
+    6.5: "K-10.5",
+    8.0: "L-11",
+    9.0: "M/N-13",
+    10.0: "N/P-15",
+    11.5: "P-16",
+    15.0: "P/Q",
 }
 
 _GARMENTS = {"raglan_top_down", "yoke", "set_in", "drop_shoulder", "cardigan", "vest"}
 _SIZED = _GARMENTS | {"crochet_pullover", "crochet_cardigan", "crochet_vest"}
 _LACE_CABLE = {StitchKind.YO, StitchKind.CABLE_FRONT, StitchKind.CABLE_BACK}
 _SHAPING = {
-    StitchKind.M1L, StitchKind.M1R, StitchKind.KFB, StitchKind.K2TOG, StitchKind.SSK,
-    StitchKind.P2TOG, StitchKind.SSP, StitchKind.CROCHET_INC, StitchKind.CROCHET_DEC,
+    StitchKind.M1L,
+    StitchKind.M1R,
+    StitchKind.KFB,
+    StitchKind.K2TOG,
+    StitchKind.SSK,
+    StitchKind.P2TOG,
+    StitchKind.SSP,
+    StitchKind.CROCHET_INC,
+    StitchKind.CROCHET_DEC,
     StitchKind.GRANNY_CORNER,
 }
 
@@ -294,7 +330,9 @@ def _yoke_overview(
     return YokeOverview(rounds=tuple(rounds), bands=tuple(bands), drawn=chosen)
 
 
-def _band_table(overview: YokeOverview, language: str, unit: str, units: str) -> tuple[tuple[str, ...], ...]:
+def _band_table(
+    overview: YokeOverview, language: str, unit: str, units: str
+) -> tuple[tuple[str, ...], ...]:
     """Tabla de repeticiones y medidas de cada guarda (una fila por guarda)."""
 
     def values(numbers: tuple[int, ...]) -> str:
@@ -333,12 +371,31 @@ def _band_table(overview: YokeOverview, language: str, unit: str, units: str) ->
 # Piezas rectangulares que se tejen enteras en el punto base: se dibuja el
 # grafico del punto si no es liso (jersey, bobo, pb, pa...).
 _ROW_CHART_FAMILIES = {
-    "scarf", "shawl", "blanket", "bag", "flat_piece", "mittens", "hat",
-    "crochet_scarf", "crochet_flat_piece", "crochet_bag", "crochet_cowl", "crochet_shawl",
-    "crochet_pullover", "crochet_cardigan", "crochet_vest",
+    "scarf",
+    "shawl",
+    "blanket",
+    "bag",
+    "flat_piece",
+    "mittens",
+    "hat",
+    "crochet_scarf",
+    "crochet_flat_piece",
+    "crochet_bag",
+    "crochet_cowl",
+    "crochet_shawl",
+    "crochet_pullover",
+    "crochet_cardigan",
+    "crochet_vest",
 }
 _PLAIN_STITCHES = {
-    "stockinette", "garter", "reverse_stockinette", "crochet_sc", "crochet_hdc", "crochet_dc", "crochet_tr", "c2c",
+    "stockinette",
+    "garter",
+    "reverse_stockinette",
+    "crochet_sc",
+    "crochet_hdc",
+    "crochet_dc",
+    "crochet_tr",
+    "c2c",
 }
 
 
@@ -467,7 +524,13 @@ def build_document(
     if base.meta.family == "amigurumi" and is_crochet and base.sections:
         heading("doc.charts")
         blocks.append(Block(BlockKind.ROUND_CHART, base.sections[0].id))
-        line(t("doc.round_chart_note", language, pieces=", ".join(_round_chart_pieces(base, language))))
+        line(
+            t(
+                "doc.round_chart_note",
+                language,
+                pieces=", ".join(_round_chart_pieces(base, language)),
+            )
+        )
     if overview is not None:
         blocks.append(Block(BlockKind.PAGE_BREAK, ""))
         heading("doc.charts")
@@ -504,7 +567,11 @@ def build_document(
                 fg=chr(65 + chart.contrast),
             )
         )
-        band = next((b for b in overview.bands if b.number == chart.number), None) if overview else None
+        band = (
+            next((b for b in overview.bands if b.number == chart.number), None)
+            if overview
+            else None
+        )
         if band is not None:
             line(t("chart.colorwork_context", language, a=band.first_round, b=band.last_round))
     if overview is not None:
@@ -531,10 +598,18 @@ def build_document(
         rows.append((t("doc.sizes", language), ", ".join(sizes)))
         bust = next((m for m in base.measurements if m.key == "bust"), None)
         if bust is not None:
-            ease = bust.value_cm - BODY_SIZES[base.meta.size].bust_cm if base.meta.size in BODY_SIZES else None
+            ease = (
+                bust.value_cm - BODY_SIZES[base.meta.size].bust_cm
+                if base.meta.size in BODY_SIZES
+                else None
+            )
             if ease is not None:
-                rows.append((t("doc.ease", language), t("doc.ease_value", language, cm=_half(ease))))
-    toy_height = next((m for m in base.measurements if m.key.startswith(("toy_height", "toy_length"))), None)
+                rows.append(
+                    (t("doc.ease", language), t("doc.ease_value", language, cm=_half(ease)))
+                )
+    toy_height = next(
+        (m for m in base.measurements if m.key.startswith(("toy_height", "toy_length"))), None
+    )
     if toy_height is not None:
         size_key = {
             "toy_height": "doc.toy_size_value",
@@ -597,7 +672,9 @@ def build_document(
         line(f"{t('pattern.notions', language)}: {notions}")
     if base.materials.colors:
         colors = ", ".join(
-            f"{chr(65 + i)}: {color_name(c, language)} ({c})" if c.startswith("#") else f"{chr(65 + i)}: {c}"
+            f"{chr(65 + i)}: {color_name(c, language)} ({c})"
+            if c.startswith("#")
+            else f"{chr(65 + i)}: {c}"
             for i, c in enumerate(base.materials.colors)
         )
         line(t("doc.colors", language, colors=colors))

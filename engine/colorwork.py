@@ -111,8 +111,7 @@ def _break_floats(row: str) -> str:
 
 def _grid(height: int, width: int, on: Callable[[int, int], bool]) -> tuple[str, ...]:
     return tuple(
-        _break_floats("".join(FG if on(r, c) else BG for c in range(width)))
-        for r in range(height)
+        _break_floats("".join(FG if on(r, c) else BG for c in range(width))) for r in range(height)
     )
 
 
@@ -247,8 +246,15 @@ def palette(colors: tuple[str, ...] | list[str]) -> tuple[str, ...]:
 # Nombres de color aproximados (para la leyenda); los tonos son los habituales
 # del circulo cromatico, no una norma.
 _HUES = (
-    (15, "red"), (40, "orange"), (65, "yellow"), (160, "green"),
-    (200, "teal"), (255, "blue"), (290, "purple"), (352, "pink"), (360, "red"),
+    (15, "red"),
+    (40, "orange"),
+    (65, "yellow"),
+    (160, "green"),
+    (200, "teal"),
+    (255, "blue"),
+    (290, "purple"),
+    (352, "pink"),
+    (360, "red"),
 )
 
 
@@ -293,7 +299,9 @@ def chart_text_lines(chart: ColorworkChart, lang: str) -> list[str]:
     name = t(f"colorwork.motif.{chart.motif}", lang)
     lines = [t("chart.colorwork_title", lang, n=chart.number, name=name)]
     for row in range(chart.height, 0, -1):
-        cells = " ".join(color_letter(chart.color_at(row, col)) for col in range(chart.width, 0, -1))
+        cells = " ".join(
+            color_letter(chart.color_at(row, col)) for col in range(chart.width, 0, -1)
+        )
         lines.append(f"{cells}  {row}")
     lines.append(t("chart.colorwork_repeat", lang, w=chart.width))
     return lines
@@ -312,7 +320,9 @@ def _color_words() -> dict[str, tuple[str, str | None, str]]:
             base = key.removeprefix("colorname.")
             words.setdefault(value.lower(), (base, None, lang))
             for shade in ("dark", "light"):
-                words.setdefault(t(f"colorname.{shade}", lang, name=value).lower(), (base, shade, lang))
+                words.setdefault(
+                    t(f"colorname.{shade}", lang, name=value).lower(), (base, shade, lang)
+                )
     return words
 
 

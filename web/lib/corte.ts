@@ -11,6 +11,16 @@ export type CorteRequest = {
   holgura_cintura?: number;
   holgura_cadera?: number;
   holgura_busto?: number;
+  vuelo?: number;
+  boca_extra?: number;
+};
+
+export type Armado = {
+  piezas: string[];
+  materiales: string[];
+  pasos: string[];
+  notas: string[];
+  tela_m: number;
 };
 
 export type CorteResumen = {
@@ -26,7 +36,7 @@ export const TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
 
 export const PRENDAS: { id: Familia; nombre: string; detalle: string; largo?: [number, number] }[] = [
   { id: "pollera", nombre: "Pollera recta", detalle: "Con pinzas y cinturilla", largo: [30, 110] },
-  { id: "pantalon", nombre: "Pantalón clásico", detalle: "Con tiro, pinzas y bolsillos" },
+  { id: "pantalon", nombre: "Pantalón clásico", detalle: "Con tiro, pinzas y bragueta" },
   { id: "remera", nombre: "Remera de punto", detalle: "Manga corta, cuello redondo", largo: [40, 90] },
 ];
 
@@ -84,6 +94,7 @@ export type ChatRespuesta = {
   pedido?: CorteRequest;
   resumen?: { paginas_a4: number; piezas: string[]; talle: string; familia: Familia };
   svg?: string;
+  armado?: Armado;
 };
 
 export async function chatCorte(mensaje: string, brief: Brief | null): Promise<ChatRespuesta> {

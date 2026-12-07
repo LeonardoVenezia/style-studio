@@ -374,11 +374,32 @@ def paginas_contenido(
     return paginas
 
 
+def pagina_texto(lineas: list[str]) -> str:
+    """Pagina A4 de texto (hoja de instrucciones), Helvetica 9,5 pt."""
+    out = ["0 0 0 rg"]
+    y = (A4_H_CM - 2.0) * CM_PT
+    for i, linea in enumerate(lineas):
+        titulo = i == 0
+        size = 13.0 if titulo else 9.5
+        out.append(f"BT /F1 {_f(size)} Tf {_f(2.0 * CM_PT)} {_f(y)} Td ({_texto_pdf(linea)}) Tj ET")
+        y -= (0.75 if titulo else 0.5) * CM_PT
+        if y < 1.5 * CM_PT:
+            break
+    return "\n".join(out)
+
+
 def pattern_pdf(
-    pattern: CortePattern, params: ParametrosCorte | None = None, lang: str = "es"
+    pattern: CortePattern,
+    params: ParametrosCorte | None = None,
+    lang: str = "es",
+    hoja_texto: list[str] | None = None,
 ) -> bytes:
-    """PDF A4 completo del patron, determinista (sin fechas ni IDs al azar)."""
+    """PDF A4 completo del patron, determinista (sin fechas ni IDs al azar).
+
+    `hoja_texto`: renglones de una hoja final (instrucciones de armado)."""
     contenidos = paginas_contenido(pattern, params, lang)
+    if hoja_texto:
+        contenidos = [*contenidos, pagina_texto(hoja_texto)]
     n_pag = len(contenidos)
     page_ids = [4 + 2 * i for i in range(n_pag)]
     cuerpo: dict[int, bytes] = {

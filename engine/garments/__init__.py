@@ -81,7 +81,9 @@ def generate(spec: GarmentSpec, params: PatternParams) -> Pattern:
         from engine.colorwork import translate_color
 
         paleta = [translate_color(name, params.idioma) for name in spec.colorwork.paleta]
-        spec = spec.model_copy(update={"colorwork": spec.colorwork.model_copy(update={"paleta": paleta})})
+        spec = spec.model_copy(
+            update={"colorwork": spec.colorwork.model_copy(update={"paleta": paleta})}
+        )
     routed, notes = route(spec)
     pattern = _generate(routed, params)
     extra = [Warning(f"approx_{note}", f"warning.approx.{note}") for note in notes]
@@ -142,7 +144,11 @@ def _generate(spec: GarmentSpec, params: PatternParams) -> Pattern:
         return generate_amigurumi(spec, params)
     if spec.categoria in _HOME:
         return _HOME[spec.categoria](spec, params)
-    if spec.categoria in _ACCESSORIES and spec.tecnica in {Technique.CROCHET, Technique.NEEDLES, Technique.CIRCULAR}:
+    if spec.categoria in _ACCESSORIES and spec.tecnica in {
+        Technique.CROCHET,
+        Technique.NEEDLES,
+        Technique.CIRCULAR,
+    }:
         return _ACCESSORIES[spec.categoria](spec, params)
     if spec.tecnica is Technique.CROCHET:
         if spec.motivo is not None and spec.categoria in _MOTIF_CATEGORIES:
@@ -170,13 +176,9 @@ def _generate(spec: GarmentSpec, params: PatternParams) -> Pattern:
             return generate_crochet_poncho(spec, params)
         if spec.categoria is Category.OTHER:
             return generate_crochet_flat_piece(spec, params)
-        raise UnsupportedGarmentError(
-            "error.unsupported_technique", technique=spec.tecnica.value
-        )
+        raise UnsupportedGarmentError("error.unsupported_technique", technique=spec.tecnica.value)
     if spec.tecnica not in {Technique.NEEDLES, Technique.CIRCULAR}:
-        raise UnsupportedGarmentError(
-            "error.unsupported_technique", technique=spec.tecnica.value
-        )
+        raise UnsupportedGarmentError("error.unsupported_technique", technique=spec.tecnica.value)
     if spec.categoria is Category.HAT:
         return generate_hat(spec, params)
     if spec.categoria is Category.SCARF:

@@ -1,0 +1,72 @@
+"""Variantes (vuelo, pierna) e instrucciones de armado del chat de corte."""
+
+from __future__ import annotations
+
+import pytest
+
+from api.corte import ChatRequest, armar_corte, chat_turno, pdf_corte, pedido_desde_diseno
+from engine.corte import Brief, MedidasCuerpo, disenar, draft_pollera, draft_remera
+from engine.corte.armado import instrucciones, lineas_hoja, tela_estimada_cm
+from engine.corte.diseno import PIERNAS, VUELOS
+from engine.sizes import BODY_SIZES
+
+
+@pytest.mark.parametrize("talle", BODY_SIZES)
+@pytest.mark.parametrize("vuelo", list(VUELOS))
+def test_pollera_vuelos_verifican_en_todos_los_talles(talle: str, vuelo: str) -> None:
+    d = disenar(Brief(prenda="pollera", talle=talle, vuelo=vuelo))  # type: ignore[arg-type]
+    armar_corte(pedido_desde_diseno(d))
+
+
+@pytest.mark.parametrize("talle", BODY_SIZES)
+@pytest.mark.parametrize("pierna", list(PIERNAS))
+@pytest.mark.parametrize("largo", ["corto", "largo"])
+def test_pantalon_piernas_verifican_en_todos_los_talles(
+    talle: str, pierna: str, largo: str
+) -> None:
+    d = disenar(Brief(prenda="pantalon", talle=talle, pierna=pierna, largo=largo))  # type: ignore[arg-type]
+    armar_corte(pedido_desde_diseno(d))
+
+
+def test_pitillo_angosto_avisa_cuando_corrige() -> None:
+    d = disenar(Brief(prenda="pantalon", talle="3XL", pierna="pitillo"))
+    assert d.boca_extra is not None and d.boca_extra > PIERNAS["pitillo"]
+    assert any("no cierra" in a for a in d.no_soportado)
+
+
+@pytest.mark.parametrize("prenda", ["pollera", "pantalon", "remera"])
+@pytest.mark.parametrize("talle", BODY_SIZES)
+def test_armado_completo_y_tela_razonable(prenda: str, talle: str) -> None:
+    d = disenar(Brief(prenda=prenda, talle=talle))  # type: ignore[arg-type]
+    patron, params = armar_corte(pedido_desde_diseno(d))
+    ins = instrucciones(patron, params)
+    assert len(ins.pasos) >= 5 and ins.materiales and ins.piezas
+    assert 0.5 <= ins.tela_m <= 4.0
+    assert lineas_hoja(ins)[0] == "COMO ARMARLA"
+
+
+def test_tela_crece_con_el_talle() -> None:
+    chico = draft_remera(MedidasCuerpo.desde_talle("XS"), "XS")
+    grande = draft_remera(MedidasCuerpo.desde_talle("3XL"), "3XL")
+    assert tela_estimada_cm(grande) >= tela_estimada_cm(chico)
+    assert draft_pollera(MedidasCuerpo.desde_talle("M"), "M", vuelo=10).familia == "pollera"
+
+
+def test_chat_trapecio_y_armado() -> None:
+    out = chat_turno(ChatRequest(mensaje="pollera trapecio corta"))
+    assert out["listo"] and out["pedido"]["vuelo"] == 14.0  # type: ignore[index]
+    assert out["armado"]["pasos"] and out["armado"]["tela_m"] > 0  # type: ignore[index]
+
+
+def test_chat_pitillo_y_bolsillo_en_pantalon_avisa() -> None:
+    out = chat_turno(ChatRequest(mensaje="pantalón pitillo con bolsillos"))
+    assert out["listo"] and "boca_extra" in out["pedido"]  # type: ignore[operator]
+    assert any("bolsillos" in a for a in out["no_soportado"])  # type: ignore[attr-defined]
+
+
+def test_pdf_incluye_hoja_de_armado() -> None:
+    d = disenar(Brief(prenda="remera"))
+    patron, params = armar_corte(pedido_desde_diseno(d))
+    from engine.corte import pattern_pdf
+
+    assert len(pdf_corte(patron, params)) > len(pattern_pdf(patron, params))

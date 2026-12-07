@@ -16,7 +16,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from engine.corte.medidas import MedidasCuerpo
+from engine.corte.medidas import MedidasCuerpo, boca_pierna_desde_cintura
 from engine.corte.pantalon import draft_pantalon
 from engine.corte.verificar import verificar
 from engine.sizes import BODY_SIZES
@@ -25,6 +25,14 @@ Prenda = Literal["pollera", "pantalon", "remera"]
 Largo = Literal["muy_corto", "corto", "medio", "largo", "muy_largo"]
 Ajuste = Literal["ajustado", "regular", "suelto", "muy_suelto"]
 Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
+Vuelo = Literal["recta", "leve", "marcado", "campana"]
+Pierna = Literal["pitillo", "recto", "ancho"]
+
+# Vuelo de la pollera: cm que se abre el bajo en CADA costado (probado en 7 talles).
+VUELOS: dict[str, float] = {"recta": 0.0, "leve": 6.0, "marcado": 14.0, "campana": 22.0}
+# Boca del pantalon: cm de diferencia sobre la boca de la formula (rango probado 0 a +8;
+# el pitillo pide menos y se corrige por talle si el molde no cierra).
+PIERNAS: dict[str, float] = {"pitillo": -3.0, "recto": 0.0, "ancho": 8.0}
 
 PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "remera")
 LARGOS_ORDEN: tuple[str, ...] = ("muy_corto", "corto", "medio", "largo", "muy_largo")
@@ -99,8 +107,8 @@ ALTERNATIVAS: dict[str, str] = {
     "musculosa": "Todavía no hago prendas sin mangas. Puedo armarte una remera con manga corta.",
     "volado": "Todavía no hago volados. Te armo la prenda lisa.",
     "bolsillo": "Todavía no agrego bolsillos nuevos a pollera ni remera. Te armo la prenda lisa.",
-    "pierna ancha": "Todavía no hago pierna ancha ni acampanada. El pantalón clásico suelto es lo más cerca.",
-    "campana": "Todavía no hago pollera de campana. La pollera recta suelta es lo más cerca.",
+    "campana": "Una campana completa (círculo) todavía no la hago; te armo la pollera con el mayor vuelo que sé hacer.",
+    "pierna ancha": "Ensanché la boca del pantalón; el muslo queda clásico (todavía no hago palazzo de tiro amplio).",
     "cintura alta": "Todavía no cambio la altura de la cintura. Te armo la cintura clásica.",
     "elastico": "Todavía no hago cinturas con elastico. Te armo la cintura clásica con cinturilla.",
 }
@@ -119,6 +127,8 @@ class Brief(BaseModel):
     ajuste: Ajuste | None = None
     manga: Manga | None = None
     manga_cm: float | None = Field(default=None, gt=0, le=80)
+    vuelo: Vuelo | None = None
+    pierna: Pierna | None = None
     no_soportado: list[str] = Field(default_factory=list, max_length=6)
 
 
@@ -133,6 +143,8 @@ class Diseno:
     largo_manga: float | None = None
     holgura_cadera: float | None = None
     holgura_busto: float | None = None
+    vuelo: float | None = None  # pollera: cm de apertura por costado
+    boca_extra: float | None = None  # pantalon: cm sobre la boca de la formula
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
     no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
     pregunta: str | None = None  # falta algo: la prenda
@@ -147,12 +159,23 @@ def _fmt(x: float) -> str:
     return f"{x:g}"
 
 
+def boca_pantalon(talle: str, medidas: dict[str, float], extra: float) -> float:
+    cintura = MedidasCuerpo.desde_talle(talle).con(**medidas).cintura
+    return boca_pierna_desde_cintura(cintura) + extra
+
+
 def _pantalon_cierra(
-    talle: str, medidas: dict[str, float], cintura_al_suelo: float, holgura: float | None
+    talle: str,
+    medidas: dict[str, float],
+    cintura_al_suelo: float,
+    holgura: float | None,
+    boca_extra: float = 0.0,
 ) -> bool:
     base = MedidasCuerpo.desde_talle(talle).con(**medidas)
     try:
-        extra = {} if holgura is None else {"holgura_cadera": holgura}
+        extra: dict[str, float] = {} if holgura is None else {"holgura_cadera": holgura}
+        if boca_extra:
+            extra["boca"] = boca_pantalon(talle, medidas, boca_extra)
         patron = draft_pantalon(base.con(cintura_al_suelo=cintura_al_suelo), talle, **extra)
     except ValueError:
         return False
@@ -160,12 +183,16 @@ def _pantalon_cierra(
 
 
 def _largo_pantalon_viable(
-    talle: str, medidas: dict[str, float], pedido: float, holgura: float | None
+    talle: str,
+    medidas: dict[str, float],
+    pedido: float,
+    holgura: float | None,
+    boca_extra: float = 0.0,
 ) -> float:
     """Pantalon corto en talles grandes: el trazado de la entrepierna solo cierra
     desde cierto largo. Sube de a 2 cm hasta el minimo que verifica."""
     cm = pedido
-    while cm < 120 and not _pantalon_cierra(talle, medidas, cm, holgura):
+    while cm < 120 and not _pantalon_cierra(talle, medidas, cm, holgura, boca_extra):
         cm += 2.0
     return cm
 
@@ -192,6 +219,35 @@ def disenar(brief: Brief) -> Diseno:
     prenda = brief.prenda
     largo: float | None = None
     medidas = dict(brief.medidas)
+    boca_extra: float | None = None
+    if prenda == "pantalon" and brief.pierna is not None:
+        pedido_boca = PIERNAS[brief.pierna]
+        ref = medidas.get("cintura_al_suelo") or LARGOS["pantalon"][brief.largo or "largo"]
+        holg_p = HOLGURAS["pantalon"][brief.ajuste] if brief.ajuste else None
+        boca_extra = pedido_boca
+        while boca_extra < 0 and not _pantalon_cierra(talle, medidas, ref, holg_p, boca_extra):
+            boca_extra += 1.0
+        boca_extra = min(boca_extra, 0.0) if pedido_boca < 0 else boca_extra
+        real = boca_pantalon(talle, medidas, boca_extra)
+        ajustes.append(f"Pierna {brief.pierna}: boca de {_fmt(round(real, 1))} cm.")
+        if boca_extra != pedido_boca:
+            avisos = (
+                *avisos,
+                f"En el talle {talle} un pantalón {brief.pierna} tan angosto no cierra; "
+                f"dejé la boca más angosta que me da un molde correcto ({_fmt(round(real, 1))} cm).",
+            )
+    vuelo: float | None = None
+    if prenda == "pollera" and brief.vuelo is not None:
+        vuelo = VUELOS[brief.vuelo]
+        ajustes.append(
+            "Pollera recta."
+            if vuelo == 0
+            else f"Vuelo {brief.vuelo}: el bajo se abre {_fmt(vuelo)} cm por costado."
+        )
+    if prenda != "pollera" and brief.vuelo is not None:
+        avisos = (*avisos, f"La {prenda} no lleva vuelo; ignoré ese pedido.")
+    if prenda != "pantalon" and brief.pierna is not None:
+        avisos = (*avisos, f"La {prenda} no tiene piernas; ignoré ese pedido.")
     if brief.largo_cm is not None:
         if prenda == "pantalon":
             medidas["cintura_al_suelo"] = brief.largo_cm
@@ -204,7 +260,7 @@ def disenar(brief: Brief) -> Diseno:
         if prenda == "pantalon":
             holgura = HOLGURAS["pantalon"][brief.ajuste] if brief.ajuste else None
             real = (
-                _largo_pantalon_viable(talle, medidas, cm, holgura)
+                _largo_pantalon_viable(talle, medidas, cm, holgura, boca_extra or 0.0)
                 if "cintura_al_suelo" not in medidas
                 else cm
             )
@@ -258,6 +314,8 @@ def disenar(brief: Brief) -> Diseno:
         largo_manga=largo_manga,
         holgura_cadera=h_cadera,
         holgura_busto=h_busto,
+        vuelo=vuelo,
+        boca_extra=boca_extra,
         ajustes=tuple(ajustes),
         no_soportado=avisos,
     )

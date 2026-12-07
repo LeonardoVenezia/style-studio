@@ -142,14 +142,23 @@ def _rows(
         number += 1
     for index in range(count):
         steps.append(
-            build_step(number, stitches, expand_row(pattern, stitches, index + 1), note_key=note if index == 0 else None)
+            build_step(
+                number,
+                stitches,
+                expand_row(pattern, stitches, index + 1),
+                note_key=note if index == 0 else None,
+            )
         )
         number += 1
     return steps
 
 
-def _meta(spec: GarmentSpec, params: PatternParams, family: str, title_key: str, size: str) -> PatternMeta:
-    digest = hashlib.sha256((spec.model_dump_json() + params.model_dump_json() + family).encode()).hexdigest()[:12]
+def _meta(
+    spec: GarmentSpec, params: PatternParams, family: str, title_key: str, size: str
+) -> PatternMeta:
+    digest = hashlib.sha256(
+        (spec.model_dump_json() + params.model_dump_json() + family).encode()
+    ).hexdigest()[:12]
     return PatternMeta(
         id=digest,
         family=family,
@@ -162,7 +171,11 @@ def _meta(spec: GarmentSpec, params: PatternParams, family: str, title_key: str,
 
 def _materials(spec: GarmentSpec, params: PatternParams, area: float, crochet: bool) -> Materials:
     meters, grams = estimate_yarn(area, params.peso_hilo)
-    notions = ("notion.crochet_hook" if crochet else "notion.row_counter", "notion.tapestry_needle", "notion.tape_measure")
+    notions = (
+        "notion.crochet_hook" if crochet else "notion.row_counter",
+        "notion.tapestry_needle",
+        "notion.tape_measure",
+    )
     return Materials(
         yarn_weight=params.peso_hilo,
         needle_mm=None if crochet else params.aguja_mm or default_needle_mm(params.peso_hilo),
@@ -191,7 +204,9 @@ def _warnings(params: PatternParams, stitch: str, changed: bool, crochet: bool) 
             )
         )
     if params.medidas_cm or params.dimensiones_cm:
-        warnings.append(Warning("custom_measurements", "warning.custom_measurements", severity="info"))
+        warnings.append(
+            Warning("custom_measurements", "warning.custom_measurements", severity="info")
+        )
     return warnings
 
 
@@ -215,7 +230,9 @@ def _shrug(spec: GarmentSpec, params: PatternParams, *, crochet: bool) -> Patter
     width_cm = size.upper_arm_cm + SHRUG_SLEEVE_EASE_CM + max(0.0, ease - 6.0) / 4
     back_cm = size.cross_back_cm
     length_cm = back_cm + 2 * sleeve_cm
-    stitches = adjust_stitches(max(multiple, round_half_up(width_cm * gauge.stitches_per_cm)), multiple)
+    stitches = adjust_stitches(
+        max(multiple, round_half_up(width_cm * gauge.stitches_per_cm)), multiple
+    )
     if crochet:
         cuff_rows = 0
         body_rows = max(4, gauge.rows_for_cm(length_cm))
@@ -224,14 +241,40 @@ def _shrug(spec: GarmentSpec, params: PatternParams, *, crochet: bool) -> Patter
         body_rows = max(4, gauge.rows_for_cm(length_cm) - 2 * cuff_rows)
     steps: list[Step] = []
     if crochet:
-        steps = _rows(stitch, stitches, body_rows, 1, crochet=True, start=True, note="garments.note.shrug_body")
+        steps = _rows(
+            stitch,
+            stitches,
+            body_rows,
+            1,
+            crochet=True,
+            start=True,
+            note="garments.note.shrug_body",
+        )
     else:
         # Puno, cuerpo y puno en una sola pieza (el elastico va en 2x2 sobre
         # un multiplo de 4; el resto, en el punto del cuerpo).
         rib = "rib_2x2" if stitches % 4 == 0 else "rib_1x1" if stitches % 2 == 0 else stitch
-        steps = _rows(rib, stitches, cuff_rows, 1, crochet=False, start=True, note="garments.note.shrug_cuff")
-        steps += _rows(stitch, stitches, body_rows, len(steps) + 1, crochet=False, start=False, note="garments.note.shrug_body")
-        steps += _rows(rib, stitches, cuff_rows, len(steps) + 1, crochet=False, start=False, note="garments.note.shrug_cuff_top")
+        steps = _rows(
+            rib, stitches, cuff_rows, 1, crochet=False, start=True, note="garments.note.shrug_cuff"
+        )
+        steps += _rows(
+            stitch,
+            stitches,
+            body_rows,
+            len(steps) + 1,
+            crochet=False,
+            start=False,
+            note="garments.note.shrug_body",
+        )
+        steps += _rows(
+            rib,
+            stitches,
+            cuff_rows,
+            len(steps) + 1,
+            crochet=False,
+            start=False,
+            note="garments.note.shrug_cuff_top",
+        )
     total_rows = len(steps) - 1
     real_length = gauge.cm_for_rows(total_rows)
     seam_cm = SHRUG_SEAM_SHARE * sleeve_cm
@@ -239,11 +282,18 @@ def _shrug(spec: GarmentSpec, params: PatternParams, *, crochet: bool) -> Patter
     edging = 2 * max(4, round_half_up(EDGING_SHARE * opening_cm * gauge.stitches_per_cm / 2))
     edge_rows = max(2, gauge.rows_for_cm(EDGING_CM if not crochet else EDGING_CM / 2))
     if opening_cm <= 0:
-        raise ImpossibleProportionsError("error.impossible_proportions", yoke=0, body=back_cm, sleeve=sleeve_cm)
+        raise ImpossibleProportionsError(
+            "error.impossible_proportions", yoke=0, body=back_cm, sleeve=sleeve_cm
+        )
     if crochet:
         edge_kind = StitchKind.SC
         edge_steps = [
-            build_step(n, edging, (Op(edge_kind, times=edging),), note_key="garments.note.shrug_edging_crochet" if n == 1 else None)
+            build_step(
+                n,
+                edging,
+                (Op(edge_kind, times=edging),),
+                note_key="garments.note.shrug_edging_crochet" if n == 1 else None,
+            )
             for n in range(1, edge_rows + 1)
         ]
     else:
@@ -265,7 +315,11 @@ def _shrug(spec: GarmentSpec, params: PatternParams, *, crochet: bool) -> Patter
         start_stitches=0,
         end_stitches=stitches,
         target=SectionTarget("shrug_length", length_cm, max(1.5, gauge.cm_for_rows(2)), "length"),
-        meta={"row_count": total_rows, "cast_on": stitches, "seam_rows": gauge.rows_for_cm(seam_cm)},
+        meta={
+            "row_count": total_rows,
+            "cast_on": stitches,
+            "seam_rows": gauge.rows_for_cm(seam_cm),
+        },
         bind_off=True,
     )
     edge = Section(
@@ -285,7 +339,9 @@ def _shrug(spec: GarmentSpec, params: PatternParams, *, crochet: bool) -> Patter
         Measurement("cross_back", back_cm, None, kind="width"),
         Measurement("sleeve_length", seam_cm, None, kind="length"),
     )
-    area = gauge.cm_for_stitches(stitches) * real_length + opening_cm * (EDGING_CM if not crochet else EDGING_CM / 2)
+    area = gauge.cm_for_stitches(stitches) * real_length + opening_cm * (
+        EDGING_CM if not crochet else EDGING_CM / 2
+    )
     family = "crochet_shrug" if crochet else "shrug"
     return Pattern(
         meta=_meta(spec, params, family, f"title.{family}", size.key),
@@ -332,10 +388,22 @@ def _poncho(spec: GarmentSpec, params: PatternParams, *, crochet: bool) -> Patte
     opening_cm = head_cm + NECK_OPENING_EASE_CM
     length_cm = params.dimensiones_cm.get("length", width_cm + opening_cm / 2)
     if length_cm - width_cm < opening_cm / 2 - 0.01:
-        raise ImpossibleProportionsError("error.impossible_proportions", yoke=0, body=width_cm, sleeve=length_cm)
-    stitches = adjust_stitches(max(multiple, round_half_up(width_cm * gauge.stitches_per_cm)), multiple)
+        raise ImpossibleProportionsError(
+            "error.impossible_proportions", yoke=0, body=width_cm, sleeve=length_cm
+        )
+    stitches = adjust_stitches(
+        max(multiple, round_half_up(width_cm * gauge.stitches_per_cm)), multiple
+    )
     rows = max(4, gauge.rows_for_cm(length_cm))
-    steps = _rows(stitch, stitches, rows, 1, crochet=crochet, start=True, note="garments.note.poncho_rectangle")
+    steps = _rows(
+        stitch,
+        stitches,
+        rows,
+        1,
+        crochet=crochet,
+        start=True,
+        note="garments.note.poncho_rectangle",
+    )
     piece = Section(
         id="poncho_rectangle",
         name_key="garments.section.poncho_rectangle",
@@ -367,17 +435,27 @@ def _poncho(spec: GarmentSpec, params: PatternParams, *, crochet: bool) -> Patte
 
 
 def _ruana(
-    spec: GarmentSpec, params: PatternParams, gauge: Gauge, stitch: str, changed: bool, *, crochet: bool
+    spec: GarmentSpec,
+    params: PatternParams,
+    gauge: Gauge,
+    stitch: str,
+    changed: bool,
+    *,
+    crochet: bool,
 ) -> Pattern:
     key = _size_key(params.talla, RUANA_SIZES)
     width_cm, length_cm = RUANA_SIZES[key]
     width_cm = params.dimensiones_cm.get("width", width_cm)
     length_cm = params.dimensiones_cm.get("length", length_cm)
     multiple = get_stitch(stitch).multiple
-    half = adjust_stitches(max(multiple, round_half_up(width_cm / 2 * gauge.stitches_per_cm)), multiple)
+    half = adjust_stitches(
+        max(multiple, round_half_up(width_cm / 2 * gauge.stitches_per_cm)), multiple
+    )
     total = 2 * half
     rows = max(4, gauge.rows_for_cm(length_cm))
-    back_steps = _rows(stitch, total, rows, 1, crochet=crochet, start=True, note="garments.note.ruana_back")
+    back_steps = _rows(
+        stitch, total, rows, 1, crochet=crochet, start=True, note="garments.note.ruana_back"
+    )
     back = Section(
         id="back",
         name_key="section.back",
@@ -389,7 +467,10 @@ def _ruana(
         meta={"row_count": rows, "cast_on": total},
     )
     fronts = []
-    for side, note in (("right", "garments.note.ruana_front_first"), ("left", "garments.note.ruana_front_second")):
+    for side, note in (
+        ("right", "garments.note.ruana_front_first"),
+        ("left", "garments.note.ruana_front_second"),
+    ):
         steps = _rows(stitch, half, rows, 1, crochet=crochet, start=False, note=note)
         fronts.append(
             Section(
@@ -399,7 +480,9 @@ def _ruana(
                 steps=tuple(steps),
                 start_stitches=half,
                 end_stitches=half,
-                target=SectionTarget(f"{side}_front_length", length_cm, max(1.0, gauge.cm_for_rows(2)), "length"),
+                target=SectionTarget(
+                    f"{side}_front_length", length_cm, max(1.0, gauge.cm_for_rows(2)), "length"
+                ),
                 meta={"row_count": rows},
                 bind_off=True,
             )
@@ -415,7 +498,9 @@ def _ruana(
     tol = max(2.0, gauge.cm_for_stitches(2 * multiple))
     measurements = (
         Measurement("width", real_w, width_cm, tol, "width"),
-        Measurement("length", gauge.cm_for_rows(rows), length_cm, max(1.0, gauge.cm_for_rows(2)), "length"),
+        Measurement(
+            "length", gauge.cm_for_rows(rows), length_cm, max(1.0, gauge.cm_for_rows(2)), "length"
+        ),
     )
     family = "crochet_ruana" if crochet else "ruana"
     return Pattern(
@@ -436,4 +521,3 @@ def generate_poncho(spec: GarmentSpec, params: PatternParams) -> Pattern:
 
 def generate_crochet_poncho(spec: GarmentSpec, params: PatternParams) -> Pattern:
     return _poncho(spec, params, crochet=True)
-

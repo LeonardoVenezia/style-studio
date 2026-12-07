@@ -45,11 +45,6 @@ _NO_SOPORTADO = {
     "bolsillo": "bolsillo",
     "bolsillos": "bolsillo",
     "cargo": "bolsillo",
-    "palazzo": "pierna ancha",
-    "oxford": "pierna ancha",
-    "acampanado": "pierna ancha",
-    "pierna ancha": "pierna ancha",
-    "wide leg": "pierna ancha",
     "campana": "campana",
     "tiro alto": "cintura alta",
     "cintura alta": "cintura alta",
@@ -105,6 +100,8 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                 ajuste=None,
                 manga=None,
                 manga_cm=None,
+                vuelo=None,
+                pierna=None,
                 no_soportado=[],
             )
             break
@@ -113,8 +110,6 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     avisos = list(datos["no_soportado"])
     for clave, alt in _NO_SOPORTADO.items():
         if _tiene(low, clave):
-            if alt == "bolsillo" and datos["prenda"] == "pantalon" and clave != "cargo":
-                continue  # el pantalon ya lleva bolsillos
             aviso = ALTERNATIVAS[alt]
             if aviso not in avisos:
                 avisos.append(aviso)
@@ -188,6 +183,26 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         nuevo = "largo"
     if nuevo:
         datos.update(largo=nuevo, largo_cm=None)
+
+    # --- vuelo (pollera) y pierna (pantalon)
+    if _tiene(low, "campana"):
+        datos["vuelo"] = "campana"
+    elif _tiene(low, "trapecio", "evase", "con vuelo", "vuelo marcado", "amplia de abajo"):
+        datos["vuelo"] = "marcado"
+    elif _tiene(low, "leve vuelo", "poco vuelo", "un poco de vuelo", "vuelo leve", "semi"):
+        datos["vuelo"] = "leve"
+    elif _tiene(low, "sin vuelo", "recta", "tubo", "lapiz"):
+        datos["vuelo"] = "recta"
+    if _tiene(low, "pitillo", "chupin", "skinny", "slim", "cigarrette", "cigarette"):
+        datos["pierna"] = "pitillo"
+    elif _tiene(low, "pierna ancha", "palazzo", "wide leg", "oxford", "acampanado", "bota"):
+        datos["pierna"] = "ancho"
+        if datos["prenda"] in (None, "pantalon") and _tiene(low, "palazzo", "wide leg", "oxford"):
+            aviso = ALTERNATIVAS["pierna ancha"]
+            if aviso not in datos["no_soportado"]:
+                datos["no_soportado"] = [*datos["no_soportado"], aviso][:6]
+    elif _tiene(low, "pierna recta", "pantalon recto", "recto"):
+        datos["pierna"] = "recto"
 
     # --- ajuste
     aj: str | None = None

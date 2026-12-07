@@ -134,9 +134,7 @@ class YokePlan:
     cuff_cm: float = CUFF_CM
 
 
-def plan_yoke(
-    spec: GarmentSpec, params: PatternParams
-) -> tuple[YokePlan, Gauge, BodySize]:
+def plan_yoke(spec: GarmentSpec, params: PatternParams) -> tuple[YokePlan, Gauge, BodySize]:
     size = resolve_body_size(params.talla, params.medidas_cm)
     gauge = resolve_gauge(params)
     ease = params.ease_cm if params.ease_cm is not None else ease_for_fit(spec.ajuste)
@@ -145,17 +143,14 @@ def plan_yoke(
     neck_cm = _neck_cm(spec, size)
     neckband_cm = _neckband_cm(spec)
 
-    underarm_sts = adjust_stitches(
-        max(2, gauge.stitches_for_cm(UNDERARM_CM)), 2, mode="nearest"
-    )
+    underarm_sts = adjust_stitches(max(2, gauge.stitches_for_cm(UNDERARM_CM)), 2, mode="nearest")
     body_target = max(
         8,
         round_half_up((size.bust_cm + ease) * gauge.stitches_per_cm / 4.0) * 4,
     )
     sleeve_target = max(
         4,
-        round_half_up((size.upper_arm_cm + SLEEVE_EASE_CM) * gauge.stitches_per_cm / 2.0)
-        * 2,
+        round_half_up((size.upper_arm_cm + SLEEVE_EASE_CM) * gauge.stitches_per_cm / 2.0) * 2,
     )
     body_before = body_target - 2 * underarm_sts
     sleeve_before = sleeve_target - underarm_sts
@@ -164,9 +159,7 @@ def plan_yoke(
             "error.impossible_proportions", yoke=0, body=body_target, sleeve=sleeve_target
         )
     yoke_sts = body_before + 2 * sleeve_before
-    neck_sts = max(
-        16, round_half_up(neck_cm * gauge.stitches_per_cm / 4.0) * 4
-    )
+    neck_sts = max(16, round_half_up(neck_cm * gauge.stitches_per_cm / 4.0) * 4)
     total_increases = yoke_sts - neck_sts
     if total_increases <= 0:
         raise ImpossibleProportionsError(
@@ -216,11 +209,11 @@ def plan_yoke(
     cuff_target_cm = size.wrist_cm + CUFF_EASE_CM
     if sleeve_kind is SleeveLength.THREE_QUARTER:
         cuff_target_cm += 2.0
-    if sleeve_kind is SleeveLength.ELBOW or (style is SleeveStyle.PUFF and sleeve_kind is SleeveLength.SHORT):
+    if sleeve_kind is SleeveLength.ELBOW or (
+        style is SleeveStyle.PUFF and sleeve_kind is SleeveLength.SHORT
+    ):
         cuff_target_cm = (size.wrist_cm + size.upper_arm_cm) / 2 + CUFF_EASE_CM  # ASUNCION
-    cuff_sts = max(
-        4, round_half_up(cuff_target_cm * gauge.stitches_per_cm / 4.0) * 4
-    )
+    cuff_sts = max(4, round_half_up(cuff_target_cm * gauge.stitches_per_cm / 4.0) * 4)
     if cuff_sts >= sleeve_target:
         cuff_sts = max(4, sleeve_target - (sleeve_target % 4))
     if style is SleeveStyle.CAP:
@@ -233,7 +226,9 @@ def plan_yoke(
             cuff_sts = bell
         else:
             style = SleeveStyle.STRAIGHT
-    elif style is SleeveStyle.PUFF and sleeve_rows < 3 + len(gather_rounds(puff_width(sleeve_target), cuff_sts)):
+    elif style is SleeveStyle.PUFF and sleeve_rows < 3 + len(
+        gather_rounds(puff_width(sleeve_target), cuff_sts)
+    ):
         style = SleeveStyle.STRAIGHT
     sleeve_decreases = sleeve_target - cuff_sts if style is SleeveStyle.STRAIGHT else 0
 
@@ -319,7 +314,9 @@ def yoke_bands(spec: GarmentSpec, params: PatternParams) -> tuple[YokeBand, ...]
     lengths = [_stretch_lengths(plan)]
     for size in BODY_SIZES:
         try:
-            other, _, _ = plan_yoke(spec, params.model_copy(update={"talla": size, "medidas_cm": None}))
+            other, _, _ = plan_yoke(
+                spec, params.model_copy(update={"talla": size, "medidas_cm": None})
+            )
         except ImpossibleProportionsError:
             continue
         if other.increase_rounds == rounds:
@@ -426,7 +423,12 @@ def _spread_increases(stitches: int, count: int) -> tuple[Item, ...]:
     small, larger = divmod(stitches, count)
     groups = [(small + 1, larger), (small, count - larger)]
     return tuple(
-        Repeat(times=n, ops=(Op(StitchKind.KNIT, times=width), Op(StitchKind.M1L)) if width else (Op(StitchKind.M1L),))
+        Repeat(
+            times=n,
+            ops=(Op(StitchKind.KNIT, times=width), Op(StitchKind.M1L))
+            if width
+            else (Op(StitchKind.M1L),),
+        )
         for width, n in groups
         if n
     )
@@ -452,7 +454,12 @@ def _yoke_section(plan: YokePlan, bands: tuple[YokeBand, ...] = ()) -> Section:
         if done < len(positions) and row == positions[done]:
             count = targets[done] - current
             steps.append(
-                build_step(number, current, _spread_increases(current, count), note_key="pattern.note.increase_yoke")
+                build_step(
+                    number,
+                    current,
+                    _spread_increases(current, count),
+                    note_key="pattern.note.increase_yoke",
+                )
             )
             current += count
             done += 1
@@ -480,12 +487,15 @@ def _yoke_section(plan: YokePlan, bands: tuple[YokeBand, ...] = ()) -> Section:
             )
         else:
             steps.append(
-                build_step(number, current, (Op(StitchKind.KNIT, times=current),), note_key="pattern.note.plain")
+                build_step(
+                    number,
+                    current,
+                    (Op(StitchKind.KNIT, times=current),),
+                    note_key="pattern.note.plain",
+                )
             )
     if current != plan.yoke_sts:
-        raise RuntimeError(
-            f"canesu: termina con {current} puntos, se esperaban {plan.yoke_sts}"
-        )
+        raise RuntimeError(f"canesu: termina con {current} puntos, se esperaban {plan.yoke_sts}")
     return Section(
         id="yoke",
         name_key="section.yoke",
@@ -540,7 +550,9 @@ def _body_section(plan: YokePlan, spec: GarmentSpec, params: PatternParams) -> S
     last_round = plan.body_rows
     steps: list[Step] = [first]
     if plan.hem_sts > plan.body_sts:
-        steps = flared_round_body(division, plan.body_before, plan.body_sts, plan.body_rows, plan.hem_sts)
+        steps = flared_round_body(
+            division, plan.body_before, plan.body_sts, plan.body_rows, plan.hem_sts
+        )
     for number in range(2 if len(steps) == 1 else plan.body_rows + 1, plan.body_rows + 1):
         steps.append(
             build_step(
@@ -552,7 +564,11 @@ def _body_section(plan: YokePlan, spec: GarmentSpec, params: PatternParams) -> S
                     number - 1,
                     extra=extra,
                     stage=(
-                        "increase" if number == 2 else "decrease" if number == last_round else "compensated"
+                        "increase"
+                        if number == 2
+                        else "decrease"
+                        if number == last_round
+                        else "compensated"
                     ),
                 )
                 if panel is not None
@@ -582,7 +598,11 @@ def _body_section(plan: YokePlan, spec: GarmentSpec, params: PatternParams) -> S
         ),
         meta={
             **(
-                {"panel_rows": panel.rows, "panel_repeats": panel.repeats, "panel_width": panel.width}
+                {
+                    "panel_rows": panel.rows,
+                    "panel_repeats": panel.repeats,
+                    "panel_width": panel.width,
+                }
                 if panel is not None
                 else {}
             ),
@@ -628,16 +648,8 @@ def _hem_section(plan: YokePlan) -> Section:
 
 def _sleeve_section(side: str, plan: YokePlan) -> Section:
     decrease_rounds = min(plan.sleeve_rows, plan.sleeve_decreases)
-    counts = (
-        split_even(plan.sleeve_decreases, decrease_rounds)
-        if decrease_rounds
-        else []
-    )
-    positions = (
-        set(regular_rows(plan.sleeve_rows, decrease_rounds))
-        if decrease_rounds
-        else set()
-    )
+    counts = split_even(plan.sleeve_decreases, decrease_rounds) if decrease_rounds else []
+    positions = set(regular_rows(plan.sleeve_rows, decrease_rounds)) if decrease_rounds else set()
     steps: list[Step] = []
     current = plan.sleeve_sts
     next_count = 0
@@ -741,11 +753,16 @@ def _warnings(
         Warning("no_short_rows", "warning.no_short_rows"),
     ]
     if charted:
-        warnings.append(Warning("colorwork_charted", "warning.colorwork_charted", params={"max": MAX_FLOAT}, severity="info"))
-    elif spec.colorwork and spec.colorwork.tipo is not ColorworkType.NONE:
         warnings.append(
-            Warning("colorwork_not_charted", "warning.colorwork_not_charted")
+            Warning(
+                "colorwork_charted",
+                "warning.colorwork_charted",
+                params={"max": MAX_FLOAT},
+                severity="info",
+            )
         )
+    elif spec.colorwork and spec.colorwork.tipo is not ColorworkType.NONE:
+        warnings.append(Warning("colorwork_not_charted", "warning.colorwork_not_charted"))
     if params.medidas_cm:
         warnings.append(
             Warning("custom_measurements", "warning.custom_measurements", severity="info")
@@ -755,7 +772,9 @@ def _warnings(
         warnings.append(
             Warning(
                 "texture_panel",
-                "warning.texture_panel_compensated" if params.panel_motivo_cm else "warning.texture_panel",
+                "warning.texture_panel_compensated"
+                if params.panel_motivo_cm
+                else "warning.texture_panel",
                 params={
                     "stitch": t(get_stitch(motif).name_key, params.idioma),
                     "cm": f"{params.panel_motivo_cm or 0:g}",
@@ -774,9 +793,7 @@ def _warnings(
     return tuple(warnings)
 
 
-def _measurements(
-    plan: YokePlan, gauge: Gauge, size: BodySize
-) -> tuple[Measurement, ...]:
+def _measurements(plan: YokePlan, gauge: Gauge, size: BodySize) -> tuple[Measurement, ...]:
     return (
         Measurement(
             key="bust",
@@ -824,7 +841,12 @@ def _measurements(
 
 
 def _color_meters(
-    yoke: Section, bands: tuple[YokeBand, ...], gauge: Gauge, params: PatternParams, colors: int, total: float
+    yoke: Section,
+    bands: tuple[YokeBand, ...],
+    gauge: Gauge,
+    params: PatternParams,
+    colors: int,
+    total: float,
 ) -> tuple[float, ...]:
     """Metros por color: A = el total de la prenda; cada contraste, lo que
     usan sus puntos en las guardas mas lo que recorren sus flotes."""
@@ -869,9 +891,8 @@ def generate_yoke(spec: GarmentSpec, params: PatternParams) -> Pattern:
         _sleeve_section("right", plan),
         _cuff_section("right", plan),
     )
-    body_area = (
-        gauge.cm_for_stitches(plan.body_sts)
-        * gauge.cm_for_rows(plan.body_rows + plan.yoke_rows)
+    body_area = gauge.cm_for_stitches(plan.body_sts) * gauge.cm_for_rows(
+        plan.body_rows + plan.yoke_rows
     )
     sleeve_area = (
         2

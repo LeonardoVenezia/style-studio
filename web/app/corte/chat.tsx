@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { bajarPdf, chatCorte, type Brief, type CorteRequest } from "@/lib/corte";
+import { bajarPdf, chatCorte, type Armado, type Brief, type CorteRequest } from "@/lib/corte";
 
 type Mensaje = { rol: "persona" | "asistente"; texto: string };
 
@@ -9,6 +9,8 @@ const SUGERENCIAS = [
   "Una pollera corta y suelta",
   "Remera oversize con manga larga, talle L",
   "Pantalón tobillero ajustado",
+  "Pollera trapecio midi",
+  "Pantalón pitillo",
 ];
 
 const SALUDO =
@@ -21,6 +23,7 @@ export default function Chat() {
   const [brief, setBrief] = useState<Brief | null>(null);
   const [svg, setSvg] = useState("");
   const [pedido, setPedido] = useState<CorteRequest | null>(null);
+  const [armado, setArmado] = useState<Armado | null>(null);
   const [hojas, setHojas] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +48,7 @@ export default function Chat() {
         setSvg(r.svg);
         setPedido(r.pedido);
         setHojas(r.resumen?.paginas_a4 ?? 0);
+        setArmado(r.armado ?? null);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Algo salió mal");
@@ -131,8 +135,33 @@ export default function Chat() {
               página”) y chequeá que el cuadrado de control mida 5 × 5 cm.
             </p>
             <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
-              Descargar PDF
+              Descargar PDF (molde + cómo armarla)
             </button>
+            {armado && (
+              <details className="rounded-lg border border-sage/30 bg-white p-3" open>
+                <summary className="cursor-pointer font-medium">Cómo armarla</summary>
+                <p className="mt-2">
+                  <strong>Tela:</strong> unos {armado.tela_m.toFixed(1)} m (estimación, ancho 140 cm).
+                </p>
+                <p className="mt-2 font-medium">Materiales</p>
+                <ul className="list-disc pl-5">
+                  {armado.materiales.map((m, i) => (
+                    <li key={i}>{m}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 font-medium">Pasos</p>
+                <ol className="list-decimal space-y-1 pl-5">
+                  {armado.pasos.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ol>
+                {armado.notas.map((n, i) => (
+                  <p key={i} className="mt-2 text-sm">
+                    {n}
+                  </p>
+                ))}
+              </details>
+            )}
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-sage/50 p-6 text-center">

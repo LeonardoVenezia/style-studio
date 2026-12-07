@@ -53,7 +53,9 @@ def render_document_text(document: PatternDocument) -> str:
         elif block.kind is BlockKind.YOKE_CHART:
             continue  # dibujo: solo en el PDF
         elif block.kind is BlockKind.COLORWORK_CHART:
-            lines.extend(chart_text_lines(document.colorwork_charts[int(block.text)], document.language))
+            lines.extend(
+                chart_text_lines(document.colorwork_charts[int(block.text)], document.language)
+            )
         else:
             lines.append(render_blocks_text((block,)))
     return "\n".join(lines)

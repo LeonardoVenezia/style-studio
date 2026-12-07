@@ -108,7 +108,9 @@ class Portada(BaseModel):
 
     fotos: list[str] | None = Field(default=None, max_length=4)  # None = las del proyecto
     fondo: Fondo | None = None
-    fuente_titulo: Literal["igual", "serif", "sans", "manuscrita", "redondeada", "condensada"] = "igual"
+    fuente_titulo: Literal["igual", "serif", "sans", "manuscrita", "redondeada", "condensada"] = (
+        "igual"
+    )
     decoraciones: list[Decoracion] = Field(default_factory=list, max_length=4)
 
     def usa(self) -> set[str]:
@@ -259,7 +261,9 @@ def validar_receta(
     if bad_ids:
         problems.append(f"portada: fotos que no existen {bad_ids}; hay {list(fotos)}")
     if receta.titulo is not None and (not receta.titulo.strip() or re.search(r"\d", receta.titulo)):
-        problems.append("titulo: no puede estar vacío ni llevar números (los números salen del patrón)")
+        problems.append(
+            "titulo: no puede estar vacío ni llevar números (los números salen del patrón)"
+        )
     if document is not None:
         present = set(secciones(document))
         blocked = sorted(s.value for s in receta.ocultas & OBLIGATORIAS & present)

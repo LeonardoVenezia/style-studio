@@ -691,3 +691,15 @@ sisa) y holguras editables, largo de manga en remera. Verificado en Chrome
 **D3 (web):** /corte abre en modo chat (con sugerencias), con el formulario como
 segunda pestaña. Verificado en Chrome movil emulado: conversacion con cambios
 relativos, aviso de pedido no soportado (vestido) y descarga de PDF.
+
+## Hito E: variantes y armado
+
+- Pollera con `vuelo`, pantalon con `boca` (pitillo/recto/ancho), en chat y API
+  (`vuelo`, `boca_extra`). Interprete: trapecio, evase, campana, pitillo, chupin,
+  skinny, palazzo, recto...
+- `engine/corte/armado.py`: pasos de costura por prenda, materiales, metraje
+  (ASUNCION: tela de 140 cm, +10 cm de margen) y hoja final en el PDF; el chat
+  devuelve `armado` y la web muestra "Cómo armarla".
+- Arreglos: la web decia que el pantalon lleva bolsillos (no los tiene); el chat
+  ahora avisa tambien en pantalon.
+- Tests: tests/test_corte_armado.py (vuelos y piernas x 7 talles pasan `verificar`).

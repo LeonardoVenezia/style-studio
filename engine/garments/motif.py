@@ -82,7 +82,9 @@ def flower_design(base: MotifDesign) -> MotifDesign:
             "bandas": [
                 MotifBand(punto=MotifStitch.DC, color=color),
                 MotifBand(punto=MotifStitch.PUFF, color=1 if color is None else min(7, color + 1)),
-                MotifBand(punto=MotifStitch.DC, color=2 if color is None else min(7, color + 2), peso=2),
+                MotifBand(
+                    punto=MotifStitch.DC, color=2 if color is None else min(7, color + 2), peso=2
+                ),
             ],
             "cuadrar_en_banda": 2,
         }
@@ -100,7 +102,9 @@ def natural_size_cm(design: MotifDesign, sc_per_cm: float) -> float:
     demas en proporcion, como en la foto. Asi el default depende del motivo y
     del hilo, no de un numero fijo."""
     thinnest = min(band.peso for band in design.bandas)
-    return 2 * sum(band.peso / thinnest * _sizes(sc_per_cm, band.punto)[1] for band in design.bandas)
+    return 2 * sum(
+        band.peso / thinnest * _sizes(sc_per_cm, band.punto)[1] for band in design.bandas
+    )
 
 
 def _rounds_per_band(design: MotifDesign, radius: float, sc_per_cm: float) -> list[int]:
@@ -182,8 +186,15 @@ def _graded_side(stitches: int) -> list[Op]:
         return [Op(StitchKind.DC, times=stitches)]
     tr = dc = hdc = max(1, round(stitches * 0.12))
     sc = stitches - 2 * (tr + dc + hdc)
-    kinds = [(StitchKind.TR, tr), (StitchKind.DC, dc), (StitchKind.HDC, hdc), (StitchKind.SC, sc),
-             (StitchKind.HDC, hdc), (StitchKind.DC, dc), (StitchKind.TR, tr)]
+    kinds = [
+        (StitchKind.TR, tr),
+        (StitchKind.DC, dc),
+        (StitchKind.HDC, hdc),
+        (StitchKind.SC, sc),
+        (StitchKind.HDC, hdc),
+        (StitchKind.DC, dc),
+        (StitchKind.TR, tr),
+    ]
     return [Op(kind, times=n) for kind, n in kinds if n]
 
 
@@ -191,7 +202,9 @@ def _sector_items(ops: list[Op], sectors: int) -> tuple[Item, ...]:
     return (Repeat(sectors, tuple(ops)),)
 
 
-def _note(design: MotifDesign, band: int, lang: str, colors: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
+def _note(
+    design: MotifDesign, band: int, lang: str, colors: tuple[str, ...]
+) -> tuple[tuple[str, str], ...]:
     spec_band = design.bandas[band]
     color = ""
     if spec_band.color is not None:
@@ -245,8 +258,10 @@ def motif_steps(
     for i in range(len(rounds) - 1, -1, -1):
         if rounds[i].square:
             continue
-        following = max(mults[i + 1], need[i + 1]) if i + 1 < len(rounds) and not rounds[i + 1].square else (
-            mults[i + 1] if i + 1 < len(rounds) else 1
+        following = (
+            max(mults[i + 1], need[i + 1])
+            if i + 1 < len(rounds) and not rounds[i + 1].square
+            else (mults[i + 1] if i + 1 < len(rounds) else 1)
         )
         need[i] = math.ceil(following / 2 / mults[i]) * mults[i]
     for index, rnd in enumerate(rounds):
@@ -257,12 +272,20 @@ def motif_steps(
         note_key: str | None = None
         params: tuple[tuple[str, str], ...] = ()
         if first_of_band or squaring:
-            note_key = ("pattern.note.motif_hexagon" if corners == 6 else "pattern.note.motif_squaring") if squaring else "pattern.note.motif_band"
+            note_key = (
+                ("pattern.note.motif_hexagon" if corners == 6 else "pattern.note.motif_squaring")
+                if squaring
+                else "pattern.note.motif_band"
+            )
             if index == 0 and rnd.stitch in _SPACED:
                 note_key = "pattern.note.motif_ring_spaced"
             params = _note(design, rnd.band, lang, colors)
-            if rnd.square and rnd.stitch not in _SOLID:  # en la parte cuadrada los calados van en pa
-                params = tuple((k, t("motif.stitch.dc", lang) if k == "stitch" else v) for k, v in params)
+            if (
+                rnd.square and rnd.stitch not in _SOLID
+            ):  # en la parte cuadrada los calados van en pa
+                params = tuple(
+                    (k, t("motif.stitch.dc", lang) if k == "stitch" else v) for k, v in params
+                )
         spaced = rnd.stitch in _SPACED
         if not rnd.square:
             multiple = _multiple(rounds, index, sectors, corners)
@@ -294,7 +317,9 @@ def motif_steps(
                 kind = StitchKind.DC
                 if rnd.stitch.value not in simplified:
                     simplified.append(rnd.stitch.value)
-            corner_kind = StitchKind.HEX_CORNER_SC if kind is StitchKind.SC else StitchKind.HEX_CORNER
+            corner_kind = (
+                StitchKind.HEX_CORNER_SC if kind is StitchKind.SC else StitchKind.HEX_CORNER
+            )
             side = previous // 6 - 1
             sector = [Op(corner_kind)] + ([Op(kind, times=side)] if side else [])
             items = _sector_items(sector, 6)
@@ -310,14 +335,20 @@ def motif_steps(
                 kind = StitchKind.DC
                 if rnd.stitch.value not in simplified:
                     simplified.append(rnd.stitch.value)
-            corner_kind, grow = (StitchKind.CORNER_SC, 1) if kind is StitchKind.SC else (StitchKind.CORNER_DC, 2)
+            corner_kind, grow = (
+                (StitchKind.CORNER_SC, 1) if kind is StitchKind.SC else (StitchKind.CORNER_DC, 2)
+            )
             before, after = corner
-            items = _sector_items([Op(kind, times=before), Op(corner_kind), Op(kind, times=after)], 4)
+            items = _sector_items(
+                [Op(kind, times=before), Op(corner_kind), Op(kind, times=after)], 4
+            )
             corner = (before + grow, after + grow)
             target = previous + 4 * 2 * grow
         step = build_step(index + 1, previous, items, note_key=note_key, note_params=params)
         if step.stitch_count_end != target:
-            raise RuntimeError(f"motivo: vuelta {index + 1} da {step.stitch_count_end}, se esperaban {target}")
+            raise RuntimeError(
+                f"motivo: vuelta {index + 1} da {step.stitch_count_end}, se esperaban {target}"
+            )
         steps.append(step)
         previous = target
     return tuple(steps), 2 * radius, simplified
@@ -340,10 +371,14 @@ def generate_crochet_motif(spec: GarmentSpec, params: PatternParams) -> Pattern:
             design = flower_design(design)
             spec = spec.model_copy(update={"motivo": design})
     if params.densidad is None:  # la muestra del documento va en pb, no la de dos agujas
-        params = params.model_copy(update={"densidad": crochet_gauge(params.peso_hilo.value, "crochet_sc")})
+        params = params.model_copy(
+            update={"densidad": crochet_gauge(params.peso_hilo.value, "crochet_sc")}
+        )
     assert params.densidad is not None
     sc_per_cm = params.densidad.stitches_per_cm  # muestra medida en pb
-    size = params.dimensiones_cm.get("size", params.medidas_cm.get("size", natural_size_cm(design, sc_per_cm)))
+    size = params.dimensiones_cm.get(
+        "size", params.medidas_cm.get("size", natural_size_cm(design, sc_per_cm))
+    )
     colors = tuple(spec.colorwork.paleta) if spec.colorwork else ()
     steps, actual, simplified = motif_steps(design, size, sc_per_cm, params.idioma, colors)
     tallest = max(_sizes(sc_per_cm, band.punto)[1] for band in design.bandas)
@@ -377,14 +412,22 @@ def generate_crochet_motif(spec: GarmentSpec, params: PatternParams) -> Pattern:
             Warning(
                 "motif_resized",
                 "warning.motif_resized",
-                params={"actual": round(actual), "asked": round(size), "weight": params.peso_hilo.value},
+                params={
+                    "actual": round(actual),
+                    "asked": round(size),
+                    "weight": params.peso_hilo.value,
+                },
             )
         )
     if simplified:
         warnings.append(Warning("motif_square_simplified", "warning.motif_square_simplified"))
     if len(colors) > 1:
         letters = ", ".join(f"{chr(65 + i)} ({c})" for i, c in enumerate(colors))
-        warnings.append(Warning("motif_colors", "warning.motif_colors", severity="info", params={"colors": letters}))
+        warnings.append(
+            Warning(
+                "motif_colors", "warning.motif_colors", severity="info", params={"colors": letters}
+            )
+        )
     if design.forma is MotifShape.HEXAGON:  # de lado plano a lado plano
         area = math.sqrt(3) / 2 * actual * actual
     else:
@@ -395,8 +438,19 @@ def generate_crochet_motif(spec: GarmentSpec, params: PatternParams) -> Pattern:
         params=params,
         sections=(section,),
         measurements=(
-            Measurement(key=key, value_cm=actual, target_cm=actual if resized else size, tolerance_cm=tolerance, kind="width"),
+            Measurement(
+                key=key,
+                value_cm=actual,
+                target_cm=actual if resized else size,
+                tolerance_cm=tolerance,
+                kind="width",
+            ),
         ),
-        materials=_materials(spec, params, area, ("notion.crochet_hook", "notion.tapestry_needle", "notion.stitch_markers")),
+        materials=_materials(
+            spec,
+            params,
+            area,
+            ("notion.crochet_hook", "notion.tapestry_needle", "notion.stitch_markers"),
+        ),
         warnings=tuple(warnings),
     )

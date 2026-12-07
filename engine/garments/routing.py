@@ -45,8 +45,7 @@ _ROUND = {Construction.RAGLAN_TOP_DOWN, Construction.YOKE}
 # calculo propio. Cada una va a la familia verificada mas parecida y el patron
 # lo avisa ("warning.approx.<codigo>"). Al implementar una opcion, se borra
 # de estas tablas.
-CATEGORY_APPROX: dict[Category, Category] = {
-}
+CATEGORY_APPROX: dict[Category, Category] = {}
 NECKLINE_APPROX: dict[Neckline, Neckline] = {
     Neckline.MOCK_NECK: Neckline.TURTLENECK,
     Neckline.SCOOP: Neckline.CREW,
@@ -62,7 +61,9 @@ _NECK_FLAT = _NECK_ROUND | {Neckline.HENLEY, Neckline.POLO}
 _NECK_CARDIGAN = _NECK_ROUND | {Neckline.SHAWL_COLLAR}
 BODY_LENGTH_APPROX: dict[BodyLength, BodyLength] = {}
 SLEEVE_LENGTH_APPROX: dict[SleeveLength, SleeveLength] = {}
-MOTIF_SHAPES_DONE: frozenset[MotifShape] = frozenset({MotifShape.CIRCLE, MotifShape.SQUARE, MotifShape.HEXAGON})
+MOTIF_SHAPES_DONE: frozenset[MotifShape] = frozenset(
+    {MotifShape.CIRCLE, MotifShape.SQUARE, MotifShape.HEXAGON}
+)
 
 
 def _approximate(spec: GarmentSpec, update: dict[str, object], notes: list[str]) -> None:
@@ -135,14 +136,19 @@ def route(spec: GarmentSpec) -> tuple[GarmentSpec, tuple[str, ...]]:
 
 
 def _neckline(
-    neck: Neckline | None, category: Category, technique: Technique, construction: Construction | None
+    neck: Neckline | None,
+    category: Category,
+    technique: Technique,
+    construction: Construction | None,
 ) -> Neckline | None:
     """El escote, o el mas parecido si esa familia no lo calcula."""
     if neck not in NECKLINE_APPROX or category in {Category.SHRUG, Category.PONCHO}:
         return neck  # el poncho y el bolero no llevan escote
     supported: frozenset[Neckline] = frozenset()
     if technique in _KNIT and category in PULLOVER_LIKE | {Category.VEST}:
-        supported = _NECK_ROUND if (construction or Construction.RAGLAN_TOP_DOWN) in _ROUND else _NECK_FLAT
+        supported = (
+            _NECK_ROUND if (construction or Construction.RAGLAN_TOP_DOWN) in _ROUND else _NECK_FLAT
+        )
         if category is Category.VEST:
             supported = _NECK_FLAT
     elif technique in _KNIT and category in CARDIGAN_LIKE:

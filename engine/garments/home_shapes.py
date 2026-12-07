@@ -94,7 +94,10 @@ def compress(kinds: Sequence[StitchKind]) -> list[Item]:
     index = 0
     while index < len(runs):
         times = 1
-        while index + 1 < len(runs) and runs[index : index + 2] == runs[index + 2 * times : index + 2 * times + 2]:
+        while (
+            index + 1 < len(runs)
+            and runs[index : index + 2] == runs[index + 2 * times : index + 2 * times + 2]
+        ):
             times += 1
         if times >= 2:
             items.append(Repeat(times, (runs[index], runs[index + 1])))
@@ -220,7 +223,10 @@ def crochet_oval(
         two = _end_kinds(end, end_incs, kind)
         sequence = one[:head] + [kind] * straight + two + [kind] * straight + one[head:]
         step = build_step(
-            number, count, compress(sequence), note_key="home.note.oval_round" if number == 3 else None
+            number,
+            count,
+            compress(sequence),
+            note_key="home.note.oval_round" if number == 3 else None,
         )
         steps.append(step)
         head, tail, end = _produced(one[:head]), _produced(one[head:]), _produced(two)
@@ -237,7 +243,9 @@ def plain_rounds(
     first_number: int, count: int, rounds: int, kind: StitchKind, *, note: str | None = None
 ) -> list[Step]:
     return [
-        build_step(first_number + i, count, (Op(kind, times=count),), note_key=note if i == 0 else None)
+        build_step(
+            first_number + i, count, (Op(kind, times=count),), note_key=note if i == 0 else None
+        )
         for i in range(rounds)
     ]
 
@@ -275,7 +283,13 @@ def handle_round(
         if part < 2:
             open_items.extend(hole)
             close_items.extend(refill)
-    opened = build_step(number, count, open_items, note_key="home.note.handles_open", note_params=(("n", str(width)),))
+    opened = build_step(
+        number,
+        count,
+        open_items,
+        note_key="home.note.handles_open",
+        note_params=(("n", str(width)),),
+    )
     middle = opened.stitch_count_end
     closed = build_step(number + 1, middle, _merge(close_items), note_key="home.note.handles_close")
     return opened, closed
@@ -286,7 +300,12 @@ def _merge(items: Sequence[Item]) -> list[Item]:
     out: list[Item] = []
     for item in items:
         last = out[-1] if out else None
-        if isinstance(item, Op) and isinstance(last, Op) and last.kind is item.kind and item.width is None:
+        if (
+            isinstance(item, Op)
+            and isinstance(last, Op)
+            and last.kind is item.kind
+            and item.width is None
+        ):
             out[-1] = Op(item.kind, times=last.times + item.times)
         else:
             out.append(item)

@@ -55,7 +55,9 @@ def glosario(document: PatternDocument) -> tuple[tuple[str, str], ...]:
 def cifras(texto: str, glos: tuple[tuple[str, str], ...] = ()) -> list[float]:
     """Cifras del texto en orden. Los digitos que pertenecen al glosario (`m1l`,
     `2pjd` y su significado "2 puntos juntos...") no cuentan: son vocabulario."""
-    pieces = sorted({p for pair in glos for p in pair if any(c.isdigit() for c in p)}, key=len, reverse=True)
+    pieces = sorted(
+        {p for pair in glos for p in pair if any(c.isdigit() for c in p)}, key=len, reverse=True
+    )
     for piece in pieces:
         texto = re.sub(rf"(?<!\w){re.escape(piece)}(?!\w)", " ", texto)
     return [round(float(m.replace(",", ".")), 4) for m in _NUMBER.findall(texto)]

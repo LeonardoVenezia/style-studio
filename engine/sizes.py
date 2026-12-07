@@ -69,9 +69,7 @@ def ease_for_fit(fit: Fit | None) -> float:
     return EASE_BY_FIT[fit or Fit.REGULAR]
 
 
-def resolve_body_size(
-    size_key: str, overrides_cm: dict[str, float] | None = None
-) -> BodySize:
+def resolve_body_size(size_key: str, overrides_cm: dict[str, float] | None = None) -> BodySize:
     """Devuelve la fila de talle con las medidas propias que la reemplacen."""
     key = size_key.strip().upper()
     if key not in BODY_SIZES:

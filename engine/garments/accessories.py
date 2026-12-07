@@ -57,9 +57,7 @@ def _dimension(params: PatternParams, key: str, default: float) -> float:
 
 
 def _base_id(spec: GarmentSpec) -> str:
-    pattern_id = catalog_id_for_name(
-        spec.punto_base or StitchPatternName.STOCKINETTE
-    )
+    pattern_id = catalog_id_for_name(spec.punto_base or StitchPatternName.STOCKINETTE)
     return "stockinette" if get_stitch(pattern_id).technique == "crochet" else pattern_id
 
 
@@ -78,9 +76,7 @@ def with_stitch_gauge(params: PatternParams, pattern_id: str) -> PatternParams:
     return params.model_copy(update={"densidad": gauge})
 
 
-def _meta(
-    spec: GarmentSpec, params: PatternParams, family: str, title_key: str
-) -> PatternMeta:
+def _meta(spec: GarmentSpec, params: PatternParams, family: str, title_key: str) -> PatternMeta:
     digest = hashlib.sha256(
         (spec.model_dump_json() + params.model_dump_json() + family).encode("utf-8")
     ).hexdigest()[:12]
@@ -262,12 +258,18 @@ def _rectangular(
     warnings = _common_warnings(params)
     if warning is not None:
         warnings.append(warning)
-    if pattern_id in {"stockinette", "reverse_stockinette"} and family in {"scarf", "shawl", "blanket"}:
+    if pattern_id in {"stockinette", "reverse_stockinette"} and family in {
+        "scarf",
+        "shawl",
+        "blanket",
+    }:
         warnings.append(Warning("scarf_curl", "warning.scarf_curl"))
     from engine.garments.crochet import _repeat_warning, _width_tolerance
 
     width_tol = _width_tolerance(gauge, multiple, 1.5)
-    warnings += _repeat_warning(gauge.cm_for_stitches(stitches), width, 1.5, params.idioma, pattern_id)
+    warnings += _repeat_warning(
+        gauge.cm_for_stitches(stitches), width, 1.5, params.idioma, pattern_id
+    )
     return Pattern(
         meta=_meta(spec, params, family, title_key),
         spec=spec,

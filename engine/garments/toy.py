@@ -264,7 +264,6 @@ PARTS: dict[str, PartShape] = {
 }
 
 
-
 def _part(kind: str, size: float) -> PieceTemplate:
     """Pieza de una parte del kit escalada por `size` (forma x figura)."""
     shape = PARTS[kind]
@@ -451,7 +450,9 @@ def resolve_body(figure: Figure, requested: ToyBody | None) -> tuple[ToyBody, bo
 # Formas de cuerpo: piezas grandes, en fracciones del tamano del juguete.
 # ---------------------------------------------------------------------------
 
-PlanName = Literal["pieces", "ball", "seamless", "biped", "quadruped", "dachshund", "snake", "radial"]
+PlanName = Literal[
+    "pieces", "ball", "seamless", "biped", "quadruped", "dachshund", "snake", "radial"
+]
 
 # Tamano por defecto de cada forma respecto del muneco sentado del mismo hilo
 # (ASUNCION): la bolita mide la mitad (D036), de pie es un poco mas alto, el
@@ -473,12 +474,23 @@ PROPORTIONS: dict[PlanName, dict[str, float]] = {
     "pieces": {"head": HEAD_D, "body": BODY_D, "side": BODY_SIDE, "neck": 0.62},
     "ball": {"ball": 0.9, "foot_d": 0.15, "foot_len": 0.08, "scale": 1.25},
     "seamless": {
-        "body": 0.40, "side": 0.536, "neck": 0.6, "neck_len": 0.10,
-        "head": 0.46, "widen_len": 0.10, "head_len": 0.12,
+        "body": 0.40,
+        "side": 0.536,
+        "neck": 0.6,
+        "neck_len": 0.10,
+        "head": 0.46,
+        "widen_len": 0.10,
+        "head_len": 0.12,
     },
     "biped": {
-        "head": 0.32, "body": 0.26, "body_len": 0.46, "neck": 0.62,
-        "leg_d": 0.11, "leg_len": 0.44, "arm_d": 0.09, "arm_len": 0.36,
+        "head": 0.32,
+        "body": 0.26,
+        "body_len": 0.46,
+        "neck": 0.62,
+        "leg_d": 0.11,
+        "leg_len": 0.44,
+        "arm_d": 0.09,
+        "arm_len": 0.36,
     },
     "quadruped": {"head": 0.48, "body": 0.44, "body_len": 0.80, "leg_d": 0.16, "leg_len": 0.38},
     "dachshund": {"head": 0.30, "body": 0.26, "body_len": 0.85, "leg_d": 0.11, "leg_len": 0.14},
@@ -552,7 +564,14 @@ def _main_pieces(plan: PlanName, kit: FigureKit) -> tuple[list[PieceTemplate], f
             Seg(head_c, p["widen_len"]),
             Seg(head_c, p["head_len"]),
         )
-        length = p["body"] / 2 + p["side"] + p["neck_len"] + p["widen_len"] + p["head_len"] + p["head"] / 2
+        length = (
+            p["body"] / 2
+            + p["side"]
+            + p["neck_len"]
+            + p["widen_len"]
+            + p["head_len"]
+            + p["head"] / 2
+        )
         return [
             PieceTemplate("head_body", 1, length, one, True, "firm", stripes=stripes),
             _tube("arm", 0.12 * 0.9, 0.34 * 0.9, stuffing="light"),
@@ -595,7 +614,9 @@ def _main_pieces(plan: PlanName, kit: FigureKit) -> tuple[list[PieceTemplate], f
                 Seg(head_c, p["head_len"]),
             ]
         length = 1.0 + (1 - DOME_RISE) * head_d / 2
-        return [PieceTemplate("long", 1, length, tuple(segs), True, "firm", stripes=stripes)], head_d / HEAD_D
+        return [
+            PieceTemplate("long", 1, length, tuple(segs), True, "firm", stripes=stripes)
+        ], head_d / HEAD_D
     # radial: cupula cerrada (cabeza y cuerpo) + tentaculos.
     t_c = pi * p["tentacle_d"]
     tentacle = PieceTemplate(
@@ -743,11 +764,16 @@ def _plan(piece: PieceTemplate, height: float, gauge: Gauge, craft: Craft) -> _P
     if piece.closed:
         counts.extend(_spread(counts[-1], sectors, closing, sectors))
     return _Plan(
-        counts=tuple(counts), base_units=seg_units[0], seg_units=tuple(seg_units), closing_units=closing
+        counts=tuple(counts),
+        base_units=seg_units[0],
+        seg_units=tuple(seg_units),
+        closing_units=closing,
     )
 
 
-def _change_items(count: int, delta: int, plain: StitchKind, inc: StitchKind, dec: StitchKind) -> list[Item]:
+def _change_items(
+    count: int, delta: int, plain: StitchKind, inc: StitchKind, dec: StitchKind
+) -> list[Item]:
     if delta == 0:
         return [Op(plain, times=count)]
     sectors = abs(delta)
@@ -870,7 +896,9 @@ def _build_section(
             number += 1
             last = index == len(counts) - 1
             if not (last and piece.closed):  # la ultima hilera cerrada se frunce
-                steps.append(build_step(number, counts[index], (Op(StitchKind.PURL, times=counts[index]),)))
+                steps.append(
+                    build_step(number, counts[index], (Op(StitchKind.PURL, times=counts[index]),))
+                )
                 number += 1
         start = counts[0]
     rows = len(steps)
@@ -952,7 +980,14 @@ def _build_skirt(dome: _Built, gauge: Gauge, craft: Craft) -> _Built:
         steps=tuple(steps),
         start_stitches=count,
         end_stitches=grown,
-        meta={"row_count": len(steps), "toy": 1, "copies": 1, "max_stitches": grown, "base_units": 0, "picked_up": 1},
+        meta={
+            "row_count": len(steps),
+            "toy": 1,
+            "copies": 1,
+            "max_stitches": grown,
+            "base_units": 0,
+            "picked_up": 1,
+        },
         note_keys=("pattern.note.toy_start_skirt." + craft,),
         end_note_keys=end_keys,
     )
@@ -1054,7 +1089,12 @@ def _head_notes(ctx: _Ctx) -> list[Note]:
     if "eyebump" in ctx.built:
         row = head.row(0.15)
         bump_mm = min(SAFETY_EYES_MM, key=lambda mm: abs(mm - ctx.head_cm * 0.7))
-        notes.append(Note(ctx.key("eyebumps"), {"a": row, "b": row + 1, "n": head.gap(row, 0.3), "mm": bump_mm}))
+        notes.append(
+            Note(
+                ctx.key("eyebumps"),
+                {"a": row, "b": row + 1, "n": head.gap(row, 0.3), "mm": bump_mm},
+            )
+        )
     else:
         eyes = f"finishing.toy.eyes.{craft}" if split else f"finishing.toy.ball_eyes.{craft}"
         notes.append(Note(eyes, {"a": eye_row, "b": eye_row + 1, "n": eye_gap, "mm": eye_mm}))
@@ -1081,7 +1121,9 @@ def _head_notes(ctx: _Ctx) -> list[Note]:
     if "horn" in kinds:
         spiral = kinds["horn"] == "horn_spiral"
         row = head.row(0.08 if spiral else 0.15)
-        notes.append(Note(ctx.key("horn" if spiral else "horns"), {"a": row, "n": head.gap(row, 0.25)}))
+        notes.append(
+            Note(ctx.key("horn" if spiral else "horns"), {"a": row, "n": head.gap(row, 0.25)})
+        )
     if "antenna" in kinds:
         row = head.row(0.15)
         notes.append(Note(ctx.key("antennae"), {"a": row, "n": head.gap(row, 0.2)}))
@@ -1114,7 +1156,14 @@ def _hair_notes(ctx: _Ctx) -> list[Note]:
         tail_row = ctx.body.row(0.85)
         return [
             Note(ctx.key("mane_unicorn"), {"a": a, "b": b, "k": strands, "len": length}),
-            Note(ctx.key("tail_hair"), {"a": tail_row, "k": max(8, ctx.body.count(tail_row) // 3), "len": _fmt_len(ctx.head_cm * 1.4, ctx.units)}),
+            Note(
+                ctx.key("tail_hair"),
+                {
+                    "a": tail_row,
+                    "k": max(8, ctx.body.count(tail_row) // 3),
+                    "len": _fmt_len(ctx.head_cm * 1.4, ctx.units),
+                },
+            ),
         ]
     # Lana de oveja: lazadas sobre el cuerpo, cada n pts y cada 2 vueltas.
     a = ctx.body.row(0.0)
@@ -1128,7 +1177,12 @@ def _body_notes(ctx: _Ctx) -> list[Note]:
     notes: list[Note] = []
     if "wing" in kinds:
         row = body.row(0.2)
-        notes.append(Note(ctx.key("wings_back" if ctx.figure is Figure.BEE else "wings"), {"a": row, "n": body.gap(row, 0.12)}))
+        notes.append(
+            Note(
+                ctx.key("wings_back" if ctx.figure is Figure.BEE else "wings"),
+                {"a": row, "n": body.gap(row, 0.12)},
+            )
+        )
     if "fin" in kinds:
         notes.append(Note(ctx.key("fins"), {"a": body.row(0.3)}))
     if "shell" in kinds:
@@ -1136,7 +1190,12 @@ def _body_notes(ctx: _Ctx) -> list[Note]:
     if "spine" in kinds:
         a, b = sorted((body.row(0.1), body.row(0.9)))
         spines = ctx.built["spine"].section.meta["copies"]
-        notes.append(Note(ctx.key("spines"), {"a": a, "b": b, "k": spines, "n": max(1, (b - a) // max(1, spines - 1))}))
+        notes.append(
+            Note(
+                ctx.key("spines"),
+                {"a": a, "b": b, "k": spines, "n": max(1, (b - a) // max(1, spines - 1))},
+            )
+        )
     if "fluke" in kinds:
         notes.append(Note(ctx.key("fluke"), {"a": 2 if ctx.plan == "snake" else body.row(0.85)}))
     if "tail" in kinds and kinds["tail"] == "tail_curly":
@@ -1160,7 +1219,12 @@ def _assembly(ctx: _Ctx) -> tuple[Note, ...]:
         if ctx.plan != "seamless":
             notes.append(Note("finishing.toy.head_body", {}))
         neck = ctx.body.top
-        notes.append(Note(f"finishing.toy.arms.{craft}", {"a": max(2, neck - (2 if craft == "crochet" else 4))}))
+        notes.append(
+            Note(
+                f"finishing.toy.arms.{craft}",
+                {"a": max(2, neck - (2 if craft == "crochet" else 4))},
+            )
+        )
         base_row = _base_row(body, craft)
         leg_gap = max(2, round_half_up(body.section.meta["max_stitches"] * 0.2))
         legs = f"finishing.toy.legs.{craft}" if ctx.plan != "biped" else ctx.key("legs_stand")
@@ -1172,7 +1236,12 @@ def _assembly(ctx: _Ctx) -> tuple[Note, ...]:
     elif ctx.plan == "ball":
         ball = built["ball"]
         feet_row = _row_of(ball, 0.82)
-        notes.append(Note(f"finishing.toy.ball_feet.{craft}", {"a": feet_row, "n": max(2, round_half_up(ball.count_at(feet_row) * 0.12))}))
+        notes.append(
+            Note(
+                f"finishing.toy.ball_feet.{craft}",
+                {"a": feet_row, "n": max(2, round_half_up(ball.count_at(feet_row) * 0.12))},
+            )
+        )
         notes.extend(_body_notes(ctx))
         if tail_plain:
             notes.append(Note(f"finishing.toy.ball_tail.{craft}", {"a": _row_of(ball, 0.7)}))
@@ -1180,7 +1249,12 @@ def _assembly(ctx: _Ctx) -> tuple[Note, ...]:
         body = built["body"]
         notes.append(Note(ctx.key("head_front"), {"a": body.rows - 1}))
         front, back = ctx.body.row(0.2), ctx.body.row(0.8)
-        notes.append(Note(ctx.key("legs4"), {"a": front, "b": back, "n": body.section.meta["max_stitches"] // 4}))
+        notes.append(
+            Note(
+                ctx.key("legs4"),
+                {"a": front, "b": back, "n": body.section.meta["max_stitches"] // 4},
+            )
+        )
         notes.extend(_body_notes(ctx))
         if tail_plain:
             notes.append(Note(ctx.key("tail"), {"a": _base_row(body, craft)}))
@@ -1192,7 +1266,12 @@ def _assembly(ctx: _Ctx) -> tuple[Note, ...]:
         dome = built["dome"]
         skirt_row = dome.row_of_unit(len(dome.plan.counts) - 1 - dome.plan.closing_units, craft)
         row = min(dome.rows - 1, skirt_row + 2)
-        notes.append(Note(ctx.key("tentacles"), {"a": row, "n": dome.section.meta["max_stitches"] // TENTACLES}))
+        notes.append(
+            Note(
+                ctx.key("tentacles"),
+                {"a": row, "n": dome.section.meta["max_stitches"] // TENTACLES},
+            )
+        )
     return tuple(notes)
 
 
@@ -1256,9 +1335,10 @@ def _rise_cm(built: _Built, gauge: Gauge, craft: Craft) -> float:
     """Altura que aporta una pieza armada (o largo, si va acostada)."""
     piece = built.piece
     assert piece is not None
-    units = sum(
-        u * seg.rise for u, seg in zip(built.plan.seg_units, piece.segs, strict=True)
-    ) + built.plan.closing_units * DOME_RISE
+    units = (
+        sum(u * seg.rise for u, seg in zip(built.plan.seg_units, piece.segs, strict=True))
+        + built.plan.closing_units * DOME_RISE
+    )
     if craft == "crochet" and piece.segs[0].rise > 0:
         units += 1  # el anillo
     return units * _unit_cm(gauge, craft)
@@ -1289,7 +1369,9 @@ def _size_cm(plan: PlanName, built: dict[str, _Built], gauge: Gauge, craft: Craf
         leg = built["leg"]
         leg_d = gauge.cm_for_stitches(leg.section.meta["max_stitches"]) / pi
         body_d = gauge.cm_for_stitches(built["body"].section.meta["max_stitches"]) / pi
-        return 0.9 * (_cm(leg, gauge) - leg_d / 2) + body_d + 0.55 * _diam_rows(built["head"], gauge)
+        return (
+            0.9 * (_cm(leg, gauge) - leg_d / 2) + body_d + 0.55 * _diam_rows(built["head"], gauge)
+        )
     if plan == "dachshund":
         return 0.95 * _cm(built["body"], gauge) + 0.6 * _diam_rows(built["head"], gauge)
     if plan == "snake":
@@ -1305,7 +1387,9 @@ def _frames(plan: PlanName, built: dict[str, _Built], craft: Craft) -> tuple[_Fr
         return _Frame(head, 1, head.rows), _Frame(body, body.rows, 1)
     if plan == "ball":
         ball = built["ball"]
-        return _Frame(ball, 1, round_half_up(ball.rows * 0.75)), _Frame(ball, round_half_up(ball.rows * 0.4), ball.rows)
+        return _Frame(ball, 1, round_half_up(ball.rows * 0.75)), _Frame(
+            ball, round_half_up(ball.rows * 0.4), ball.rows
+        )
     if plan == "seamless":
         piece = built["head_body"]
         neck = piece.seg_end_row(2, craft)
@@ -1327,7 +1411,9 @@ def generate_amigurumi(spec: GarmentSpec, params: PatternParams) -> Pattern:
     elif spec.tecnica in {Technique.NEEDLES, Technique.CIRCULAR}:
         craft = "knit"
     else:
-        raise ImpossibleProportionsError("error.unsupported_technique", technique=spec.tecnica.value)
+        raise ImpossibleProportionsError(
+            "error.unsupported_technique", technique=spec.tecnica.value
+        )
     figure = spec.figura or Figure.GENERIC
     kit = FIGURES[figure]
     body_kind, overridden = resolve_body(figure, spec.cuerpo_juguete)
@@ -1339,7 +1425,9 @@ def generate_amigurumi(spec: GarmentSpec, params: PatternParams) -> Pattern:
     pieces = toy_pieces(figure, body_kind)
     built: dict[str, _Built] = {}
     for piece in pieces:
-        built[piece.id] = _build_section(piece, size, gauge, craft, dome_back_loop=piece.id == "dome")
+        built[piece.id] = _build_section(
+            piece, size, gauge, craft, dome_back_loop=piece.id == "dome"
+        )
     if plan == "radial":
         built["skirt"] = _build_skirt(built["dome"], gauge, craft)
     main = built[pieces[0].id]
@@ -1363,7 +1451,9 @@ def generate_amigurumi(spec: GarmentSpec, params: PatternParams) -> Pattern:
     finishing = _assembly(ctx)
     generic = spec.figura is None
     spec = spec.model_copy(update={"figura": figure, "cuerpo_juguete": body_kind})
-    return _toy_pattern(spec, params, craft, figure, plan, built, measurements, finishing, overridden, generic)
+    return _toy_pattern(
+        spec, params, craft, figure, plan, built, measurements, finishing, overridden, generic
+    )
 
 
 def _measurements(
@@ -1453,7 +1543,9 @@ def _toy_pattern(
     ]
     if overridden:
         body = spec.cuerpo_juguete.value if spec.cuerpo_juguete else "pieces"
-        warnings.append(Warning("toy_body_override", f"warning.toy_body_override.{body}", severity="info"))
+        warnings.append(
+            Warning("toy_body_override", f"warning.toy_body_override.{body}", severity="info")
+        )
     if generic:
         warnings.append(Warning("toy_generic", "warning.toy_generic", severity="info"))
     digest = hashlib.sha256(

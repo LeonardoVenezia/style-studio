@@ -36,7 +36,9 @@ def c2c_steps(width: int, height: int) -> tuple[Step, ...]:
         bottom_grows = row <= width
         side_grows = row <= height
         starts_bottom = row % 2 == 1
-        start_grows, end_grows = (bottom_grows, side_grows) if starts_bottom else (side_grows, bottom_grows)
+        start_grows, end_grows = (
+            (bottom_grows, side_grows) if starts_bottom else (side_grows, bottom_grows)
+        )
         items: list[Item] = [Op(StitchKind.C2C_NEW if start_grows else StitchKind.C2C_SLIDE)]
         worked = current - (0 if end_grows else 1)
         if worked > 0:
@@ -58,7 +60,12 @@ def c2c_steps(width: int, height: int) -> tuple[Step, ...]:
 
 
 def c2c_section(
-    section_id: str, name_key: str, width: int, height: int, target_cm: float, tolerance_cm: float = 1.5
+    section_id: str,
+    name_key: str,
+    width: int,
+    height: int,
+    target_cm: float,
+    tolerance_cm: float = 1.5,
 ) -> Section:
     steps = c2c_steps(width, height)
     return Section(
@@ -69,7 +76,10 @@ def c2c_section(
         start_stitches=0,
         end_stitches=steps[-1].stitch_count_end,
         target=SectionTarget(
-            measurement_key=f"{section_id}_length", target_cm=target_cm, tolerance_cm=tolerance_cm, dimension="length"
+            measurement_key=f"{section_id}_length",
+            target_cm=target_cm,
+            tolerance_cm=tolerance_cm,
+            dimension="length",
         ),
         # El largo de la pieza son los H bloques del borde, no las diagonales.
         meta={"row_count": height, "c2c_width": width, "c2c_height": height},

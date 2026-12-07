@@ -34,7 +34,9 @@ def bell_width(stitches: int, multiple: int = 4) -> int:
     return max(stitches + multiple, round_half_up(stitches * BELL_FACTOR / multiple) * multiple)
 
 
-def spread_increases(stitches: int, count: int, knit: StitchKind = StitchKind.KNIT) -> tuple[Item, ...]:
+def spread_increases(
+    stitches: int, count: int, knit: StitchKind = StitchKind.KNIT
+) -> tuple[Item, ...]:
     """`count` aumentos repartidos en dos grupos parejos: (5 der, m1) 4 veces,
     (4 der, m1) 10 veces. Requiere count <= stitches."""
     if count <= 0:
@@ -48,7 +50,9 @@ def spread_increases(stitches: int, count: int, knit: StitchKind = StitchKind.KN
     )
 
 
-def spread_decreases(stitches: int, count: int, knit: StitchKind = StitchKind.KNIT) -> tuple[Item, ...]:
+def spread_decreases(
+    stitches: int, count: int, knit: StitchKind = StitchKind.KNIT
+) -> tuple[Item, ...]:
     """`count` disminuciones (2 juntos) repartidas en dos grupos parejos."""
     if count <= 0:
         return (Op(knit, times=stitches),)
@@ -85,8 +89,16 @@ def puff_round_sleeve(start: int, rows: int, cuff: int) -> list[Step]:
     gathers = gather_rounds(wide, cuff)
     if rows < 3 + len(gathers):
         raise ValueError("manga globo: no hay vueltas para el frunce")
-    steps = [build_step(1, start, (Op(StitchKind.KNIT, times=start),), note_key="pattern.note.sleeve_pickup")]
-    steps.append(build_step(2, start, spread_increases(start, wide - start), note_key="garments.note.puff_increase"))
+    steps = [
+        build_step(
+            1, start, (Op(StitchKind.KNIT, times=start),), note_key="pattern.note.sleeve_pickup"
+        )
+    ]
+    steps.append(
+        build_step(
+            2, start, spread_increases(start, wide - start), note_key="garments.note.puff_increase"
+        )
+    )
     current = wide
     first_gather = rows - len(gathers) + 1
     for number in range(3, first_gather):
@@ -125,14 +137,20 @@ def bell_round_sleeve(start: int, rows: int, hem: int) -> list[Step]:
             current += 2
         else:
             note = "pattern.note.sleeve_pickup" if number == 1 else None
-            steps.append(build_step(number, current, (Op(StitchKind.KNIT, times=current),), note_key=note))
+            steps.append(
+                build_step(number, current, (Op(StitchKind.KNIT, times=current),), note_key=note)
+            )
     return steps
 
 
 def cap_round_sleeve(start: int) -> tuple[list[Step], int]:
     """Manga casquillo en redondo: una vuelta y, si hace falta, una
     disminucion para que la tira de elastico 2x2 entre justa."""
-    steps = [build_step(1, start, (Op(StitchKind.KNIT, times=start),), note_key="pattern.note.sleeve_pickup")]
+    steps = [
+        build_step(
+            1, start, (Op(StitchKind.KNIT, times=start),), note_key="pattern.note.sleeve_pickup"
+        )
+    ]
     current = start
     if current % 4:
         items = (

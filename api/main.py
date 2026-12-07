@@ -20,13 +20,12 @@ from ai.extractor import DESCRIPTION_MAX, MAX_PHOTOS, Hints, extract_garment
 from ai.guide import write_guide
 from ai.probe import CapabilityProbe
 from ai.writer import write_pattern_text
-from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno, resumen_corte
+from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno, pdf_corte, resumen_corte
 from api.proyectos import pedidos_router
 from api.proyectos import router as proyectos_router
 from api.ratelimit import limiter_from_env
 from api.storage import database_from_env
 from engine import ENGINE_VERSION
-from engine.corte import pattern_pdf as corte_pdf
 from engine.corte.svg import pattern_svg as corte_svg
 from engine.garments import GarmentError, generate
 from engine.i18n import t
@@ -450,7 +449,7 @@ async def create_corte(request: Request, payload: CorteRequest) -> dict[str, obj
 async def create_corte_pdf(request: Request, payload: CorteRequest) -> Response:
     patron, params = _corte(request, payload)
     return Response(
-        content=corte_pdf(patron, params),
+        content=pdf_corte(patron, params),
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="corte_{patron.familia}_{patron.talle}.pdf"'

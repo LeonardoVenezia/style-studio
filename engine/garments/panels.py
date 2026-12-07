@@ -120,7 +120,9 @@ class Panel:
 
         def flip(op: Op) -> Op:
             if op.kind not in swap:
-                raise ValueError(f"{self.motif_id}: la hilera {row} tiene {op.kind.value} del reves")
+                raise ValueError(
+                    f"{self.motif_id}: la hilera {row} tiene {op.kind.value} del reves"
+                )
             return Op(swap[op.kind], times=op.times)
 
         flipped: list[Item] = []
@@ -184,7 +186,9 @@ def compensation(panel: Panel, stitches_per_cm: float, unit_cm: float | None) ->
 Stage = Literal["plain", "increase", "compensated", "decrease"]
 
 
-def _around_panel(left: int, right: int, panel_items: tuple[Item, ...], extra: int, stage: Stage) -> list[Item]:
+def _around_panel(
+    left: int, right: int, panel_items: tuple[Item, ...], extra: int, stage: Stage
+) -> list[Item]:
     """Pts lisos a los lados del panel, con los aumentos o disminuciones que
     compensan su ancho (la mitad de cada lado)."""
     a, b = extra // 2, extra - extra // 2
@@ -197,7 +201,11 @@ def _around_panel(left: int, right: int, panel_items: tuple[Item, ...], extra: i
             Op(StitchKind.KNIT, times=right),
         ]
     if stage == "compensated":
-        return [Op(StitchKind.KNIT, times=left + a), *panel_items, Op(StitchKind.KNIT, times=right + b)]
+        return [
+            Op(StitchKind.KNIT, times=left + a),
+            *panel_items,
+            Op(StitchKind.KNIT, times=right + b),
+        ]
     if stage == "decrease" and extra:
         return [
             Op(StitchKind.KNIT, times=left - a),
@@ -236,9 +244,12 @@ def body_round_with_panels(
             continue
         last = merged[-1] if merged else None
         if (
-            isinstance(item, Op) and isinstance(last, Op) and last.kind is item.kind
+            isinstance(item, Op)
+            and isinstance(last, Op)
+            and last.kind is item.kind
             and item.kind in {StitchKind.KNIT, StitchKind.PURL}
-            and item.width is None and last.width is None
+            and item.width is None
+            and last.width is None
         ):
             merged[-1] = Op(item.kind, times=last.times + item.times)
         else:

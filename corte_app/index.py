@@ -13,9 +13,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno, resumen_corte
+from api.corte import (
+    ChatRequest,
+    CorteRequest,
+    armar_corte,
+    chat_turno,
+    pdf_corte,
+    resumen_corte,
+)
 from engine import ENGINE_VERSION
-from engine.corte import pattern_pdf
 from engine.corte.svg import pattern_svg
 
 app = FastAPI(title="Corte API", version=ENGINE_VERSION)
@@ -50,7 +56,7 @@ async def corte(payload: CorteRequest) -> dict[str, object]:
 async def corte_pdf(payload: CorteRequest) -> Response:
     patron, params = _armar(payload)
     return Response(
-        content=pattern_pdf(patron, params),
+        content=pdf_corte(patron, params),
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="corte_{patron.familia}_{patron.talle}.pdf"'

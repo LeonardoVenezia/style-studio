@@ -60,7 +60,9 @@ def body_length_cm(spec: GarmentSpec, size: BodySize) -> float:
     if spec.categoria is Category.DRESS:
         return size.body_length_cm + DRESS_OFFSET_CM.get(spec.largo_cuerpo, 37.0)
     if spec.categoria is Category.COAT and spec.largo_cuerpo in {None, BodyLength.LONG}:
-        offset = COAT_LONG_OFFSET_CM if spec.largo_cuerpo is BodyLength.LONG else COAT_DEFAULT_OFFSET_CM
+        offset = (
+            COAT_LONG_OFFSET_CM if spec.largo_cuerpo is BodyLength.LONG else COAT_DEFAULT_OFFSET_CM
+        )
         return size.body_length_cm + offset
     length = spec.largo_cuerpo or BodyLength.HIP
     return max(20.0, size.body_length_cm + BODY_OFFSET_CM[length])

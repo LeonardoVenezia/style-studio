@@ -46,6 +46,7 @@ def draft_pollera(
     largo: float = 60.0,
     holgura_cadera: float = 3.0,
     holgura_cintura: float = 1.0,
+    vuelo: float = 0.0,
 ) -> CortePattern:
     """Traza la pollera recta. Devuelve piezas cerradas listas para verificar."""
     cadera = medidas.cadera
@@ -60,7 +61,10 @@ def draft_pollera(
     # Costado: toda la holgura al trasero (fuente, paso 6).
     gx = cadera / 4.0 + holgura_cadera / 2.0
     g: P = (gx, h2)
-    h: P = (gx, largo)
+    # Vuelo (pollera trapecio): el bajo se abre `vuelo` cm en cada costado de
+    # cada pieza; 0 = recta. ASUNCION: bajo recto (sin curva de dobladillo).
+    h_t: P = (gx + vuelo, largo)
+    h_d: P = (gx - vuelo, largo)
 
     amplio = (cadera - cintura) > UMBRAL_CADERA_CINTURA
     pinza_ancho = PINZA_ANCHO_ANCHO if amplio else PINZA_ANCHO
@@ -91,8 +95,8 @@ def draft_pollera(
             Line(d2.apex, d2.p2),
             curve_down(d2.p2, j, DESVIO_CINTURA),
             curve_side(j, g, DESVIO_COSTADO, -1.0),
-            Line(g, h),
-            Line(h, c),
+            Line(g, h_t),
+            Line(h_t, c),
             Line(c, a),
         ]
     ).closed()
@@ -103,8 +107,8 @@ def draft_pollera(
             Line(d3.apex, d3.p1),
             curve_down(d3.p1, q, DESVIO_CINTURA),
             curve_side(q, g, DESVIO_COSTADO, 1.0),
-            Line(g, h),
-            Line(h, d),
+            Line(g, h_d),
+            Line(h_d, d),
             Line(d, b),
         ]
     ).closed()

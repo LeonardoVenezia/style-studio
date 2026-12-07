@@ -20,7 +20,10 @@ from engine.corte import (
     draft_remera,
     verificar,
 )
+from engine.corte.armado import instrucciones, lineas_hoja
 from engine.corte.interprete import interpretar, pide_ayuda
+from engine.corte.medidas import boca_pierna_desde_cintura
+from engine.corte.pdf import pattern_pdf
 from engine.corte.svg import pattern_svg
 from engine.sizes import BODY_SIZES
 
@@ -37,6 +40,8 @@ class CorteRequest(BaseModel):
     holgura_cintura: float | None = Field(default=None, ge=0, le=20)
     holgura_cadera: float | None = Field(default=None, ge=0, le=30)
     holgura_busto: float | None = Field(default=None, ge=0, le=40)
+    vuelo: float | None = Field(default=None, ge=0, le=40)  # pollera: cm por costado
+    boca_extra: float | None = Field(default=None, ge=-8, le=8)  # pantalon: cm sobre la formula
     margen_costura: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
 
@@ -66,13 +71,20 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 largo=req.largo,
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
+                vuelo=req.vuelo,
             ),
         )
     elif req.familia == "pantalon":
         patron = draft_pantalon(
             medidas,
             req.talle,
-            **_sin_none(holgura_cadera=req.holgura_cadera, holgura_cintura=req.holgura_cintura),
+            **_sin_none(
+                holgura_cadera=req.holgura_cadera,
+                holgura_cintura=req.holgura_cintura,
+                boca=None
+                if req.boca_extra is None
+                else boca_pierna_desde_cintura(medidas.cintura) + req.boca_extra,
+            ),
         )
     else:
         patron = draft_remera(
@@ -113,6 +125,8 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         largo_manga=d.largo_manga,
         holgura_cadera=d.holgura_cadera,
         holgura_busto=d.holgura_busto,
+        vuelo=d.vuelo,
+        boca_extra=d.boca_extra,
     )
 
 
@@ -157,10 +171,26 @@ def _texto_resultado(
         lineas.append("Ojo:\n" + "\n".join(f"• {a}" for a in todos))
     if paginas:
         lineas.append(
-            f"Se imprime en {paginas} hojas A4, a tamaño real. Pedime cambios cuando quieras "
+            f"El molde se imprime en {paginas} hojas A4 a tamaño real, más una hoja con cómo armarla. Pedime cambios cuando quieras "
             "(«más corta», «más suelta», «manga larga»…)."
         )
     return "\n\n".join(lineas)
+
+
+def pdf_corte(patron: CortePattern, params: ParametrosCorte) -> bytes:
+    """PDF del molde con una hoja final de instrucciones de armado."""
+    return pattern_pdf(patron, params, "es", lineas_hoja(instrucciones(patron, params)))
+
+
+def _armado_dict(patron: CortePattern, params: ParametrosCorte) -> dict[str, object]:
+    ins = instrucciones(patron, params)
+    return {
+        "piezas": list(ins.piezas),
+        "materiales": list(ins.materiales),
+        "pasos": list(ins.pasos),
+        "notas": list(ins.notas),
+        "tela_m": round(ins.tela_m, 1),
+    }
 
 
 def chat_turno(req: ChatRequest) -> dict[str, object]:
@@ -187,6 +217,7 @@ def chat_turno(req: ChatRequest) -> dict[str, object]:
         resumen={k: v for k, v in resumen.items() if k != "objetivos"},
         ajustes=list(d.ajustes),
         no_soportado=list(d.no_soportado),
+        armado=_armado_dict(patron, params),
         svg=pattern_svg(patron, params=params),
     )
     return out

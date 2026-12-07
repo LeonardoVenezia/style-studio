@@ -1033,3 +1033,12 @@ calidad; pedidos que no existen se contestan con alternativa en vez de fallar.
 Alternativas descartadas: un LLM que escribe parametros libres (rompe "la IA
 interpreta; el codigo calcula"); formulario con mas campos (no escala a pedidos
 nuevos). Ver docs/DISENO-CHAT-CORTE.md.
+
+## D054 — Variantes (vuelo, pierna) e instrucciones de armado (6-dic-2026)
+Decision: el `Brief` suma `vuelo` (pollera: recta 0 / leve 6 / marcado 14 /
+campana 22 cm por costado) y `pierna` (pantalon: pitillo -3 / recto 0 / ancho +8
+cm sobre la boca de la formula). Rango probado en los 7 talles; el pitillo
+angosto sube al minimo viable por talle y avisa. Cada molde sale con pasos de
+armado, materiales y metraje estimado, generados por codigo (`armado.py`) y una
+hoja final en el PDF. Razon: pedidos de Leo (mas prendas/variantes y como
+armarlas) a costo cero. Limite: la "campana" es un trapecio fuerte, no un circulo.

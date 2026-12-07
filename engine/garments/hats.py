@@ -146,7 +146,9 @@ def sector_crown(stitches: int, sectors: int, max_rows: int) -> list[Row]:
     return rows
 
 
-def choose_sectors(options: tuple[int, ...], fit: Callable[[int], int], wanted: float, spc: float) -> int:
+def choose_sectors(
+    options: tuple[int, ...], fit: Callable[[int], int], wanted: float, spc: float
+) -> int:
     """Gajos de la corona: el primero de `options` (orden de preferencia, 8
     primero) cuyo conteo queda a menos de 1 cm del mejor posible. Asi no se
     elige una corona de 4 gajos solo porque cierra medio punto mas justo."""

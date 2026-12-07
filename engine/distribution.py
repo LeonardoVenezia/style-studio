@@ -51,12 +51,8 @@ def split_even(total: int, parts: int) -> list[int]:
         if rest > 0:
             # Resto impar con cantidad par de grupos: no puede ser simetrico.
             # Se agrega a un grupo base lo mas cerca posible del centro.
-            candidates = [
-                index for index, value in enumerate(groups) if value == base
-            ]
-            chosen = min(
-                candidates, key=lambda index: (abs(index - (center - 0.5)), index)
-            )
+            candidates = [index for index, value in enumerate(groups) if value == base]
+            chosen = min(candidates, key=lambda index: (abs(index - (center - 0.5)), index))
             groups[chosen] += 1
     return groups
 
@@ -69,9 +65,7 @@ def even_positions(total: int, count: int) -> list[int]:
         return []
     if count > total:
         raise ValueError(f"no se pueden repartir {count} aumentos en {total} puntos")
-    return [
-        round_half_up((index + 0.5) * total / count) for index in range(count)
-    ]
+    return [round_half_up((index + 0.5) * total / count) for index in range(count)]
 
 
 def regular_rows(total_rows: int, count: int) -> list[int]:
@@ -151,9 +145,7 @@ def decrease_evenly(
     if decreases == 0:
         return ([Op(StitchKind.KNIT, times=stitches)] if stitches else []), stitches
     if decreases * 2 > stitches:
-        raise ValueError(
-            f"no se pueden hacer {decreases} disminuciones en {stitches} puntos"
-        )
+        raise ValueError(f"no se pueden hacer {decreases} disminuciones en {stitches} puntos")
     remaining_knits = stitches - 2 * decreases
     if decreases == 1 and center_single:
         left = remaining_knits // 2
@@ -174,9 +166,7 @@ def decrease_evenly(
     return ops, stitches - decreases
 
 
-def paired_decreases(
-    stitches: int, left: int, right: int
-) -> tuple[list[Op], int]:
+def paired_decreases(stitches: int, left: int, right: int) -> tuple[list[Op], int]:
     """Disminuciones en ambos bordes (forma de manga encajada, sisa, etc.).
 
     `left` y `right` son la cantidad de disminuciones de cada lado; se

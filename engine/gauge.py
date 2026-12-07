@@ -104,6 +104,4 @@ def crochet_gauge(weight: str, stitch_id: str) -> Gauge:
     """Densidad de referencia de crochet para un grosor y un punto base."""
     sc = CROCHET_SC_PER_10CM.get(weight, CROCHET_SC_PER_10CM["dk"])
     width, height = _CROCHET_SHAPE.get(stitch_id, _CROCHET_SHAPE["crochet_sc"])
-    return Gauge(
-        stitches_per_10cm=round(sc * width, 1), rows_per_10cm=round(sc * height, 1)
-    )
+    return Gauge(stitches_per_10cm=round(sc * width, 1), rows_per_10cm=round(sc * height, 1))

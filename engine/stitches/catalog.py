@@ -424,7 +424,14 @@ STITCH_PATTERNS: dict[str, StitchPattern] = {
         name_key="stitch.shell",
         technique="crochet",
         multiple=6,
-        rows=((Op(StitchKind.SHELL), Op(StitchKind.SKIP, times=2), Op(StitchKind.SC), Op(StitchKind.SKIP, times=2)),),
+        rows=(
+            (
+                Op(StitchKind.SHELL),
+                Op(StitchKind.SKIP, times=2),
+                Op(StitchKind.SC),
+                Op(StitchKind.SKIP, times=2),
+            ),
+        ),
         notes_key="stitch.note.shell",
     ),
     # Red de filet: pa sobre pa y 1 cad sobre cada cadena. Las hileras se
@@ -521,8 +528,15 @@ APPROXIMATED_NAMES = frozenset(
 
 # Puntos cuya nota explica como se teje (va en la primera hilera del texto).
 _ROW_NOTES = {
-    "twisted_rib", "linen", "crochet_ribbing", "granny_stitch", "crochet_linen",
-    "v_stitch", "shell", "filet", "tunisian",
+    "twisted_rib",
+    "linen",
+    "crochet_ribbing",
+    "granny_stitch",
+    "crochet_linen",
+    "v_stitch",
+    "shell",
+    "filet",
+    "tunisian",
 }
 
 

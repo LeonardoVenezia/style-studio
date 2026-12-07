@@ -167,13 +167,17 @@ def _raglan_parts(step: Step) -> tuple[bool, ...] | None:
 
 def _paired_decrease_text(step: Step, lang: str) -> str | None:
     """`1 der, ssk, N der, 2pjd, 1 der` -> `... der hasta quedar 3 pts ...`."""
-    kinds = [
-        (item.kind, item.times) if isinstance(item, Op) else None for item in step.items
-    ]
-    if kinds[:2] == [(StitchKind.KNIT, 1), (StitchKind.SSK, 1)] and kinds[3:] == [
-        (StitchKind.K2TOG, 1),
-        (StitchKind.KNIT, 1),
-    ] and kinds[2] is not None and kinds[2][0] is StitchKind.KNIT:
+    kinds = [(item.kind, item.times) if isinstance(item, Op) else None for item in step.items]
+    if (
+        kinds[:2] == [(StitchKind.KNIT, 1), (StitchKind.SSK, 1)]
+        and kinds[3:]
+        == [
+            (StitchKind.K2TOG, 1),
+            (StitchKind.KNIT, 1),
+        ]
+        and kinds[2] is not None
+        and kinds[2][0] is StitchKind.KNIT
+    ):
         return t("pattern.paired_decrease", lang)
     return None
 
@@ -232,7 +236,13 @@ def _step_body(step: Step, lang: str, *, markers: bool = False) -> str:
         rest = step.items[1:] if index == 0 else step.items[:-1]
         rest_text = ", ".join(_item_text(item, lang) for item in rest)
         if index == 0:
-            return t("pattern.repeat_to_last", lang, ops=ops, k=sum(i.consumes for i in rest), tail=rest_text)
+            return t(
+                "pattern.repeat_to_last",
+                lang,
+                ops=ops,
+                k=sum(i.consumes for i in rest),
+                tail=rest_text,
+            )
         return f"{rest_text}, {t('pattern.repeat_row', lang, ops=ops)}"
     return ", ".join(_item_text(item, lang) for item in step.items)
 
@@ -371,11 +381,7 @@ def _note_text(step: Step, lang: str) -> str:
 
 
 def _same_step(a: Step, b: Step) -> bool:
-    return (
-        a.items == b.items
-        and a.note == b.note
-        and a.stitch_count_end == b.stitch_count_end
-    )
+    return a.items == b.items and a.note == b.note and a.stitch_count_end == b.stitch_count_end
 
 
 def _is_filler_item(item: Item) -> bool:
@@ -391,9 +397,7 @@ def _anchor_priority(step: Step) -> int:
     return 0
 
 
-def _identical_lines(
-    steps: tuple[Step, ...], start: int, end: int
-) -> tuple[StepLine, ...]:
+def _identical_lines(steps: tuple[Step, ...], start: int, end: int) -> tuple[StepLine, ...]:
     """Agrupa vueltas identicas consecutivas en el rango [start, end)."""
     lines: list[StepLine] = []
     index = start
@@ -426,10 +430,7 @@ def _cycle_end(steps: tuple[Step, ...], start: int, cycle: int) -> int:
     while j < n:
         position = (j - start) % cycle
         step = steps[j]
-        if (
-            _step_shape(step) != base_shape[position]
-            or step.note != base_notes[position]
-        ):
+        if _step_shape(step) != base_shape[position] or step.note != base_notes[position]:
             break
         vector = _masked_values(step)
         if j - start >= cycle:
@@ -497,9 +498,7 @@ def _merge_identical(lines: tuple[StepLine, ...]) -> tuple[StepLine, ...]:
                 previous_step = (
                     previous.step if isinstance(previous, SingleLine) else previous.first
                 )
-                current_first = (
-                    line.step if isinstance(line, SingleLine) else line.first
-                )
+                current_first = line.step if isinstance(line, SingleLine) else line.first
                 if _same_step(previous_step, current_first):
                     current_last = line.last if isinstance(line, RangeLine) else line.step
                     merged[-1] = RangeLine(first=previous_step, last=current_last)
@@ -597,7 +596,12 @@ def render_step_lines(
         if isinstance(line, AlternatingLine):
             render_alternating(line)
             return
-        if isinstance(line, SingleLine) and relative and line.step.number > 1 and _is_plain(line.step):
+        if (
+            isinstance(line, SingleLine)
+            and relative
+            and line.step.number > 1
+            and _is_plain(line.step)
+        ):
             line = RangeLine(first=line.step, last=line.step)
         if isinstance(line, SingleLine):
             text = format_step_line(line.step, mode, lang, relative=relative, markers=markers)
@@ -631,7 +635,9 @@ def render_step_lines(
                 key = "pattern.repeat_last_rounds" if rnd else "pattern.repeat_last_rows"
                 if length == 1:
                     key = "pattern.repeat_last_round" if rnd else "pattern.repeat_last_row"
-                text = t(key, lang, l=length, n=line.extra_cycles, sts=line.final_step.stitch_count_end)
+                text = t(
+                    key, lang, l=length, n=line.extra_cycles, sts=line.final_step.stitch_count_end
+                )
             else:
                 text = t(
                     "pattern.rounds_repeat" if rnd else "pattern.rows_repeat",
@@ -696,16 +702,16 @@ def glossary_blocks(pattern: Pattern, lang: str) -> tuple[Block, ...]:
             continue
         entry = t(key, lang)
         abbreviation, meaning = entry.split("::", 1)
-        blocks.append(
-            Block(BlockKind.GLOSSARY, entry, label=abbreviation, value=meaning)
-        )
+        blocks.append(Block(BlockKind.GLOSSARY, entry, label=abbreviation, value=meaning))
     uses_markers = pattern.meta.family == "raglan_top_down" or any(
         "panel_rows" in section.meta for section in pattern.sections
     )
     if uses_markers:
         for key in ("glossary.marker", "glossary.slip_marker"):
             abbreviation, meaning = t(key, lang).split("::", 1)
-            blocks.append(Block(BlockKind.GLOSSARY, t(key, lang), label=abbreviation, value=meaning))
+            blocks.append(
+                Block(BlockKind.GLOSSARY, t(key, lang), label=abbreviation, value=meaning)
+            )
     blocks.sort(key=lambda block: (block.label or "").casefold())
     if blocks:
         sts_entry = t("glossary.sts", lang)
@@ -767,7 +773,13 @@ def _section_intro(section: Section, lang: str) -> str:
         )
     if section.id == "yoke" and "back_final" not in section.meta:
         rounds = sum(1 for step in section.steps if step.note_key == "pattern.note.increase_yoke")
-        return t("pattern.yoke_circular_summary", lang, start=section.start_stitches, rounds=rounds, end=section.end_stitches)
+        return t(
+            "pattern.yoke_circular_summary",
+            lang,
+            start=section.start_stitches,
+            rounds=rounds,
+            end=section.end_stitches,
+        )
     if section.id == "yoke":
         meta = section.meta
         return t(
@@ -811,7 +823,11 @@ def _panel_layout(step: Step, lang: str, width: int) -> str | None:
     parts: list[str] = []
     in_panel = False
     for item in step.items:
-        plain = isinstance(item, Op) and item.kind in {StitchKind.KNIT, StitchKind.PURL} and item.times > 4
+        plain = (
+            isinstance(item, Op)
+            and item.kind in {StitchKind.KNIT, StitchKind.PURL}
+            and item.times > 4
+        )
         if plain and isinstance(item, Op):
             if in_panel:
                 parts.append(t("pattern.panel_marker", lang))
@@ -827,7 +843,9 @@ def _panel_layout(step: Step, lang: str, width: int) -> str | None:
 
 def _plain_kind(step: Step) -> StitchKind | None:
     """Punto liso de la hilera (der en LD, rev en LR): el Op K/P mas largo."""
-    plain = [i for i in step.items if isinstance(i, Op) and i.kind in {StitchKind.KNIT, StitchKind.PURL}]
+    plain = [
+        i for i in step.items if isinstance(i, Op) and i.kind in {StitchKind.KNIT, StitchKind.PURL}
+    ]
     return max(plain, key=lambda op: op.times).kind if plain else None
 
 
@@ -874,9 +892,16 @@ def _panel_step_body(step: Step, lang: str) -> str:
                     parts.append(t("pattern.paired_decrease_tail", lang))
                     break
                 if last_segment:
-                    parts.append(t("pattern.plain_to_end_k" if knit else "pattern.plain_to_end_p", lang))
+                    parts.append(
+                        t("pattern.plain_to_end_k" if knit else "pattern.plain_to_end_p", lang)
+                    )
                 else:
-                    parts.append(t("pattern.plain_to_marker_k" if knit else "pattern.plain_to_marker_p", lang))
+                    parts.append(
+                        t(
+                            "pattern.plain_to_marker_k" if knit else "pattern.plain_to_marker_p",
+                            lang,
+                        )
+                    )
             else:
                 parts.append(_item_text(item, lang))
         if not last_segment:
@@ -921,11 +946,21 @@ def _panel_section_blocks(section: Section, lang: str, relative: bool) -> tuple[
     blocks: list[Block] = []
     before = section.steps[1:start] if section.division else section.steps[:start]
     blocks.extend(render_step_lines(compress_steps(before), section.mode, lang, relative=relative))
-    blocks.append(Block(BlockKind.LINE, t("pattern.panel_markers", lang, layout=_panel_layout(first, lang, width) or "")))
     blocks.append(
         Block(
             BlockKind.LINE,
-            t("pattern.panel_cable" if cable else "pattern.panel_contiguous", lang, w=width, r=repeats),
+            t("pattern.panel_markers", lang, layout=_panel_layout(first, lang, width) or ""),
+        )
+    )
+    blocks.append(
+        Block(
+            BlockKind.LINE,
+            t(
+                "pattern.panel_cable" if cable else "pattern.panel_contiguous",
+                lang,
+                w=width,
+                r=repeats,
+            ),
         )
     )
     steps = section.steps[start:]
@@ -939,9 +974,20 @@ def _panel_section_blocks(section: Section, lang: str, relative: bool) -> tuple[
             count = end - index
             run_first = steps[index]
             if flat:
-                side = "pattern.side_rs" if _plain_kind(run_first) is StitchKind.KNIT else "pattern.side_ws"
+                side = (
+                    "pattern.side_rs"
+                    if _plain_kind(run_first) is StitchKind.KNIT
+                    else "pattern.side_ws"
+                )
                 key = "pattern.panel_rows_flat" if first_run else "pattern.panel_rows_more"
-                text = t(key, lang, n=count, rows=rows, side=t(side, lang), sts=steps[end - 1].stitch_count_end)
+                text = t(
+                    key,
+                    lang,
+                    n=count,
+                    rows=rows,
+                    side=t(side, lang),
+                    sts=steps[end - 1].stitch_count_end,
+                )
             else:
                 key = "pattern.panel_rounds" if first_run else "pattern.panel_rounds_more"
                 text = t(key, lang, n=count, rows=rows, sts=steps[end - 1].stitch_count_end)
@@ -980,9 +1026,15 @@ def _panel_section_blocks(section: Section, lang: str, relative: bool) -> tuple[
         if cycles:
             step = steps[index]
             note = _note_text(step, lang) + " " if step.note_key else ""
-            blocks.append(Block(BlockKind.STEP, f"{note}{label}: {shaped} {_count_text(step, lang)}"))
+            blocks.append(
+                Block(BlockKind.STEP, f"{note}{label}: {shaped} {_count_text(step, lang)}")
+            )
             run_first = steps[index + 1]
-            side = "pattern.side_rs" if _plain_kind(run_first) is StitchKind.KNIT else "pattern.side_ws"
+            side = (
+                "pattern.side_rs"
+                if _plain_kind(run_first) is StitchKind.KNIT
+                else "pattern.side_ws"
+            )
             blocks.append(
                 Block(
                     BlockKind.STEP,
@@ -999,7 +1051,10 @@ def _panel_section_blocks(section: Section, lang: str, relative: bool) -> tuple[
             index += (1 + plain) * (cycles + 1)
             key = "pattern.repeat_last_rows" if flat else "pattern.repeat_last_rounds"
             blocks.append(
-                Block(BlockKind.REPEAT, t(key, lang, l=1 + plain, n=cycles, sts=steps[index - 1].stitch_count_end))
+                Block(
+                    BlockKind.REPEAT,
+                    t(key, lang, l=1 + plain, n=cycles, sts=steps[index - 1].stitch_count_end),
+                )
             )
             first_run = False
             continue
@@ -1020,18 +1075,31 @@ def _panel_section_blocks(section: Section, lang: str, relative: bool) -> tuple[
         for step in steps[index : index + 2] if repeats_found else steps[index : index + 1]:
             note = _note_text(step, lang) + " " if step.note_key else ""
             blocks.append(
-                Block(BlockKind.STEP, f"{note}{label}: {_panel_step_body(step, lang)} {_count_text(step, lang)}")
+                Block(
+                    BlockKind.STEP,
+                    f"{note}{label}: {_panel_step_body(step, lang)} {_count_text(step, lang)}",
+                )
             )
         if repeats_found:
             last_step = steps[index + 1 + 2 * repeats_found]
             key = "pattern.repeat_last_rows" if flat else "pattern.repeat_last_rounds"
-            blocks.append(Block(BlockKind.REPEAT, t(key, lang, l=2, n=repeats_found, sts=last_step.stitch_count_end)))
+            blocks.append(
+                Block(
+                    BlockKind.REPEAT,
+                    t(key, lang, l=2, n=repeats_found, sts=last_step.stitch_count_end),
+                )
+            )
             index += 2 + 2 * repeats_found
         else:
             index += 1
     first_chart = meta.get("panel_first_chart_row", 1)
     last = (first_chart - 1 + len(steps) - 1) % rows + 1
-    blocks.append(Block(BlockKind.LINE, t("pattern.panel_end_flat" if flat else "pattern.panel_end", lang, k=last)))
+    blocks.append(
+        Block(
+            BlockKind.LINE,
+            t("pattern.panel_end_flat" if flat else "pattern.panel_end", lang, k=last),
+        )
+    )
     return tuple(blocks)
 
 
@@ -1046,7 +1114,11 @@ def _ws_purl_blocks(steps: tuple[Step, ...], lang: str) -> tuple[Block, ...] | N
     for step in steps:
         if step.number % 2 == 0:
             only = step.items[0] if len(step.items) == 1 else None
-            if not (isinstance(only, Op) and only.kind is StitchKind.PURL and only.times == step.consumes):
+            if not (
+                isinstance(only, Op)
+                and only.kind is StitchKind.PURL
+                and only.times == step.consumes
+            ):
                 return None
     blocks: list[Block] = []
 
@@ -1091,7 +1163,9 @@ def instruction_blocks(pattern: Pattern, language: str) -> tuple[Block, ...]:
     for section in pattern.sections:
         blocks.append(Block(BlockKind.SECTION_HEADING, t(section.name_key, language)))
         intro = _section_intro(section, language)
-        if section.meta.get("toy") and (pattern.spec.tecnica.value == "crochet" or section.meta.get("picked_up")):
+        if section.meta.get("toy") and (
+            pattern.spec.tecnica.value == "crochet" or section.meta.get("picked_up")
+        ):
             intro = ""  # "Vuelta 1: anillo magico + 6 pb" (o la nota de recoger) ya lo dice
         if intro:
             blocks.append(Block(BlockKind.LINE, intro))
@@ -1135,7 +1209,9 @@ def instruction_blocks(pattern: Pattern, language: str) -> tuple[Block, ...]:
                 )
             )
         if section.meta.get("gather"):
-            blocks.append(Block(BlockKind.LINE, t("pattern.gather_off", language, n=section.end_stitches)))
+            blocks.append(
+                Block(BlockKind.LINE, t("pattern.gather_off", language, n=section.end_stitches))
+            )
         if section.bind_off:
             bind_key = (
                 "pattern.bind_off_crochet"
@@ -1145,9 +1221,7 @@ def instruction_blocks(pattern: Pattern, language: str) -> tuple[Block, ...]:
             if bind_key == "pattern.bind_off_crochet":
                 blocks.append(Block(BlockKind.LINE, t(bind_key, language)))
             else:
-                blocks.append(
-                    Block(BlockKind.LINE, t(bind_key, language, n=section.end_stitches))
-                )
+                blocks.append(Block(BlockKind.LINE, t(bind_key, language, n=section.end_stitches)))
     return tuple(blocks)
 
 
@@ -1196,14 +1270,22 @@ def build_pattern_blocks(
         )
     )
     yardage = (
-        t("pattern.yardage", language, m=f"{pattern.materials.meters:g}", g=f"{pattern.materials.grams:g}")
+        t(
+            "pattern.yardage",
+            language,
+            m=f"{pattern.materials.meters:g}",
+            g=f"{pattern.materials.grams:g}",
+        )
         if pattern.materials.grams is not None
         else t("pattern.yardage_no_grams", language, m=f"{pattern.materials.meters:g}")
     )
     blocks.append(Block(BlockKind.LINE, yardage))
     if pattern.materials.needle_mm is not None:
         blocks.append(
-            Block(BlockKind.LINE, t("pattern.needles", language, mm=f"{pattern.materials.needle_mm:g}"))
+            Block(
+                BlockKind.LINE,
+                t("pattern.needles", language, mm=f"{pattern.materials.needle_mm:g}"),
+            )
         )
     if pattern.materials.hook_mm is not None:
         blocks.append(
@@ -1220,9 +1302,7 @@ def build_pattern_blocks(
             )
         )
 
-    blocks.append(
-        Block(BlockKind.DOC_HEADING, t("pattern.finished_measurements", language))
-    )
+    blocks.append(Block(BlockKind.DOC_HEADING, t("pattern.finished_measurements", language)))
     for measurement in pattern.measurements:
         blocks.append(
             Block(

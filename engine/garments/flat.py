@@ -161,7 +161,9 @@ def _plan_front_neck(
     return depth, 0, half, True
 
 
-def plan_flat(spec: GarmentSpec, params: PatternParams, kind: str) -> tuple[FlatPlan, Gauge, BodySize]:
+def plan_flat(
+    spec: GarmentSpec, params: PatternParams, kind: str
+) -> tuple[FlatPlan, Gauge, BodySize]:
     size = resolve_body_size(params.talla, params.medidas_cm)
     gauge = resolve_gauge(params)
     ease = params.ease_cm if params.ease_cm is not None else ease_for_fit(spec.ajuste)
@@ -206,20 +208,32 @@ def plan_flat(spec: GarmentSpec, params: PatternParams, kind: str) -> tuple[Flat
         cuff_rows = max(1, gauge.rows_for_cm(BAND_CM))
 
     # Escote amplio y volcado: mas ancho (los demas, como hasta ahora).
-    extra_cm = NECK_EXTRA_CM.get(spec.escote, 0.0) if spec.escote in {Neckline.SCOOP, Neckline.COWL_NECK} else 0.0
-    neck_sts = adjust_stitches(max(4, gauge.stitches_for_cm(size.neck_cm + 2.0 + extra_cm)), 4, mode="nearest")
+    extra_cm = (
+        NECK_EXTRA_CM.get(spec.escote, 0.0)
+        if spec.escote in {Neckline.SCOOP, Neckline.COWL_NECK}
+        else 0.0
+    )
+    neck_sts = adjust_stitches(
+        max(4, gauge.stitches_for_cm(size.neck_cm + 2.0 + extra_cm)), 4, mode="nearest"
+    )
     band_cm = neckband_cm(spec, NECKBAND_CM)
     neckband_rows = max(1, gauge.rows_for_cm(band_cm))
     hem = cuff_rows or max(2, gauge.rows_for_cm(NECKBAND_CM))
     # Hombro caido modificado: escalon en la sisa (solo pullover).
     notch = 0
     notch_rows = 0
-    if kind == "drop_shoulder" and sleeve_sts is not None and spec.construccion is Construction.MODIFIED_DROP_SHOULDER:
+    if (
+        kind == "drop_shoulder"
+        and sleeve_sts is not None
+        and spec.construccion is Construction.MODIFIED_DROP_SHOULDER
+    ):
         notch = max(1, gauge.stitches_for_cm(NOTCH_CM))
         notch_rows = gauge.rows_for_cm(gauge.cm_for_stitches(sleeve_sts) / 2)
     # Escote redondo en el delantero (pullover y chaleco); el cardigan lleva
     # el escote en cada delantero (`_plan_front_neck`).
-    neck_center = min(adjust_stitches(max(4, neck_sts // 2), 2, mode="nearest"), front_sts - 2 * notch - 8)
+    neck_center = min(
+        adjust_stitches(max(4, neck_sts // 2), 2, mode="nearest"), front_sts - 2 * notch - 8
+    )
     neck_center -= (front_sts - neck_center) % 2
     neck_plan: tuple[int, int, int] | None = None
     front_neck: tuple[int, int, int, bool] | None = None
@@ -230,17 +244,23 @@ def plan_flat(spec: GarmentSpec, params: PatternParams, kind: str) -> tuple[Flat
     shaped = 0
     if kind == "cardigan":
         neck_center = adjust_stitches(max(4, neck_sts // 2), 2, mode="nearest")
-        front_neck = _plan_front_neck(spec, size, gauge, neck_center, body_rows - (cuff_rows or 2) - 2)
+        front_neck = _plan_front_neck(
+            spec, size, gauge, neck_center, body_rows - (cuff_rows or 2) - 2
+        )
         if front_neck is not None:
             neckband_sts = neckband_stitches(neck_center, 2 * front_neck[1], front_neck[0])
             if spec.escote is Neckline.SHAWL_COLLAR and front_neck[3]:
                 v_rows = front_neck[0]
-                wide_sts = min(adjust_stitches(gauge.stitches_for_cm(SHAWL_COLLAR_CM), 2), band_sts + v_rows)
+                wide_sts = min(
+                    adjust_stitches(gauge.stitches_for_cm(SHAWL_COLLAR_CM), 2), band_sts + v_rows
+                )
                 back_rows = max(1, gauge.rows_for_cm(gauge.cm_for_stitches(neck_center) / 2))
                 collar = (band_sts, max(band_sts, wide_sts), body_rows - v_rows, v_rows, back_rows)
     else:
         try:
-            neck_plan = plan_crew_neck(neck_center, body_rows - hem - 2, gauge.rows_per_cm, neck_depth_cm(spec))
+            neck_plan = plan_crew_neck(
+                neck_center, body_rows - hem - 2, gauge.rows_per_cm, neck_depth_cm(spec)
+            )
         except ValueError:
             neck_plan = None
         if neck_plan is not None:
@@ -346,7 +366,9 @@ def _panel_section(
     if panel is not None:
         comp = 0
         if params is not None and rows - hem > 6:
-            comp = compensation(panel, resolve_gauge(params).stitches_per_cm, params.panel_motivo_cm)
+            comp = compensation(
+                panel, resolve_gauge(params).stitches_per_cm, params.panel_motivo_cm
+            )
         offset = None
         if front_neck:
             offset = (stitches - neck_sts - panel.width) // 2 + (neck_sts if neck_at_start else 0)
@@ -384,22 +406,24 @@ def _panel_section(
     if front_neck is not None:
         depth, bind_off, decs, spread = front_neck
         front_neck_rows(flat, depth, bind_off, decs, neck_at_start=neck_at_start, spread=spread)
-        return (Section(
-            id=section_id,
-            name_key=name_key,
-            mode="flat",
-            steps=tuple(flat.steps),
-            start_stitches=0,
-            end_stitches=flat.current,
-            target=SectionTarget(
-                measurement_key=f"{section_id}_length",
-                target_cm=target_cm,
-                tolerance_cm=0.5,
-                dimension="length",
+        return (
+            Section(
+                id=section_id,
+                name_key=name_key,
+                mode="flat",
+                steps=tuple(flat.steps),
+                start_stitches=0,
+                end_stitches=flat.current,
+                target=SectionTarget(
+                    measurement_key=f"{section_id}_length",
+                    target_cm=target_cm,
+                    tolerance_cm=0.5,
+                    dimension="length",
+                ),
+                meta={"row_count": rows, "cast_on": width, "neck_rows": depth, **extra},
+                bind_off=True,
             ),
-            meta={"row_count": rows, "cast_on": width, "neck_rows": depth, **extra},
-            bind_off=True,
-        ),)
+        )
     if neck is not None:
         depth, decs, center_bo = neck
         before_split = flat.current
@@ -407,7 +431,9 @@ def _panel_section(
         if placket is not None:
             before, after = flat.split_for_neck(placket.width, "garments.note.placket_split")
             side_rows = rows - (len(flat.steps) - 1)
-            sides = placket_sides(before, after, placket, side_rows, depth, (center_bo - placket.width) // 2, decs)
+            sides = placket_sides(
+                before, after, placket, side_rows, depth, (center_bo - placket.width) // 2, decs
+            )
         else:
             before, after = flat.split_for_neck(center_bo, "pattern.note.neck_split")
             side_rows = rows - (len(flat.steps) - 1)
@@ -429,22 +455,24 @@ def _panel_section(
             meta={"row_count": len(flat.steps) - 1, "cast_on": width, **extra},
         )
         return (front, *sides)
-    return (Section(
-        id=section_id,
-        name_key=name_key,
-        mode="flat",
-        steps=tuple(flat.steps),
-        start_stitches=0,
-        end_stitches=flat.current,
-        target=SectionTarget(
-            measurement_key=f"{section_id}_length",
-            target_cm=target_cm,
-            tolerance_cm=0.5,
-            dimension="length",
+    return (
+        Section(
+            id=section_id,
+            name_key=name_key,
+            mode="flat",
+            steps=tuple(flat.steps),
+            start_stitches=0,
+            end_stitches=flat.current,
+            target=SectionTarget(
+                measurement_key=f"{section_id}_length",
+                target_cm=target_cm,
+                tolerance_cm=0.5,
+                dimension="length",
+            ),
+            meta={"row_count": rows, "cast_on": width, **extra},
+            bind_off=True,
         ),
-        meta={"row_count": rows, "cast_on": width, **extra},
-        bind_off=True,
-    ),)
+    )
 
 
 def _rib_section(
@@ -493,7 +521,9 @@ def _rib_section(
     )
 
 
-def _sections(plan: FlatPlan, gauge: Gauge, spec: GarmentSpec, params: PatternParams) -> tuple[Section, ...]:
+def _sections(
+    plan: FlatPlan, gauge: Gauge, spec: GarmentSpec, params: PatternParams
+) -> tuple[Section, ...]:
     hem = plan.cuff_rows or max(2, gauge.rows_for_cm(NECKBAND_CM))
     body_cast_on = plan.hem_width if plan.kind != "cardigan" else None
     notch = (plan.notch_rows, plan.notch)
@@ -557,7 +587,9 @@ def _sections(plan: FlatPlan, gauge: Gauge, spec: GarmentSpec, params: PatternPa
         if plan.placket is not None:
             for side in ("right", "left"):
                 sections.append(
-                    placket_band(side, plan.placket.width, plan.placket.rows, buttonholes=side == "right")
+                    placket_band(
+                        side, plan.placket.width, plan.placket.rows, buttonholes=side == "right"
+                    )
                 )
 
     if plan.sleeve_sts is not None:
@@ -568,7 +600,9 @@ def _sections(plan: FlatPlan, gauge: Gauge, spec: GarmentSpec, params: PatternPa
                     f"section.sleeve_{side}",
                     plan.sleeve_sts,
                     plan.sleeve_rows,
-                    (plan.sleeve_length_cm or 0.0) - BAND_CM + gauge.cm_for_rows(plan.notch_sleeve_rows),
+                    (plan.sleeve_length_cm or 0.0)
+                    - BAND_CM
+                    + gauge.cm_for_rows(plan.notch_sleeve_rows),
                     note_key="pattern.note.flat_panel",
                 )
             )
@@ -589,7 +623,13 @@ def _sections(plan: FlatPlan, gauge: Gauge, spec: GarmentSpec, params: PatternPa
         for side in ("left", "right"):
             sections.append(
                 shawl_collar_half(
-                    side, band, wide, straight, v_rows, back_rows, gauge.cm_for_rows(straight + v_rows + back_rows)
+                    side,
+                    band,
+                    wide,
+                    straight,
+                    v_rows,
+                    back_rows,
+                    gauge.cm_for_rows(straight + v_rows + back_rows),
                 )
             )
         return tuple(sections)
@@ -656,7 +696,9 @@ def _warnings(
         warnings.append(
             Warning(
                 "texture_panel",
-                "warning.texture_panel_compensated" if params.panel_motivo_cm else "warning.texture_panel_flat",
+                "warning.texture_panel_compensated"
+                if params.panel_motivo_cm
+                else "warning.texture_panel_flat",
                 params={
                     "stitch": t(get_stitch(motif).name_key, params.idioma),
                     "cm": f"{params.panel_motivo_cm or 0:g}",
@@ -679,7 +721,9 @@ def _measurements(
     plan: FlatPlan, gauge: Gauge, size: BodySize, spec: GarmentSpec
 ) -> tuple[Measurement, ...]:
     wide = spec.escote in {Neckline.SCOOP, Neckline.COWL_NECK}
-    neck_target = size.neck_cm + 2.0 + (NECK_EXTRA_CM.get(spec.escote, 0.0) if wide and spec.escote else 0.0)
+    neck_target = (
+        size.neck_cm + 2.0 + (NECK_EXTRA_CM.get(spec.escote, 0.0) if wide and spec.escote else 0.0)
+    )
     measurements = [
         Measurement(
             key="bust",
@@ -741,7 +785,10 @@ def _joins(plan: FlatPlan) -> tuple[JoinCheck, ...]:
             JoinCheck(
                 label_key="join.side_seam",
                 left=(CountRef("back", "meta:cast_on"),),
-                right=(CountRef("left_front", "meta:cast_on"), CountRef("right_front", "meta:cast_on")),
+                right=(
+                    CountRef("left_front", "meta:cast_on"),
+                    CountRef("right_front", "meta:cast_on"),
+                ),
             )
         )
         for side in ("left_front", "right_front"):
@@ -803,19 +850,14 @@ def _joins(plan: FlatPlan) -> tuple[JoinCheck, ...]:
     return tuple(joins)
 
 
-def generate_flat(
-    spec: GarmentSpec, params: PatternParams, kind: str
-) -> Pattern:
+def generate_flat(spec: GarmentSpec, params: PatternParams, kind: str) -> Pattern:
     plan, gauge, size = plan_flat(spec, params, kind)
     base_id = catalog_id_for_name(spec.punto_base or StitchPatternName.STOCKINETTE)
     if base_id == "other":
         base_id = "stockinette"
     sections = _sections(plan, gauge, spec, params)
 
-    body_area = (
-        gauge.cm_for_stitches(plan.total_sts)
-        * gauge.cm_for_rows(plan.body_rows)
-    )
+    body_area = gauge.cm_for_stitches(plan.total_sts) * gauge.cm_for_rows(plan.body_rows)
     sleeve_area = 0.0
     if plan.sleeve_sts is not None:
         sleeve_area = (
@@ -825,9 +867,7 @@ def generate_flat(
         )
     band_area = gauge.cm_for_stitches(plan.neck_sts) * plan.neckband_cm
     if plan.kind == "cardigan":
-        band_area += 2 * gauge.cm_for_stitches(plan.band_sts) * gauge.cm_for_rows(
-            plan.band_rows
-        )
+        band_area += 2 * gauge.cm_for_stitches(plan.band_sts) * gauge.cm_for_rows(plan.band_rows)
     meters, grams = estimate_yarn(body_area + sleeve_area + band_area, params.peso_hilo)
     notions = (
         "notion.stitch_markers",

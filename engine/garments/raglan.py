@@ -123,9 +123,7 @@ def _split_neck(neck_sts: int) -> tuple[int, int, int]:
     """Reparte el cuello en espalda, delantero y una manga (sin raglan)."""
     total = neck_sts - RAGLAN_STS
     if total < 8:
-        raise ImpossibleProportionsError(
-            "error.impossible_proportions", yoke=0, body=0, sleeve=0
-        )
+        raise ImpossibleProportionsError("error.impossible_proportions", yoke=0, body=0, sleeve=0)
     back = max(2, round_half_up(total * 0.3))
     front = back
     sleeves_total = total - back - front
@@ -153,9 +151,7 @@ def _choose_counts(
     best_key: tuple[float, int, int, int] | None = None
     best: tuple[int, int, int] | None = None
     for underarm in range(max(2, underarm_target - 10), underarm_target + 11, 2):
-        body_est = round_half_up(
-            (body_target - body_neck - RAGLAN_STS - 2 * underarm) / 4
-        )
+        body_est = round_half_up((body_target - body_neck - RAGLAN_STS - 2 * underarm) / 4)
         sleeve_est = round_half_up((sleeve_target - sleeve_neck - underarm) / 2)
         for r_body in range(max(0, body_est - 6), max(0, body_est + 6) + 1):
             body_final = body_neck + RAGLAN_STS + 4 * r_body + 2 * underarm
@@ -193,13 +189,9 @@ def plan_raglan(
     neckband_cm = _neckband_cm(spec)
     bust_cm = size.bust_cm + ease
     body_target = max(8.0, bust_cm * gauge.stitches_per_cm)
-    neck_sts = max(
-        16, round_half_up(neck_cm * gauge.stitches_per_cm / 4.0) * 4
-    )
+    neck_sts = max(16, round_half_up(neck_cm * gauge.stitches_per_cm / 4.0) * 4)
     back_neck, front_neck, sleeve_neck = _split_neck(neck_sts)
-    sleeve_target = max(
-        4.0, (size.upper_arm_cm + SLEEVE_EASE_CM) * gauge.stitches_per_cm
-    )
+    sleeve_target = max(4.0, (size.upper_arm_cm + SLEEVE_EASE_CM) * gauge.stitches_per_cm)
     underarm_target = gauge.stitches_for_cm(UNDERARM_CM)
     underarm_target = max(2, underarm_target + (underarm_target % 2))
     underarm, r_body, r_sleeve = _choose_counts(
@@ -240,7 +232,9 @@ def plan_raglan(
     if style is SleeveStyle.CAP:
         # Casquillo: la manga es solo la tira, apenas debajo de la axila.
         cuff_cm = CAP_BAND_CM
-        sleeve_length_cm = yoke_depth_cm + gauge.cm_for_rows(1 if sleeve_sts % 4 == 0 else 2) + cuff_cm
+        sleeve_length_cm = (
+            yoke_depth_cm + gauge.cm_for_rows(1 if sleeve_sts % 4 == 0 else 2) + cuff_cm
+        )
     elif sleeve_kind is not SleeveLength.LONG and sleeve_length_cm <= yoke_depth_cm + CUFF_CM + 2:
         # Manga corta en un canesu muy hondo (talles grandes, hilo fino):
         # ASUNCION: la manga llega al menos 2,5 cm debajo de la axila.
@@ -278,9 +272,7 @@ def plan_raglan(
         cuff_target_cm = (size.wrist_cm + size.upper_arm_cm) / 2 + CUFF_EASE_CM
     if style is SleeveStyle.PUFF and sleeve_kind in {SleeveLength.SHORT, SleeveLength.ELBOW}:
         cuff_target_cm = size.upper_arm_cm + CUFF_EASE_CM  # tira que ajusta el brazo
-    cuff_sts = max(
-        4, round_half_up(cuff_target_cm * gauge.stitches_per_cm / 4.0) * 4
-    )
+    cuff_sts = max(4, round_half_up(cuff_target_cm * gauge.stitches_per_cm / 4.0) * 4)
     if cuff_sts >= sleeve_sts:
         cuff_sts = max(4, sleeve_sts - (sleeve_sts % 4))
     if style is SleeveStyle.CAP:
@@ -293,7 +285,9 @@ def plan_raglan(
         if cuff_sts <= sleeve_sts:
             style = SleeveStyle.STRAIGHT  # no hay largo para abrir la campana
             cuff_sts = max(4, sleeve_sts - (sleeve_sts % 4))
-    elif style is SleeveStyle.PUFF and sleeve_rows < 3 + len(gather_rounds(puff_width(sleeve_sts), cuff_sts)):
+    elif style is SleeveStyle.PUFF and sleeve_rows < 3 + len(
+        gather_rounds(puff_width(sleeve_sts), cuff_sts)
+    ):
         style = SleeveStyle.STRAIGHT
     sleeve_decreases = (sleeve_sts - cuff_sts) // 2
     capped = False
@@ -314,9 +308,12 @@ def plan_raglan(
             body=body_length_cm,
             sleeve=sleeve_length_cm,
         )
-    if sleeve_kind is SleeveLength.LONG and style is SleeveStyle.STRAIGHT and gauge.cm_for_stitches(
-        cuff_sts
-    ) > size.wrist_cm + CUFF_EASE_CM + MEASUREMENT_TOLERANCE_CM:
+    if (
+        sleeve_kind is SleeveLength.LONG
+        and style is SleeveStyle.STRAIGHT
+        and gauge.cm_for_stitches(cuff_sts)
+        > size.wrist_cm + CUFF_EASE_CM + MEASUREMENT_TOLERANCE_CM
+    ):
         raise ImpossibleProportionsError(
             "error.impossible_proportions",
             yoke=round(yoke_depth_cm, 1),
@@ -465,7 +462,9 @@ def _yoke_section(plan: RaglanPlan) -> Section:
     for _ in range(plan.plain_rounds):
         number += 1
         steps.append(
-            build_step(number, end, (Op(StitchKind.KNIT, times=end),), note_key="pattern.note.plain")
+            build_step(
+                number, end, (Op(StitchKind.KNIT, times=end),), note_key="pattern.note.plain"
+            )
         )
     return Section(
         id="yoke",
@@ -518,7 +517,9 @@ def _division(plan: RaglanPlan) -> tuple[tuple[str, int], ...]:
     )
 
 
-def _body_section(plan: RaglanPlan, gauge: Gauge, spec: GarmentSpec, params: PatternParams) -> Section:
+def _body_section(
+    plan: RaglanPlan, gauge: Gauge, spec: GarmentSpec, params: PatternParams
+) -> Section:
     division = _division(plan)
     first = build_step(
         1, plan.body_before, division_ops(division), note_key="pattern.note.separation"
@@ -532,7 +533,9 @@ def _body_section(plan: RaglanPlan, gauge: Gauge, spec: GarmentSpec, params: Pat
     last_round = plan.body_rows
     steps: list[Step] = [first]
     if plan.hem_sts > plan.body_sts:
-        steps = flared_round_body(division, plan.body_before, plan.body_sts, plan.body_rows, plan.hem_sts)
+        steps = flared_round_body(
+            division, plan.body_before, plan.body_sts, plan.body_rows, plan.hem_sts
+        )
     for number in range(2 if len(steps) == 1 else plan.body_rows + 1, plan.body_rows + 1):
         steps.append(
             build_step(
@@ -544,7 +547,11 @@ def _body_section(plan: RaglanPlan, gauge: Gauge, spec: GarmentSpec, params: Pat
                     number - 1,
                     extra=extra,
                     stage=(
-                        "increase" if number == 2 else "decrease" if number == last_round else "compensated"
+                        "increase"
+                        if number == 2
+                        else "decrease"
+                        if number == last_round
+                        else "compensated"
                     ),
                 )
                 if panel is not None
@@ -574,7 +581,11 @@ def _body_section(plan: RaglanPlan, gauge: Gauge, spec: GarmentSpec, params: Pat
         ),
         meta={
             **(
-                {"panel_rows": panel.rows, "panel_repeats": panel.repeats, "panel_width": panel.width}
+                {
+                    "panel_rows": panel.rows,
+                    "panel_repeats": panel.repeats,
+                    "panel_width": panel.width,
+                }
                 if panel is not None
                 else {}
             ),
@@ -635,11 +646,7 @@ def _sleeve_section(side: str, plan: RaglanPlan) -> Section:
     for number in range(1 if not steps else rows + 1, rows + 1):
         if number in decrease_rows:
             ops, new_count = paired_decreases(current, 1, 1)
-            steps.append(
-                build_step(
-                    number, current, ops, note_key="pattern.note.decrease_sleeve"
-                )
-            )
+            steps.append(build_step(number, current, ops, note_key="pattern.note.decrease_sleeve"))
             current = new_count
         else:
             steps.append(
@@ -729,7 +736,9 @@ def _warnings(
         warnings.append(
             Warning(
                 "texture_panel",
-                "warning.texture_panel_compensated" if params.panel_motivo_cm else "warning.texture_panel",
+                "warning.texture_panel_compensated"
+                if params.panel_motivo_cm
+                else "warning.texture_panel",
                 params={
                     "stitch": t(get_stitch(motif).name_key, params.idioma),
                     "cm": f"{params.panel_motivo_cm or 0:g}",
@@ -754,9 +763,7 @@ def _warnings(
             )
         )
     if plan.sleeve_capped:
-        warnings.append(
-            Warning("sleeve_decrease_limit", "warning.sleeve_decrease_limit")
-        )
+        warnings.append(Warning("sleeve_decrease_limit", "warning.sleeve_decrease_limit"))
     if spec.escote is Neckline.HOOD:
         warnings.append(
             Warning(
@@ -768,13 +775,9 @@ def _warnings(
     return tuple(warnings)
 
 
-def generate_raglan_top_down(
-    spec: GarmentSpec, params: PatternParams
-) -> Pattern:
+def generate_raglan_top_down(spec: GarmentSpec, params: PatternParams) -> Pattern:
     plan, gauge, size, ease = plan_raglan(spec, params)
-    base_id = catalog_id_for_name(
-        spec.punto_base or StitchPatternName.STOCKINETTE
-    )
+    base_id = catalog_id_for_name(spec.punto_base or StitchPatternName.STOCKINETTE)
     if base_id == "other":
         base_id = "stockinette"
 
@@ -790,14 +793,10 @@ def generate_raglan_top_down(
     )
 
     body_length_cm = (
-        plan.yoke_depth_cm
-        + gauge.cm_for_rows(plan.body_rows)
-        + gauge.cm_for_rows(plan.hem_rows)
+        plan.yoke_depth_cm + gauge.cm_for_rows(plan.body_rows) + gauge.cm_for_rows(plan.hem_rows)
     )
     sleeve_length_cm = (
-        plan.yoke_depth_cm
-        + gauge.cm_for_rows(plan.sleeve_rows)
-        + gauge.cm_for_rows(plan.cuff_rows)
+        plan.yoke_depth_cm + gauge.cm_for_rows(plan.sleeve_rows) + gauge.cm_for_rows(plan.cuff_rows)
     )
     measurements = (
         Measurement(
@@ -867,8 +866,10 @@ def generate_raglan_top_down(
     average_sleeve_cm = (
         gauge.cm_for_stitches(plan.sleeve_sts) + gauge.cm_for_stitches(plan.cuff_sts)
     ) / 2
-    sleeve_area = 2 * average_sleeve_cm * (
-        gauge.cm_for_rows(plan.sleeve_rows) + gauge.cm_for_rows(plan.cuff_rows)
+    sleeve_area = (
+        2
+        * average_sleeve_cm
+        * (gauge.cm_for_rows(plan.sleeve_rows) + gauge.cm_for_rows(plan.cuff_rows))
     )
     meters, grams = estimate_yarn(body_area + sleeve_area, params.peso_hilo)
     notions = (

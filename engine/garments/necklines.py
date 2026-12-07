@@ -66,7 +66,9 @@ def placket_sides(
         side = FlatRows(sts, first_number=2)
         for _ in range(rows - neck_depth):
             side.plain()
-        front_neck_rows(side, neck_depth, neck_bind_off, neck_decs, neck_at_start=at_start, spread=False)
+        front_neck_rows(
+            side, neck_depth, neck_bind_off, neck_decs, neck_at_start=at_start, spread=False
+        )
         sections.append(
             Section(
                 id=side_id,
@@ -90,9 +92,15 @@ def _garter(stitches: int) -> tuple[Item, ...]:
 def placket_band(side: str, stitches: int, rows: int, *, buttonholes: bool) -> Section:
     """Tapa de santa clara tejida a lo largo (se cose a la abertura)."""
     steps: list[Step] = [
-        build_step(1, 0, (Op(StitchKind.CAST_ON, times=stitches),), note_key="pattern.note.cast_on_panel")
+        build_step(
+            1, 0, (Op(StitchKind.CAST_ON, times=stitches),), note_key="pattern.note.cast_on_panel"
+        )
     ]
-    holes = {round_half_up((i + 0.5) * rows / BUTTONS) + 1 for i in range(BUTTONS)} if buttonholes else set()
+    holes = (
+        {round_half_up((i + 0.5) * rows / BUTTONS) + 1 for i in range(BUTTONS)}
+        if buttonholes
+        else set()
+    )
     left = (stitches - 2) // 2
     for number in range(2, rows + 2):
         if number in holes:
@@ -119,7 +127,13 @@ def placket_band(side: str, stitches: int, rows: int, *, buttonholes: bool) -> S
 
 
 def shawl_collar_half(
-    side: str, band: int, collar: int, straight_rows: int, v_rows: int, back_rows: int, target_cm: float
+    side: str,
+    band: int,
+    collar: int,
+    straight_rows: int,
+    v_rows: int,
+    back_rows: int,
+    target_cm: float,
 ) -> Section:
     """Media cuello chal de santa clara, tejida a lo largo desde el borde
     inferior: recta junto al delantero, se ensancha a lo largo de la V con
@@ -129,7 +143,9 @@ def shawl_collar_half(
         raise ValueError("cuello chal: no entran los aumentos")
     at = {straight_rows + r for r in regular_rows(v_rows, incs)} if incs else set()
     steps: list[Step] = [
-        build_step(1, 0, (Op(StitchKind.CAST_ON, times=band),), note_key="pattern.note.cast_on_panel")
+        build_step(
+            1, 0, (Op(StitchKind.CAST_ON, times=band),), note_key="pattern.note.cast_on_panel"
+        )
     ]
     current = band
     total = straight_rows + v_rows + back_rows
@@ -138,14 +154,22 @@ def shawl_collar_half(
             items: tuple[Item, ...] = (
                 (Op(StitchKind.KNIT), Op(StitchKind.M1R), Op(StitchKind.KNIT, times=current - 1))
                 if side == "right"
-                else (Op(StitchKind.KNIT, times=current - 1), Op(StitchKind.M1L), Op(StitchKind.KNIT))
+                else (
+                    Op(StitchKind.KNIT, times=current - 1),
+                    Op(StitchKind.M1L),
+                    Op(StitchKind.KNIT),
+                )
             )
             note = "garments.note.shawl_collar_increase" if row == min(at) else None
             steps.append(build_step(row + 1, current, items, note_key=note))
             current += 1
         else:
-            note = "garments.note.shawl_collar" if row == 1 else (
-                "garments.note.shawl_collar_back" if row == straight_rows + v_rows + 1 else None
+            note = (
+                "garments.note.shawl_collar"
+                if row == 1
+                else (
+                    "garments.note.shawl_collar_back" if row == straight_rows + v_rows + 1 else None
+                )
             )
             steps.append(build_step(row + 1, current, _garter(current), note_key=note))
     return Section(
@@ -156,7 +180,10 @@ def shawl_collar_half(
         start_stitches=0,
         end_stitches=current,
         target=SectionTarget(
-            measurement_key=f"shawl_collar_{side}_length", target_cm=target_cm, tolerance_cm=1.0, dimension="length"
+            measurement_key=f"shawl_collar_{side}_length",
+            target_cm=target_cm,
+            tolerance_cm=1.0,
+            dimension="length",
         ),
         meta={"row_count": total, "cast_on": band},
         bind_off=True,
