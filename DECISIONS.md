@@ -1045,7 +1045,7 @@ armarlas) a costo cero. Limite: la "campana" es un trapecio fuerte, no un circul
 
 ## D055 — Interprete del chat con SubQ Savant y reglas de respaldo (6-dic-2026)
 Decision: si hay `SUBQ_API_KEY`, un modelo (subq-savant-1.4, API compatible con
-OpenAI) traduce el mensaje a un `Brief`; si no hay clave o falla (red, 8 s de
+OpenAI) traduce el mensaje a un `Brief`; si no hay clave o falla (red, 25 s de
 timeout, JSON o vocabulario invalido) se usan las reglas. El modelo solo
 produce vocabulario cerrado: los numeros se aceptan si la persona los escribio
 en el mensaje, y los avisos de lo no soportado siguen saliendo de las reglas.

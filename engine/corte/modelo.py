@@ -25,7 +25,7 @@ from engine.sizes import BODY_SIZES
 
 BASE_URL = "https://api.subq.ai/v1"
 MODELO = "subq-savant-1.4"
-TIMEOUT_S = 8.0
+TIMEOUT_S = 25.0
 MAX_TOKENS = 600
 PRECIO_ENTRADA_USD_M = 0.10  # ASUNCION: precio publicado por SubQ en la vista previa
 PRECIO_SALIDA_USD_M = 0.50
