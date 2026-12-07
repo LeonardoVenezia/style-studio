@@ -54,8 +54,8 @@ def _sin_none(**kw: float | None) -> dict[str, float]:
     return {k: v for k, v in kw.items() if v is not None}
 
 
-def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
-    """Genera y verifica el patron. ValueError con mensaje claro si no cierra."""
+def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
+    """Genera y verifica el patron tal cual se pidio. ValueError si no cierra."""
     if req.talle not in BODY_SIZES:
         raise ValueError(f"talle desconocido: {req.talle}")
     invalidas = sorted(set(req.medidas) - set(MEDIDAS_CAMPOS))
@@ -102,6 +102,44 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         )
     verificar(patron, params=params).raise_if_failed()
     return patron, params
+
+
+def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
+    """Como `_armar_exacto`, pero si una holgura o boca extrema hace que el molde no cierre,
+    la acerca de a pasos al valor neutro hasta el maximo viable y avisa (no da error)."""
+    try:
+        return _armar_exacto(req)
+    except ValueError as exc:
+        original = exc
+    if req.familia == "remera":
+        raise original
+    actual = req
+    for _ in range(40):
+        cambios: dict[str, float] = {}
+        if actual.holgura_cadera is not None and actual.holgura_cadera > 0.0:
+            cambios["holgura_cadera"] = max(0.0, actual.holgura_cadera - 1.0)
+        if req.familia == "pantalon" and actual.boca_extra not in (None, 0.0):
+            b = actual.boca_extra or 0.0
+            cambios["boca_extra"] = min(0.0, b + 1.0) if b < 0 else max(0.0, b - 1.0)
+        if not cambios:
+            break
+        actual = actual.model_copy(update=cambios)
+        try:
+            patron, params = _armar_exacto(actual)
+        except ValueError:
+            continue
+        ajustes = [
+            f"{nombre.replace('_', ' ')} {getattr(req, nombre):g} a {getattr(actual, nombre):g}"
+            for nombre in cambios
+            if getattr(req, nombre) != getattr(actual, nombre)
+        ]
+        aviso = (
+            "Con lo que pediste el molde no cierra; lo acerqué al máximo posible: "
+            + ", ".join(ajustes)
+            + " (cm)."
+        )
+        return replace(patron, warnings=(*patron.warnings, aviso)), params
+    raise original
 
 
 def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, object]:

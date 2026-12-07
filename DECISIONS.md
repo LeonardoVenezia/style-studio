@@ -1070,3 +1070,8 @@ curvatura de sisa, copa/sisa, simetria espalda-delantera). Encontro tres fallas 
 lazo en la esquina escote-hombro del corte (ahora `_quitar_lazos`), flecha de hilo de la
 delantera sobre el escote, y manga corta menor que su copa (ahora se sube al minimo y se avisa).
 `diseno` usa `geometria=False` en su busqueda para no pagar el costo en cada iteracion.
+
+## D058 — Extremos de holgura/boca se ajustan y avisan (7-dic-2026)
+`armar_corte` ya no da 422 en pollera/pantalon si la holgura de cadera o la boca extrema no
+cierran: las acerca de a 1 cm al valor neutro hasta el maximo viable y agrega un aviso.
+La remera sigue fallando con mensaje (sus extremos ya se corrigen en el motor).

@@ -82,3 +82,12 @@ def test_corte_remera_medidas_y_holguras_de_la_ui(client: TestClient) -> None:
     }
     assert client.post("/corte", json=body).status_code == 200
     assert client.post("/corte/pdf", json=body).status_code == 200
+
+
+def test_extremos_se_ajustan_y_avisan_en_vez_de_fallar() -> None:
+    from api.corte import CorteRequest, armar_corte
+
+    patron, _ = armar_corte(CorteRequest(familia="pollera", holgura_cadera=12))
+    assert any("no cierra" in w for w in patron.warnings)
+    patron, _ = armar_corte(CorteRequest(familia="pantalon", holgura_cadera=25, boca_extra=8))
+    assert any("no cierra" in w for w in patron.warnings)
