@@ -1,0 +1,72 @@
+import { API_URL } from "@/lib/api";
+
+export type Familia = "pollera" | "pantalon" | "remera";
+
+export type CorteRequest = {
+  familia: Familia;
+  talle: string;
+  medidas: Record<string, number>;
+  largo?: number;
+};
+
+export type CorteResumen = {
+  familia: Familia;
+  talle: string;
+  piezas: string[];
+  paginas_a4: number;
+  warnings: string[];
+  svg: string;
+};
+
+export const TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
+
+export const PRENDAS: { id: Familia; nombre: string; detalle: string; largo?: [number, number] }[] = [
+  { id: "pollera", nombre: "Pollera recta", detalle: "Con pinzas y cinturilla", largo: [30, 110] },
+  { id: "pantalon", nombre: "Pantalón clásico", detalle: "Con tiro, pinzas y bolsillos" },
+  { id: "remera", nombre: "Remera de punto", detalle: "Manga corta, cuello redondo", largo: [40, 90] },
+];
+
+async function mensajeError(r: Response): Promise<string> {
+  if (r.status === 429) return "Hiciste muchos pedidos seguidos. Esperá un momento y probá de nuevo.";
+  if (r.status === 422) {
+    let detalle: unknown = null;
+    try {
+      detalle = (await r.json()).detail;
+    } catch {}
+    if (typeof detalle === "string" && detalle.includes("invalido"))
+      return "Esas medidas no encajan entre sí (por ejemplo, una cadera muy distinta de la cintura). Revisalas o probá con las del talle.";
+    return "Alguna medida está fuera de rango. Revisá los números.";
+  }
+  return "No pude armar el patrón ahora. Probá de nuevo en un rato.";
+}
+
+async function pedir(path: string, body: CorteRequest): Promise<Response> {
+  let r: Response;
+  try {
+    r = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("No me pude conectar con el servidor.");
+  }
+  if (!r.ok) throw new Error(await mensajeError(r));
+  return r;
+}
+
+export async function armarCorte(body: CorteRequest): Promise<CorteResumen> {
+  return (await (await pedir("/corte", body)).json()) as CorteResumen;
+}
+
+export async function bajarPdf(body: CorteRequest): Promise<void> {
+  const blob = await (await pedir("/corte/pdf", body)).blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `corte_${body.familia}_${body.talle}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}

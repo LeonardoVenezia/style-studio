@@ -145,6 +145,9 @@ export default function Taller() {
           />
         </label>
         {error && <p role="alert" className="text-clay">{error}</p>}
+        <a href="/corte" className="text-center underline">
+          ¿Querés un molde de corte y confección? Pollera, pantalón o remera
+        </a>
       </main>
     );
 

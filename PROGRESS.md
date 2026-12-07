@@ -661,3 +661,13 @@ en el motor de tejido.
   son incoherentes (p. ej. cadera 130 con cintura de talle M), responde 422 con
   el motivo en vez de devolver un patron mal calzado. Mismo rate limit que /pattern.
 - Tests: tests/test_api_corte.py. Sin cambios en la web todavia.
+
+## Hito C4: pantalla web /corte
+
+- `web/app/corte/page.tsx` + `web/lib/corte.ts`: elegir prenda y talle, medidas
+  propias opcionales, "Ver el molde" (SVG con margenes), cantidad de hojas A4,
+  aviso de imprimir al 100%, "Descargar PDF". Errores en castellano claro.
+- Enlace desde la pantalla de inicio. `next build` y `tsc` limpios.
+- Verificado en Chrome (puppeteer): movil y escritorio, error por medidas
+  incoherentes, descarga real de PDF (A4, 18 paginas para pollera M con
+  cintura 80 / cadera 104).
