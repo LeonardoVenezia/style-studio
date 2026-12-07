@@ -20,11 +20,14 @@ from ai.extractor import DESCRIPTION_MAX, MAX_PHOTOS, Hints, extract_garment
 from ai.guide import write_guide
 from ai.probe import CapabilityProbe
 from ai.writer import write_pattern_text
+from api.corte import CorteRequest, armar_corte, resumen_corte
 from api.proyectos import pedidos_router
 from api.proyectos import router as proyectos_router
 from api.ratelimit import limiter_from_env
 from api.storage import database_from_env
 from engine import ENGINE_VERSION
+from engine.corte import pattern_pdf as corte_pdf
+from engine.corte.svg import pattern_svg as corte_svg
 from engine.garments import GarmentError, generate
 from engine.i18n import t
 from engine.ir import Pattern
@@ -421,3 +424,33 @@ async def list_stitches() -> list[dict[str, object]]:
         }
         for stitch in STITCH_PATTERNS.values()
     ]
+
+
+def _corte(request: Request, payload: CorteRequest):  # type: ignore[no-untyped-def]
+    if not limiter.allow(_client_key(request)):
+        raise HTTPException(status_code=429, detail="demasiadas solicitudes")
+    try:
+        return armar_corte(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/corte")
+async def create_corte(request: Request, payload: CorteRequest) -> dict[str, object]:
+    patron, params = _corte(request, payload)
+    return {
+        **resumen_corte(patron, params),
+        "svg": corte_svg(patron, params=params),
+    }
+
+
+@app.post("/corte/pdf")
+async def create_corte_pdf(request: Request, payload: CorteRequest) -> Response:
+    patron, params = _corte(request, payload)
+    return Response(
+        content=corte_pdf(patron, params),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="corte_{patron.familia}_{patron.talle}.pdf"'
+        },
+    )

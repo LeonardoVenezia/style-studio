@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.main import app
+
+
+@pytest.fixture()
+def client() -> TestClient:
+    return TestClient(app)
+
+
+@pytest.mark.parametrize("familia", ["pollera", "pantalon", "remera"])
+def test_corte_json(client: TestClient, familia: str) -> None:
+    r = client.post("/corte", json={"familia": familia, "talle": "M"})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["verificado"] is True
+    assert d["paginas_a4"] > 1
+    assert d["piezas"]
+    assert d["svg"].startswith("<svg")
+
+
+@pytest.mark.parametrize("familia", ["pollera", "pantalon", "remera"])
+def test_corte_pdf(client: TestClient, familia: str) -> None:
+    r = client.post("/corte/pdf", json={"familia": familia, "talle": "S"})
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/pdf"
+    assert r.content.startswith(b"%PDF-1.4")
+    assert f"corte_{familia}_S.pdf" in r.headers["content-disposition"]
+
+
+def test_corte_pdf_determinista(client: TestClient) -> None:
+    body = {"familia": "pollera", "talle": "M", "largo": 55}
+    assert (
+        client.post("/corte/pdf", json=body).content == client.post("/corte/pdf", json=body).content
+    )
+
+
+def test_corte_medidas_reales_cambian_paginas_o_piezas(client: TestClient) -> None:
+    base = client.post("/corte", json={"familia": "pollera"}).json()
+    larga = client.post("/corte", json={"familia": "pollera", "largo": 100}).json()
+    assert larga["paginas_a4"] >= base["paginas_a4"]
+    ok = client.post(
+        "/corte", json={"familia": "pollera", "medidas": {"cadera": 104.0, "cintura": 80.0}}
+    )
+    assert ok.status_code == 200
+
+
+def test_corte_medidas_incoherentes_rechazadas(client: TestClient) -> None:
+    """Cadera 130 con la cintura del talle M: el verificador no deja pasar el patron."""
+    r = client.post("/corte", json={"familia": "pollera", "medidas": {"cadera": 130.0}})
+    assert r.status_code == 422
+    assert "invalido" in r.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"familia": "sombrero"},
+        {"familia": "pollera", "talle": "ZZZ"},
+        {"familia": "pollera", "medidas": {"nariz": 5}},
+        {"familia": "pollera", "medidas": {"cadera": 900}},
+        {"familia": "pollera", "largo": 2},
+        {"familia": "remera", "holgura_busto": -3},
+    ],
+)
+def test_corte_invalido_422(client: TestClient, body: dict[str, object]) -> None:
+    assert client.post("/corte", json=body).status_code == 422
+    assert client.post("/corte/pdf", json=body).status_code == 422

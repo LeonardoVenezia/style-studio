@@ -651,3 +651,13 @@ corte: `tests/test_accessories_styles.py::test_base_stitch_and_weight_always_sim
 (pasamanos tunecino en pasamontanas XS, `tunisian_return`). Falla igual en
 el commit base 81b3b85 sin los cambios de C2; queda pendiente de corregir
 en el motor de tejido.
+
+## Hito C3: endpoint /corte (API)
+
+- `POST /corte` (JSON: resumen, objetivos, paginas A4, SVG) y `POST /corte/pdf`
+  (PDF A4 a escala). Pedido: `familia` (pollera|pantalon|remera), `talle`,
+  `medidas` (pisan las estimadas), `largo`, `largo_manga`, holguras, margenes.
+- Logica en `api/corte.py`; el patron pasa por `verificar()` y, si las medidas
+  son incoherentes (p. ej. cadera 130 con cintura de talle M), responde 422 con
+  el motivo en vez de devolver un patron mal calzado. Mismo rate limit que /pattern.
+- Tests: tests/test_api_corte.py. Sin cambios en la web todavia.
