@@ -34,3 +34,7 @@ una funcion serverless sin las dependencias pesadas del resto de la API.
   `cd dist/corte-api && vercel deploy --prod`; sin vercel.json: FastAPI se detecta solo).
 - Web: https://style-studio-web-delta.vercel.app/corte (proyecto `style-studio-web`,
   raiz `web/`, build env `NEXT_PUBLIC_API_URL` = URL de la API).
+- Aviso: si el proyecto de Vercel se vincula al repo de GitHub, cada push
+  dispara un deploy desde la raiz del repo y pisa la API liviana con la
+  API completa (rompe CORS). Los dos proyectos quedaron DESCONECTADOS de git
+  (`vercel git disconnect`); se deployan a mano.
