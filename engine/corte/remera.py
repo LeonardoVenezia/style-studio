@@ -146,6 +146,7 @@ def draft_remera(
         cut=1,
         fold=True,
         grainline=((2.0, 5.0), (2.0, largo - 5.0)),
+        edges=("cuello", "hombro", "sisa", "costado", "dobladillo", "centro_doblado"),
     )
     delantera = Piece(
         key="delantera",
@@ -153,6 +154,7 @@ def draft_remera(
         cut=1,
         fold=True,
         grainline=((2.0, 5.0), (2.0, largo - 5.0)),
+        edges=("cuello", "hombro", "sisa", "costado", "dobladillo", "centro_doblado"),
     )
 
     armhole_e = Outline(segs_e[2:3]).length()
@@ -163,6 +165,7 @@ def draft_remera(
         outline=sleeve_outline,
         cut=2,
         grainline=((0.0, 2.0), (0.0, largo_manga - 2.0)),
+        edges=("copa", "copa", "lado_manga", "dobladillo", "lado_manga"),
     )
 
     escote = Outline(segs_e[0:1]).length() + Outline(segs_d[0:1]).length()
@@ -179,6 +182,7 @@ def draft_remera(
         ),
         cut=1,
         grainline=((0.0, 1.75), (rib_largo, 1.75)),
+        edges=("rib", "rib", "rib", "rib"),
     )
 
     seams = (

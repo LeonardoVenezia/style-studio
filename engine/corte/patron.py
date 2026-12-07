@@ -41,6 +41,11 @@ class Piece:
     - `darts`: pinzas a coser antes de armar.
     - `notches`: piques de empalme (posicion sobre el contorno).
     - `grainline`: par de puntos que marca el hilo de tela.
+    - `edges`: etiqueta de cada segmento del contorno cerrado (mismo
+      orden y largo), para margenes por tipo de borde: "cintura",
+      "costado", "dobladillo", "cuello", "sisa", "copa", "tiro",
+      "entrepierna", "pinza", "centro", "centro_doblado", ...
+      Vacio = todos "costura". Ver `margenes.py`.
     """
 
     key: str
@@ -50,6 +55,15 @@ class Piece:
     darts: tuple[Dart, ...] = ()
     notches: tuple[P, ...] = ()
     grainline: tuple[P, P] | None = None
+    edges: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.edges:
+            n = len(self.outline.closed().segments)
+            if len(self.edges) != n:
+                raise ValueError(
+                    f"pieza {self.key}: {len(self.edges)} etiquetas para {n} segmentos"
+                )
 
 
 @dataclass(frozen=True)

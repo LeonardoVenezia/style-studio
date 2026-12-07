@@ -173,6 +173,11 @@ def draft_pantalon(
         darts=(dardo_d,),
         notches=(p_pt,),
         grainline=((0.0, tiro), (0.0, suelo)),
+        edges=(
+            "cintura", "pinza", "pinza", "cintura",
+            "costado", "costado", "costado", "dobladillo",
+            "entrepierna", "entrepierna", "tiro", "bragueta",
+        ),
     )
     espalda = Piece(
         key="espalda",
@@ -181,6 +186,11 @@ def draft_pantalon(
         darts=(pinza_e1, pinza_e2),
         notches=(ad,),
         grainline=((q[0] + 6.0, tiro), (q[0] + 6.0, suelo)),
+        edges=(
+            "cintura", "pinza", "pinza", "cintura", "pinza", "pinza", "cintura",
+            "costado", "costado", "costado", "dobladillo",
+            "entrepierna", "entrepierna", "tiro", "centro",
+        ),
     )
 
     seams = (

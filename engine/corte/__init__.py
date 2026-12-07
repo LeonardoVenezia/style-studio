@@ -7,9 +7,11 @@ bloques de gedwoods/BurdaStyle, adaptada de Aldrich, Metric Pattern
 Cutting, 5a ed.).
 """
 
+from engine.corte.margenes import margen_borde, outline_corte, piques_corte
 from engine.corte.medidas import MedidasCuerpo, ParametrosCorte
 from engine.corte.pantalon import draft_pantalon
 from engine.corte.patron import CortePattern, Dart, MedidaObjetivo, Piece, SeamPair
+from engine.corte.pdf import armar_plano, paginas_contenido, pattern_pdf
 from engine.corte.pollera import draft_pollera
 from engine.corte.remera import draft_remera
 from engine.corte.verificar import CorteReport, Issue, verificar
@@ -24,8 +26,14 @@ __all__ = [
     "ParametrosCorte",
     "Piece",
     "SeamPair",
+    "armar_plano",
     "draft_pantalon",
     "draft_pollera",
     "draft_remera",
+    "margen_borde",
+    "outline_corte",
+    "paginas_contenido",
+    "pattern_pdf",
+    "piques_corte",
     "verificar",
 ]

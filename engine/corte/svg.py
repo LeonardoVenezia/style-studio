@@ -10,6 +10,8 @@ from __future__ import annotations
 import html
 
 from engine.corte.geometry import Cubic, Outline, P
+from engine.corte.margenes import outline_corte, piques_corte
+from engine.corte.medidas import ParametrosCorte
 from engine.corte.patron import CortePattern, Piece
 
 _MARGEN = 3.0
@@ -26,6 +28,7 @@ NOMBRES = {
         "al_hilo": "cortar al hilo doblado",
         "cortar": "cortar {n}",
         "hilo_tela": "hilo de tela",
+        "control": "control: 5 x 5 cm",
     },
     "en": {
         "trasera": "Back",
@@ -37,6 +40,7 @@ NOMBRES = {
         "al_hilo": "cut on fold",
         "cortar": "cut {n}",
         "hilo_tela": "grainline",
+        "control": "test square: 5 x 5 cm",
     },
 }
 
@@ -74,11 +78,16 @@ def _fmt(v: float) -> str:
     return f"{v:.2f}"
 
 
-def _piece_svg(piece: Piece, off: P, lang: str) -> str:
+def _piece_svg(piece: Piece, off: P, lang: str, params: ParametrosCorte) -> str:
     t = NOMBRES[lang]
     out: list[str] = []
+    # Contorno de corte (con margenes): continuo fino gris, detras.
+    corte = outline_corte(piece, params)
+    d_corte = _path_d(corte, off)
+    out.append(f'<path d="{d_corte}" fill="#fdf6ec" stroke="#8a8a8a" stroke-width="0.1"/>')
+    # Contorno de costura: trazo principal.
     d = _path_d(piece.outline, off)
-    out.append(f'<path d="{d}" fill="#fdf6ec" stroke="#2b2b2b" stroke-width="0.15"/>')
+    out.append(f'<path d="{d}" fill="none" stroke="#2b2b2b" stroke-width="0.15"/>')
     for dart in piece.darts:
         p1 = (dart.p1[0] + off[0], dart.p1[1] + off[1])
         p2 = (dart.p2[0] + off[0], dart.p2[1] + off[1])
@@ -88,10 +97,11 @@ def _piece_svg(piece: Piece, off: P, lang: str) -> str:
             f'L {_fmt(p2[0])} {_fmt(p2[1])}" fill="none" stroke="#b3541e" '
             f'stroke-width="0.1" stroke-dasharray="0.6 0.3"/>'
         )
-    for nch in piece.notches:
-        nx, ny = nch[0] + off[0], nch[1] + off[1]
+    for afuera, adentro in piques_corte(piece, params):
+        nx0, ny0 = afuera[0] + off[0], afuera[1] + off[1]
+        nx1, ny1 = adentro[0] + off[0], adentro[1] + off[1]
         out.append(
-            f'<path d="M {_fmt(nx - 0.4)} {_fmt(ny)} L {_fmt(nx + 0.4)} {_fmt(ny)}" '
+            f'<path d="M {_fmt(nx0)} {_fmt(ny0)} L {_fmt(nx1)} {_fmt(ny1)}" '
             f'stroke="#2b2b2b" stroke-width="0.2"/>'
         )
     if piece.grainline:
@@ -117,14 +127,17 @@ def _piece_svg(piece: Piece, off: P, lang: str) -> str:
     return "\n".join(out)
 
 
-def pattern_svg(pattern: CortePattern, lang: str = "es") -> str:
+def pattern_svg(
+    pattern: CortePattern, lang: str = "es", params: ParametrosCorte | None = None
+) -> str:
     """Devuelve el SVG completo del patron, piezas en fila (cm = 10 px)."""
+    params = params or ParametrosCorte()
     scale = 10.0
     layouts: list[tuple[Piece, P, float, float]] = []
     x_cursor = _PAD
     alto = 0.0
     for piece in pattern.pieces:
-        x0, y0, x1, y1 = _bbox(piece.outline)
+        x0, y0, x1, y1 = _bbox(outline_corte(piece, params))
         w = x1 - x0
         h = y1 - y0
         off = (x_cursor - x0, _PAD - y0)
@@ -135,7 +148,7 @@ def pattern_svg(pattern: CortePattern, lang: str = "es") -> str:
     alto_total = alto + 2 * _PAD + 6.0
 
     titulo = FAMILIAS[lang].get(pattern.familia, pattern.familia)
-    body = "\n".join(_piece_svg(piece, off, lang) for piece, off, _, _ in layouts)
+    body = "\n".join(_piece_svg(piece, off, lang, params) for piece, off, _, _ in layouts)
     return f"""<svg xmlns="http://www.w3.org/2000/svg"
   width="{_fmt(ancho_total * scale)}mm" height="{_fmt(alto_total * scale)}mm"
   viewBox="0 0 {_fmt(ancho_total)} {_fmt(alto_total)}">

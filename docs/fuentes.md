@@ -317,3 +317,31 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
   (1 cm extra en rodilla y bajo); la verificacion midio diferencias
   delantera-espalda dentro de 0,5 cm en todos los talles, asi que no se
   declara embebido (D051).
+
+## Margenes de costura y dobladillo (corte)
+
+- **Fuente:** BurdaStyle, "All you need to know about seam allowances"
+  (<https://www.burdastyle.com/seam-allowances>, leido el 2026-12-06):
+  1,5 a 2 cm en costuras (costados, hombros, cintura, centro, mangas);
+  1 a 1,5 cm en sisas, escotes, copas, vistas y cuellos; 2 a 5 cm en
+  dobladillos. Valores elegidos: 1,5 / 1 / 3 cm
+  (`ParametrosCorte.margen_costura/margen_curva/margen_dobladillo`).
+  El borde cortado con la tela doblada (al hilo) no lleva margen.
+- Los bloques de gedwoods se trazan SIN margen ("seam allowances must be
+  added before this is a workable pattern", PDF de la pollera): por eso
+  el margen se agrega al exportar y no al trazar.
+- **ASUNCION:** los picos del margen de pinza siguen la geometria exacta
+  de interseccion de offsets (cierran por debajo de la punta) y se
+  recortan al coser; no se recortan en el patron.
+
+## Impresion de patrones PDF a escala (corte)
+
+- **Fuente:** Jalie, "How to assemble your print-at-home pattern"
+  (<https://jalie.com/pages/how-to-print-and-assemble-a-pdf-pattern>,
+  leido el 2026-12-06): verificar la escala midiendo el rectangulo de
+  control antes de armar; imprimir al 100 % / tamano real; numerar las
+  paginas segun el plano de armado; recortar los margenes superior e
+  izquierdo y solapar los otros dos; armar por filas.
+- **ASUNCION:** tile de 19 x 27,7 cm (A4 menos 1 cm de margen fisico por
+  lado) y cuadrado de control de 5 x 5 cm (convencion habitual de
+  patrones PDF caseros).

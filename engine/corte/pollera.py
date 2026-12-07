@@ -118,6 +118,10 @@ def draft_pollera(
         darts=(d1, d2),
         notches=(g,),
         grainline=(grain_t, (grain_t[0], largo)),
+        edges=(
+            "cintura", "pinza", "pinza", "cintura", "pinza", "pinza", "cintura",
+            "costado", "costado", "dobladillo", "centro",
+        ),
     )
     delantera = Piece(
         key="delantera",
@@ -126,6 +130,10 @@ def draft_pollera(
         darts=(d3,),
         notches=(g,),
         grainline=(grain_d, (grain_d[0], largo)),
+        edges=(
+            "cintura", "pinza", "pinza", "cintura",
+            "costado", "costado", "dobladillo", "centro",
+        ),
     )
     # Cinturilla: rectangulo (ancho terminado 4 cm doblada). ASUNCION:
     # extension de 3 cm para el cierre; ver docs/fuentes.md.
@@ -142,6 +150,7 @@ def draft_pollera(
         ),
         cut=1,
         grainline=((0.0, 4.0), (cin_largo, 4.0)),
+        edges=("costura", "costura", "costura", "costura"),
     )
 
     seams = (

@@ -600,3 +600,54 @@ hito de calidad de curvas).
    remera manga larga y escote V.
 4. Percepcion: GarmentSpec de corte desde foto (familia, largos, ajuste).
 5. Suavidad de curvas de tiro y sisa (tangentes continuas).
+
+## Hito C2 - Margenes de costura y PDF imprimible a escala (2026-12-06)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde (suite
+completa, incluidos los tests nuevos).
+
+- [x] `engine/corte/patron.py`: cada pieza etiqueta sus bordes
+  (`Piece.edges`: cintura, costado, dobladillo, sisa, cuello, copa, tiro,
+  centro_doblado, ...), validado contra el largo del contorno.
+- [x] `engine/corte/margenes.py`: margen por tipo de borde segun
+  BurdaStyle (costura 1,5, curvas reforzadas 1, dobladillo 3, al hilo 0;
+  ver docs/fuentes.md). Contorno de corte por interseccion de rectas
+  offset por borde: las esquinas entre margenes distintos (p. ej.
+  costado/dobladillo) caen en el cruce exacto. Las puntas de pinza
+  (vertice concavo) conservan su pico de margen como en un patron de
+  papel; los picos convexos se limitan (miter x4). Piques que cruzan el
+  margen (`piques_corte`).
+- [x] `engine/corte/pdf.py`: PDF A4 imprimible al 100 % con writer
+  stdlib puro (PDF 1.4 vectorial, Helvetica base, sin fechas: salida
+  determinista byte a byte). Paginado en tiles de 19 x 27,7 cm con borde
+  de armado (recortar margen superior e izquierdo y solapar, como la
+  guia de Jalie), etiqueta de pagina (n/N, fila, col), banda de
+  encabezado con titulo, margenes, instrucciones y cuadrado de control
+  de 5 x 5 cm. Empaquetado shelf con giro automatico de bandas largas
+  (cinturilla, cuello) y eleccion de columnas que minimiza hojas.
+- [x] `engine/corte/svg.py`: la vista previa dibuja el contorno de corte
+  (gris, continuo) detras de la linea de costura y los piques cruzando
+  el margen.
+- [x] `scripts/corte_pdf.py`: genera PDF + SVG de las 3 familias.
+- [x] Tests: margenes por borde (valores, contencion, distancias exactas
+  en rectos, hilo sin margen, piques, area), PDF (estructura,
+  determinismo, MediaBox A4, cuadrado de control exacto en puntos,
+  escala cm->pt, tiles contiguos, header y etiquetas, golden de paginas:
+  pollera 16, pantalon 25, remera 14 en talle M).
+
+**Verificacion visual y de escala:** paginas renderizadas con pdftoppm e
+inspeccionadas; el cuadrado de control mide 119 px a 60 DPI (esperado
+118,1: error 0,75 % por redondeo de pixeles). Margenes visibles en el
+SVG de las 3 familias, con picos de pinza en cintura.
+
+**Limitaciones:** el empaquetado es shelf simple (quedan paginas con
+poco contenido); el pico del margen de pinza sale largo cuando la pinza
+es fina (geometria correcta, se recorta al coser); no hay capa A0/copy
+shop ni seleccion de talles superpuestos; sin integracion con API/web
+(proximo hito).
+
+**Suite completa (C2):** 4793 tests pasan; 1 falla PREEXISTENTE y ajena al
+corte: `tests/test_accessories_styles.py::test_base_stitch_and_weight_always_simulate`
+(pasamanos tunecino en pasamontanas XS, `tunisian_return`). Falla igual en
+el commit base 81b3b85 sin los cambios de C2; queda pendiente de corregir
+en el motor de tejido.

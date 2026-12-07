@@ -135,6 +135,10 @@ class ParametrosCorte:
     holgura_busto: float = 8.0  # remera tejido de punto: ajustada-comoda
     holgura_cintura: float = 2.0  # pollera/pantalon
     holgura_cadera: float = 4.0  # pollera/pantalon (minimo para caminar)
-    # Margen de costura y dobladillo (se agregan al dibujar, no al trazado)
-    margen_costura: float = 1.0
+    # Margenes de corte (se agregan al dibujar, no al trazado). Valores
+    # segun BurdaStyle, "Seam Allowances" (ver docs/fuentes.md): 1,5-2 cm
+    # en costuras, 1-1,5 cm en curvas reforzadas (sisa/cuello/copa) y
+    # 2-5 cm en dobladillos. El borde al hilo doblado queda sin margen.
+    margen_costura: float = 1.5
+    margen_curva: float = 1.0
     margen_dobladillo: float = 3.0

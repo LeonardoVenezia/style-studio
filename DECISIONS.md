@@ -995,3 +995,31 @@ cintura-suelo y cintura-cadera con valores de trabajo editables; remera
 con varias ASUNCIONES propias; sin margenes de costura en el SVG (el
 offset existe pero no se dibuja todavia); sin integracion con la API ni
 con la web.
+
+## D052 - Margenes por tipo de borde y PDF imprimible stdlib (2026-12-06)
+
+**Decision.** (a) Los margenes se calculan por tipo de borde etiquetado
+en cada pieza (`Piece.edges`) y no como offset uniforme: 1,5 cm costuras,
+1 cm curvas reforzadas (sisa/cuello/copa/rib), 3 cm dobladillos, 0 en el
+borde al hilo, siguiendo la regla practica de BurdaStyle (fuentes.md).
+El valor `margen_costura` de D051 queda en 1,5 (antes 1,0 sin fuente).
+(b) El contorno de corte se calcula por interseccion de las rectas
+offset de cada borde (exacto en rectos, polilinea de 16 subdivisiones en
+curvas), con miter limitado a 4x en vertices convexos y SIN limite en
+concavos (punta de pinza: el margen cierra en pico por debajo de la
+punta, como en papel). (c) El PDF se genera con un writer propio stdlib
+(PDF 1.4, Helvetica base 14, streams sin comprimir, sin fechas ni IDs
+aleatorios): salida determinista y cero dependencias nuevas en `engine/`.
+(d) Armado A4 estilo Jalie: tiles de 19 x 27,7 cm, recortar margen
+superior e izquierdo y solapar; cuadrado de control de 5 cm en la
+primera pagina. (e) Empaquetado shelf con giro de bandas largas y
+eleccion de columnas por minimo de paginas.
+
+**Alternativas consideradas.** ReportLab/WeasyPrint: quedan como opcion
+de render si el PDF crece (capas por talle, A0), pero sumar dependencia
+de sistema para texto + vectores simples no se justificaba. Offset
+uniforme con `offset_closed`: incorrecto en esquinas de margenes
+distintos (costado 1,5 vs dobladillo 3 quedaba con escalon).
+
+**Limitaciones.** Empaquetado mejorable (paginas con poco contenido);
+sin capas por talle ni salida A0.
