@@ -55,7 +55,9 @@ MANDALA = MotifDesign(
 
 def test_single_crochet_circle_grows_like_the_classic_flat_circle() -> None:
     design = MotifDesign(simetria=6, bandas=[MotifBand(punto=MotifStitch.SC)])
-    pattern = generate(motif_spec(design, Category.OTHER), PatternParams(dimensiones_cm={"size": 12}))
+    pattern = generate(
+        motif_spec(design, Category.OTHER), PatternParams(dimensiones_cm={"size": 12})
+    )
     counts = [s.stitch_count_end for s in pattern.sections[0].steps]
     assert counts[:4] == [6, 12, 18, 24]
     assert simulate(pattern).ok
@@ -77,14 +79,19 @@ def test_square_motif_reads_like_a_commercial_pattern() -> None:
 
 
 def test_every_round_repeats_the_same_sequence_around() -> None:
-    pattern = generate(motif_spec(MANDALA.model_copy(update={"forma": MotifShape.CIRCLE})), PatternParams())
+    pattern = generate(
+        motif_spec(MANDALA.model_copy(update={"forma": MotifShape.CIRCLE})), PatternParams()
+    )
     for step in pattern.sections[0].steps[1:]:
         assert step.stitch_count_end % MANDALA.simetria == 0
 
 
 def test_motif_that_cannot_shrink_is_delivered_larger_and_says_so() -> None:
     design = MotifDesign(bandas=[MotifBand(punto=MotifStitch.SC, peso=1) for _ in range(16)])
-    pattern = generate(motif_spec(design), PatternParams(peso_hilo=YarnWeight.SUPER_BULKY, dimensiones_cm={"size": 8}))
+    pattern = generate(
+        motif_spec(design),
+        PatternParams(peso_hilo=YarnWeight.SUPER_BULKY, dimensiones_cm={"size": 8}),
+    )
     assert simulate(pattern).ok
     assert pattern.measurements[0].value_cm > 8
     assert "motif_resized" in {w.code for w in pattern.warnings}
@@ -118,10 +125,17 @@ bands = st.lists(
     weight=st.sampled_from([w for w in YarnWeight if w is not YarnWeight.UNKNOWN]),
 )
 def test_any_described_motif_gives_a_verified_pattern(
-    shape: MotifShape, symmetry: int, bands: list[MotifBand], square_at: int | None, size: float, weight: YarnWeight
+    shape: MotifShape,
+    symmetry: int,
+    bands: list[MotifBand],
+    square_at: int | None,
+    size: float,
+    weight: YarnWeight,
 ) -> None:
     design = MotifDesign(forma=shape, simetria=symmetry, bandas=bands, cuadrar_en_banda=square_at)
-    pattern = generate(motif_spec(design), PatternParams(peso_hilo=weight, dimensiones_cm={"size": size}))
+    pattern = generate(
+        motif_spec(design), PatternParams(peso_hilo=weight, dimensiones_cm={"size": size})
+    )
     assert simulate(pattern).ok
     measured = pattern.measurements[0]
     resized = "motif_resized" in {w.code for w in pattern.warnings}
@@ -136,7 +150,9 @@ def test_symbol_chart_draws_one_symbol_per_stitch(shape: str) -> None:
     from render.crochet_chart import expand
 
     bands = [MotifBand(punto=p) for p in ("mesh", "dc", "cluster", "sc", "puff", "hdc", "tr")]
-    design = MotifDesign(forma=shape, simetria=6, bandas=bands, cuadrar_en_banda=5 if shape == "square" else None)
+    design = MotifDesign(
+        forma=shape, simetria=6, bandas=bands, cuadrar_en_banda=5 if shape == "square" else None
+    )
     pattern = generate(
         GarmentSpec(categoria=Category.OTHER, tecnica=Technique.CROCHET, motivo=design),
         PatternParams(dimensiones_cm={"size": 25}),
@@ -153,7 +169,9 @@ def test_symbol_chart_draws_one_symbol_per_stitch(shape: str) -> None:
 def test_granny_chart_symbols_match_rounds() -> None:
     from render.crochet_chart import expand
 
-    pattern = generate(GarmentSpec(categoria=Category.GRANNY_SQUARE, tecnica=Technique.CROCHET), PatternParams())
+    pattern = generate(
+        GarmentSpec(categoria=Category.GRANNY_SQUARE, tecnica=Technique.CROCHET), PatternParams()
+    )
     for step in pattern.sections[0].steps:
         assert sum(len(expand(item, StitchKind.DC)) for item in step.items) == step.stitch_count_end
 
@@ -161,7 +179,9 @@ def test_granny_chart_symbols_match_rounds() -> None:
 def test_large_motif_text_groups_repeated_units_and_chart_shows_a_sector() -> None:
     from engine.text import render_pattern_text
 
-    design = MotifDesign(simetria=6, bandas=[MotifBand(punto=p) for p in ("dc", "mesh", "cluster", "hdc")])
+    design = MotifDesign(
+        simetria=6, bandas=[MotifBand(punto=p) for p in ("dc", "mesh", "cluster", "hdc")]
+    )
     pattern = generate(
         GarmentSpec(categoria=Category.OTHER, tecnica=Technique.CROCHET, motivo=design),
         PatternParams(dimensiones_cm={"size": 80}),
@@ -188,13 +208,17 @@ def test_default_size_follows_the_photo_rounds_and_the_yarn() -> None:
 
 
 @pytest.mark.parametrize("square_at", [None, 5])
-def test_every_chart_symbol_is_anchored_on_the_stitch_it_is_worked_into(square_at: int | None) -> None:
+def test_every_chart_symbol_is_anchored_on_the_stitch_it_is_worked_into(
+    square_at: int | None,
+) -> None:
     """Principio del dibujo: cada simbolo sale del punto de la vuelta anterior
     donde se teje (en orden y dentro de esa vuelta), asi no hay que adivinar."""
     from render.crochet_chart import _anchors, expand
 
     design = MANDALA.model_copy(update={"cuadrar_en_banda": square_at})
-    steps = generate(motif_spec(design), PatternParams(dimensiones_cm={"size": 25})).sections[0].steps
+    steps = (
+        generate(motif_spec(design), PatternParams(dimensiones_cm={"size": 25})).sections[0].steps
+    )
     for step, previous in zip(steps[1:], steps, strict=False):
         base = StitchKind.DC  # el conteo de simbolos no depende del punto base
         anchors = _anchors(step, base)
@@ -216,12 +240,23 @@ def test_simulator_rejects_a_square_with_one_side_longer() -> None:
     section = pattern.sections[0]
     last = section.steps[-1]
     ops = list(last.expanded_ops())
-    corner = next(i for i, op in enumerate(ops) if op.kind in {StitchKind.CORNER_DC, StitchKind.CORNER_SC})
+    corner = next(
+        i for i, op in enumerate(ops) if op.kind in {StitchKind.CORNER_DC, StitchKind.CORNER_SC}
+    )
     # mover un punto de un lado al siguiente: mismo total, lados distintos
-    plain = next(i for i in range(corner + 1, len(ops)) if ops[i].kind is ops[corner - 1].kind and ops[i].times == 1)
+    plain = next(
+        i
+        for i in range(corner + 1, len(ops))
+        if ops[i].kind is ops[corner - 1].kind and ops[i].times == 1
+    )
     moved = [*ops[:plain], *ops[plain + 1 :]]
     moved.insert(corner, ops[plain])
-    bad = Step(number=last.number, items=tuple(moved), stitch_count_end=last.stitch_count_end, note_key=last.note_key)
+    bad = Step(
+        number=last.number,
+        items=tuple(moved),
+        stitch_count_end=last.stitch_count_end,
+        note_key=last.note_key,
+    )
     broken = replace(pattern, sections=(replace(section, steps=(*section.steps[:-1], bad)),))
     report = simulate(broken)
     assert not report.ok and "square_sides" in {issue.code for issue in report.issues}

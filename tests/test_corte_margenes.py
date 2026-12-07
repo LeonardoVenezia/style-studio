@@ -75,7 +75,7 @@ def test_margenes_rectos_exactos() -> None:
     assert max(xs) == pytest.approx(11.5, abs=0.02)
     assert min(xs) == pytest.approx(0.0, abs=0.02)
     # La esquina hilo-dobladillo cae exactamente en el cruce de los offsets.
-    esquina = min(pts, key=lambda p: (p[0] ** 2 + (p[1] - 13.0) ** 2))
+    esquina = min(pts, key=lambda p: p[0] ** 2 + (p[1] - 13.0) ** 2)
     assert esquina[0] == pytest.approx(0.0, abs=0.02)
     assert esquina[1] == pytest.approx(13.0, abs=0.02)
 
@@ -93,9 +93,7 @@ def test_contorno_corte_contiene_costura() -> None:
             poly = outline_corte(piece, params).points(n=8)
             for p in piece.outline.closed().points(n=8):
                 if not _punto_en_poligono(p, poly):
-                    dist = min(
-                        ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5 for q in poly
-                    )
+                    dist = min(((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5 for q in poly)
                     assert dist < 0.2, f"{piece.key}: punto de costura fuera del corte"
 
 

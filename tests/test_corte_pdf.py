@@ -132,7 +132,11 @@ def test_conteo_paginas_golden() -> None:
     """Golden de paginas por familia en talle M (layout actual)."""
     m = MedidasCuerpo.desde_talle("M")
     esperado = {"pollera": 16, "pantalon": 25, "remera": 14}
-    for draft, nombre in ((draft_pollera, "pollera"), (draft_pantalon, "pantalon"), (draft_remera, "remera")):
+    for draft, nombre in (
+        (draft_pollera, "pollera"),
+        (draft_pantalon, "pantalon"),
+        (draft_remera, "remera"),
+    ):
         plano = armar_plano(draft(m), PARAMS)
         assert plano.paginas == esperado[nombre], nombre
         assert len(paginas_contenido(draft(m))) == esperado[nombre]

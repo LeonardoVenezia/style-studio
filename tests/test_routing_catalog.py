@@ -13,7 +13,9 @@ from engine.spec import Category, GarmentSpec, PatternParams, Technique
 
 @pytest.mark.parametrize("category", list(Category))
 @pytest.mark.parametrize("technique", [Technique.NEEDLES, Technique.CROCHET])
-def test_every_category_gives_a_verified_pattern_or_an_honest_error(category: Category, technique: Technique) -> None:
+def test_every_category_gives_a_verified_pattern_or_an_honest_error(
+    category: Category, technique: Technique
+) -> None:
     try:
         pattern = generate(GarmentSpec(categoria=category, tecnica=technique), PatternParams())
     except GarmentError:

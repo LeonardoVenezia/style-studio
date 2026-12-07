@@ -47,7 +47,9 @@ def fair_isle(palette: list[str] | None = None) -> GarmentSpec:
         categoria=Category.PULLOVER,
         tecnica=Technique.CIRCULAR,
         construccion=Construction.YOKE,
-        colorwork=Colorwork(tipo=ColorworkType.FAIR_ISLE, paleta=PALETTE if palette is None else palette),
+        colorwork=Colorwork(
+            tipo=ColorworkType.FAIR_ISLE, paleta=PALETTE if palette is None else palette
+        ),
     )
 
 
@@ -109,7 +111,11 @@ def _band_runs(section: Section) -> list[tuple[str, list[int]]]:
     indexed = list(enumerate(section.steps))
     for key, group in groupby(
         indexed,
-        key=lambda pair: dict(pair[1].note_params).get("n") if pair[1].note_key == "pattern.note.yoke_chart" else None,
+        key=lambda pair: (
+            dict(pair[1].note_params).get("n")
+            if pair[1].note_key == "pattern.note.yoke_chart"
+            else None
+        ),
     ):
         if key is not None:
             runs.append((key, [index for index, _ in group]))
@@ -157,7 +163,10 @@ def test_fair_isle_yoke_bands_are_consistent_with_the_ir(size: str, weight: Yarn
 @pytest.mark.parametrize("weight", list(YarnWeight))
 def test_charts_are_the_same_for_every_size(weight: YarnWeight) -> None:
     layouts = {
-        tuple((b.stretch, b.chart) for b in yoke_bands(fair_isle(), PatternParams(talla=size, peso_hilo=weight)))
+        tuple(
+            (b.stretch, b.chart)
+            for b in yoke_bands(fair_isle(), PatternParams(talla=size, peso_hilo=weight))
+        )
         for size in BODY_SIZES
     }
     assert len(layouts) == 1
@@ -165,11 +174,17 @@ def test_charts_are_the_same_for_every_size(weight: YarnWeight) -> None:
 
 @settings(max_examples=25, deadline=None)
 @given(
-    palette=st.lists(st.from_regex(r"#[0-9a-f]{6}", fullmatch=True), min_size=0, max_size=5, unique=True),
+    palette=st.lists(
+        st.from_regex(r"#[0-9a-f]{6}", fullmatch=True), min_size=0, max_size=5, unique=True
+    ),
     size=st.sampled_from(list(BODY_SIZES)),
-    weight=st.sampled_from([YarnWeight.FINGERING, YarnWeight.DK, YarnWeight.WORSTED, YarnWeight.BULKY]),
+    weight=st.sampled_from(
+        [YarnWeight.FINGERING, YarnWeight.DK, YarnWeight.WORSTED, YarnWeight.BULKY]
+    ),
 )
-def test_any_palette_gives_a_valid_charted_yoke(palette: list[str], size: str, weight: YarnWeight) -> None:
+def test_any_palette_gives_a_valid_charted_yoke(
+    palette: list[str], size: str, weight: YarnWeight
+) -> None:
     pattern = generate(fair_isle(palette), PatternParams(talla=size, peso_hilo=weight))
     assert simulate(pattern).ok
     colors = pattern.materials.colors
@@ -188,7 +203,9 @@ def test_bands_shift_after_a_texture_panel_chart() -> None:
     assert any("panel_rows" in s.meta for s in pattern.sections)
     document = build_document([pattern])
     assert len(document.charts) == 1  # grafico 1: el panel de trenzas
-    assert [c.number for c in document.colorwork_charts] == list(range(2, 2 + len(document.colorwork_charts)))
+    assert [c.number for c in document.colorwork_charts] == list(
+        range(2, 2 + len(document.colorwork_charts))
+    )
 
 
 # --- Texto multitalle, grafico y PDF --------------------------------------------
@@ -227,7 +244,9 @@ def test_english_text() -> None:
 
 
 def test_chart_svg_has_colors_symbols_numbers_and_legend() -> None:
-    chart = ColorworkChart(number=2, motif="diamond", rows=MOTIFS["diamond"](5) or (), background=0, contrast=1)
+    chart = ColorworkChart(
+        number=2, motif="diamond", rows=MOTIFS["diamond"](5) or (), background=0, contrast=1
+    )
     svg = render_colorwork_chart_svg(chart, tuple(PALETTE), lang="es")
     assert svg.startswith("<svg")
     assert "Gráfico 2: rombos" in svg
@@ -237,7 +256,9 @@ def test_chart_svg_has_colors_symbols_numbers_and_legend() -> None:
     assert "A: crudo \u2013 fondo" in svg
     assert "B: azul oscuro" in svg
     named = render_colorwork_chart_svg(chart, ("azul denim", "blanco"), lang="es")
-    assert "A: azul denim" in named and 'fill="#6f8fbf"' in named  # la IA nombra los colores con palabras
+    assert (
+        "A: azul denim" in named and 'fill="#6f8fbf"' in named
+    )  # la IA nombra los colores con palabras
     for row in range(1, chart.height + 1):
         assert f">{row}</text>" in svg
 
@@ -263,7 +284,9 @@ def _legend_calls(monkeypatch):  # type: ignore[no-untyped-def]
     calls: list[bool] = []
     original = pdf_module.render_colorwork_chart_svg
 
-    def spy(chart: ColorworkChart, palette: tuple[str, ...], *, lang: str = "es", legend: bool = True):
+    def spy(
+        chart: ColorworkChart, palette: tuple[str, ...], *, lang: str = "es", legend: bool = True
+    ):
         calls.append(legend)
         return original(chart, palette, lang=lang, legend=legend)
 
@@ -429,7 +452,11 @@ def test_palette_names_follow_the_pattern_language() -> None:
     assert translate_color("#aabbcc", "it") == "#aabbcc"
     assert swatch("blau") == swatch("azul") == swatch("blue")
     spec = fair_isle().model_copy(
-        update={"colorwork": fair_isle().colorwork.model_copy(update={"paleta": ["azul denim", "blanco"]})}  # type: ignore[union-attr]
+        update={
+            "colorwork": fair_isle().colorwork.model_copy(
+                update={"paleta": ["azul denim", "blanco"]}
+            )
+        }  # type: ignore[union-attr]
     )
     text = render_pattern_text(generate(spec, PatternParams(idioma="de")), lang="de")
     assert "blanco" not in text and "azul" not in text

@@ -23,6 +23,7 @@ from engine.corte import (
 from engine.corte.armado import instrucciones, lineas_hoja
 from engine.corte.interprete import interpretar, pide_ayuda
 from engine.corte.medidas import boca_pierna_desde_cintura
+from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pdf import pattern_pdf
 from engine.corte.svg import pattern_svg
 from engine.sizes import BODY_SIZES
@@ -201,7 +202,8 @@ def chat_turno(req: ChatRequest) -> dict[str, object]:
     """Un turno del chat de diseno. Sin estado: el cliente devuelve el brief."""
     if req.brief is None and pide_ayuda(req.mensaje):
         return {"mensaje": AYUDA, "brief": Brief().model_dump(), "listo": False}
-    brief = interpretar(req.mensaje, req.brief)
+    reglas = interpretar(req.mensaje, req.brief)
+    brief = interpretar_con_modelo(req.mensaje, req.brief, reglas) or reglas
     d = disenar(brief)
     out: dict[str, object] = {"brief": brief.model_dump(), "listo": False}
     if not d.listo:

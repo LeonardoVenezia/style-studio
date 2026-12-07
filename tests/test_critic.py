@@ -42,9 +42,7 @@ def pattern():
 
 async def test_fake_critic_returns_informative_warnings() -> None:
     garment = pattern()
-    result = await critique_pattern(
-        prepared(), garment.spec, garment, config=fake_config()
-    )
+    result = await critique_pattern(prepared(), garment.spec, garment, config=fake_config())
     assert result.fallback_used is False
     assert result.observations
     assert result.risks

@@ -42,7 +42,9 @@ def _portada(estado: Estado, parche: dict) -> Estado:  # type: ignore[type-arg]
 
 def test_cover_actions_validate_photo_ids() -> None:
     estado = _estado("foto-1", "foto-2")
-    ok = _portada(estado, {"fondo": {"foto": "foto-2", "desenfoque": 12}, "fuente_titulo": "manuscrita"})
+    ok = _portada(
+        estado, {"fondo": {"foto": "foto-2", "desenfoque": 12}, "fuente_titulo": "manuscrita"}
+    )
     assert ok.receta.portada.fondo is not None and ok.receta.portada.fuente_titulo == "manuscrita"
     with pytest.raises(ProyectoError, match="no existen"):
         _portada(estado, {"fondo": {"foto": "foto-9"}})
@@ -70,7 +72,9 @@ def test_cover_background_font_and_decorations_render() -> None:
             "fotos": ["foto-1"],
             "fondo": {"foto": "foto-2", "desenfoque": 10, "velo": 50},
             "fuente_titulo": "condensada",
-            "decoraciones": [{"foto": "foto-1", "posicion": "inf_centro", "tamano": "chico", "forma": "redonda"}],
+            "decoraciones": [
+                {"foto": "foto-1", "posicion": "inf_centro", "tamano": "chico", "forma": "redonda"}
+            ],
         },
     )
     html = render_html(
@@ -117,7 +121,9 @@ def test_cover_stays_on_one_page_with_everything_on() -> None:
         },
     )
     html = render_html(
-        documento(estado), photos={"foto-1": _jpeg(), "foto-2": _jpeg()}, portada=estado.receta.portada
+        documento(estado),
+        photos={"foto-1": _jpeg(), "foto-2": _jpeg()},
+        portada=estado.receta.portada,
     )
     base = render_html(documento(replace(estado, receta=Receta())))
     try:
@@ -160,7 +166,12 @@ def test_photos_live_in_the_project_without_exif_and_drive_the_preview(client: T
         f"/proyectos/{pid}/fotos", files=[("files", ("flor.jpg", _jpeg((0, 200, 0)), "image/jpeg"))]
     ).json()
     assert added["fotos"] == ["foto-1", "foto-2"]
-    assert client.post(f"/proyectos/{pid}/fotos", files=[("files", ("x.txt", b"no", "text/plain"))]).status_code == 422
+    assert (
+        client.post(
+            f"/proyectos/{pid}/fotos", files=[("files", ("x.txt", b"no", "text/plain"))]
+        ).status_code
+        == 422
+    )
 
     edited = client.post(
         f"/proyectos/{pid}/acciones",
@@ -169,10 +180,15 @@ def test_photos_live_in_the_project_without_exif_and_drive_the_preview(client: T
     assert edited.status_code == 200, edited.text
     html = client.get(f"/proyectos/{pid}/vista").text
     assert html.count("data:image/jpeg") >= 2  # la galeria y el fondo
-    assert client.post(
-        f"/proyectos/{pid}/acciones",
-        json={"acciones": [{"accion": "cambiar_portada", "parche": {"fondo": {"foto": "foto-7"}}}]},
-    ).status_code == 422
+    assert (
+        client.post(
+            f"/proyectos/{pid}/acciones",
+            json={
+                "acciones": [{"accion": "cambiar_portada", "parche": {"fondo": {"foto": "foto-7"}}}]
+            },
+        ).status_code
+        == 422
+    )
     assert client.get(f"/proyectos/{pid}/pdf").content.startswith(b"%PDF")
 
 

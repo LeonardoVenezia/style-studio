@@ -63,7 +63,10 @@ def _gaps(step: Step) -> list[int]:
     """Puntos entre aumentos seguidos, contando la vuelta como un anillo."""
     kinds = _kinds(step)
     where = [i for i, kind in enumerate(kinds) if kind in _INCS]
-    return [(b - a - 1) % len(kinds) for a, b in zip(where, [*where[1:], where[0] + len(kinds)], strict=True)]
+    return [
+        (b - a - 1) % len(kinds)
+        for a, b in zip(where, [*where[1:], where[0] + len(kinds)], strict=True)
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -76,12 +79,17 @@ def test_home_categories_are_no_longer_approximated() -> None:
 
 
 _SUBTYPES = st.one_of(
-    st.builds(lambda i, s: (Category.FLAT_ITEM, {"objeto_plano": i, "forma_plana": s}),
-              st.sampled_from([*FlatItem, None]), st.sampled_from([*FlatShape, None])),
+    st.builds(
+        lambda i, s: (Category.FLAT_ITEM, {"objeto_plano": i, "forma_plana": s}),
+        st.sampled_from([*FlatItem, None]),
+        st.sampled_from([*FlatShape, None]),
+    ),
     st.builds(lambda i: (Category.COZY, {"objeto_funda": i}), st.sampled_from([*CozyItem, None])),
-    st.builds(lambda c, s: (c, {"forma_plana": s}),
-              st.sampled_from([Category.BASKET, Category.PILLOW, Category.RUG]),
-              st.sampled_from([*FlatShape, None])),
+    st.builds(
+        lambda c, s: (c, {"forma_plana": s}),
+        st.sampled_from([Category.BASKET, Category.PILLOW, Category.RUG]),
+        st.sampled_from([*FlatShape, None]),
+    ),
 )
 
 
@@ -98,10 +106,16 @@ def test_every_home_piece_simulates(
     category, fields = sub
     base = generate(_spec(category, technique, **fields), PatternParams(peso_hilo=weight))
     # Con medidas propias (todas mas grandes o mas chicas) tambien cierra.
-    dims = {m.key: m.value_cm * scale for m in base.measurements if m.key in {"width", "length", "diameter", "height"}}
+    dims = {
+        m.key: m.value_cm * scale
+        for m in base.measurements
+        if m.key in {"width", "length", "diameter", "height"}
+    }
     if category is Category.COZY and "diameter" not in dims and base.meta.family == "home_cozy":
         dims["diameter"] = base.measurements[0].value_cm / pi * scale
-    pattern = generate(_spec(category, technique, **fields), PatternParams(peso_hilo=weight, dimensiones_cm=dims))
+    pattern = generate(
+        _spec(category, technique, **fields), PatternParams(peso_hilo=weight, dimensiones_cm=dims)
+    )
     for each in (base, pattern):
         _check(each)
         assert render_home_svg(each, "es").startswith("<svg")
@@ -110,13 +124,18 @@ def test_every_home_piece_simulates(
 
 @pytest.mark.parametrize("category", HOME)
 @pytest.mark.parametrize("technique", TECHNIQUES)
-def test_texts_and_drawings_exist_in_every_language(category: Category, technique: Technique) -> None:
+def test_texts_and_drawings_exist_in_every_language(
+    category: Category, technique: Technique
+) -> None:
     pattern = generate(_spec(category, technique), PatternParams())
     for lang in LANGUAGES:
         text = render_document_text(build_document([pattern], lang=lang))
         svg = render_home_svg(pattern, lang)
         for blob in (text, svg):
-            leftover = re.findall(r"\b(?:home|measure|section|title|schematic|finishing|warning|notion|desc)\.[a-z_.]+", blob)
+            leftover = re.findall(
+                r"\b(?:home|measure|section|title|schematic|finishing|warning|notion|desc)\.[a-z_.]+",
+                blob,
+            )
             assert not leftover, (lang, leftover)
     assert render_schematic_svg(pattern) == render_home_svg(pattern, "es")
 
@@ -126,7 +145,9 @@ def test_area_texts_have_the_same_keys_and_placeholders() -> None:
     for lang, texts in TEXTS.items():
         assert set(texts) == keys, lang
         for key, text in texts.items():
-            assert set(re.findall(r"{(\w+)}", text)) == set(re.findall(r"{(\w+)}", TEXTS["es"][key])), (lang, key)
+            assert set(re.findall(r"{(\w+)}", text)) == set(
+                re.findall(r"{(\w+)}", TEXTS["es"][key])
+            ), (lang, key)
 
 
 # ---------------------------------------------------------------------------
@@ -134,7 +155,9 @@ def test_area_texts_have_the_same_keys_and_placeholders() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("kind", "inc"), [(StitchKind.SC, 6), (StitchKind.HDC, 8), (StitchKind.DC, 12)])
+@pytest.mark.parametrize(
+    ("kind", "inc"), [(StitchKind.SC, 6), (StitchKind.HDC, 8), (StitchKind.DC, 12)]
+)
 def test_crochet_circle_increases_are_even_and_staggered(kind: StitchKind, inc: int) -> None:
     steps = crochet_circle(kind, inc, 20)
     for number, step in enumerate(steps, start=1):
@@ -160,7 +183,9 @@ def test_knit_circle_grows_in_eight_even_sectors() -> None:
     assert _kinds(steps[-2]) == [StitchKind.PURL] * 96  # borde en punto bobo
 
 
-@pytest.mark.parametrize(("kind", "k"), [(StitchKind.SC, 3), (StitchKind.HDC, 4), (StitchKind.DC, 6)])
+@pytest.mark.parametrize(
+    ("kind", "k"), [(StitchKind.SC, 3), (StitchKind.HDC, 4), (StitchKind.DC, 6)]
+)
 def test_crochet_oval_keeps_straight_sides_and_grows_at_both_ends(kind: StitchKind, k: int) -> None:
     straight = 15
     steps, _head, end = crochet_oval(kind, straight, k, 12)
@@ -184,7 +209,12 @@ def test_change_items_decreases_evenly() -> None:
 @pytest.mark.parametrize("weight", WEIGHTS)
 def test_square_has_equal_sides(technique: Technique, weight: YarnWeight) -> None:
     pattern = generate(
-        _spec(Category.FLAT_ITEM, technique, objeto_plano=FlatItem.DISHCLOTH, forma_plana=FlatShape.SQUARE),
+        _spec(
+            Category.FLAT_ITEM,
+            technique,
+            objeto_plano=FlatItem.DISHCLOTH,
+            forma_plana=FlatShape.SQUARE,
+        ),
         PatternParams(peso_hilo=weight),
     )
     _check(pattern)
@@ -200,7 +230,9 @@ def test_square_has_equal_sides(technique: Technique, weight: YarnWeight) -> Non
 def test_rectangle_sides_match_the_asked_size(weight: YarnWeight) -> None:
     params = PatternParams(peso_hilo=weight, dimensiones_cm={"width": 45, "length": 32})
     for technique in TECHNIQUES:
-        pattern = generate(_spec(Category.FLAT_ITEM, technique, objeto_plano=FlatItem.PLACEMAT), params)
+        pattern = generate(
+            _spec(Category.FLAT_ITEM, technique, objeto_plano=FlatItem.PLACEMAT), params
+        )
         _check(pattern)  # el simulador compara ancho y largo con lo pedido
         section = pattern.sections[0]
         assert section.mode == "flat"
@@ -209,7 +241,12 @@ def test_rectangle_sides_match_the_asked_size(weight: YarnWeight) -> None:
 
 def test_knit_oval_is_a_rectangle_and_says_so() -> None:
     pattern = generate(
-        _spec(Category.FLAT_ITEM, Technique.NEEDLES, objeto_plano=FlatItem.PLACEMAT, forma_plana=FlatShape.OVAL),
+        _spec(
+            Category.FLAT_ITEM,
+            Technique.NEEDLES,
+            objeto_plano=FlatItem.PLACEMAT,
+            forma_plana=FlatShape.OVAL,
+        ),
         PatternParams(),
     )
     _check(pattern)
@@ -242,7 +279,9 @@ def test_round_cozy_hugs_and_has_a_closed_bottom(technique: Technique, item: Coz
 
 
 def test_mate_cozy_follows_the_users_mate() -> None:
-    small = generate(_spec(Category.COZY, Technique.CROCHET, objeto_funda=CozyItem.MATE), PatternParams())
+    small = generate(
+        _spec(Category.COZY, Technique.CROCHET, objeto_funda=CozyItem.MATE), PatternParams()
+    )
     big = generate(
         _spec(Category.COZY, Technique.CROCHET, objeto_funda=CozyItem.MATE),
         PatternParams(dimensiones_cm={"diameter": 10, "height": 11, "top_diameter": 10}),
@@ -256,7 +295,9 @@ def test_golden_crochet_mate_dk() -> None:
     """A mano: pb DK 14,5 pts x 16 vtas; contorno pi x 8 x 0,95 = 23,9 cm =
     34,6 pts -> 36 (6 gajos); boca pi x 6,5 x 0,95 = 19,4 cm = 28,1 -> 30;
     alto 9 cm = 14,4 -> 14 vueltas; base de 6 vueltas (6, 12 ... 36)."""
-    pattern = generate(_spec(Category.COZY, Technique.CROCHET, objeto_funda=CozyItem.MATE), PatternParams())
+    pattern = generate(
+        _spec(Category.COZY, Technique.CROCHET, objeto_funda=CozyItem.MATE), PatternParams()
+    )
     base, walls = pattern.sections
     assert [s.stitch_count_end for s in base.steps] == [6, 12, 18, 24, 30, 36]
     assert len(walls.steps) == 14
@@ -268,12 +309,16 @@ def test_golden_crochet_mate_dk() -> None:
 def test_golden_crochet_coaster_dk() -> None:
     """A mano: pb DK 14,5 x 16; 2 pi x 1,45 / 1,6 = 5,7 -> 6 aum por vuelta;
     10 cm de diametro = 5 cm de radio x 1,6 = 8 vueltas -> 48 pts."""
-    pattern = generate(_spec(Category.FLAT_ITEM, Technique.CROCHET, objeto_plano=FlatItem.COASTER), PatternParams())
+    pattern = generate(
+        _spec(Category.FLAT_ITEM, Technique.CROCHET, objeto_plano=FlatItem.COASTER), PatternParams()
+    )
     counts = [s.stitch_count_end for s in pattern.sections[0].steps]
     assert counts == [6 * r for r in range(1, 9)]
 
 
-@pytest.mark.parametrize("item", [CozyItem.PHONE, CozyItem.GLASSES, CozyItem.PENCIL_CASE, CozyItem.LAPTOP])
+@pytest.mark.parametrize(
+    "item", [CozyItem.PHONE, CozyItem.GLASSES, CozyItem.PENCIL_CASE, CozyItem.LAPTOP]
+)
 def test_pouches(item: CozyItem) -> None:
     crochet = generate(_spec(Category.COZY, Technique.CROCHET, objeto_funda=item), PatternParams())
     knit = generate(_spec(Category.COZY, Technique.NEEDLES, objeto_funda=item), PatternParams())
@@ -296,7 +341,10 @@ def test_pouches(item: CozyItem) -> None:
 @pytest.mark.parametrize("technique", TECHNIQUES)
 @pytest.mark.parametrize("shape", [FlatShape.CIRCLE, FlatShape.RECTANGLE, FlatShape.OVAL])
 def test_basket_handles_are_opposite(technique: Technique, shape: FlatShape) -> None:
-    pattern = generate(_spec(Category.BASKET, technique, forma_plana=shape), PatternParams(peso_hilo=YarnWeight.BULKY))
+    pattern = generate(
+        _spec(Category.BASKET, technique, forma_plana=shape),
+        PatternParams(peso_hilo=YarnWeight.BULKY),
+    )
     _check(pattern)
     walls = pattern.sections[1]
     opened = next(s for s in walls.steps if s.note_key == "home.note.handles_open")
@@ -317,7 +365,9 @@ def test_basket_handles_are_opposite(technique: Technique, shape: FlatShape) -> 
 
 
 def test_low_basket_has_no_handles() -> None:
-    pattern = generate(_spec(Category.BASKET, Technique.CROCHET), PatternParams(dimensiones_cm={"height": 8}))
+    pattern = generate(
+        _spec(Category.BASKET, Technique.CROCHET), PatternParams(dimensiones_cm={"height": 8})
+    )
     _check(pattern)
     assert not any(s.note_key == "home.note.handles_open" for s in pattern.sections[1].steps)
 
@@ -334,7 +384,9 @@ def test_knit_pillow_has_an_envelope_back_that_matches_the_front() -> None:
 
 def test_potholder_is_double_with_a_hanging_loop() -> None:
     for technique in TECHNIQUES:
-        pattern = generate(_spec(Category.FLAT_ITEM, technique, objeto_plano=FlatItem.POTHOLDER), PatternParams())
+        pattern = generate(
+            _spec(Category.FLAT_ITEM, technique, objeto_plano=FlatItem.POTHOLDER), PatternParams()
+        )
         _check(pattern)
         assert pattern.sections[0].meta["copies"] == 2
         assert any(n.key.startswith("finishing.home.hanging_loop") for n in pattern.finishing)
@@ -345,7 +397,8 @@ def test_crochet_doily_with_a_motif_uses_the_motif_engine() -> None:
 
     motif = MotifDesign(bandas=[MotifBand(punto=MotifStitch.DC), MotifBand(punto=MotifStitch.MESH)])
     pattern = generate(
-        _spec(Category.FLAT_ITEM, Technique.CROCHET, objeto_plano=FlatItem.DOILY, motivo=motif), PatternParams()
+        _spec(Category.FLAT_ITEM, Technique.CROCHET, objeto_plano=FlatItem.DOILY, motivo=motif),
+        PatternParams(),
     )
     assert pattern.meta.family == "crochet_motif"
     assert simulate(pattern).ok

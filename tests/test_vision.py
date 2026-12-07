@@ -65,6 +65,7 @@ def test_quantize_colors_returns_palette_and_labels() -> None:
     assert result.labels.shape == (30, 60)
     assert sum(color.proportion for color in result.palette) == pytest.approx(1.0)
     assert all(color.hex.startswith("#") and len(color.hex) == 7 for color in result.palette)
+
     def close(rgb: tuple[int, int, int], expected: tuple[int, int, int]) -> bool:
         return max(abs(a - b) for a, b in zip(rgb, expected, strict=True)) <= 4
 

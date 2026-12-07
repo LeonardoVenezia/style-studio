@@ -38,8 +38,7 @@ def test_set_in_golden_size_m() -> None:
     assert report.ok, [issue.message for issue in report.errors]
     assert pattern.meta.family == "set_in"
     counts = {
-        section.id: (section.start_stitches, section.end_stitches)
-        for section in pattern.sections
+        section.id: (section.start_stitches, section.end_stitches) for section in pattern.sections
     }
     # Talle M, DK 22 x 30: 112 pts por pieza (100 cm de contorno), sisa hasta
     # el ancho de espalda de la tabla (40 cm = 88 pts), copa que termina en
@@ -66,9 +65,7 @@ def test_set_in_golden_size_m() -> None:
     ("size", "weight", "fit"),
     list(product(BODY_SIZES, YarnWeight, Fit)),
 )
-def test_set_in_combinations_simulate(
-    size: str, weight: YarnWeight, fit: Fit
-) -> None:
+def test_set_in_combinations_simulate(size: str, weight: YarnWeight, fit: Fit) -> None:
     pattern = generate(
         set_in_spec(ajuste=fit),
         PatternParams(talla=size, peso_hilo=weight),
@@ -86,9 +83,7 @@ def test_set_in_combinations_simulate(
         (BodyLength.LONG, SleeveLength.LONG),
     ],
 )
-def test_set_in_variants_simulate(
-    body_length: BodyLength, sleeve_length: SleeveLength
-) -> None:
+def test_set_in_variants_simulate(body_length: BodyLength, sleeve_length: SleeveLength) -> None:
     pattern = generate(
         set_in_spec(largo_cuerpo=body_length, largo_manga=sleeve_length),
         PatternParams(talla="M"),

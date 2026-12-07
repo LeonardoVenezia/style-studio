@@ -37,8 +37,7 @@ def spec_for(category: Category, construction: Construction | None = None) -> Ga
 
 def counts(pattern) -> dict[str, tuple[int, int]]:
     return {
-        section.id: (section.start_stitches, section.end_stitches)
-        for section in pattern.sections
+        section.id: (section.start_stitches, section.end_stitches) for section in pattern.sections
     }
 
 
@@ -119,9 +118,7 @@ def test_flat_combinations_simulate(
         (BodyLength.LONG, SleeveLength.LONG),
     ],
 )
-def test_drop_shoulder_variants(
-    body_length: BodyLength, sleeve_length: SleeveLength
-) -> None:
+def test_drop_shoulder_variants(body_length: BodyLength, sleeve_length: SleeveLength) -> None:
     pattern = generate(
         spec_for(Category.PULLOVER, Construction.DROP_SHOULDER).model_copy(
             update={"largo_cuerpo": body_length, "largo_manga": sleeve_length}
@@ -160,10 +157,18 @@ def test_flat_text_svg_and_pdf() -> None:
 @pytest.mark.parametrize(
     "spec",
     [
-        GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES, construccion=Construction.DROP_SHOULDER),
+        GarmentSpec(
+            categoria=Category.PULLOVER,
+            tecnica=Technique.NEEDLES,
+            construccion=Construction.DROP_SHOULDER,
+        ),
         GarmentSpec(categoria=Category.CARDIGAN, tecnica=Technique.NEEDLES),
         GarmentSpec(categoria=Category.VEST, tecnica=Technique.NEEDLES),
-        GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES, construccion=Construction.SET_IN_SLEEVE),
+        GarmentSpec(
+            categoria=Category.PULLOVER,
+            tecnica=Technique.NEEDLES,
+            construccion=Construction.SET_IN_SLEEVE,
+        ),
     ],
     ids=["drop_shoulder", "cardigan", "vest", "set_in"],
 )
@@ -177,7 +182,12 @@ def test_flat_stockinette_purls_wrong_side_rows(spec: GarmentSpec) -> None:
         if section.mode != "flat" or section.id.startswith(("cuff", "neck", "button")):
             continue
         start = next(
-            (i for i, step in enumerate(section.steps) if step.note_key == "pattern.note.flat_panel"), 0
+            (
+                i
+                for i, step in enumerate(section.steps)
+                if step.note_key == "pattern.note.flat_panel"
+            ),
+            0,
         )
         plain = [
             step.items[0].kind
@@ -192,7 +202,9 @@ def test_flat_stockinette_purls_wrong_side_rows(spec: GarmentSpec) -> None:
 
 
 @pytest.mark.parametrize("neckline", [None, Neckline.CREW], ids=["v", "crew"])
-def test_cardigan_fronts_shape_the_neck_and_match_the_back_shoulder(neckline: Neckline | None) -> None:
+def test_cardigan_fronts_shape_the_neck_and_match_the_back_shoulder(
+    neckline: Neckline | None,
+) -> None:
     spec = spec_for(Category.CARDIGAN).model_copy(update={"escote": neckline})
     pattern = generate(spec, PatternParams(talla="M"))
     assert simulate(pattern).ok
@@ -201,11 +213,17 @@ def test_cardigan_fronts_shape_the_neck_and_match_the_back_shoulder(neckline: Ne
     assert by_id["left_front"].end_stitches == by_id["right_front"].end_stitches == shoulder
     assert "no_neck_shaping" not in {w.code for w in pattern.warnings}
     right = by_id["right_front"].steps
-    shaped = [s for s in right if any(getattr(i, "kind", None) in {StitchKind.SSK, StitchKind.BIND_OFF} for i in s.items)]
+    shaped = [
+        s
+        for s in right
+        if any(getattr(i, "kind", None) in {StitchKind.SSK, StitchKind.BIND_OFF} for i in s.items)
+    ]
     # Delantero derecho: el escote esta al comienzo de las hileras del LD.
     assert all(s.number % 2 == 1 or s.items[0].kind is StitchKind.BIND_OFF for s in shaped)
     if neckline is None:  # V: disminuciones repartidas, sin cierre
-        assert not any(getattr(i, "kind", None) is StitchKind.BIND_OFF for s in right for i in s.items)
+        assert not any(
+            getattr(i, "kind", None) is StitchKind.BIND_OFF for s in right for i in s.items
+        )
 
 
 def test_cardigan_cable_panel_stays_clear_of_the_v_neck() -> None:
@@ -219,7 +237,9 @@ def test_cardigan_cable_panel_stays_clear_of_the_v_neck() -> None:
 
 def test_cardigan_v_neck_text_repeats_the_shaping_cycle() -> None:
     """Las disminuciones del escote se escriben una vez con su "Repetir"."""
-    spec = spec_for(Category.CARDIGAN).model_copy(update={"texturas": [TextureObservation(textura=Texture.CABLES)]})
+    spec = spec_for(Category.CARDIGAN).model_copy(
+        update={"texturas": [TextureObservation(textura=Texture.CABLES)]}
+    )
     text = render_pattern_text(generate(spec, PatternParams(talla="M")), lang="es")
     front = text[text.index("Delantero izquierdo") : text.index("Delantero derecho")]
     assert "Repetir las últimas 4 hileras" in front
@@ -243,5 +263,10 @@ def test_hem_rib_is_2x2_for_any_count(stitches: int) -> None:
     rs, ws = flat(1), flat(2)
     assert len(rs) == len(ws) == stitches
     # LR = los pts como se presentan: el espejo del LD con der/rev invertidos.
-    assert ws == [StitchKind.PURL if k is StitchKind.KNIT else StitchKind.KNIT for k in reversed(rs)]
-    assert rs[: min(4, stitches)] == [StitchKind.KNIT, StitchKind.KNIT, StitchKind.PURL, StitchKind.PURL][: min(4, stitches)]
+    assert ws == [
+        StitchKind.PURL if k is StitchKind.KNIT else StitchKind.KNIT for k in reversed(rs)
+    ]
+    assert (
+        rs[: min(4, stitches)]
+        == [StitchKind.KNIT, StitchKind.KNIT, StitchKind.PURL, StitchKind.PURL][: min(4, stitches)]
+    )

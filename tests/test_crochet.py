@@ -68,9 +68,7 @@ def test_granny_square_category_is_supported() -> None:
     ("category", "family"),
     [(Category.BAG, "crochet_bag"), (Category.OTHER, "crochet_flat_piece")],
 )
-def test_crochet_bag_and_flat_piece_simulate(
-    category: Category, family: str
-) -> None:
+def test_crochet_bag_and_flat_piece_simulate(category: Category, family: str) -> None:
     pattern = generate(
         GarmentSpec(categoria=category, tecnica=Technique.CROCHET),
         PatternParams(dimensiones_cm={"width": 28.0, "length": 32.0}),

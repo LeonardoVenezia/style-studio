@@ -18,7 +18,9 @@ def test_examples_generate_pdf(path: Path, tmp_path: Path) -> None:
     assert out.read_bytes().startswith(b"%PDF")
 
 
-def test_bad_field_reports_file_and_field(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_bad_field_reports_file_and_field(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     bad = tmp_path / "malo.yaml"
     bad.write_text("spec:\n  categoria: pullover\n  tecnica: tejido_magico\n", encoding="utf-8")
     assert main([str(bad)]) == 2

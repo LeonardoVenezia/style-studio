@@ -82,7 +82,10 @@ def test_invalid_turn_applies_nothing(client: TestClient) -> None:
     assert response.status_code == 422 and response.json()["detail"]["error"] == "proyecto_invalido"
     after = client.get(f"/proyectos/{pid}").json()
     assert after["version"] == 1 and after["receta"]["estilo"]["tema"] == "clasico"
-    assert client.post(f"/proyectos/{pid}/acciones", json={"acciones": [{"accion": "x"}]}).status_code == 422
+    assert (
+        client.post(f"/proyectos/{pid}/acciones", json={"acciones": [{"accion": "x"}]}).status_code
+        == 422
+    )
 
 
 def test_preview_is_the_html_of_the_document(client: TestClient) -> None:
@@ -92,7 +95,9 @@ def test_preview_is_the_html_of_the_document(client: TestClient) -> None:
         json={"acciones": [{"accion": "editar_portada", "titulo": "Para Marcela"}]},
     )
     response = client.get(f"/proyectos/{pid}/vista")
-    assert response.status_code == 200 and "Para Marcela" in response.text and "<svg" in response.text
+    assert (
+        response.status_code == 200 and "Para Marcela" in response.text and "<svg" in response.text
+    )
     assert "sandbox" in response.headers["content-security-policy"]
     # La web la incrusta en un iframe: permitido solo desde sus origenes.
     assert "frame-ancestors http://localhost:3000" in response.headers["content-security-policy"]
@@ -130,7 +135,9 @@ def test_chat_turn_edits_the_document_and_keeps_the_conversation(
     chat = client.get(f"/proyectos/{pid}/mensajes").json()
     assert [m["rol"] for m in chat] == ["persona", "asistente"] and chat[1]["version"] == 2
     # El turno es una version: se deshace entero.
-    assert "descripcion" not in client.post(f"/proyectos/{pid}/deshacer").json()["receta"]["ocultas"]
+    assert (
+        "descripcion" not in client.post(f"/proyectos/{pid}/deshacer").json()["receta"]["ocultas"]
+    )
     # Una consulta sin cambios no crea version.
     same = client.post(f"/proyectos/{pid}/mensajes", json={"texto": "hacelo más lindo"}).json()
     assert same["version"] == 1 and same["respuesta"]["acciones"] == []
@@ -143,7 +150,9 @@ def test_without_ai_configured_the_workshop_still_answers(
     for name in ("FAKE_AI", "AI_MODEL", "AI_BASE_URL", "AI_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     pid = _crear(client)["id"]
-    reply = client.post(f"/proyectos/{pid}/mensajes", json={"texto": "poné el esquema con letras"}).json()
+    reply = client.post(
+        f"/proyectos/{pid}/mensajes", json={"texto": "poné el esquema con letras"}
+    ).json()
     assert reply["respuesta"]["modo"] == "basico" and reply["receta"]["esquema"] == "letras"
 
 
@@ -158,12 +167,16 @@ def test_requests_are_stored_and_conflicts_are_detected(
     pid = _crear(client)["id"]
 
     async def wishes(estado, historial, texto, *, config):  # type: ignore[no-untyped-def]
-        return ResultadoTurno("No existe.", [], None, [Pedido(tipo="grafico_faltante", descripcion="x")])
+        return ResultadoTurno(
+            "No existe.", [], None, [Pedido(tipo="grafico_faltante", descripcion="x")]
+        )
 
     monkeypatch.setattr(proyectos, "turno", wishes)
     client.post(f"/proyectos/{pid}/mensajes", json={"texto": "un gráfico raro"})
     with projects_from_env()._connect() as connection:
-        assert connection.execute("SELECT tipo FROM pedidos").fetchone()["tipo"] == "grafico_faltante"
+        assert (
+            connection.execute("SELECT tipo FROM pedidos").fetchone()["tipo"] == "grafico_faltante"
+        )
     assert client.get("/pedidos").status_code == 404  # sin ADMIN_TOKEN no se expone
     monkeypatch.setenv("ADMIN_TOKEN", "secreto")
     assert client.get("/pedidos", headers={"X-Admin-Token": "mal"}).status_code == 404
@@ -174,7 +187,9 @@ def test_requests_are_stored_and_conflicts_are_detected(
         # Mientras el agente "piensa", otra pestaña edita el proyecto.
         other = replace(estado, receta=estado.receta.model_copy(update={"esquema": "valores"}))
         projects_from_env().add_version(pid, estado_a_json(other), "[]")
-        return ResultadoTurno("Listo.", [{"accion": "cambiar_esquema", "variante": "letras"}], estado)
+        return ResultadoTurno(
+            "Listo.", [{"accion": "cambiar_esquema", "variante": "letras"}], estado
+        )
 
     monkeypatch.setattr(proyectos, "turno", racing)
     assert client.post(f"/proyectos/{pid}/mensajes", json={"texto": "x"}).status_code == 409
@@ -193,17 +208,38 @@ def test_rewritten_text_shows_in_preview_and_undoes(client: TestClient) -> None:
     textos = {clave(doc.blocks[i].text): "REESCRITO " + doc.blocks[i].text for i in unit.bloques}
     sent = client.post(
         f"/proyectos/{pid}/acciones",
-        json={"acciones": [{"accion": "aplicar_prosa", "idioma": "es", "tono": "desarrollado", "textos": textos}]},
+        json={
+            "acciones": [
+                {
+                    "accion": "aplicar_prosa",
+                    "idioma": "es",
+                    "tono": "desarrollado",
+                    "textos": textos,
+                }
+            ]
+        },
     ).json()
-    assert sent["receta"]["prosa"] == {"es": len(textos)} and sent["receta"]["tono"] == "desarrollado"
+    assert (
+        sent["receta"]["prosa"] == {"es": len(textos)} and sent["receta"]["tono"] == "desarrollado"
+    )
     assert sent["historial"][-1]["acciones"][0]["pasajes"] == len(textos)  # sin los textos largos
     assert "REESCRITO" in client.get(f"/proyectos/{pid}/vista").text
-    assert "REESCRITO" not in client.get(f"/proyectos/{pid}/vista?lang=en").text  # otro idioma: texto estandar
+    assert (
+        "REESCRITO" not in client.get(f"/proyectos/{pid}/vista?lang=en").text
+    )  # otro idioma: texto estandar
     client.post(f"/proyectos/{pid}/deshacer")
     assert "REESCRITO" not in client.get(f"/proyectos/{pid}/vista").text
     bad = client.post(
         f"/proyectos/{pid}/acciones",
-        json={"acciones": [{"accion": "aplicar_prosa", "idioma": "es", "tono": "desarrollado",
-                            "textos": {k: v + " 99" for k, v in textos.items()}}]},
+        json={
+            "acciones": [
+                {
+                    "accion": "aplicar_prosa",
+                    "idioma": "es",
+                    "tono": "desarrollado",
+                    "textos": {k: v + " 99" for k, v in textos.items()},
+                }
+            ]
+        },
     )
     assert bad.status_code == 422

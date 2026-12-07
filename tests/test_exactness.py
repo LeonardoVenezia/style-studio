@@ -30,15 +30,27 @@ from engine.text import render_document_text
 
 _NUM = r"(?:\d+(?:\.\d+)?|\u2013)"  # numero o guion de "no corresponde"
 _SPECS = {
-    "raglan": GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.CIRCULAR, construccion=Construction.RAGLAN_TOP_DOWN),
+    "raglan": GarmentSpec(
+        categoria=Category.PULLOVER,
+        tecnica=Technique.CIRCULAR,
+        construccion=Construction.RAGLAN_TOP_DOWN,
+    ),
     "yoke": GarmentSpec(
         categoria=Category.PULLOVER,
         tecnica=Technique.CIRCULAR,
         construccion=Construction.YOKE,
         colorwork=Colorwork(tipo=ColorworkType.FAIR_ISLE, paleta=["azul", "blanco"]),
     ),
-    "drop": GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES, construccion=Construction.DROP_SHOULDER),
-    "set_in": GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES, construccion=Construction.SET_IN_SLEEVE),
+    "drop": GarmentSpec(
+        categoria=Category.PULLOVER,
+        tecnica=Technique.NEEDLES,
+        construccion=Construction.DROP_SHOULDER,
+    ),
+    "set_in": GarmentSpec(
+        categoria=Category.PULLOVER,
+        tecnica=Technique.NEEDLES,
+        construccion=Construction.SET_IN_SLEEVE,
+    ),
     "cardigan": GarmentSpec(categoria=Category.CARDIGAN, tecnica=Technique.NEEDLES),
     "vest": GarmentSpec(categoria=Category.VEST, tecnica=Technique.NEEDLES),
     "crochet": GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.CROCHET),
@@ -54,7 +66,9 @@ def _project(text: str, sizes: list[str], size: str) -> list[str]:
             continue
         index = here.index(size)
 
-        def pick(match: re.Match[str], here: list[str] = here, index: int = index, line: str = line) -> str:
+        def pick(
+            match: re.Match[str], here: list[str] = here, index: int = index, line: str = line
+        ) -> str:
             values = [match.group(1), *(v.strip() for v in match.group(2).split(","))]
             assert len(values) == len(here), line
             return values[index]
@@ -65,13 +79,21 @@ def _project(text: str, sizes: list[str], size: str) -> list[str]:
 
 @pytest.mark.parametrize("family", list(_SPECS))
 @pytest.mark.parametrize("weight", [YarnWeight.FINGERING, YarnWeight.DK, YarnWeight.BULKY])
-def test_every_number_of_the_multisize_text_belongs_to_its_size_in_order(family: str, weight: YarnWeight) -> None:
+def test_every_number_of_the_multisize_text_belongs_to_its_size_in_order(
+    family: str, weight: YarnWeight
+) -> None:
     patterns = generate_size_set(_SPECS[family], PatternParams(peso_hilo=weight))
     sizes = [p.meta.size for p in patterns]
     merged = render_document_text(build_document(patterns))
     for pattern in patterns:
-        shown = [int(n) for line in _project(merged, sizes, pattern.meta.size) for n in re.findall(r"\[(\d+) pts\]", line)]
-        counts = iter([step.stitch_count_end for section in pattern.sections for step in section.steps])
+        shown = [
+            int(n)
+            for line in _project(merged, sizes, pattern.meta.size)
+            for n in re.findall(r"\[(\d+) pts\]", line)
+        ]
+        counts = iter(
+            [step.stitch_count_end for section in pattern.sections for step in section.steps]
+        )
         assert shown and all(any(n == c for c in counts) for n in shown), pattern.meta.size
 
 
@@ -116,9 +138,17 @@ def test_every_language_gives_the_same_numbers(category: Category, technique: Te
 def test_multisize_lines_merge_the_same_way_in_every_language(lang: str) -> None:
     """Un numero pegado a una letra ("7x") no se fusiona entre talles y el
     texto se parte en una linea por talle: todos los idiomas igual de legibles."""
-    sizes = generate_size_set(GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES), PatternParams(idioma=lang))
+    sizes = generate_size_set(
+        GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES),
+        PatternParams(idioma=lang),
+    )
     lines = render_document_text(build_document(sizes, highlight="M")).splitlines()
     reference = render_document_text(
-        build_document(generate_size_set(GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES), PatternParams()), highlight="M")
+        build_document(
+            generate_size_set(
+                GarmentSpec(categoria=Category.PULLOVER, tecnica=Technique.NEEDLES), PatternParams()
+            ),
+            highlight="M",
+        )
     ).splitlines()
     assert len(lines) == len(reference)

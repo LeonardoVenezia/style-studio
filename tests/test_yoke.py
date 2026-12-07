@@ -41,8 +41,7 @@ def test_yoke_golden_size_m() -> None:
     assert report.ok, [issue.message for issue in report.errors]
     assert pattern.meta.family == "yoke"
     counts = {
-        section.id: (section.start_stitches, section.end_stitches)
-        for section in pattern.sections
+        section.id: (section.start_stitches, section.end_stitches) for section in pattern.sections
     }
     assert counts == {
         "neckband": (80, 80),
@@ -60,9 +59,7 @@ def test_yoke_golden_size_m() -> None:
     ("size", "weight", "fit"),
     list(product(BODY_SIZES, YarnWeight, Fit)),
 )
-def test_yoke_combinations_simulate(
-    size: str, weight: YarnWeight, fit: Fit
-) -> None:
+def test_yoke_combinations_simulate(size: str, weight: YarnWeight, fit: Fit) -> None:
     pattern = generate(
         yoke_spec(ajuste=fit),
         PatternParams(talla=size, peso_hilo=weight),

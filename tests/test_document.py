@@ -14,7 +14,9 @@ from engine.spec import Category, Construction, GarmentSpec, PatternParams, Tech
 from render.pdf import render_document_pdf
 
 SWEATER = GarmentSpec(
-    categoria=Category.PULLOVER, tecnica=Technique.CIRCULAR, construccion=Construction.RAGLAN_TOP_DOWN
+    categoria=Category.PULLOVER,
+    tecnica=Technique.CIRCULAR,
+    construccion=Construction.RAGLAN_TOP_DOWN,
 )
 SHAWL = GarmentSpec(categoria=Category.SHAWL, tecnica=Technique.NEEDLES)
 AMIGURUMI = GarmentSpec(categoria=Category.AMIGURUMI, tecnica=Technique.CROCHET)
@@ -61,7 +63,8 @@ def test_glossary_lists_only_used_abbreviations(spec: GarmentSpec) -> None:
     start = next(i for i, b in enumerate(blocks) if b.text == t("pattern.instructions", "es"))
     text = " ".join(b.text for b in blocks[start:] if b.kind is not BlockKind.TABLE).lower()
     glossary = next(
-        b for i, b in enumerate(blocks)
+        b
+        for i, b in enumerate(blocks)
         if b.kind is BlockKind.TABLE and blocks[i - 1].text == t("pattern.abbreviations", "es")
     )
     for label, _ in glossary.rows[1:]:
@@ -94,7 +97,9 @@ def test_every_family_renders_without_raw_keys(category: Category, technique: Te
     """Cualquier combinacion de la IA da un patron (directo o aproximado)."""
     from engine.text import render_document_text
 
-    patterns = generate_size_set(GarmentSpec(categoria=category, tecnica=technique), PatternParams())
+    patterns = generate_size_set(
+        GarmentSpec(categoria=category, tecnica=technique), PatternParams()
+    )
     document = build_document(patterns, highlight="M")
     assert not _KEY_LEAK.findall(render_document_text(document))
     assert render_document_pdf(document).startswith(b"%PDF")

@@ -73,7 +73,9 @@ async def test_invalid_action_is_repaired_with_the_error() -> None:
 
 
 async def test_garbage_three_times_changes_nothing() -> None:
-    client = FakeAIClient(responses=["no es json", '{"mensaje": ""}', _say("x", [{"accion": "borrar"}])])
+    client = FakeAIClient(
+        responses=["no es json", '{"mensaje": ""}', _say("x", [{"accion": "borrar"}])]
+    )
     result = await turno(_estado(), [], "hacé algo", config=CONFIG, client=client)
     assert result.estado is None and result.acciones == [] and result.error and result.intentos == 3
     assert len(client.calls) == 3
@@ -108,17 +110,25 @@ async def test_message_cannot_invent_numbers() -> None:
 
 async def test_request_without_action_records_it() -> None:
     answer = _say(
-        "Ese gráfico no existe todavía.", [],
+        "Ese gráfico no existe todavía.",
+        [],
         [{"tipo": "grafico_faltante", "descripcion": "símbolos de crochet"}],
     )
-    result = await turno(_estado(), [], "gráfico de símbolos", config=CONFIG, client=FakeAIClient(responses=[answer]))
+    result = await turno(
+        _estado(), [], "gráfico de símbolos", config=CONFIG, client=FakeAIClient(responses=[answer])
+    )
     assert result.estado is None and result.pedidos[0].tipo == "grafico_faltante"
 
 
 async def test_history_reaches_the_model() -> None:
     client = FakeAIClient(responses=[_say("Listo.", [HIDE])])
-    await turno(_estado(), [("persona", "hola"), ("asistente", "¡Hola!")], "sacá la descripción",
-                config=CONFIG, client=client)
+    await turno(
+        _estado(),
+        [("persona", "hola"), ("asistente", "¡Hola!")],
+        "sacá la descripción",
+        config=CONFIG,
+        client=client,
+    )
     prompt = client.calls[0].messages[-1].parts[0].text  # type: ignore[union-attr]
     assert "persona: hola" in prompt and "sacá la descripción" in prompt
 
@@ -126,10 +136,15 @@ async def test_history_reaches_the_model() -> None:
 @pytest.mark.parametrize(
     ("texto", "check"),
     [
-        ("sacá la descripción y la ficha técnica", lambda r: {Seccion.DESCRIPCION, Seccion.FICHA} <= r.ocultas),
+        (
+            "sacá la descripción y la ficha técnica",
+            lambda r: {Seccion.DESCRIPCION, Seccion.FICHA} <= r.ocultas,
+        ),
         ("poné el esquema con letras", lambda r: r.esquema == "letras"),
-        ("quiero un estilo minimal para imprimir en blanco y negro",
-         lambda r: r.estilo.tema == "minimal" and r.estilo.imprimir_bn),
+        (
+            "quiero un estilo minimal para imprimir en blanco y negro",
+            lambda r: r.estilo.tema == "minimal" and r.estilo.imprimir_bn,
+        ),
         ('cambiá el título: "Pullover de Marcela"', lambda r: r.titulo == "Pullover de Marcela"),
         ("ocultá el gráfico del canesú", lambda r: "canesu-completo" in r.graficos_ocultos),
     ],

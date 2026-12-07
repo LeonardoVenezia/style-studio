@@ -703,3 +703,9 @@ relativos, aviso de pedido no soportado (vestido) y descarga de PDF.
 - Arreglos: la web decia que el pantalon lleva bolsillos (no los tiene); el chat
   ahora avisa tambien en pantalon.
 - Tests: tests/test_corte_armado.py (vuelos y piernas x 7 talles pasan `verificar`).
+
+## Hito F: interprete con modelo (SubQ)
+
+- `engine/corte/modelo.py`, enchufado en `chat_turno`; tests/test_corte_modelo.py
+  (sin clave, numeros inventados, vocabulario invalido, falla de red, avisos).
+- Tope de consultas por proceso (`SUBQ_MAX_CALLS`, 300).

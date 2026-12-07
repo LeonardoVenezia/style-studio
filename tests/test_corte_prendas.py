@@ -46,7 +46,9 @@ def test_pollera_golden_m() -> None:
     m = MedidasCuerpo.desde_talle("M")
     pat = draft_pollera(m, talle="M")
     # Fuente paso 1: ancho medio patron = cadera/2 + holgura/2 = 51,5.
-    assert pat.meta["ancho_cadera_trasera"] + pat.meta["ancho_cadera_delantera"] == pytest.approx(51.5)
+    assert pat.meta["ancho_cadera_trasera"] + pat.meta["ancho_cadera_delantera"] == pytest.approx(
+        51.5
+    )
     # Paso 6: costado a cadera/4 + holgura/2 desde el centro trasero.
     assert pat.meta["ancho_cadera_trasera"] == pytest.approx(26.5)
     # Paso 7: punto J de cintura trasera en cintura/4 + 4,25.

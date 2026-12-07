@@ -256,7 +256,11 @@ def test_lace_counts_both() -> None:
     step = build_step(
         1,
         100,
-        (Op(StitchKind.K2TOG, times=10), Op(StitchKind.YO, times=10), Op(StitchKind.KNIT, times=80)),
+        (
+            Op(StitchKind.K2TOG, times=10),
+            Op(StitchKind.YO, times=10),
+            Op(StitchKind.KNIT, times=80),
+        ),
     )
     section = Section(
         id="body",
@@ -352,12 +356,8 @@ def test_raise_if_failed() -> None:
         min_size=1,
         max_size=30,
     ),
-    sts_per_10cm=st.floats(
-        min_value=10, max_value=40, allow_nan=False, allow_infinity=False
-    ),
-    rows_per_10cm=st.floats(
-        min_value=10, max_value=50, allow_nan=False, allow_infinity=False
-    ),
+    sts_per_10cm=st.floats(min_value=10, max_value=40, allow_nan=False, allow_infinity=False),
+    rows_per_10cm=st.floats(min_value=10, max_value=50, allow_nan=False, allow_infinity=False),
 )
 def test_property_valid_patterns_pass(
     start: int,
@@ -441,9 +441,7 @@ def test_property_valid_patterns_pass(
     rows=st.integers(min_value=1, max_value=10),
     offset=st.integers(min_value=1, max_value=5),
 )
-def test_property_tampered_patterns_fail(
-    start: int, rows: int, offset: int
-) -> None:
+def test_property_tampered_patterns_fail(start: int, rows: int, offset: int) -> None:
     section = knit_section(stitches=start, rows=rows, end=start + offset)
     assert not simulate(make_pattern([section])).ok
 

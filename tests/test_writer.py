@@ -58,9 +58,7 @@ async def test_writer_repairs_hallucinated_number() -> None:
     garment = pattern()
     canonical = render_pattern_text(garment, lang="es")
     client = FakeAIClient(responses=["Montar 999 puntos.", canonical])
-    result = await write_pattern_text(
-        garment, config=fake_config(), client=client, max_attempts=2
-    )
+    result = await write_pattern_text(garment, config=fake_config(), client=client, max_attempts=2)
     assert result.fallback_used is False
     assert result.attempts == 2
     assert result.text == canonical
@@ -70,9 +68,7 @@ async def test_writer_repairs_hallucinated_number() -> None:
 async def test_writer_falls_back_when_numbers_keep_failing() -> None:
     garment = pattern()
     client = FakeAIClient(responses=["Montar 999 puntos.", "Tejer 777 vueltas."])
-    result = await write_pattern_text(
-        garment, config=fake_config(), client=client, max_attempts=2
-    )
+    result = await write_pattern_text(garment, config=fake_config(), client=client, max_attempts=2)
     assert result.fallback_used is True
     assert result.text == render_pattern_text(garment, lang="es")
     assert len(result.validation_errors) == 2
@@ -102,5 +98,7 @@ async def test_writer_rejects_real_numbers_in_the_wrong_place() -> None:
     result = await write_pattern_text(garment, config=fake_config(), client=client, max_attempts=2)
     assert result.fallback_used is True and result.text == canonical
     assert "orden" in result.validation_errors[0]
-    ok = await write_pattern_text(garment, config=fake_config(), client=FakeAIClient(responses=[dropped]))
+    ok = await write_pattern_text(
+        garment, config=fake_config(), client=FakeAIClient(responses=[dropped])
+    )
     assert ok.fallback_used is False

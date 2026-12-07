@@ -44,8 +44,7 @@ def base_spec(**overrides: object) -> GarmentSpec:
 
 def counts(pattern: Pattern) -> dict[str, tuple[int, int]]:
     return {
-        section.id: (section.start_stitches, section.end_stitches)
-        for section in pattern.sections
+        section.id: (section.start_stitches, section.end_stitches) for section in pattern.sections
     }
 
 
@@ -82,9 +81,7 @@ def test_golden_size_m() -> None:
     ("size", "weight", "fit"),
     list(product(BODY_SIZES, YarnWeight, Fit)),
 )
-def test_all_sizes_weights_and_fits_simulate(
-    size: str, weight: YarnWeight, fit: Fit
-) -> None:
+def test_all_sizes_weights_and_fits_simulate(size: str, weight: YarnWeight, fit: Fit) -> None:
     spec = base_spec(ajuste=fit)
     pattern = generate(spec, PatternParams(talla=size, peso_hilo=weight))
     report = simulate(pattern)
@@ -111,9 +108,7 @@ def test_all_sizes_weights_and_fits_simulate(
 def test_length_and_neckline_variants_simulate(
     neckline: Neckline, body_length: BodyLength, sleeve_length: SleeveLength
 ) -> None:
-    spec = base_spec(
-        escote=neckline, largo_cuerpo=body_length, largo_manga=sleeve_length
-    )
+    spec = base_spec(escote=neckline, largo_cuerpo=body_length, largo_manga=sleeve_length)
     pattern = generate(spec, PatternParams(talla="M"))
     report = simulate(pattern)
     assert report.ok, [issue.message for issue in report.issues]
@@ -124,9 +119,7 @@ def test_length_and_neckline_variants_simulate(
         BodyLength.TUNIC: 66.0,
         BodyLength.LONG: 73.0,
     }
-    assert measurement(pattern, "body_length") == pytest.approx(
-        expected[body_length], abs=1.0
-    )
+    assert measurement(pattern, "body_length") == pytest.approx(expected[body_length], abs=1.0)
 
 
 def test_sleeveless_raglan_goes_to_set_in_and_says_so() -> None:
@@ -156,9 +149,7 @@ def test_crochet_pullover_has_its_own_family() -> None:
 
 
 def test_custom_measurements_are_used() -> None:
-    params = PatternParams(
-        talla="M", medidas_cm={"bust": 110.0, "body_length": 65.0}
-    )
+    params = PatternParams(talla="M", medidas_cm={"bust": 110.0, "body_length": 65.0})
     pattern = generate(base_spec(), params)
     assert simulate(pattern).ok
     assert measurement(pattern, "bust") == pytest.approx(116.0, abs=2.5)
@@ -200,9 +191,7 @@ def test_generation_is_deterministic() -> None:
     sleeve_length=st.sampled_from(
         [SleeveLength.SHORT, SleeveLength.THREE_QUARTER, SleeveLength.LONG]
     ),
-    neckline=st.sampled_from(
-        [Neckline.CREW, Neckline.V_NECK, Neckline.BOAT, Neckline.TURTLENECK]
-    ),
+    neckline=st.sampled_from([Neckline.CREW, Neckline.V_NECK, Neckline.BOAT, Neckline.TURTLENECK]),
 )
 @settings(
     max_examples=120,

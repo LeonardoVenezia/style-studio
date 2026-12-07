@@ -18,7 +18,9 @@ FAKE = AIConfig.from_env({"FAKE_AI": "1"})
 
 def test_numbers_in_any_form_are_rejected_but_dos_agujas_is_fine() -> None:
     ids = {"brim", "body", "crown"}
-    ok = Guide(intro="Un gorro a dos agujas, tejido en redondo.", secciones={"brim": "Contar al terminar."})
+    ok = Guide(
+        intro="Un gorro a dos agujas, tejido en redondo.", secciones={"brim": "Contar al terminar."}
+    )
     assert guide_problems(ok, ids) == []
     for bad in ("Son 72 puntos.", "Tejer doce vueltas.", "Llega a la mitad del alto."):
         assert guide_problems(Guide(intro=bad), ids)
@@ -26,7 +28,7 @@ def test_numbers_in_any_form_are_rejected_but_dos_agujas_is_fine() -> None:
 
 
 def test_number_words_follow_the_guide_language() -> None:
-    """"dos" es un numero en es y la espalda en fr: cada idioma con su lista."""
+    """ "dos" es un numero en es y la espalda en fr: cada idioma con su lista."""
     assert guide_problems(Guide(intro="Le dos se tricote en rond."), set(), "fr") == []
     assert guide_problems(Guide(intro="Tricoter deux rangs."), set(), "fr")
     assert guide_problems(Guide(intro="Arriva a metà altezza."), set(), "it")
@@ -34,7 +36,11 @@ def test_number_words_follow_the_guide_language() -> None:
 
 
 def test_guide_is_repaired_or_dropped_never_wrong() -> None:
-    good = {"intro": "Un gorro calentito.", "secciones": {"crown": "Al final se cierra pasando la hebra."}, "cierre": ""}
+    good = {
+        "intro": "Un gorro calentito.",
+        "secciones": {"crown": "Al final se cierra pasando la hebra."},
+        "cierre": "",
+    }
     client = FakeAIClient(responses=[json.dumps({"intro": "Montar 72 puntos."}), json.dumps(good)])
     guide = asyncio.run(write_guide(HAT, config=FAKE, client=client))
     assert guide is not None and guide.secciones["crown"].startswith("Al final")
@@ -44,5 +50,8 @@ def test_guide_is_repaired_or_dropped_never_wrong() -> None:
 
 
 def test_pdf_carries_the_guide() -> None:
-    guide = GuideText(intro="Un gorro pensado para regalar.", sections={"Corona": "La coronilla se cierra al final."})
+    guide = GuideText(
+        intro="Un gorro pensado para regalar.",
+        sections={"Corona": "La coronilla se cierra al final."},
+    )
     assert render_pattern_pdf(HAT, guide=guide).startswith(b"%PDF")

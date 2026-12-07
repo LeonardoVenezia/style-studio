@@ -41,23 +41,15 @@ def accessory_spec(category: Category) -> GarmentSpec:
 
 
 @pytest.mark.parametrize("category", ACCESSORIES)
-@pytest.mark.parametrize(
-    ("size", "weight"), list(product(BODY_SIZES, YarnWeight))
-)
-def test_accessory_combinations_simulate(
-    category: Category, size: str, weight: YarnWeight
-) -> None:
-    pattern = generate(
-        accessory_spec(category), PatternParams(talla=size, peso_hilo=weight)
-    )
+@pytest.mark.parametrize(("size", "weight"), list(product(BODY_SIZES, YarnWeight)))
+def test_accessory_combinations_simulate(category: Category, size: str, weight: YarnWeight) -> None:
+    pattern = generate(accessory_spec(category), PatternParams(talla=size, peso_hilo=weight))
     report = simulate(pattern)
     assert report.ok, [issue.message for issue in report.errors]
 
 
 def test_hat_has_brim_body_and_crown() -> None:
-    pattern = generate(
-        accessory_spec(Category.HAT), PatternParams(talla="M")
-    )
+    pattern = generate(accessory_spec(Category.HAT), PatternParams(talla="M"))
     assert simulate(pattern).ok
     assert pattern.meta.family == "hat"
     assert [section.id for section in pattern.sections] == ["brim", "body", "crown"]
@@ -66,9 +58,7 @@ def test_hat_has_brim_body_and_crown() -> None:
 
 
 def test_socks_are_tube_with_declared_heel_limitation() -> None:
-    pattern = generate(
-        accessory_spec(Category.SOCKS), PatternParams(talla="M")
-    )
+    pattern = generate(accessory_spec(Category.SOCKS), PatternParams(talla="M"))
     assert simulate(pattern).ok
     assert any(w.code == "sock_tube" for w in pattern.warnings)
     assert [section.id for section in pattern.sections] == [
@@ -80,9 +70,7 @@ def test_socks_are_tube_with_declared_heel_limitation() -> None:
 
 
 def test_mittens_and_rectangular_pieces_are_declared() -> None:
-    mittens = generate(
-        accessory_spec(Category.MITTENS), PatternParams(talla="M")
-    )
+    mittens = generate(accessory_spec(Category.MITTENS), PatternParams(talla="M"))
     assert simulate(mittens).ok
     assert [section.id for section in mittens.sections] == ["hand", "thumb"]
     assert any(w.code == "mittens_flat" for w in mittens.warnings)

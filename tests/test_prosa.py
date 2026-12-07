@@ -23,12 +23,18 @@ from engine.prosa import (
 from engine.proyecto import ProyectoError, aplicar, documento, leer_acciones
 from tests.test_agent import CONFIG, _estado, _say
 
-GLOS = (("m1l", "aumento inclinado a la izquierda"), ("2pjd", "2 puntos juntos al derecho"), ("der", "derecho"))
+GLOS = (
+    ("m1l", "aumento inclinado a la izquierda"),
+    ("2pjd", "2 puntos juntos al derecho"),
+    ("der", "derecho"),
+)
 
 
 def test_figures_ignore_glossary_digits_but_not_pattern_numbers() -> None:
     assert cifras("*m1l, 2 der; rep 3 veces [84 (88) pts]", GLOS) == [2, 3, 84, 88]
-    assert mismas_cifras("Tejer 2pjd, luego 12 der", "Tejer 2 puntos juntos al derecho, luego 12 derechos", GLOS)
+    assert mismas_cifras(
+        "Tejer 2pjd, luego 12 der", "Tejer 2 puntos juntos al derecho, luego 12 derechos", GLOS
+    )
     assert not mismas_cifras("Tejer 12 der", "Tejer 13 derechos", GLOS)
     assert not mismas_cifras("Tejer 3 der y 5 rev", "Tejer 5 rev y 3 der", GLOS)  # el orden cuenta
     assert not mismas_cifras("Tejer 3 der", "Tejer 3 der, 4 rev", GLOS)  # no se agregan
@@ -40,8 +46,11 @@ def test_units_and_glossary_come_from_the_document() -> None:
     ids = [u.id for u in unidades(doc)]
     assert {"descripcion", "notas", "terminacion", "instr-canesu", "instr-cuello"} <= set(ids)
     assert ("der", "punto derecho") in glosario(doc)
-    assert all(doc.blocks[i].kind in {BlockKind.STEP, BlockKind.REPEAT, BlockKind.LINE}
-               for u in unidades(doc) for i in u.bloques)
+    assert all(
+        doc.blocks[i].kind in {BlockKind.STEP, BlockKind.REPEAT, BlockKind.LINE}
+        for u in unidades(doc)
+        for i in u.bloques
+    )
 
 
 def _estado_patterns():  # type: ignore[no-untyped-def]
@@ -69,8 +78,14 @@ def test_action_rejects_changed_figures_and_unknown_passages() -> None:
     doc = documento(estado)
     unit = next(u for u in unidades(doc) if u.id == "terminacion")
     original = doc.blocks[unit.bloques[0]].text
-    ok = [{"accion": "aplicar_prosa", "idioma": "es", "tono": "desarrollado",
-           "textos": {clave(original): "Con otras palabras: " + original}}]
+    ok = [
+        {
+            "accion": "aplicar_prosa",
+            "idioma": "es",
+            "tono": "desarrollado",
+            "textos": {clave(original): "Con otras palabras: " + original},
+        }
+    ]
     nuevo = aplicar(estado, leer_acciones(ok))
     assert nuevo.receta.tono == "desarrollado" and "Con otras palabras" in " ".join(
         b.text for b in documento(nuevo).blocks
@@ -90,10 +105,17 @@ def test_stale_prose_is_dropped_when_the_pattern_changes() -> None:
     unit = next(u for u in unidades(doc) if u.id == "instr-cuello")
     originals = [doc.blocks[i].text for i in unit.bloques]
     textos = {clave(o): "REESCRITO " + o for o in originals}
-    with_prose = aplicar(estado, leer_acciones(
-        [{"accion": "aplicar_prosa", "idioma": "es", "tono": "desarrollado", "textos": textos}]))
+    with_prose = aplicar(
+        estado,
+        leer_acciones(
+            [{"accion": "aplicar_prosa", "idioma": "es", "tono": "desarrollado", "textos": textos}]
+        ),
+    )
     assert any("REESCRITO" in b.text for b in documento(with_prose).blocks)
-    other = aplicar(with_prose, leer_acciones([{"accion": "cambiar_parametros", "parche": {"peso_hilo": "worsted"}}]))
+    other = aplicar(
+        with_prose,
+        leer_acciones([{"accion": "cambiar_parametros", "parche": {"peso_hilo": "worsted"}}]),
+    )
     # La prosa solo sobrevive donde el original no cambio: nunca queda texto con cifras viejas.
     now = {b.text for b in documento(other).blocks}
     plain = {b.text for b in documento(_sin_prosa(other)).blocks}
@@ -118,11 +140,19 @@ def _passages(messages) -> list[str]:  # type: ignore[no-untyped-def]
 async def test_rewriter_accepts_same_figures_and_rejects_others() -> None:
     def handler(messages, model, fmt):  # type: ignore[no-untyped-def]
         items = _passages(messages)
-        return json.dumps({"textos": [("Ok: " + t) if "3" in t else t + " y 99 más" for t in items]})
+        return json.dumps(
+            {"textos": [("Ok: " + t) if "3" in t else t + " y 99 más" for t in items]}
+        )
 
     client = FakeAIClient(handler=handler)
-    done = await reescribir(["Tejer 3 der", "Tejer 4 rev"], (), tono="desarrollado", indicacion="",
-                            client=client, config=CONFIG)
+    done = await reescribir(
+        ["Tejer 3 der", "Tejer 4 rev"],
+        (),
+        tono="desarrollado",
+        indicacion="",
+        client=client,
+        config=CONFIG,
+    )
     assert done.textos == ["Ok: Tejer 3 der", None]
     assert len(client.calls) == 2  # una pasada y un reintento solo con el que fallo
 
@@ -135,14 +165,26 @@ async def test_rewriter_repairs_on_the_second_round() -> None:
         items = _passages(messages)
         return json.dumps({"textos": [("mal 1" if state["n"] == 1 else "Bien: ") + items[0]]})
 
-    done = await reescribir(["Tejer 3 der"], (), tono="principiante", indicacion="más simple",
-                            client=FakeAIClient(handler=handler), config=CONFIG)
+    done = await reescribir(
+        ["Tejer 3 der"],
+        (),
+        tono="principiante",
+        indicacion="más simple",
+        client=FakeAIClient(handler=handler),
+        config=CONFIG,
+    )
     assert done.textos == ["Bien: Tejer 3 der"]
 
 
 async def test_rewriter_survives_garbage() -> None:
-    done = await reescribir(["Tejer 3 der"], (), tono="desarrollado", indicacion="",
-                            client=FakeAIClient(responses=["no json", '{"textos": []}']), config=CONFIG)
+    done = await reescribir(
+        ["Tejer 3 der"],
+        (),
+        tono="desarrollado",
+        indicacion="",
+        client=FakeAIClient(responses=["no json", '{"textos": []}']),
+        config=CONFIG,
+    )
     assert done.textos == [None]
 
 
@@ -154,21 +196,33 @@ def _agent_client(break_one: bool = False) -> FakeAIClient:
             if break_one:
                 out[0] = items[0] + " 77"
             return json.dumps({"textos": out})
-        return _say("Reescribí el texto sin abreviaturas.",
-                    [{"accion": "reescribir_texto", "tono": "desarrollado", "secciones": ["terminacion", "instr-cuello"]}])
+        return _say(
+            "Reescribí el texto sin abreviaturas.",
+            [
+                {
+                    "accion": "reescribir_texto",
+                    "tono": "desarrollado",
+                    "secciones": ["terminacion", "instr-cuello"],
+                }
+            ],
+        )
 
     return FakeAIClient(handler=handler)
 
 
 async def test_agent_rewrites_text_and_the_turn_is_one_version() -> None:
-    result = await turno(_estado(), [], "explicame sin abreviaturas", config=CONFIG, client=_agent_client())
+    result = await turno(
+        _estado(), [], "explicame sin abreviaturas", config=CONFIG, client=_agent_client()
+    )
     assert result.estado is not None and result.acciones[0]["accion"] == "aplicar_prosa"
     assert result.estado.receta.tono == "desarrollado" and result.error is None
     assert "Explicado:" in " ".join(b.text for b in documento(result.estado).blocks)
 
 
 async def test_agent_reports_passages_it_could_not_rewrite() -> None:
-    result = await turno(_estado(), [], "explicame sin abreviaturas", config=CONFIG, client=_agent_client(True))
+    result = await turno(
+        _estado(), [], "explicame sin abreviaturas", config=CONFIG, client=_agent_client(True)
+    )
     assert result.estado is not None and "quedaron con el texto original" in result.mensaje
 
 
@@ -176,9 +230,13 @@ async def test_agent_gives_up_honestly_when_nothing_keeps_the_figures() -> None:
     def handler(messages, model, fmt):  # type: ignore[no-untyped-def]
         if "Reescribis pasajes" in messages_text(messages)[:200]:
             return json.dumps({"textos": [t + " 77" for t in _passages(messages)]})
-        return _say("Listo.", [{"accion": "reescribir_texto", "tono": "principiante", "secciones": "todas"}])
+        return _say(
+            "Listo.", [{"accion": "reescribir_texto", "tono": "principiante", "secciones": "todas"}]
+        )
 
-    result = await turno(_estado(), [], "para principiantes", config=CONFIG, client=FakeAIClient(handler=handler))
+    result = await turno(
+        _estado(), [], "para principiantes", config=CONFIG, client=FakeAIClient(handler=handler)
+    )
     assert result.estado is None and "dejé el texto original" in result.mensaje
     assert AIConfig  # el reintento del turno no se repite: una sola decision
 
@@ -187,9 +245,25 @@ async def test_agent_can_rewrite_another_language_without_switching_the_document
     def handler(messages, model, fmt):  # type: ignore[no-untyped-def]
         if "Reescribis pasajes" in messages_text(messages)[:200]:
             return json.dumps({"textos": ["Explained: " + t for t in _passages(messages)]})
-        return _say("Done.", [{"accion": "reescribir_texto", "tono": "desarrollado", "secciones": "todas", "idioma": "en"}])
+        return _say(
+            "Done.",
+            [
+                {
+                    "accion": "reescribir_texto",
+                    "tono": "desarrollado",
+                    "secciones": "todas",
+                    "idioma": "en",
+                }
+            ],
+        )
 
-    result = await turno(_estado(), [], "rewrite the English text", config=CONFIG, client=FakeAIClient(handler=handler))
+    result = await turno(
+        _estado(),
+        [],
+        "rewrite the English text",
+        config=CONFIG,
+        client=FakeAIClient(handler=handler),
+    )
     assert result.estado is not None and result.estado.params.idioma == "es"
     assert set(result.estado.receta.prosa) == {"en"}
     assert "Explained:" in " ".join(b.text for b in documento(result.estado, "en").blocks)

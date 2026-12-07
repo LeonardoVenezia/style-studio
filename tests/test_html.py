@@ -83,7 +83,9 @@ def test_style_changes_css_not_content(tema: str) -> None:
     patterns = _yoke()
     document = build_document(patterns)
     base = render_html(document, Estilo(tema=tema))  # type: ignore[arg-type]
-    custom = render_html(document, Estilo(tema=tema, acento="#1b5e20", densidad="compacta", papel="Letter"))  # type: ignore[arg-type]
+    custom = render_html(
+        document, Estilo(tema=tema, acento="#1b5e20", densidad="compacta", papel="Letter")
+    )  # type: ignore[arg-type]
     body = lambda h: re.sub(r"<style>.*</style>", "", h, flags=re.S)  # noqa: E731
     assert body(base) == body(custom)
     assert "#1b5e20" in custom and "8.5in" in custom and "#1b5e20" not in base

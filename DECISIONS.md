@@ -1042,3 +1042,14 @@ angosto sube al minimo viable por talle y avisa. Cada molde sale con pasos de
 armado, materiales y metraje estimado, generados por codigo (`armado.py`) y una
 hoja final en el PDF. Razon: pedidos de Leo (mas prendas/variantes y como
 armarlas) a costo cero. Limite: la "campana" es un trapecio fuerte, no un circulo.
+
+## D055 — Interprete del chat con SubQ Savant y reglas de respaldo (6-dic-2026)
+Decision: si hay `SUBQ_API_KEY`, un modelo (subq-savant-1.4, API compatible con
+OpenAI) traduce el mensaje a un `Brief`; si no hay clave o falla (red, 8 s de
+timeout, JSON o vocabulario invalido) se usan las reglas. El modelo solo
+produce vocabulario cerrado: los numeros se aceptan si la persona los escribio
+en el mensaje, y los avisos de lo no soportado siguen saliendo de las reglas.
+Razon: Leo pidio SubQ (22:43) para entender frases libres; "la IA interpreta, el
+codigo calcula". La clave vive en variables de entorno de Vercel, no en el repo.
+Costo: ASUNCION de US$0,10/M tokens de entrada y US$0,50/M de salida (precios
+publicados); ver PROGRESS.md.

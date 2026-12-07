@@ -15,7 +15,11 @@ SEEN = GarmentSpec(
 
 def test_field_scores_compare_expected_values() -> None:
     expected = {"categoria": "pullover", "construccion": "yoke", "texturas": ["cables"]}
-    assert field_scores(expected, SEEN) == {"categoria": True, "construccion": False, "texturas": True}
+    assert field_scores(expected, SEEN) == {
+        "categoria": True,
+        "construccion": False,
+        "texturas": True,
+    }
 
 
 def test_rubric_passes_for_supported_textured_sweater() -> None:

@@ -33,7 +33,9 @@ def sweater(texture: str, construction: Construction = Construction.RAGLAN_TOP_D
 @pytest.mark.parametrize("weight", [YarnWeight.FINGERING, YarnWeight.DK, YarnWeight.BULKY])
 def test_panels_simulate_in_every_size(construction, texture, weight) -> None:  # type: ignore[no-untyped-def]
     for size in BODY_SIZES:
-        pattern = generate(sweater(texture, construction), PatternParams(talla=size, peso_hilo=weight))
+        pattern = generate(
+            sweater(texture, construction), PatternParams(talla=size, peso_hilo=weight)
+        )
         assert simulate(pattern).ok, (size, texture)
         body = pattern.section("body")
         assert "panel_rows" in body.meta
@@ -57,7 +59,9 @@ def test_document_has_chart_and_cable_abbreviation() -> None:
     kinds = [b.kind for b in document.blocks]
     assert BlockKind.CHART in kinds
     assert len(document.charts) == 1
-    glossary = next(b for b in document.blocks if b.kind is BlockKind.TABLE and b.rows[0][0] == "pts")
+    glossary = next(
+        b for b in document.blocks if b.kind is BlockKind.TABLE and b.rows[0][0] == "pts"
+    )
     assert "CF" in [label for label, _ in glossary.rows]
 
 
@@ -83,9 +87,14 @@ def test_plain_photo_has_no_panel() -> None:
         (Category.VEST, None),
     ],
 )
-def test_flat_pieces_get_panel(texture: str, category: Category, construction: Construction | None) -> None:
+def test_flat_pieces_get_panel(
+    texture: str, category: Category, construction: Construction | None
+) -> None:
     spec = GarmentSpec(
-        categoria=category, tecnica=Technique.NEEDLES, construccion=construction, texturas=[{"textura": texture}]
+        categoria=category,
+        tecnica=Technique.NEEDLES,
+        construccion=construction,
+        texturas=[{"textura": texture}],
     )
     for size in BODY_SIZES:
         pattern = generate(spec, PatternParams(talla=size))
@@ -118,7 +127,10 @@ def test_set_in_armhole_keeps_panel_in_place() -> None:
         texturas=[{"textura": "cables"}],
     )
     text = render_pattern_text(generate(spec, PatternParams(talla="M")))
-    assert "1 der, ssk, der hasta el mc, panel (gráfico 1), der hasta quedar 3 pts, 2pjd, 1 der" in text
+    assert (
+        "1 der, ssk, der hasta el mc, panel (gráfico 1), der hasta quedar 3 pts, 2pjd, 1 der"
+        in text
+    )
     assert "Repetir las últimas 2 hileras" in text
 
 
@@ -145,7 +157,12 @@ def test_compensation_uses_measured_swatch() -> None:
     ],
 )
 def test_compensated_panel_restores_counts(category, construction, technique) -> None:  # type: ignore[no-untyped-def]
-    spec = GarmentSpec(categoria=category, tecnica=technique, construccion=construction, texturas=[{"textura": "cables"}])
+    spec = GarmentSpec(
+        categoria=category,
+        tecnica=technique,
+        construccion=construction,
+        texturas=[{"textura": "cables"}],
+    )
     plain = generate(spec, PatternParams(talla="M"))
     compensated = generate(spec, PatternParams(talla="M", panel_motivo_cm=2.4))
     assert simulate(compensated).ok
@@ -153,5 +170,7 @@ def test_compensated_panel_restores_counts(category, construction, technique) ->
     widest = max(step.stitch_count_end for step in compensated.section(piece).steps)
     assert widest > max(step.stitch_count_end for step in plain.section(piece).steps)
     # Las piezas terminan igual: la compensacion se quita antes del borde/cierre.
-    assert [s.end_stitches for s in compensated.sections] == [s.end_stitches for s in plain.sections]
+    assert [s.end_stitches for s in compensated.sections] == [
+        s.end_stitches for s in plain.sections
+    ]
     assert any(w.message_key == "warning.texture_panel_compensated" for w in compensated.warnings)

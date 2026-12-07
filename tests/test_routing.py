@@ -51,7 +51,9 @@ def test_unknown_texture_and_uncharted_colorwork_are_declared() -> None:
 
 
 def test_crochet_hat_crown_lies_flat() -> None:
-    pattern = generate(GarmentSpec(categoria=Category.HAT, tecnica=Technique.CROCHET), PatternParams())
+    pattern = generate(
+        GarmentSpec(categoria=Category.HAT, tecnica=Technique.CROCHET), PatternParams()
+    )
     counts = [step.stitch_count_end for step in pattern.sections[0].steps]
     increase = counts[0]
     growth = [b - a for a, b in itertools.pairwise(counts) if b != a]

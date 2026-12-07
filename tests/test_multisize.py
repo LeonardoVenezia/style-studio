@@ -53,10 +53,7 @@ def _texts(block: Block) -> tuple[str, str, str]:
 
 
 def _project(merged: tuple[Block, ...], index: int) -> list[tuple[str, str, str]]:
-    prefix_of = {
-        ", ".join(SIZES[i] for i in present): present
-        for present in _subsets()
-    }
+    prefix_of = {", ".join(SIZES[i] for i in present): present for present in _subsets()}
     out = []
     for block in merged:
         if block.kind in _UNION:
@@ -76,7 +73,11 @@ def _project(merged: tuple[Block, ...], index: int) -> list[tuple[str, str, str]
             local = present.index(index)
             text = rest.lstrip()
         out.append(
-            (project_to_size(text, local), project_to_size(label, local), project_to_size(value, local))
+            (
+                project_to_size(text, local),
+                project_to_size(label, local),
+                project_to_size(value, local),
+            )
         )
     return out
 

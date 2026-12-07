@@ -66,7 +66,9 @@ def test_reorder_and_hide_sections() -> None:
     sections = secciones(componer(patterns, receta))
     assert sections[0] is Seccion.INSTRUCCIONES
     assert Seccion.DESCRIPCION not in sections and Seccion.FICHA not in sections
-    assert set(sections) | {Seccion.DESCRIPCION, Seccion.FICHA} == set(secciones(build_document(patterns)))
+    assert set(sections) | {Seccion.DESCRIPCION, Seccion.FICHA} == set(
+        secciones(build_document(patterns))
+    )
 
 
 def test_reorder_moves_content_without_changing_it() -> None:
@@ -78,7 +80,9 @@ def test_reorder_moves_content_without_changing_it() -> None:
 
 def test_required_sections_cannot_be_hidden() -> None:
     patterns = _yoke()
-    problems = validar_receta(Receta(ocultas={Seccion.INSTRUCCIONES}), patterns, build_document(patterns))
+    problems = validar_receta(
+        Receta(ocultas={Seccion.INSTRUCCIONES}), patterns, build_document(patterns)
+    )
     assert any("instrucciones" in p for p in problems)
     with pytest.raises(ValueError):
         componer(patterns, Receta(ocultas={Seccion.MATERIALES}))
@@ -101,7 +105,9 @@ def test_unknown_chart_is_a_problem() -> None:
 
 def test_size_subset_projects_to_those_sizes() -> None:
     spec = GarmentSpec(
-        categoria=Category.PULLOVER, tecnica=Technique.CIRCULAR, construccion=Construction.RAGLAN_TOP_DOWN
+        categoria=Category.PULLOVER,
+        tecnica=Technique.CIRCULAR,
+        construccion=Construction.RAGLAN_TOP_DOWN,
     )
     patterns = generate_size_set(spec, PatternParams(talla="M"))
     document = componer(patterns, Receta(talles=["S", "M"], resaltar="M"))

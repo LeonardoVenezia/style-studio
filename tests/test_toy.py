@@ -45,13 +45,17 @@ from render.toy import render_toy_svg
 TECHNIQUES = (Technique.CROCHET, Technique.NEEDLES)
 WEIGHTS = (YarnWeight.FINGERING, YarnWeight.DK, YarnWeight.SUPER_BULKY)
 LANGS = ("es", "en", "fr", "de", "it")
-RAW_KEY = re.compile(r"\b(?:pattern|finishing|section|warning|notion|measure|title|desc|doc)\.[a-z]")
+RAW_KEY = re.compile(
+    r"\b(?:pattern|finishing|section|warning|notion|measure|title|desc|doc)\.[a-z]"
+)
 
 
 def toy(
     figure: Figure | None, technique: Technique = Technique.CROCHET, body: ToyBody | None = None
 ) -> GarmentSpec:
-    return GarmentSpec(categoria=Category.AMIGURUMI, tecnica=technique, figura=figure, cuerpo_juguete=body)
+    return GarmentSpec(
+        categoria=Category.AMIGURUMI, tecnica=technique, figura=figure, cuerpo_juguete=body
+    )
 
 
 def craft(pattern: Pattern) -> str:
@@ -174,7 +178,9 @@ def test_any_reasonable_size_closes(
     low, high = size_factors(plan)
     size = DEFAULT_HEIGHT_CM[weight] * PLAN_SIZE[plan] * (low + (high - low) * position)
     key = "length" if plan in {"snake", "dachshund"} else "height"
-    pattern = generate(toy(figure, technique, body), PatternParams(peso_hilo=weight, dimensiones_cm={key: size}))
+    pattern = generate(
+        toy(figure, technique, body), PatternParams(peso_hilo=weight, dimensiones_cm={key: size})
+    )
     check_structure(pattern, figure, body)
     measured = {m.key: m for m in pattern.measurements}[SIZE_KEYS[plan]]
     assert measured.target_cm is not None
@@ -275,7 +281,10 @@ def test_golden_seamless_neck_narrows_and_widens() -> None:
     assert max(counts[:neck]) == 48 and max(counts[neck:]) == 60
     assert counts[-1] == 6 and counts[neck + 1] > 30
     keys = [note.key for note in pattern.finishing]
-    assert "finishing.toy.horn.crochet.one" in keys and "finishing.toy.mane_unicorn.crochet.one" in keys
+    assert (
+        "finishing.toy.horn.crochet.one" in keys
+        and "finishing.toy.mane_unicorn.crochet.one" in keys
+    )
     assert "finishing.toy.head_body" not in keys  # no hay costura de cuello
 
 
@@ -365,7 +374,11 @@ def test_schematic_draws_the_assembled_toy(figure: Figure, body: ToyBody) -> Non
 
 
 def test_pdf_and_serialization() -> None:
-    for spec in (toy(Figure.BUNNY, Technique.NEEDLES), toy(Figure.OCTOPUS), toy(Figure.DOG, body=ToyBody.LONG)):
+    for spec in (
+        toy(Figure.BUNNY, Technique.NEEDLES),
+        toy(Figure.OCTOPUS),
+        toy(Figure.DOG, body=ToyBody.LONG),
+    ):
         pattern = generate(spec, PatternParams())
         assert render_pattern_pdf(pattern).startswith(b"%PDF")
         again = pattern_from_dict(pattern_to_dict(pattern))
@@ -374,8 +387,12 @@ def test_pdf_and_serialization() -> None:
         assert simulate(again).ok
 
 
-@pytest.mark.parametrize(("figure", "body"), [(f, b) for f, b in product(Figure, ToyBody) if b is FIGURES[f].default])
-def test_round_chart_lists_only_pieces_worked_exactly_like_it(figure: Figure, body: ToyBody) -> None:
+@pytest.mark.parametrize(
+    ("figure", "body"), [(f, b) for f, b in product(Figure, ToyBody) if b is FIGURES[f].default]
+)
+def test_round_chart_lists_only_pieces_worked_exactly_like_it(
+    figure: Figure, body: ToyBody
+) -> None:
     """El dibujo de aumentos vale solo para las piezas que se tejen igual,
     vuelta por vuelta, y sin volver a aumentar despues. Y cada vuelta dibuja
     tantos simbolos como puntos."""
@@ -396,7 +413,9 @@ def test_round_chart_lists_only_pieces_worked_exactly_like_it(figure: Figure, bo
         name = t(section.name_key, "es")
         if not same or again:
             assert name not in listed or any(
-                t(other.name_key, "es") == name for other in pattern.sections if other is not section
+                t(other.name_key, "es") == name
+                for other in pattern.sections
+                if other is not section
             ), (section.id, listed)
     for step in growth_rounds(pattern.sections[0].steps):
         assert sum(len(expand(item, StitchKind.SC)) for item in step.items) == step.stitch_count_end
@@ -416,7 +435,9 @@ def test_cat_ear_is_not_in_the_round_chart() -> None:
     ("figure", "technique", "weight"),
     list(product([Figure.BEAR, Figure.BUNNY, Figure.CAT, Figure.GENERIC], TECHNIQUES, WEIGHTS)),
 )
-def test_ball_toy_is_one_round_piece_and_verifies(figure: Figure, technique: Technique, weight: YarnWeight) -> None:
+def test_ball_toy_is_one_round_piece_and_verifies(
+    figure: Figure, technique: Technique, weight: YarnWeight
+) -> None:
     """Un gatito "bolita" no tiene cabeza aparte: una sola pieza redonda,
     con orejas, patitas y cola cosidas segun el animal, y mide lo esperado."""
     spec = toy(figure, technique, ToyBody.BALL)
@@ -427,7 +448,9 @@ def test_ball_toy_is_one_round_piece_and_verifies(figure: Figure, technique: Tec
     assert ("ear" in ids) is (figure is not Figure.GENERIC)
     height = next(m for m in pattern.measurements if m.key == "toy_height_ball")
     assert abs(height.value_cm - height.target_cm) <= height.tolerance_cm  # type: ignore[operator]
-    seated = generate(spec.model_copy(update={"cuerpo_juguete": None}), PatternParams(peso_hilo=weight))
+    seated = generate(
+        spec.model_copy(update={"cuerpo_juguete": None}), PatternParams(peso_hilo=weight)
+    )
     seated_height = next(m for m in seated.measurements if m.key == "toy_height").value_cm
     assert height.value_cm < 0.7 * seated_height  # una bolita es mas chica que un muneco sentado
     text = render_document_text(build_document([pattern]))
@@ -436,4 +459,12 @@ def test_ball_toy_is_one_round_piece_and_verifies(figure: Figure, technique: Tec
 
 def test_legacy_templates_still_seated_in_pieces() -> None:
     assert set(TEMPLATES) == {f for f, kit in FIGURES.items() if ToyBody.PIECES in kit.bodies}
-    assert [p.id for p in TEMPLATES[Figure.BEAR]] == ["head", "body", "arm", "leg", "ear", "muzzle", "tail"]
+    assert [p.id for p in TEMPLATES[Figure.BEAR]] == [
+        "head",
+        "body",
+        "arm",
+        "leg",
+        "ear",
+        "muzzle",
+        "tail",
+    ]
