@@ -101,10 +101,11 @@ ETIQUETA_AJUSTE = {
 ALTERNATIVAS: dict[str, str] = {
     "vestido": "Todavía no hago vestidos. Puedo armarte la pollera y la remera por separado.",
     "short": "Todavía no hago shorts. El pantalón con largo muy corto (pescador) es lo más cerca.",
-    "campera": "Todavía no hago camperas ni abrigos. Puedo armarte una remera suelta como base.",
-    "camisa": "Todavía no hago camisas (cuello y botones). Puedo armarte una remera.",
-    "buzo": "Todavía no hago buzos. Puedo armarte una remera suelta con manga larga.",
-    "musculosa": "Todavía no hago prendas sin mangas. Puedo armarte una remera con manga corta.",
+    "campera": "Todavía no hago camperas ni abrigos. Te armo una remera suelta como base.",
+    "camisa": "Todavía no hago camisas (cuello y botones). Te armo una remera, que es lo más parecido.",
+    "estampa": "El molde no lleva estampa: el diseño floreado lo ponés vos con la tela que elijas.",
+    "buzo": "Todavía no hago buzos. Te armo una remera suelta con manga larga.",
+    "musculosa": "Todavía no hago prendas sin mangas. Te armo una remera con manga corta.",
     "volado": "Todavía no hago volados. Te armo la prenda lisa.",
     "bolsillo": "Todavía no agrego bolsillos. Te armo la prenda lisa.",
     "campana": "Una campana completa (círculo) todavía no la hago; te armo la pollera con el mayor vuelo que sé hacer.",
@@ -112,6 +113,15 @@ ALTERNATIVAS: dict[str, str] = {
     "cintura alta": "Todavía no cambio la altura de la cintura. Te armo la cintura clásica.",
     "elastico": "Todavía no hago cinturas con elastico. Te armo la cintura clásica con cinturilla.",
 }
+
+
+PREGUNTA_PRENDA = (
+    "¿Qué querés que arme: una pollera recta, un pantalón clásico o una remera de punto?"
+)
+PREGUNTA_PRENDA_2 = (
+    "Para seguir necesito que elijas una prenda: pollera, pantalón o remera. "
+    "Si preferís, decime «elegí vos» y te armo una remera suelta de manga corta."
+)
 
 
 class Brief(BaseModel):
@@ -129,6 +139,9 @@ class Brief(BaseModel):
     manga_cm: float | None = Field(default=None, gt=0, le=80)
     vuelo: Vuelo | None = None
     pierna: Pierna | None = None
+    elegido: str | None = Field(
+        default=None, max_length=200
+    )  # lo que eligio el chat por la persona
     no_soportado: list[str] = Field(default_factory=list, max_length=6)
 
 
@@ -214,9 +227,11 @@ def disenar(brief: Brief) -> Diseno:
             medidas=dict(brief.medidas),
             ajustes=tuple(ajustes),
             no_soportado=avisos,
-            pregunta="¿Qué querés que arme: una pollera recta, un pantalón clásico o una remera de punto?",
+            pregunta=PREGUNTA_PRENDA,
         )
     prenda = brief.prenda
+    if brief.elegido:
+        ajustes.append(brief.elegido)
     largo: float | None = None
     medidas = dict(brief.medidas)
     boca_extra: float | None = None

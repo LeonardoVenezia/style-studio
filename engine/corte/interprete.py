@@ -44,6 +44,13 @@ _NO_SOPORTADO = {
     "volados": "volado",
     "bolsillo": "bolsillo",
     "bolsillos": "bolsillo",
+    "floreada": "estampa",
+    "floreado": "estampa",
+    "estampada": "estampa",
+    "estampado": "estampa",
+    "flores": "estampa",
+    "lunares": "estampa",
+    "rayada": "estampa",
     "cargo": "bolsillo",
     "campana": "campana",
     "tiro alto": "cintura alta",
@@ -51,7 +58,39 @@ _NO_SOPORTADO = {
     "elastico": "elastico",
 }
 # De "short" cae al pantalon muy corto; el resto no tiene prenda cercana segura.
-_PRENDA_CERCANA = {"short": "pantalon"}
+_PRENDA_CERCANA = {
+    "short": "pantalon",
+    "camisa": "remera",
+    "buzo": "remera",
+    "campera": "remera",
+    "musculosa": "remera",
+}
+# Que se elige cuando la prenda pedida cae a la remera: (ajuste, manga).
+_DEFECTO_CERCANA = {
+    "camisa": ("suelto", "corta"),
+    "buzo": ("suelto", "larga"),
+    "campera": ("muy_suelto", "larga"),
+    "musculosa": (None, "corta"),
+}
+_DELEGA = (
+    "improvisa",
+    "improvisame",
+    "elegi vos",
+    "elegime",
+    "lo que quieras",
+    "lo que quiera",
+    "lo que te parezca",
+    "como quieras",
+    "sorprendeme",
+    "cualquiera",
+    "cualquier cosa",
+    "a tu criterio",
+    "me da igual",
+    "me da lo mismo",
+    "lo que sea",
+)
+_FRESCO = ("playa", "verano", "fresco", "fresca", "fresquito", "fresquita", "calor", "calurosa")
+
 
 _MEDIDAS = {
     "cintura": "cintura",
@@ -89,6 +128,7 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     low = plano(texto)
     base = previo or Brief()
     datos = base.model_dump()
+    datos["elegido"] = None
 
     # --- prenda (si cambia, se pierden largo/ajuste/manga: son de otra prenda)
     for prenda, palabras in _PRENDAS.items():
@@ -115,7 +155,13 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                 avisos.append(aviso)
             cercana = _PRENDA_CERCANA.get(alt)
             if cercana and datos["prenda"] in (None, cercana):
-                datos.update(prenda=cercana, largo="muy_corto", largo_cm=None)
+                if cercana == "pantalon":
+                    datos.update(prenda=cercana, largo="muy_corto", largo_cm=None)
+                else:
+                    ajuste, manga = _DEFECTO_CERCANA[alt]
+                    if datos["prenda"] != cercana:
+                        datos.update(prenda=cercana, largo=None, largo_cm=None, ajuste=ajuste)
+                        datos.update(manga=manga, manga_cm=None, vuelo=None, pierna=None)
     datos["no_soportado"] = avisos[:6]
 
     # --- talle
@@ -234,6 +280,27 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     if aj:
         datos["ajuste"] = aj
 
+    # --- la persona delega ("improvisa", "lo que quieras") o pide algo fresco
+    delega = _tiene(low, *_DELEGA)
+    fresco = _tiene(low, *_FRESCO)
+    elegido: list[str] = []
+    if delega and datos["prenda"] is None:
+        datos["prenda"] = "remera"
+        elegido.append("una remera")
+    prenda_ = datos["prenda"]
+    if prenda_ and (delega or fresco):
+        if prenda_ == "remera" and datos["manga"] is None and datos["manga_cm"] is None:
+            datos["manga"] = "corta"
+            elegido.append("manga corta")
+        if datos["ajuste"] is None:
+            datos["ajuste"] = "suelto"
+            elegido.append("calce suelto")
+        if prenda_ != "remera" and datos["largo"] is None and datos["largo_cm"] is None and fresco:
+            datos["largo"] = "corto"
+            elegido.append("largo corto")
+    if elegido:
+        motivo = "para el calor" if fresco else "una opción cómoda de usar"
+        datos["elegido"] = f"Elegí yo por vos: {', '.join(elegido)} ({motivo})."
     return Brief.model_validate(datos)
 
 

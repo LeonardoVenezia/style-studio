@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hmac
 import os
-from dataclasses import fields
+from dataclasses import fields, replace
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -23,6 +23,7 @@ from engine.corte import (
     verificar,
 )
 from engine.corte.armado import instrucciones, lineas_hoja
+from engine.corte.diseno import PREGUNTA_PRENDA_2
 from engine.corte.interprete import interpretar, pide_ayuda
 from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
@@ -207,6 +208,18 @@ def acceso_valido(clave: str | None) -> bool:
     return bool(esperada) and hmac.compare_digest(clave or "", esperada)
 
 
+def _texto_repetido(d: Diseno) -> str:
+    return (
+        "Ese pedido da el mismo molde que armé recién, así que lo dejé como está:\n"
+        + "\n".join(f"• {a}" for a in d.ajustes)
+        + "\n\nDecime qué querés distinto («más larga», «manga larga», talle L, tus medidas…)."
+    )
+
+
+def _igual(a: Brief, b: Brief) -> bool:
+    return a.model_dump(exclude={"elegido"}) == b.model_dump(exclude={"elegido"})
+
+
 def chat_turno(req: ChatRequest, usar_modelo: bool = False) -> dict[str, object]:
     """Un turno del chat de diseno. Sin estado: el cliente devuelve el brief."""
     if req.brief is None and pide_ayuda(req.mensaje):
@@ -220,8 +233,13 @@ def chat_turno(req: ChatRequest, usar_modelo: bool = False) -> dict[str, object]
         "listo": False,
         "modelo": con_modelo is not None,
     }
+    # No repetir avisos que la persona ya leyo en turnos anteriores.
+    vistos = set(req.brief.no_soportado) if req.brief else set()
+    d_texto = replace(d, no_soportado=tuple(x for x in d.no_soportado if x not in vistos))
     if not d.listo:
-        out["mensaje"] = _texto_resultado(d, None, None, ())
+        if req.brief is not None and req.brief.prenda is None:
+            d_texto = replace(d_texto, pregunta=PREGUNTA_PRENDA_2)
+        out["mensaje"] = _texto_resultado(d_texto, None, None, ())
         return out
     try:
         patron, params = armar_corte(pedido_desde_diseno(d))
@@ -230,9 +248,14 @@ def chat_turno(req: ChatRequest, usar_modelo: bool = False) -> dict[str, object]
         out["error"] = str(exc)
         return out
     resumen = resumen_corte(patron, params)
+    repetido = req.brief is not None and _igual(req.brief, brief)
     out.update(
         listo=True,
-        mensaje=_texto_resultado(d, int(resumen["paginas_a4"]), None, ()),  # type: ignore[call-overload]
+        mensaje=(
+            _texto_repetido(d)
+            if repetido
+            else _texto_resultado(d_texto, int(resumen["paginas_a4"]), None, ())  # type: ignore[call-overload]
+        ),
         pedido=pedido_desde_diseno(d).model_dump(exclude_none=True),
         resumen={k: v for k, v in resumen.items() if k != "objetivos"},
         ajustes=list(d.ajustes),

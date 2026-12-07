@@ -43,6 +43,7 @@ con estos campos y NADA mas (sin texto fuera del JSON). Usa null si no lo dijo.
 - pierna: "pitillo" | "recto" | "ancho" (solo pantalon)
 - medidas: objeto con cintura, cadera, busto, hombro, cuello, tiro, sisa en cm, SOLO si la persona escribio el numero
 - largo_cm, manga_cm: numero SOLO si la persona lo escribio
+- delega: true si la persona te deja elegir ("improvisa", "lo que quieras", "elegi vos")
 - no_soportado: lista con claves de este conjunto si pide algo que no existe: {sorted(ALTERNATIVAS)}
 Se te da el brief anterior de la conversacion: conservalo y cambia solo lo que el mensaje modifica
 ("mas larga" mueve un paso el largo; si cambia de prenda, descarta largo, ajuste, manga, vuelo y pierna).
@@ -97,11 +98,23 @@ def brief_desde_json(
     crudo: dict[str, Any], texto: str, previo: Brief | None, reglas: Brief
 ) -> Brief | None:
     """Valida lo que devolvio el modelo contra el vocabulario cerrado y el texto."""
-    datos = (previo or Brief()).model_dump()
-    datos["no_soportado"] = list(reglas.no_soportado)
+    # Base: lo que ya entendieron las reglas (incluye el contexto previo, los avisos y
+    # lo que se eligio por la persona). El modelo solo suma valores que sí devolvio.
+    datos = reglas.model_dump()
+    prenda_modelo = crudo.get("prenda")
+    if prenda_modelo and prenda_modelo != datos["prenda"]:
+        for campo in ("largo", "ajuste", "manga", "vuelo", "pierna", "largo_cm", "manga_cm"):
+            datos[campo] = None
+        datos["elegido"] = None
     for campo in _CAMPOS:
-        if campo in crudo:
+        if crudo.get(campo) is not None:
             datos[campo] = crudo[campo]
+    delega = bool(crudo.get("delega"))
+    if delega and datos["prenda"] is None:
+        datos.update(prenda="remera", manga="corta", ajuste="suelto")
+        datos["elegido"] = (
+            "Elegí yo por vos: una remera, manga corta, calce suelto (una opción cómoda de usar)."
+        )
     medidas = dict(datos.get("medidas") or {})
     for k, v in (crudo.get("medidas") or {}).items():
         if isinstance(v, int | float) and _num_en(texto, float(v)):

@@ -61,3 +61,55 @@ def test_modelo_solo_con_clave_de_acceso(monkeypatch: pytest.MonkeyPatch) -> Non
     req = ChatRequest(mensaje="algo para arriba")
     assert chat_turno(req, usar_modelo=False)["modelo"] is False
     assert chat_turno(req, usar_modelo=True)["modelo"] is True
+
+
+CONVERSACION = [
+    "quiero una camisa floreada como para ir a la playa",
+    "bueno, improvisá algo fresco para el verano",
+    "quiero una camisa floreada como para ir a la playa",
+    "bueno, improvisá algo fresco para el verano",
+]
+
+
+def _correr(usar_modelo: bool) -> list[dict[str, object]]:
+    brief = None
+    outs = []
+    for m in CONVERSACION:
+        out = chat_turno(ChatRequest(mensaje=m, brief=brief), usar_modelo)
+        brief = Brief.model_validate(out["brief"])
+        outs.append(out)
+    return outs
+
+
+def test_camisa_playa_arma_remera_y_no_repite_mensajes() -> None:
+    outs = _correr(False)
+    assert outs[0]["listo"] and outs[0]["pedido"]["familia"] == "remera"  # type: ignore[index]
+    assert outs[0]["pedido"]["largo_manga"] < 30  # type: ignore[index]  # manga corta
+    msgs = [str(o["mensaje"]) for o in outs]
+    assert "camisas" in msgs[0] and "estampa" in msgs[0]
+    assert "camisas" not in msgs[1]  # el aviso no se repite
+    assert msgs[0] != msgs[1]
+    assert "mismo molde" in msgs[2] and "Listo, armé" not in msgs[2]
+
+
+def test_delegar_sin_prenda_elige_remera_suelta_corta() -> None:
+    out = chat_turno(ChatRequest(mensaje="improvisá algo fresco para el verano"))
+    assert out["listo"] and out["brief"]["prenda"] == "remera"  # type: ignore[index]
+    assert "Elegí yo por vos" in str(out["mensaje"])
+    assert out["pedido"]["holgura_busto"] > 0  # type: ignore[index]
+
+
+def test_pregunta_de_prenda_no_se_repite_igual() -> None:
+    a = chat_turno(ChatRequest(mensaje="hola quiero algo lindo para mí con talle L"))
+    b = chat_turno(ChatRequest(mensaje="no sé", brief=Brief.model_validate(a["brief"])))
+    assert a["mensaje"] != b["mensaje"] and "elegí vos" in str(b["mensaje"])
+
+
+def test_modelo_que_devuelve_null_no_borra_el_contexto(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SUBQ_API_KEY", "x")
+    monkeypatch.setattr(modelo, "_llamar", lambda *a, **k: {"prenda": None, "delega": True})
+    brief = None
+    for m in CONVERSACION:
+        out = chat_turno(ChatRequest(mensaje=m, brief=brief), True)
+        brief = Brief.model_validate(out["brief"])
+        assert out["listo"] and out["brief"]["prenda"] == "remera"  # type: ignore[index]

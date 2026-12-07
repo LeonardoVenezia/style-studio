@@ -713,3 +713,10 @@ relativos, aviso de pedido no soportado (vestido) y descarga de PDF.
 **F2 (acceso):** el modelo solo se usa con la clave de acceso (`CHAT_ACCESS_KEY`
 en Vercel, cabecera `X-Acceso-Chat`; en la web, link `?clave=...` o "Ingresar
 clave"). Sin clave el chat anda con reglas y no gasta credito.
+
+**F3 (bucles del chat):** una prenda no soportada con parecida cercana (camisa, buzo,
+campera, musculosa) ahora arma la remera con defectos razonables y avisa; "improvisá /
+lo que quieras / algo fresco" elige y lo dice ("Elegí yo por vos"); los avisos no se
+repiten turno a turno; si el pedido da el mismo molde se dice; la pregunta de prenda
+cambia si ya se hizo. El modelo parte de lo que entendieron las reglas y un null suyo
+no borra el contexto. Tests con la conversacion exacta de Leo (reglas y modelo).
