@@ -28,3 +28,9 @@ una funcion serverless sin las dependencias pesadas del resto de la API.
   con raiz `web/` y `NEXT_PUBLIC_API_URL` = URL de la API. En la API,
   `CORS_ORIGINS` = URL de la web (por defecto `*`).
 - Esta API liviana no tiene rate limit propio (lo da la plataforma).
+
+### Deploy hecho (prueba, Vercel hobby, 6-dic-2026)
+- API: https://style-studio-corte-api.vercel.app (proyecto `style-studio-corte-api`,
+  `cd dist/corte-api && vercel deploy --prod`; sin vercel.json: FastAPI se detecta solo).
+- Web: https://style-studio-web-delta.vercel.app/corte (proyecto `style-studio-web`,
+  raiz `web/`, build env `NEXT_PUBLIC_API_URL` = URL de la API).
