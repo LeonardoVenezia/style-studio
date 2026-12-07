@@ -16,3 +16,15 @@ pedido tarda), disco efimero (los proyectos del taller no persisten; el
 corte no guarda nada). La API es pesada (opencv, weasyprint), por eso no
 entra en funciones serverless de Vercel (limite de tamano): si se usa Vercel,
 solo la web, con la API en Render.
+
+## Alternativa: Vercel (web + API liviana de corte)
+
+El motor de corte solo necesita stdlib y pydantic, por eso `/corte` entra en
+una funcion serverless sin las dependencias pesadas del resto de la API.
+- `scripts/build_corte_api.sh` arma `dist/corte-api` (engine + api/corte.py +
+  `corte_app/index.py`, requirements: fastapi y pydantic; ~1,6 MB).
+  Probado en un venv limpio solo con esas dos librerias.
+- API: proyecto Vercel con `dist/corte-api` como raiz. Web: proyecto Vercel
+  con raiz `web/` y `NEXT_PUBLIC_API_URL` = URL de la API. En la API,
+  `CORS_ORIGINS` = URL de la web (por defecto `*`).
+- Esta API liviana no tiene rate limit propio (lo da la plataforma).
