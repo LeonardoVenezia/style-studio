@@ -37,7 +37,7 @@ AJUSTES: tuple[str, ...] = ("ajustado", "regular", "suelto", "muy_suelto")
 LARGOS: dict[str, dict[str, float]] = {
     "pollera": {"muy_corto": 40.0, "corto": 48.0, "medio": 58.0, "largo": 75.0, "muy_largo": 90.0},
     "remera": {"muy_corto": 45.0, "corto": 55.0, "medio": 62.0, "largo": 70.0, "muy_largo": 80.0},
-    # Pantalon: largo = cintura al piso (cm). 104 es el valor base del motor.
+    # Pantalón: largo = cintura al piso (cm). 104 es el valor base del motor.
     "pantalon": {
         "muy_corto": 70.0,
         "corto": 82.0,
@@ -70,7 +70,7 @@ ETIQUETA_LARGO = {
     "remera": {
         "muy_corto": "crop",
         "corto": "corta",
-        "medio": "largo clasico",
+        "medio": "largo clásico",
         "largo": "larga",
         "muy_largo": "muy larga",
     },
@@ -78,8 +78,8 @@ ETIQUETA_LARGO = {
         "muy_corto": "pescador",
         "corto": "capri",
         "medio": "tobillero",
-        "largo": "largo clasico",
-        "muy_largo": "largo clasico",
+        "largo": "largo clásico",
+        "muy_largo": "largo clásico",
     },
 }
 ETIQUETA_AJUSTE = {
@@ -91,18 +91,18 @@ ETIQUETA_AJUSTE = {
 
 # Pedidos conocidos que el motor NO hace, con la alternativa mas cercana.
 ALTERNATIVAS: dict[str, str] = {
-    "vestido": "Todavia no hago vestidos. Puedo armarte la pollera y la remera por separado.",
-    "short": "Todavia no hago shorts. El pantalon con largo muy corto (pescador) es lo mas cerca.",
-    "campera": "Todavia no hago camperas ni abrigos. Puedo armarte una remera suelta como base.",
-    "camisa": "Todavia no hago camisas (cuello y botones). Puedo armarte una remera.",
-    "buzo": "Todavia no hago buzos. Puedo armarte una remera suelta con manga larga.",
-    "musculosa": "Todavia no hago prendas sin mangas. Puedo armarte una remera con manga corta.",
-    "volado": "Todavia no hago volados. Te armo la prenda lisa.",
-    "bolsillo": "Todavia no agrego bolsillos nuevos a pollera ni remera. Te armo la prenda lisa.",
-    "pierna ancha": "Todavia no hago pierna ancha ni acampanada. El pantalon clasico suelto es lo mas cerca.",
-    "campana": "Todavia no hago pollera de campana. La pollera recta suelta es lo mas cerca.",
-    "cintura alta": "Todavia no cambio la altura de la cintura. Te armo la cintura clasica.",
-    "elastico": "Todavia no hago cinturas con elastico. Te armo la cintura clasica con cinturilla.",
+    "vestido": "Todavía no hago vestidos. Puedo armarte la pollera y la remera por separado.",
+    "short": "Todavía no hago shorts. El pantalón con largo muy corto (pescador) es lo más cerca.",
+    "campera": "Todavía no hago camperas ni abrigos. Puedo armarte una remera suelta como base.",
+    "camisa": "Todavía no hago camisas (cuello y botones). Puedo armarte una remera.",
+    "buzo": "Todavía no hago buzos. Puedo armarte una remera suelta con manga larga.",
+    "musculosa": "Todavía no hago prendas sin mangas. Puedo armarte una remera con manga corta.",
+    "volado": "Todavía no hago volados. Te armo la prenda lisa.",
+    "bolsillo": "Todavía no agrego bolsillos nuevos a pollera ni remera. Te armo la prenda lisa.",
+    "pierna ancha": "Todavía no hago pierna ancha ni acampanada. El pantalón clásico suelto es lo más cerca.",
+    "campana": "Todavía no hago pollera de campana. La pollera recta suelta es lo más cerca.",
+    "cintura alta": "Todavía no cambio la altura de la cintura. Te armo la cintura clásica.",
+    "elastico": "Todavía no hago cinturas con elastico. Te armo la cintura clásica con cinturilla.",
 }
 
 
@@ -213,8 +213,8 @@ def disenar(brief: Brief) -> Diseno:
             if real != cm:
                 avisos = (
                     *avisos,
-                    f"En el talle {talle} el pantalon {etiqueta} no cierra a {_fmt(cm)} cm; "
-                    f"el minimo que me da un molde correcto es {_fmt(real)} cm.",
+                    f"En el talle {talle} el pantalón {etiqueta} no cierra a {_fmt(cm)} cm; "
+                    f"el mínimo que me da un molde correcto es {_fmt(real)} cm.",
                 )
         else:
             largo = cm

@@ -687,3 +687,7 @@ sisa) y holguras editables, largo de manga en remera. Verificado en Chrome
 - Hallazgo: pantalon muy corto en talles grandes no cierra con el trazado actual;
   `disenar` sube al minimo viable y avisa.
 - Sin IA de pago: el interprete son reglas. Modelo opcional pendiente de OK de Leo.
+
+**D3 (web):** /corte abre en modo chat (con sugerencias), con el formulario como
+segunda pestaña. Verificado en Chrome movil emulado: conversacion con cambios
+relativos, aviso de pedido no soportado (vestido) y descarga de PDF.

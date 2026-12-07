@@ -84,7 +84,7 @@ def test_no_soportado_se_conserva_sin_duplicados() -> None:
 def test_pantalon_corto_en_talle_grande_sube_al_minimo_que_cierra() -> None:
     d = disenar(Brief(prenda="pantalon", talle="3XL", largo="muy_corto"))
     assert d.medidas["cintura_al_suelo"] > LARGOS["pantalon"]["muy_corto"]
-    assert any("minimo" in a for a in d.no_soportado)
+    assert any("mínimo" in a for a in d.no_soportado)
     armar_corte(pedido_desde_diseno(d))
     # en talle M el criterio entra tal cual, sin aviso
     m = disenar(Brief(prenda="pantalon", talle="M", largo="muy_corto"))

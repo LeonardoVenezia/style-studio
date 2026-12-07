@@ -74,3 +74,32 @@ export async function bajarPdf(body: CorteRequest): Promise<void> {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+export type Brief = Record<string, unknown>;
+
+export type ChatRespuesta = {
+  mensaje: string;
+  brief: Brief;
+  listo: boolean;
+  pedido?: CorteRequest;
+  resumen?: { paginas_a4: number; piezas: string[]; talle: string; familia: Familia };
+  svg?: string;
+};
+
+export async function chatCorte(mensaje: string, brief: Brief | null): Promise<ChatRespuesta> {
+  let r: Response;
+  try {
+    r = await fetch(`${API_URL}/corte/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensaje, brief }),
+    });
+  } catch {
+    throw new Error("No me pude conectar con el servidor.");
+  }
+  if (!r.ok) {
+    if (r.status === 429) throw new Error("Hiciste muchos pedidos seguidos. Esperá un momento.");
+    throw new Error("No pude entender ese mensaje. ¿Me lo escribís de otra forma?");
+  }
+  return (await r.json()) as ChatRespuesta;
+}
