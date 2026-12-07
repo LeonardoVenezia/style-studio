@@ -43,9 +43,9 @@ def test_modelo_y_avisos_de_reglas(monkeypatch: pytest.MonkeyPatch) -> None:
         "_llamar",
         lambda *a, **k: {"prenda": "pollera", "vuelo": "marcado", "largo": "largo"},
     )
-    out = chat_turno(ChatRequest(mensaje="pollera de fiesta con volado"), usar_modelo=True)
+    out = chat_turno(ChatRequest(mensaje="pollera de fiesta con bolsillo"), usar_modelo=True)
     assert out["pedido"]["vuelo"] == 14.0  # type: ignore[index]
-    assert out["no_soportado"]  # el aviso de volado viene de las reglas
+    assert out["no_soportado"]  # el aviso de bolsillo viene de las reglas
     assert interpretar("x").prenda is None
 
 

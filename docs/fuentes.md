@@ -359,3 +359,7 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
   90 grados al hombro; rangos de control (caida delantera 6-14 cm, trasera 1-3, ancho 5,5-11,
   pendiente de hombro 8-25 grados, flecha de sisa 1,5-4,5 cm, copa/sisa 0,45-0,70,
   profundidad de sisa 16-26 cm), tomados de bloques de remera estandar (Aldrich; BurdaStyle).
+
+## Pollera de volados
+- ASUNCION: fruncido 1,5 entre niveles (rango de control 1,3 a 2,0), alturas de nivel crecientes
+  (1; 1,15; 1,3; 1,45), primer nivel del ancho de cadera + holgura, piezas partidas si pasan 135 cm.

@@ -29,6 +29,7 @@ from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pdf import pattern_pdf
 from engine.corte.svg import pattern_svg
+from engine.corte.volados import draft_pollera_volados
 from engine.sizes import BODY_SIZES
 
 MEDIDAS_CAMPOS = tuple(f.name for f in fields(MedidasCuerpo))
@@ -45,6 +46,7 @@ class CorteRequest(BaseModel):
     holgura_cadera: float | None = Field(default=None, ge=0, le=30)
     holgura_busto: float | None = Field(default=None, ge=0, le=40)
     vuelo: float | None = Field(default=None, ge=0, le=40)  # pollera: cm por costado
+    volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles fruncidos
     boca_extra: float | None = Field(default=None, ge=-8, le=8)  # pantalon: cm sobre la formula
     margen_costura: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
@@ -67,7 +69,18 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
     params = ParametrosCorte(
         **_sin_none(margen_costura=req.margen_costura, margen_dobladillo=req.margen_dobladillo)
     )
-    if req.familia == "pollera":
+    if req.familia == "pollera" and req.volados:
+        patron = draft_pollera_volados(
+            medidas,
+            req.talle,
+            niveles=req.volados,
+            **_sin_none(
+                largo=req.largo,
+                holgura_cadera=req.holgura_cadera,
+                holgura_cintura=req.holgura_cintura,
+            ),
+        )
+    elif req.familia == "pollera":
         patron = draft_pollera(
             medidas,
             req.talle,
@@ -168,6 +181,7 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         holgura_cadera=d.holgura_cadera,
         holgura_busto=d.holgura_busto,
         vuelo=d.vuelo,
+        volados=d.volados,
         boca_extra=d.boca_extra,
     )
 
@@ -179,7 +193,7 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
 AYUDA = (
     "Puedo armarte el molde de una pollera recta, un pantalón clásico o una remera de punto, "
     "y dejarlos a tu medida. Contame cómo la querés: por ejemplo «una pollera corta y suelta» "
-    "o «remera oversize con manga larga, talle L». También podés darme tus medidas "
+    "o «remera oversize con manga larga, talle L» o «pollera de tres volados». También podés darme tus medidas "
     "(«cintura 80, cadera 104»)."
 )
 
@@ -205,7 +219,9 @@ def _texto_resultado(
             f"No pude armar la {nombre} con esos datos: las medidas no encajan entre sí "
             "(por ejemplo, una cadera muy distinta de la cintura). Revisalas o probá con las del talle."
         )
-    if d.prenda == "pollera" and d.vuelo:
+    if d.prenda == "pollera" and d.volados:
+        nombre = f"pollera de {d.volados} volados"
+    elif d.prenda == "pollera" and d.vuelo:
         nombre = "pollera con vuelo"
     elif d.prenda == "pantalon" and d.boca_extra is not None:
         nombre = "pantalón clásico"

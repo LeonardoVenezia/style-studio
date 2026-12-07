@@ -724,3 +724,6 @@ no borra el contexto. Tests con la conversacion exacta de Leo (reglas y modelo).
 ## Hito G — remera y PDF, controles geometricos (6-dic-2026)
 Escote redondo, copa en S, rotulos/encabezado PDF, pinzas sin picos; controles automaticos
 (D056, D057). Tests: tests/test_corte_controles.py (talles XS-3XL x 3 familias).
+
+## Hito H — pollera de volados (7-dic-2026)
+Nueva silueta con 2-4 niveles, instrucciones propias, titulo propio en SVG/PDF. Tests: test_corte_volados.py.

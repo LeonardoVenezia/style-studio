@@ -229,6 +229,16 @@ def _controles_remera(pattern: CortePattern, report: CorteReport) -> None:
     # (se controla con la altura de copa relativa arriba).
 
 
+def _controles_volados(pattern: CortePattern, report: CorteReport) -> None:
+    """Pollera de volados: fruncido razonable (ni plano ni amontonado)."""
+    f = pattern.meta["fruncido"]
+    if not 1.3 <= f <= 2.0:
+        report.add("forma_volados", f"fruncido entre niveles {f:.2f} fuera de 1,3 a 2,0")
+    fc = pattern.meta["fruncido_cintura"]
+    if not 1.0 <= fc <= 2.0:
+        report.add("forma_volados", f"fruncido en la cintura {fc:.2f} fuera de 1,0 a 2,0")
+
+
 def controles_geometricos(
     pattern: CortePattern, report: CorteReport, params: ParametrosCorte | None = None
 ) -> None:
@@ -238,3 +248,5 @@ def controles_geometricos(
     _controles_plano(pattern, params, report)
     if pattern.familia == "remera":
         _controles_remera(pattern, report)
+    if "niveles" in pattern.meta:
+        _controles_volados(pattern, report)

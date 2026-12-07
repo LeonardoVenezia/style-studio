@@ -28,6 +28,10 @@ NOMBRE_PIEZA = {
     "cinturilla": "Cinturilla",
     "manga": "Manga",
     "cuello": "Cuello (tira de cuello)",
+    "volado_1": "Volado 1 (arriba)",
+    "volado_2": "Volado 2",
+    "volado_3": "Volado 3",
+    "volado_4": "Volado 4 (abajo)",
 }
 
 
@@ -127,7 +131,37 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     materiales: list[str]
     pasos: list[str]
     notas: list[str] = []
-    if fam == "pollera":
+    if fam == "pollera" and "niveles" in pattern.meta:
+        n = int(pattern.meta["niveles"])
+        materiales = [
+            f"Tela liviana plana (algodón, viscosa, crepe) de {ANCHO_TELA_CM:g} cm de ancho: "
+            f"{tela / 100:.1f} m aprox.",
+            f"1 cierre de {CIERRE_POLLERA_CM} cm (o elástico de 3 cm si preferís cintura elástica)",
+            "1 gancho o botón y entretela para la cinturilla",
+            "Hilo del color de la tela",
+        ]
+        pasos = [
+            "Lavá y planchá la tela. Cortá cada volado con el hilo (la flecha) en vertical, "
+            f"por la línea continua: {', '.join(piezas)}.",
+            "Costados de cada volado: unilos derecho con derecho y cosé; cada nivel queda como "
+            "un anillo. Planchá las costuras abiertas.",
+            "Fruncido: en el borde de arriba de cada nivel (menos el primero) pasá dos hileras de "
+            "puntada larga a 0,6 cm y 1,2 cm del borde y tirá del hilo hasta que mida lo "
+            "mismo que el borde de abajo del nivel anterior. Repartí el fruncido parejo.",
+            f"Uní los {n} niveles de arriba hacia abajo: derecho con derecho, coincidiendo las "
+            f"costuras de costado, y cosé con un margen de {cos} cm. Terminá los bordes con "
+            "overlock o zigzag.",
+            "Cintura: fruncí el borde de arriba del primer nivel hasta que mida lo mismo que la "
+            "cinturilla (sin los 3 cm del cierre). Cosé la cinturilla, dejando 18 cm abiertos "
+            "en el costado para el cierre.",
+            "Cierre y gancho en la abertura del costado.",
+            f"Dobladillo del último volado: doblá {dob} cm hacia el revés, planchá y cosé.",
+        ]
+        notas.append(
+            "El fruncido es 1,5 veces entre niveles; el largo del cierre y la entretela son "
+            "estimaciones habituales."
+        )
+    elif fam == "pollera":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, lino) de {ANCHO_TELA_CM:g} cm de ancho: "
             f"{tela / 100:.1f} m aprox.",

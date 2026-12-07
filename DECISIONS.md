@@ -1075,3 +1075,9 @@ delantera sobre el escote, y manga corta menor que su copa (ahora se sube al min
 `armar_corte` ya no da 422 en pollera/pantalon si la holgura de cadera o la boca extrema no
 cierran: las acerca de a 1 cm al valor neutro hasta el maximo viable y agrega un aviso.
 La remera sigue fallando con mensaje (sus extremos ya se corrigen en el motor).
+
+## D059 — Pollera de volados (7-dic-2026)
+`engine/corte/volados.py`: 2 a 4 niveles rectangulares fruncidos 1,5 veces entre si, primero del
+ancho de la cadera, mas cinturilla. Piezas: `volado_1`..`volado_4`, `cinturilla` (nombres estables).
+Se pide con `volados` (API) o "pollera con volados / de 4 volados" (chat). Control de fruncido
+1,3 a 2,0 entre niveles y 1,0 a 2,0 en cintura. Vestido con volados sigue sin existir.

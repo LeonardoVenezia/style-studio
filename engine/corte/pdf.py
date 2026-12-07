@@ -26,7 +26,7 @@ from engine.corte.geometry import Cubic, Line, Outline, P
 from engine.corte.margenes import outline_corte, piques_corte
 from engine.corte.medidas import ParametrosCorte
 from engine.corte.patron import CortePattern, Dart, Piece
-from engine.corte.svg import FAMILIAS, NOMBRES
+from engine.corte.svg import NOMBRES, titulo_patron
 
 CM_PT = 28.346456692913385
 A4_W_CM = 21.0
@@ -237,7 +237,7 @@ def _header(
 ) -> str:
     """Banda de encabezado: titulo, margenes, instrucciones y control de escala."""
     t = NOMBRES[lang]
-    titulo = FAMILIAS[lang].get(pattern.familia, pattern.familia)
+    titulo = titulo_patron(pattern, lang)
     out: list[str] = []
     out.append(_texto(1.0, 1.9, 11.0, f"{titulo} - talle {pattern.talle}", col, 0))
     texto = (

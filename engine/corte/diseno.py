@@ -106,7 +106,7 @@ ALTERNATIVAS: dict[str, str] = {
     "estampa": "El molde no lleva estampa: el diseño floreado lo ponés vos con la tela que elijas.",
     "buzo": "Todavía no hago buzos. Te armo una remera suelta con manga larga.",
     "musculosa": "Todavía no hago prendas sin mangas. Te armo una remera con manga corta.",
-    "volado": "Todavía no hago volados. Te armo la prenda lisa.",
+    "volado": "Los volados los hago solo en la pollera. Te armo la prenda lisa.",
     "bolsillo": "Todavía no agrego bolsillos. Te armo la prenda lisa.",
     "campana": "Una campana completa (círculo) todavía no la hago; te armo la pollera con el mayor vuelo que sé hacer.",
     "pierna ancha": "Ensanché la boca del pantalón; el muslo queda clásico (todavía no hago palazzo de tiro amplio).",
@@ -138,6 +138,7 @@ class Brief(BaseModel):
     manga: Manga | None = None
     manga_cm: float | None = Field(default=None, gt=0, le=80)
     vuelo: Vuelo | None = None
+    volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles
     pierna: Pierna | None = None
     elegido: str | None = Field(
         default=None, max_length=200
@@ -158,6 +159,7 @@ class Diseno:
     holgura_busto: float | None = None
     vuelo: float | None = None  # pollera: cm de apertura por costado
     boca_extra: float | None = None  # pantalon: cm sobre la boca de la formula
+    volados: int | None = None  # pollera: cantidad de niveles fruncidos
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
     no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
     pregunta: str | None = None  # falta algo: la prenda
@@ -259,6 +261,17 @@ def disenar(brief: Brief) -> Diseno:
             if vuelo == 0
             else f"Vuelo {brief.vuelo}: el bajo se abre {_fmt(vuelo)} cm por costado."
         )
+    volados: int | None = None
+    if prenda == "pollera" and brief.volados:
+        volados = brief.volados
+        ajustes.append(
+            f"Pollera de {volados} volados: cada nivel se frunce 1,5 veces contra el de arriba."
+        )
+        if vuelo:
+            vuelo = None
+            avisos = (*avisos, "Con volados el vuelo lo da el fruncido; ignoré el vuelo aparte.")
+    elif prenda != "pollera" and brief.volados:
+        avisos = (*avisos, f"La {prenda} no lleva volados; ignoré ese pedido.")
     if prenda != "pollera" and brief.vuelo is not None:
         avisos = (*avisos, f"La {prenda} no lleva vuelo; ignoré ese pedido.")
     if prenda != "pantalon" and brief.pierna is not None:
@@ -290,6 +303,13 @@ def disenar(brief: Brief) -> Diseno:
         else:
             largo = cm
             ajustes.append(f"Largo {etiqueta}: {_fmt(cm)} cm.")
+    if volados and largo is not None and largo < 12.0 * volados + 4.0:
+        minimo = 12.0 * volados + 4.0
+        avisos = (
+            *avisos,
+            f"Para {volados} volados el largo mínimo es {_fmt(minimo)} cm; lo dejé en {_fmt(minimo)}.",
+        )
+        largo = minimo
     holg = HOLGURAS[prenda]
     h_cadera = h_busto = None
     if brief.ajuste is not None:
@@ -330,6 +350,7 @@ def disenar(brief: Brief) -> Diseno:
         holgura_cadera=h_cadera,
         holgura_busto=h_busto,
         vuelo=vuelo,
+        volados=volados,
         boca_extra=boca_extra,
         ajustes=tuple(ajustes),
         no_soportado=avisos,

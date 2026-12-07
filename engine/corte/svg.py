@@ -25,6 +25,10 @@ NOMBRES = {
         "manga": "Manga",
         "cuello": "Cuello (rib)",
         "cinturilla": "Cinturilla",
+        "volado_1": "Volado 1 (arriba)",
+        "volado_2": "Volado 2",
+        "volado_3": "Volado 3",
+        "volado_4": "Volado 4",
         "al_hilo": "cortar al hilo doblado",
         "cortar": "cortar {n}",
         "hilo_tela": "hilo de tela",
@@ -37,6 +41,10 @@ NOMBRES = {
         "manga": "Sleeve",
         "cuello": "Neckband (rib)",
         "cinturilla": "Waistband",
+        "volado_1": "Tier 1 (top)",
+        "volado_2": "Tier 2",
+        "volado_3": "Tier 3",
+        "volado_4": "Tier 4",
         "al_hilo": "cut on fold",
         "cortar": "cut {n}",
         "hilo_tela": "grainline",
@@ -48,6 +56,14 @@ FAMILIAS = {
     "es": {"pollera": "Pollera recta", "pantalon": "Pantalon", "remera": "Remera"},
     "en": {"pollera": "Straight skirt", "pantalon": "Trousers", "remera": "T-shirt"},
 }
+
+
+def titulo_patron(pattern: CortePattern, lang: str) -> str:
+    """Nombre de la prenda para el titulo: la pollera de volados no es la recta."""
+    if pattern.familia == "pollera" and "niveles" in pattern.meta:
+        n = int(pattern.meta["niveles"])
+        return f"Pollera de {n} volados" if lang == "es" else f"Tiered skirt ({n} tiers)"
+    return FAMILIAS[lang].get(pattern.familia, pattern.familia)
 
 
 def _path_d(outline: Outline, off: P) -> str:
@@ -149,7 +165,7 @@ def pattern_svg(
     ancho_total = x_cursor - _MARGEN + _PAD
     alto_total = alto + 2 * _PAD + 6.0
 
-    titulo = FAMILIAS[lang].get(pattern.familia, pattern.familia)
+    titulo = titulo_patron(pattern, lang)
     body = "\n".join(_piece_svg(piece, off, lang, params) for piece, off, _, _ in layouts)
     return f"""<svg xmlns="http://www.w3.org/2000/svg"
   width="{_fmt(ancho_total * scale)}mm" height="{_fmt(alto_total * scale)}mm"

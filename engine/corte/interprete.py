@@ -141,6 +141,7 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                 manga=None,
                 manga_cm=None,
                 vuelo=None,
+                volados=None,
                 pierna=None,
                 no_soportado=[],
             )
@@ -148,7 +149,20 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
 
     # --- pedidos que no hacemos (en la prenda actual o sin prenda)
     avisos = list(datos["no_soportado"])
+    # Volados: solo en pollera (o sin prenda, si no pidio un vestido).
+    pide_volados = _tiene(low, "volado", "volados", "escalonada", "por niveles", "tableada")
+    if pide_volados and datos["prenda"] in (None, "pollera") and "vestido" not in low:
+        datos["prenda"] = "pollera"
+        m_n = re.search(r"\b(2|3|4|dos|tres|cuatro)\s+(?:volados|niveles|pisos)\b", low)
+        cifras = {"dos": 2, "tres": 3, "cuatro": 4}
+        if m_n:
+            datos["volados"] = cifras.get(m_n.group(1)) or int(m_n.group(1))
+        elif datos["volados"] is None:
+            datos["volados"] = 3
+        datos["vuelo"] = None
     for clave, alt in _NO_SOPORTADO.items():
+        if alt == "volado" and datos["volados"]:
+            continue
         if _tiene(low, clave):
             aviso = ALTERNATIVAS[alt]
             if aviso not in avisos:
