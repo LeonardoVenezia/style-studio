@@ -15,7 +15,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from engine.corte.controles import controles_geometricos
 from engine.corte.geometry import p_dist
+from engine.corte.medidas import ParametrosCorte
 from engine.corte.patron import CortePattern, Piece
 
 TOLERANCIA_COSTURA = 0.5
@@ -67,7 +69,12 @@ def _lados_length(pattern: CortePattern, lados: tuple[tuple[str, tuple[int, int]
     return sum(_tramo_length(pattern, k, r) for k, r in lados)
 
 
-def verificar(pattern: CortePattern, tol_costura: float = TOLERANCIA_COSTURA) -> CorteReport:
+def verificar(
+    pattern: CortePattern,
+    tol_costura: float = TOLERANCIA_COSTURA,
+    params: ParametrosCorte | None = None,
+    geometria: bool = True,
+) -> CorteReport:
     report = CorteReport()
 
     for piece in pattern.pieces:
@@ -108,4 +115,6 @@ def verificar(pattern: CortePattern, tol_costura: float = TOLERANCIA_COSTURA) ->
                 f"(tol {obj.tolerancia_cm})",
             )
 
+    if geometria:
+        controles_geometricos(pattern, report, params)
     return report

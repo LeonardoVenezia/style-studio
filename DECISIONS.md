@@ -1060,3 +1060,13 @@ doblez, llega a 90 grados al hombro), copa de manga en S, mas alta (0,58 x sisa)
 profunda en la delantera; rotulos de piezas angostas debajo del contorno; encabezado del PDF en
 columna izquierda sin pisar el cuadrado de control; rotulos centrados; las pinzas no suman picos
 al contorno de corte (se cosen antes de cortar). Remera: 14 a 12 hojas en talle M.
+
+## D057 — Controles geometricos objetivos en el verificador (6-dic-2026)
+`engine/corte/controles.py`, corre dentro de `verificar` (la API no entrega un molde que falle):
+contorno de costura y de corte sin cruces; costura dentro del corte; pinzas, flecha de hilo
+dentro de la pieza; piezas sin pisarse en la hoja y rotulos chicos sin pisar a otra pieza;
+en la remera, proporciones estandar (escote, hombro, angulo escote-hombro, profundidad y
+curvatura de sisa, copa/sisa, simetria espalda-delantera). Encontro tres fallas reales:
+lazo en la esquina escote-hombro del corte (ahora `_quitar_lazos`), flecha de hilo de la
+delantera sobre el escote, y manga corta menor que su copa (ahora se sube al minimo y se avisa).
+`diseno` usa `geometria=False` en su busqueda para no pagar el costo en cada iteracion.

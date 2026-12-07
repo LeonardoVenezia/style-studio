@@ -353,3 +353,9 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
   costura basica; margenes de costura segun https://www.burdastyle.com/seam-allowances.
 - **ASUNCION:** tela de 140 cm de ancho, doblada al medio, +10 cm de sobrante;
   cierre de 18 cm (pollera) y 15 cm (pantalon). El metraje es una estimacion.
+
+## Controles de forma (remera)
+- ASUNCION: altura de copa 0,58 x sisa; escote delantero sale horizontal del doblez y llega a
+  90 grados al hombro; rangos de control (caida delantera 6-14 cm, trasera 1-3, ancho 5,5-11,
+  pendiente de hombro 8-25 grados, flecha de sisa 1,5-4,5 cm, copa/sisa 0,45-0,70,
+  profundidad de sisa 16-26 cm), tomados de bloques de remera estandar (Aldrich; BurdaStyle).

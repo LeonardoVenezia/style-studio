@@ -100,7 +100,7 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 holgura_busto=req.holgura_busto,
             ),
         )
-    verificar(patron).raise_if_failed()
+    verificar(patron, params=params).raise_if_failed()
     return patron, params
 
 

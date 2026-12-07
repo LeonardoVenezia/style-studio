@@ -192,7 +192,7 @@ def _pantalon_cierra(
         patron = draft_pantalon(base.con(cintura_al_suelo=cintura_al_suelo), talle, **extra)
     except ValueError:
         return False
-    return verificar(patron).ok
+    return verificar(patron, geometria=False).ok
 
 
 def _largo_pantalon_viable(

@@ -142,6 +142,16 @@ def draft_remera(
 ) -> CortePattern:
     """Traza la remera: espalda y delantera al hilo, manga y cuello."""
     ancho = (medidas.busto + holgura_busto) / 4.0
+    # La manga no puede ser mas corta que su copa (+4 cm de caida): si no, la boca queda
+    # por encima de la axila y el contorno se cruza. Se sube al minimo y se avisa.
+    avisos: tuple[str, ...] = ()
+    manga_min = medidas.sisa * 0.58 + 4.0
+    if largo_manga < manga_min:
+        avisos = (
+            f"La manga mas corta que entra en este talle mide {manga_min:.0f} cm "
+            f"(pediste {largo_manga:.0f}); la dejé en {manga_min:.0f} cm.",
+        )
+        largo_manga = manga_min
     segs_e, hombro_e, axila_e, a_e = _bodice_half(medidas, ancho, largo, False)
     segs_d, hombro_d, axila_d, a_d = _bodice_half(medidas, ancho, largo, True)
     _ = (hombro_e, axila_e, hombro_d, axila_d, a_e, a_d)
@@ -159,7 +169,7 @@ def draft_remera(
         outline=Outline(segs_d).closed(),
         cut=1,
         fold=True,
-        grainline=((2.0, 5.0), (2.0, largo - 5.0)),
+        grainline=((2.0, medidas.cuello / 5.0 + 3.0 + 4.0), (2.0, largo - 5.0)),
         edges=("cuello", "hombro", "sisa", "costado", "dobladillo", "centro_doblado"),
     )
 
@@ -217,6 +227,7 @@ def draft_remera(
         pieces=(espalda, delantera, manga, cuello),
         seams=seams,
         objetivos=objetivos,
+        warnings=avisos,
         meta={
             "sisa_espalda": armhole_e,
             "sisa_delantera": armhole_d,

@@ -720,3 +720,7 @@ lo que quieras / algo fresco" elige y lo dice ("Elegí yo por vos"); los avisos 
 repiten turno a turno; si el pedido da el mismo molde se dice; la pregunta de prenda
 cambia si ya se hizo. El modelo parte de lo que entendieron las reglas y un null suyo
 no borra el contexto. Tests con la conversacion exacta de Leo (reglas y modelo).
+
+## Hito G — remera y PDF, controles geometricos (6-dic-2026)
+Escote redondo, copa en S, rotulos/encabezado PDF, pinzas sin picos; controles automaticos
+(D056, D057). Tests: tests/test_corte_controles.py (talles XS-3XL x 3 familias).

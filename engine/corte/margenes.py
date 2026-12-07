@@ -164,6 +164,42 @@ def _offset_polilinea(pts: list[P], dists: list[float]) -> list[P]:
     return out
 
 
+def _cruce(a: P, b: P, c: P, d: P) -> P | None:
+    """Punto donde se cruzan los segmentos a-b y c-d (None si no se cruzan)."""
+    r = p_sub(b, a)
+    s = p_sub(d, c)
+    den = r[0] * s[1] - r[1] * s[0]
+    if abs(den) < 1e-12:
+        return None
+    ac = p_sub(c, a)
+    t = (ac[0] * s[1] - ac[1] * s[0]) / den
+    u = (ac[0] * r[1] - ac[1] * r[0]) / den
+    if 1e-9 < t < 1 - 1e-9 and 1e-9 < u < 1 - 1e-9:
+        return p_add(a, p_scale(r, t))
+    return None
+
+
+def _quitar_lazos(pts: list[P]) -> list[P]:
+    """Saca los lazos chicos que el offset deja en las esquinas de curvas:
+    reemplaza el tramo del lazo por el punto de cruce."""
+    for _ in range(20):
+        n = len(pts)
+        for i in range(n):
+            for j in range(i + 2, n):
+                if i == 0 and j == n - 1:
+                    continue
+                x = _cruce(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])
+                if x is not None and j - i < n // 2:
+                    pts = [*pts[: i + 1], x, *pts[j + 1 :]]
+                    break
+            else:
+                continue
+            break
+        else:
+            return pts
+    return pts
+
+
 def outline_corte(piece: Piece, params: ParametrosCorte, n: int = SUBDIV_OFFSET) -> Outline:
     """Contorno de corte (con margenes) de una pieza, cerrado.
 
@@ -174,7 +210,7 @@ def outline_corte(piece: Piece, params: ParametrosCorte, n: int = SUBDIV_OFFSET)
     pts, dists = _aplanar(piece, params, n)
     if len(pts) < 3:
         raise ValueError("contorno demasiado corto para margenes")
-    out = _offset_polilinea(pts, dists)
+    out = _quitar_lazos(_offset_polilinea(pts, dists))
     m = len(out)
     return Outline([Line(out[i], out[(i + 1) % m]) for i in range(m)])
 
