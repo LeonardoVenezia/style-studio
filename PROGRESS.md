@@ -709,3 +709,7 @@ relativos, aviso de pedido no soportado (vestido) y descarga de PDF.
 - `engine/corte/modelo.py`, enchufado en `chat_turno`; tests/test_corte_modelo.py
   (sin clave, numeros inventados, vocabulario invalido, falla de red, avisos).
 - Tope de consultas por proceso (`SUBQ_MAX_CALLS`, 300).
+
+**F2 (acceso):** el modelo solo se usa con la clave de acceso (`CHAT_ACCESS_KEY`
+en Vercel, cabecera `X-Acceso-Chat`; en la web, link `?clave=...` o "Ingresar
+clave"). Sin clave el chat anda con reglas y no gasta credito.
