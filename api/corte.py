@@ -8,15 +8,20 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from engine.corte import (
+    Brief,
     CortePattern,
+    Diseno,
     MedidasCuerpo,
     ParametrosCorte,
     armar_plano,
+    disenar,
     draft_pantalon,
     draft_pollera,
     draft_remera,
     verificar,
 )
+from engine.corte.interprete import interpretar, pide_ayuda
+from engine.corte.svg import pattern_svg
 from engine.sizes import BODY_SIZES
 
 MEDIDAS_CAMPOS = tuple(f.name for f in fields(MedidasCuerpo))
@@ -94,3 +99,94 @@ def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, ob
         "objetivos": [{k: getattr(o, k) for k in o.__dataclass_fields__} for o in patron.objetivos],
         "verificado": True,
     }
+
+
+def pedido_desde_diseno(d: Diseno) -> CorteRequest:
+    """Convierte el resultado de la herramienta de diseno en un pedido de corte."""
+    if d.prenda is None:
+        raise ValueError("falta elegir la prenda")
+    return CorteRequest(
+        familia=d.prenda,  # type: ignore[arg-type]
+        talle=d.talle,
+        medidas=d.medidas,
+        largo=d.largo,
+        largo_manga=d.largo_manga,
+        holgura_cadera=d.holgura_cadera,
+        holgura_busto=d.holgura_busto,
+    )
+
+
+# --------------------------------------------------------------------------
+# Chat de diseno: el texto se interpreta (reglas o modelo) a un Brief, la
+# herramienta `disenar` aplica los criterios y el codigo escribe la respuesta.
+
+AYUDA = (
+    "Puedo armarte el molde de una pollera recta, un pantalón clásico o una remera de punto, "
+    "y dejarlos a tu medida. Contame cómo la querés: por ejemplo «una pollera corta y suelta» "
+    "o «remera oversize con manga larga, talle L». También podés darme tus medidas "
+    "(«cintura 80, cadera 104»)."
+)
+
+
+class ChatRequest(BaseModel):
+    mensaje: str = Field(min_length=1, max_length=600)
+    brief: Brief | None = None
+
+
+def _texto_resultado(
+    d: Diseno, paginas: int | None, error: str | None, avisos_extra: tuple[str, ...]
+) -> str:
+    if d.pregunta:
+        partes = [*d.no_soportado, d.pregunta]
+        return "\n\n".join(partes)
+    nombre = {
+        "pollera": "pollera recta",
+        "pantalon": "pantalón clásico",
+        "remera": "remera de punto",
+    }[d.prenda or ""]
+    if error:
+        return (
+            f"No pude armar la {nombre} con esos datos: las medidas no encajan entre sí "
+            "(por ejemplo, una cadera muy distinta de la cintura). Revisalas o probá con las del talle."
+        )
+    lineas = [f"Listo, armé tu {nombre} en talle {d.talle}."]
+    if d.ajustes:
+        lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in d.ajustes))
+    todos = (*d.no_soportado, *avisos_extra)
+    if todos:
+        lineas.append("Ojo:\n" + "\n".join(f"• {a}" for a in todos))
+    if paginas:
+        lineas.append(
+            f"Se imprime en {paginas} hojas A4, a tamaño real. Pedime cambios cuando quieras "
+            "(«más corta», «más suelta», «manga larga»…)."
+        )
+    return "\n\n".join(lineas)
+
+
+def chat_turno(req: ChatRequest) -> dict[str, object]:
+    """Un turno del chat de diseno. Sin estado: el cliente devuelve el brief."""
+    if req.brief is None and pide_ayuda(req.mensaje):
+        return {"mensaje": AYUDA, "brief": Brief().model_dump(), "listo": False}
+    brief = interpretar(req.mensaje, req.brief)
+    d = disenar(brief)
+    out: dict[str, object] = {"brief": brief.model_dump(), "listo": False}
+    if not d.listo:
+        out["mensaje"] = _texto_resultado(d, None, None, ())
+        return out
+    try:
+        patron, params = armar_corte(pedido_desde_diseno(d))
+    except ValueError as exc:
+        out["mensaje"] = _texto_resultado(d, None, str(exc), ())
+        out["error"] = str(exc)
+        return out
+    resumen = resumen_corte(patron, params)
+    out.update(
+        listo=True,
+        mensaje=_texto_resultado(d, int(resumen["paginas_a4"]), None, ()),  # type: ignore[call-overload]
+        pedido=pedido_desde_diseno(d).model_dump(exclude_none=True),
+        resumen={k: v for k, v in resumen.items() if k != "objetivos"},
+        ajustes=list(d.ajustes),
+        no_soportado=list(d.no_soportado),
+        svg=pattern_svg(patron, params=params),
+    )
+    return out

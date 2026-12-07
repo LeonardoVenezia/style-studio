@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from api.corte import CorteRequest, armar_corte, resumen_corte
+from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno, resumen_corte
 from engine import ENGINE_VERSION
 from engine.corte import pattern_pdf
 from engine.corte.svg import pattern_svg
@@ -56,3 +56,8 @@ async def corte_pdf(payload: CorteRequest) -> Response:
             "Content-Disposition": f'attachment; filename="corte_{patron.familia}_{patron.talle}.pdf"'
         },
     )
+
+
+@app.post("/corte/chat")
+async def corte_chat(payload: ChatRequest) -> dict[str, object]:
+    return chat_turno(payload)

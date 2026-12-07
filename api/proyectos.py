@@ -60,10 +60,13 @@ def pedidos(x_admin_token: Annotated[str, Header()] = "") -> list[dict[str, Any]
         raise HTTPException(status_code=404, detail="no encontrado")
     return projects_from_env().requests()
 
+
 limiter = limiter_from_env()
 # El HTML del documento no necesita scripts ni recursos externos.
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").replace(",", " ")
+_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").replace(
+    ",", " "
+)
 _CSP = f"default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox; frame-ancestors {_ORIGINS}"
 
 
@@ -88,7 +91,9 @@ def _check_rate(request: Request) -> None:
 
 
 def _invalid(exc: ProyectoError) -> HTTPException:
-    return HTTPException(status_code=422, detail={"error": "proyecto_invalido", "detalle": str(exc)})
+    return HTTPException(
+        status_code=422, detail={"error": "proyecto_invalido", "detalle": str(exc)}
+    )
 
 
 def _load(project_id: str) -> tuple[VersionRecord, Estado]:
@@ -104,8 +109,12 @@ def _ligera(acciones: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for a in acciones:
         if a.get("accion") == "aplicar_prosa":
-            a = {"accion": "aplicar_prosa", "idioma": a.get("idioma"), "tono": a.get("tono"),
-                 "pasajes": len(a.get("textos", {}))}
+            a = {
+                "accion": "aplicar_prosa",
+                "idioma": a.get("idioma"),
+                "tono": a.get("tono"),
+                "pasajes": len(a.get("textos", {})),
+            }
         out.append(a)
     return out
 
@@ -122,7 +131,9 @@ def _view(project_id: str, record: VersionRecord, estado: Estado) -> dict[str, A
         "version": record.version,
         "puede_deshacer": record.version - 1 in versions,
         "puede_rehacer": record.version + 1 in versions,
-        "historial": [{"version": h.version, "acciones": _ligera(json.loads(h.acciones))} for h in history],
+        "historial": [
+            {"version": h.version, "acciones": _ligera(json.loads(h.acciones))} for h in history
+        ],
         "spec": estado.spec.model_dump(mode="json"),
         "params": estado.params.model_dump(mode="json"),
         "receta": {
@@ -186,7 +197,9 @@ def foto(project_id: str, photo_id: str) -> Response:
     found = projects_from_env().photo(project_id, photo_id)
     if found is None:
         raise HTTPException(status_code=404, detail="foto no encontrada")
-    return Response(found[0], media_type=found[1], headers={"Cache-Control": "private, max-age=3600"})
+    return Response(
+        found[0], media_type=found[1], headers={"Cache-Control": "private, max-age=3600"}
+    )
 
 
 @router.get("/{project_id}")
@@ -213,7 +226,9 @@ def editar(request: Request, project_id: str, payload: Acciones) -> dict[str, An
             expected=record.version,
         )
     except VersionConflict as exc:
-        raise HTTPException(status_code=409, detail="el proyecto cambió mientras se procesaba el pedido") from exc
+        raise HTTPException(
+            status_code=409, detail="el proyecto cambió mientras se procesaba el pedido"
+        ) from exc
     record, estado = _load(project_id)
     return _view(project_id, record, estado)
 
@@ -221,7 +236,9 @@ def editar(request: Request, project_id: str, payload: Acciones) -> dict[str, An
 def _move(project_id: str, delta: int) -> dict[str, Any]:
     _load(project_id)
     if projects_from_env().move(project_id, delta) is None:
-        raise HTTPException(status_code=409, detail="no hay nada para " + ("rehacer" if delta > 0 else "deshacer"))
+        raise HTTPException(
+            status_code=409, detail="no hay nada para " + ("rehacer" if delta > 0 else "deshacer")
+        )
     record, estado = _load(project_id)
     return _view(project_id, record, estado)
 
@@ -247,7 +264,9 @@ def vista(project_id: str, lang: Language | None = None) -> HTMLResponse:
     except ProyectoError as exc:
         raise _invalid(exc) from exc
     html = _html(project_id, estado, doc)
-    return HTMLResponse(html, headers={"Content-Security-Policy": _CSP, "Cache-Control": "no-store"})
+    return HTMLResponse(
+        html, headers={"Content-Security-Policy": _CSP, "Cache-Control": "no-store"}
+    )
 
 
 def _html(project_id: str, estado: Estado, doc: PatternDocument) -> str:
@@ -278,9 +297,13 @@ def descargar(
     _, estado = _load(project_id)
     receta = estado.receta
     if papel is not None:
-        receta = receta.model_copy(update={"estilo": receta.estilo.model_copy(update={"papel": papel})})
+        receta = receta.model_copy(
+            update={"estilo": receta.estilo.model_copy(update={"papel": papel})}
+        )
     if talles:
-        chosen: Any = "todos" if talles == "todos" else [s.strip() for s in talles.split(",") if s.strip()]
+        chosen: Any = (
+            "todos" if talles == "todos" else [s.strip() for s in talles.split(",") if s.strip()]
+        )
         keep = receta.resaltar if chosen == "todos" or receta.resaltar in chosen else None
         receta = receta.model_copy(update={"talles": chosen, "resaltar": keep})
     estado = replace(estado, receta=receta)
@@ -299,9 +322,17 @@ def descargar(
                         f"patron-{project_id[:8]}-{size}.pdf",
                         _pdf(project_id, replace(estado, receta=one), lang),
                     )
-            content, media, name = buffer.getvalue(), "application/zip", f"patron-{project_id[:8]}.zip"
+            content, media, name = (
+                buffer.getvalue(),
+                "application/zip",
+                f"patron-{project_id[:8]}.zip",
+            )
         else:
-            content, media, name = _pdf(project_id, estado, lang), "application/pdf", f"patron-{project_id[:8]}.pdf"
+            content, media, name = (
+                _pdf(project_id, estado, lang),
+                "application/pdf",
+                f"patron-{project_id[:8]}.pdf",
+            )
     except ProyectoError as exc:
         raise _invalid(exc) from exc
     except OSError as exc:  # WeasyPrint sin pango
@@ -309,7 +340,10 @@ def descargar(
     return Response(
         content=content,
         media_type=media,
-        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"},
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "no-store",
+        },
     )
 
 
@@ -345,10 +379,16 @@ async def conversar(request: Request, project_id: str, payload: Mensaje) -> dict
                 expected=record.version,
             )
         except VersionConflict as exc:
-            raise HTTPException(status_code=409, detail="el proyecto cambió mientras se procesaba el pedido") from exc
+            raise HTTPException(
+                status_code=409, detail="el proyecto cambió mientras se procesaba el pedido"
+            ) from exc
     store.add_message(project_id, "persona", payload.texto, "[]", record.version)
     store.add_message(
-        project_id, "asistente", result.mensaje, json.dumps(result.acciones, ensure_ascii=False), version
+        project_id,
+        "asistente",
+        result.mensaje,
+        json.dumps(result.acciones, ensure_ascii=False),
+        version,
     )
     for pedido in result.pedidos:
         store.add_request(project_id, pedido.tipo, pedido.descripcion)

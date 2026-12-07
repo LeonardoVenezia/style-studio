@@ -119,8 +119,7 @@ class Database:
     def get_pattern(self, pattern_id: str) -> PatternRecord | None:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT id, pattern_json, text_es, text_en, created_at"
-                " FROM patterns WHERE id = ?",
+                "SELECT id, pattern_json, text_es, text_en, created_at FROM patterns WHERE id = ?",
                 (pattern_id,),
             ).fetchone()
         if row is None:
@@ -164,9 +163,7 @@ class Database:
     def purge_expired_images(self) -> int:
         now = time.time()
         with self._connect() as connection:
-            cursor = connection.execute(
-                "DELETE FROM images WHERE expires_at <= ?", (now,)
-            )
+            cursor = connection.execute("DELETE FROM images WHERE expires_at <= ?", (now,))
             return int(cursor.rowcount)
 
 
@@ -232,8 +229,12 @@ class ProjectStore(Database):
         if row is None:
             return None
         return VersionRecord(
-            row["version"], row["spec_json"], row["params_json"], row["receta_json"],
-            row["acciones_json"], row["creado"],
+            row["version"],
+            row["spec_json"],
+            row["params_json"],
+            row["receta_json"],
+            row["acciones_json"],
+            row["creado"],
         )
 
     def history(self, project_id: str) -> list[VersionRecord]:
@@ -242,13 +243,24 @@ class ProjectStore(Database):
                 "SELECT * FROM versiones WHERE proyecto_id = ? ORDER BY version", (project_id,)
             ).fetchall()
         return [
-            VersionRecord(r["version"], r["spec_json"], r["params_json"], r["receta_json"],
-                          r["acciones_json"], r["creado"])
+            VersionRecord(
+                r["version"],
+                r["spec_json"],
+                r["params_json"],
+                r["receta_json"],
+                r["acciones_json"],
+                r["creado"],
+            )
             for r in rows
         ]
 
     def add_version(
-        self, project_id: str, state: tuple[str, str, str], actions: str, *, expected: int | None = None
+        self,
+        project_id: str,
+        state: tuple[str, str, str],
+        actions: str,
+        *,
+        expected: int | None = None,
     ) -> int:
         """Nueva version despues de la actual; lo que habia para rehacer se descarta.
         `expected`: la version sobre la que se trabajo; si cambio mientras tanto, VersionConflict."""
@@ -263,7 +275,8 @@ class ProjectStore(Database):
                 raise VersionConflict(project_id)
             version = int(row["version_actual"]) + 1
             connection.execute(
-                "DELETE FROM versiones WHERE proyecto_id = ? AND version >= ?", (project_id, version)
+                "DELETE FROM versiones WHERE proyecto_id = ? AND version >= ?",
+                (project_id, version),
             )
             connection.execute(
                 "INSERT INTO versiones VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -284,7 +297,8 @@ class ProjectStore(Database):
     ) -> None:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT COALESCE(MAX(n), 0) + 1 AS n FROM mensajes WHERE proyecto_id = ?", (project_id,)
+                "SELECT COALESCE(MAX(n), 0) + 1 AS n FROM mensajes WHERE proyecto_id = ?",
+                (project_id,),
             ).fetchone()
             connection.execute(
                 "INSERT INTO mensajes VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -299,8 +313,14 @@ class ProjectStore(Database):
                 (project_id, limit),
             ).fetchall()
         return [
-            {"n": r["n"], "rol": r["rol"], "texto": r["texto"],
-             "acciones": json.loads(r["acciones_json"]), "version": r["version"], "creado": r["creado"]}
+            {
+                "n": r["n"],
+                "rol": r["rol"],
+                "texto": r["texto"],
+                "acciones": json.loads(r["acciones_json"]),
+                "version": r["version"],
+                "creado": r["creado"],
+            }
             for r in reversed(rows)
         ]
 
@@ -341,7 +361,8 @@ class ProjectStore(Database):
     def photo(self, project_id: str, photo_id: str) -> tuple[bytes, str] | None:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT data, mime FROM fotos WHERE proyecto_id = ? AND id = ?", (project_id, photo_id)
+                "SELECT data, mime FROM fotos WHERE proyecto_id = ? AND id = ?",
+                (project_id, photo_id),
             ).fetchone()
         return None if row is None else (bytes(row[0]), str(row[1]))
 
@@ -365,7 +386,8 @@ class ProjectStore(Database):
                 return None
             target = int(row["version_actual"]) + delta
             exists = connection.execute(
-                "SELECT 1 FROM versiones WHERE proyecto_id = ? AND version = ?", (project_id, target)
+                "SELECT 1 FROM versiones WHERE proyecto_id = ? AND version = ?",
+                (project_id, target),
             ).fetchone()
             if exists is None:
                 return None

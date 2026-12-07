@@ -206,9 +206,7 @@ def _path_outline(o: Outline, off: P, col: int, fila: int) -> str:
             c1 = pdf_xy(seg.c1[0] + off[0], seg.c1[1] + off[1], col, fila)
             c2 = pdf_xy(seg.c2[0] + off[0], seg.c2[1] + off[1], col, fila)
             b = pdf_xy(seg.b[0] + off[0], seg.b[1] + off[1], col, fila)
-            parts.append(
-                f"{_f(c1[0])} {_f(c1[1])} {_f(c2[0])} {_f(c2[1])} {_f(b[0])} {_f(b[1])} c"
-            )
+            parts.append(f"{_f(c1[0])} {_f(c1[1])} {_f(c2[0])} {_f(c2[1])} {_f(b[0])} {_f(b[1])} c")
         else:
             b = pdf_xy(seg.b[0] + off[0], seg.b[1] + off[1], col, fila)
             parts.append(f"{_f(b[0])} {_f(b[1])} l")
@@ -228,7 +226,9 @@ def _intersecta(b: tuple[float, float, float, float], col: int, fila: int) -> bo
     return b[0] < x0 + TILE_W_CM and b[2] > x0 and b[1] < y0 + TILE_H_CM and b[3] > y0
 
 
-def _header(plano: Plano, pattern: CortePattern, params: ParametrosCorte, col: int, lang: str) -> str:
+def _header(
+    plano: Plano, pattern: CortePattern, params: ParametrosCorte, col: int, lang: str
+) -> str:
     """Banda de encabezado: titulo, margenes, instrucciones y control de escala."""
     t = NOMBRES[lang]
     titulo = FAMILIAS[lang].get(pattern.familia, pattern.familia)
@@ -257,7 +257,11 @@ def _header(plano: Plano, pattern: CortePattern, params: ParametrosCorte, col: i
             0,
         )
     )
-    out.append(_texto(1.0, 5.7, 7.5, "de cada hoja y solapar los otros dos, uniendo por los bordes.", col, 0))
+    out.append(
+        _texto(
+            1.0, 5.7, 7.5, "de cada hoja y solapar los otros dos, uniendo por los bordes.", col, 0
+        )
+    )
     # Cuadrado de control de 5 x 5 cm (convencion de patrones PDF, ver fuentes).
     cx0, cy0, cx1, cy1 = 12.0, 1.2, 17.0, 6.2
     p0 = pdf_xy(cx0, cy0, col, 0)
@@ -341,9 +345,7 @@ def paginas_contenido(
             bx = MARGEN_HOJA_CM * CM_PT
             by = (A4_H_CM - MARGEN_HOJA_CM) * CM_PT
             out.append("q 0.7 w 0 0 0 RG [] 0 d")
-            out.append(
-                f"{_f(bx)} {_f(by)} {_f(TILE_W_CM * CM_PT)} {_f(-TILE_H_CM * CM_PT)} re S"
-            )
+            out.append(f"{_f(bx)} {_f(by)} {_f(TILE_W_CM * CM_PT)} {_f(-TILE_H_CM * CM_PT)} re S")
             # Etiqueta de pagina arriba a la izquierda, dentro del borde.
             out.append("0.35 0.35 0.35 rg")
             out.append(

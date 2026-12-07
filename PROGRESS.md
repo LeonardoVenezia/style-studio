@@ -676,3 +676,14 @@ en el motor de tejido.
 cintura-cadera; pantalon: + tiro y cintura-piso; remera: busto, hombro, cuello,
 sisa) y holguras editables, largo de manga en remera. Verificado en Chrome
 (remera con 7 campos, PDF de 16 paginas). Sin deploy: a la espera de Leo.
+
+## Hito D1-D2: chat de diseno (motor + API)
+
+- `engine/corte/diseno.py` (Brief, tablas de criterios, `disenar`),
+  `engine/corte/interprete.py` (reglas en castellano), `POST /corte/chat`
+  (en la API completa y en la liviana de Vercel). Diseno en docs/DISENO-CHAT-CORTE.md, D053.
+- Tests: tests/test_corte_diseno.py (criterios x 7 talles x 3 prendas pasan
+  `verificar`), tests/test_corte_chat.py.
+- Hallazgo: pantalon muy corto en talles grandes no cierra con el trazado actual;
+  `disenar` sube al minimo viable y avisa.
+- Sin IA de pago: el interprete son reglas. Modelo opcional pendiente de OK de Leo.

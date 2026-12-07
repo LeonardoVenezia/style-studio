@@ -20,7 +20,7 @@ from ai.extractor import DESCRIPTION_MAX, MAX_PHOTOS, Hints, extract_garment
 from ai.guide import write_guide
 from ai.probe import CapabilityProbe
 from ai.writer import write_pattern_text
-from api.corte import CorteRequest, armar_corte, resumen_corte
+from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno, resumen_corte
 from api.proyectos import pedidos_router
 from api.proyectos import router as proyectos_router
 from api.ratelimit import limiter_from_env
@@ -42,9 +42,7 @@ from vision.preprocess import ImageValidationError, PreparedImage, prepare_image
 
 
 def _cors_origins() -> list[str]:
-    raw = os.environ.get(
-        "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
-    )
+    raw = os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
@@ -69,9 +67,7 @@ async def security_headers(request: Request, call_next):  # type: ignore[no-unty
     if "frame-ancestors" not in response.headers.get("Content-Security-Policy", ""):
         response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
-    response.headers.setdefault(
-        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
-    )
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     return response
 
 
@@ -155,7 +151,9 @@ async def analyze(
     for index, upload in enumerate(uploads, start=1):
         data = await upload.read(_max_upload_bytes() + 1)
         if len(data) > _max_upload_bytes():
-            raise HTTPException(status_code=413, detail=f"la foto {index} supera el maximo permitido")
+            raise HTTPException(
+                status_code=413, detail=f"la foto {index} supera el maximo permitido"
+            )
         try:
             prepared_photos.append(prepare_image(data))
         except ImageValidationError as exc:
@@ -166,7 +164,9 @@ async def analyze(
     except AIConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     try:
-        result = await extract_garment(prepared_photos, config, hints=Hints(tejido, categoria, descripcion))
+        result = await extract_garment(
+            prepared_photos, config, hints=Hints(tejido, categoria, descripcion)
+        )
     except AIError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     database = database_from_env()
@@ -179,9 +179,7 @@ async def analyze(
         "image_ids": image_ids,
         "spec": result.spec.model_dump(mode="json"),
         "confidence": result.confidence,
-        "disagreements": {
-            field: list(values) for field, values in result.disagreements.items()
-        },
+        "disagreements": {field: list(values) for field, values in result.disagreements.items()},
         "prompt_version": result.prompt_version,
         "photo_quality": [
             {"photo": index, "issues": list(photo.quality)}
@@ -193,9 +191,7 @@ async def analyze(
 
 
 @app.post("/pattern")
-async def create_pattern(
-    request: Request, payload: PatternRequest
-) -> dict[str, object]:
+async def create_pattern(request: Request, payload: PatternRequest) -> dict[str, object]:
     if not limiter.allow(_client_key(request)):
         raise HTTPException(status_code=429, detail="demasiadas solicitudes")
     try:
@@ -247,7 +243,11 @@ def _in_language(pattern: Pattern, lang: Language) -> Pattern:
 
 
 def _texts(pattern: Pattern, lang: Language) -> dict[str, str]:
-    return {} if lang in {"es", "en"} else {lang: render_pattern_text(_in_language(pattern, lang), lang=lang)}
+    return (
+        {}
+        if lang in {"es", "en"}
+        else {lang: render_pattern_text(_in_language(pattern, lang), lang=lang)}
+    )
 
 
 @app.get("/pattern/{pattern_id}")
@@ -292,7 +292,11 @@ async def _write_guide(pattern: Pattern) -> GuideText | None:
         return None
     return GuideText(
         intro=notes.intro,
-        sections={t(s.name_key, lang): notes.secciones[s.id] for s in pattern.sections if s.id in notes.secciones},
+        sections={
+            t(s.name_key, lang): notes.secciones[s.id]
+            for s in pattern.sections
+            if s.id in notes.secciones
+        },
         closing=notes.cierre,
     )
 
@@ -377,9 +381,7 @@ async def rewrite_pattern(pattern_id: str, payload: RewriteRequest) -> dict[str,
 
 
 @app.post("/pattern/{pattern_id}/critique")
-async def critique_saved_pattern(
-    pattern_id: str, payload: CritiqueRequest
-) -> dict[str, object]:
+async def critique_saved_pattern(pattern_id: str, payload: CritiqueRequest) -> dict[str, object]:
     record = database_from_env().get_pattern(pattern_id)
     if record is None:
         raise HTTPException(status_code=404, detail="patron no encontrado")
@@ -454,3 +456,10 @@ async def create_corte_pdf(request: Request, payload: CorteRequest) -> Response:
             "Content-Disposition": f'attachment; filename="corte_{patron.familia}_{patron.talle}.pdf"'
         },
     )
+
+
+@app.post("/corte/chat")
+async def corte_chat(request: Request, payload: ChatRequest) -> dict[str, object]:
+    if not limiter.allow(_client_key(request)):
+        raise HTTPException(status_code=429, detail="demasiadas solicitudes")
+    return chat_turno(payload)

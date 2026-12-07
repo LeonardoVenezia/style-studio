@@ -1,0 +1,263 @@
+"""Herramienta de diseno: de un pedido en lenguaje natural a parametros de corte.
+
+Principio del repo: la IA interpreta; el codigo calcula. Un `Brief` es lo unico
+que el interprete (reglas o modelo) puede producir: palabras clave de un
+vocabulario cerrado (prenda, largo, ajuste, manga) mas los numeros que la
+persona escribio. TODOS los centimetros que no escribio ella salen de las
+tablas de criterios de abajo, que estan probadas contra el verificador en
+todos los talles. Lo que el motor no sabe hacer queda en `no_soportado` y se
+le dice a la persona, junto con la alternativa mas cercana.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from engine.corte.medidas import MedidasCuerpo
+from engine.corte.pantalon import draft_pantalon
+from engine.corte.verificar import verificar
+from engine.sizes import BODY_SIZES
+
+Prenda = Literal["pollera", "pantalon", "remera"]
+Largo = Literal["muy_corto", "corto", "medio", "largo", "muy_largo"]
+Ajuste = Literal["ajustado", "regular", "suelto", "muy_suelto"]
+Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
+
+PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "remera")
+LARGOS_ORDEN: tuple[str, ...] = ("muy_corto", "corto", "medio", "largo", "muy_largo")
+AJUSTES: tuple[str, ...] = ("ajustado", "regular", "suelto", "muy_suelto")
+
+# ASUNCION: centimetros de largo "de catalogo" para una persona de talle medio
+# (largo desde la cintura en pollera y pantalon, desde el hombro en remera).
+# No se escalan por altura. Son criterios editables; el test
+# `test_criterios_verifican_en_todos_los_talles` los valida con `verificar`.
+LARGOS: dict[str, dict[str, float]] = {
+    "pollera": {"muy_corto": 40.0, "corto": 48.0, "medio": 58.0, "largo": 75.0, "muy_largo": 90.0},
+    "remera": {"muy_corto": 45.0, "corto": 55.0, "medio": 62.0, "largo": 70.0, "muy_largo": 80.0},
+    # Pantalon: largo = cintura al piso (cm). 104 es el valor base del motor.
+    "pantalon": {
+        "muy_corto": 70.0,
+        "corto": 82.0,
+        "medio": 94.0,
+        "largo": 104.0,
+        "muy_largo": 108.0,
+    },
+}
+
+# ASUNCION: holgura total sobre el contorno del cuerpo (cm). Los topes de
+# pollera y pantalon son lo maximo que el trazado recto verifica en todos los
+# talles; mas holgura pide otra silueta (campana, pierna ancha), que no hay.
+HOLGURAS: dict[str, dict[str, float]] = {
+    "pollera": {"ajustado": 1.0, "regular": 3.0, "suelto": 6.0, "muy_suelto": 8.0},
+    "pantalon": {"ajustado": 2.0, "regular": 4.0, "suelto": 5.0, "muy_suelto": 6.0},
+    "remera": {"ajustado": 4.0, "regular": 8.0, "suelto": 16.0, "muy_suelto": 28.0},
+}
+
+# Manga de remera, desde el hombro (cm). "larga" usa el largo de brazo del talle.
+MANGAS: dict[str, float | None] = {"corta": 20.0, "codo": 30.0, "tres_cuartos": 42.0, "larga": None}
+
+ETIQUETA_LARGO = {
+    "pollera": {
+        "muy_corto": "mini",
+        "corto": "corta",
+        "medio": "a la rodilla",
+        "largo": "midi",
+        "muy_largo": "maxi",
+    },
+    "remera": {
+        "muy_corto": "crop",
+        "corto": "corta",
+        "medio": "largo clasico",
+        "largo": "larga",
+        "muy_largo": "muy larga",
+    },
+    "pantalon": {
+        "muy_corto": "pescador",
+        "corto": "capri",
+        "medio": "tobillero",
+        "largo": "largo clasico",
+        "muy_largo": "largo clasico",
+    },
+}
+ETIQUETA_AJUSTE = {
+    "ajustado": "ajustado",
+    "regular": "regular",
+    "suelto": "suelto",
+    "muy_suelto": "muy suelto (oversize)",
+}
+
+# Pedidos conocidos que el motor NO hace, con la alternativa mas cercana.
+ALTERNATIVAS: dict[str, str] = {
+    "vestido": "Todavia no hago vestidos. Puedo armarte la pollera y la remera por separado.",
+    "short": "Todavia no hago shorts. El pantalon con largo muy corto (pescador) es lo mas cerca.",
+    "campera": "Todavia no hago camperas ni abrigos. Puedo armarte una remera suelta como base.",
+    "camisa": "Todavia no hago camisas (cuello y botones). Puedo armarte una remera.",
+    "buzo": "Todavia no hago buzos. Puedo armarte una remera suelta con manga larga.",
+    "musculosa": "Todavia no hago prendas sin mangas. Puedo armarte una remera con manga corta.",
+    "volado": "Todavia no hago volados. Te armo la prenda lisa.",
+    "bolsillo": "Todavia no agrego bolsillos nuevos a pollera ni remera. Te armo la prenda lisa.",
+    "pierna ancha": "Todavia no hago pierna ancha ni acampanada. El pantalon clasico suelto es lo mas cerca.",
+    "campana": "Todavia no hago pollera de campana. La pollera recta suelta es lo mas cerca.",
+    "cintura alta": "Todavia no cambio la altura de la cintura. Te armo la cintura clasica.",
+    "elastico": "Todavia no hago cinturas con elastico. Te armo la cintura clasica con cinturilla.",
+}
+
+
+class Brief(BaseModel):
+    """Pedido ya interpretado: vocabulario cerrado + numeros escritos por la persona."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    prenda: Prenda | None = None
+    talle: str | None = None
+    medidas: dict[str, float] = Field(default_factory=dict)
+    largo: Largo | None = None
+    largo_cm: float | None = Field(default=None, gt=10, le=150)
+    ajuste: Ajuste | None = None
+    manga: Manga | None = None
+    manga_cm: float | None = Field(default=None, gt=0, le=80)
+    no_soportado: list[str] = Field(default_factory=list, max_length=6)
+
+
+@dataclass(frozen=True)
+class Diseno:
+    """Resultado de `disenar`: lo que hay que generar y por que."""
+
+    prenda: str | None
+    talle: str
+    medidas: dict[str, float]
+    largo: float | None = None
+    largo_manga: float | None = None
+    holgura_cadera: float | None = None
+    holgura_busto: float | None = None
+    ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
+    no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
+    pregunta: str | None = None  # falta algo: la prenda
+    extra: dict[str, float] = field(default_factory=dict)
+
+    @property
+    def listo(self) -> bool:
+        return self.prenda is not None and self.pregunta is None
+
+
+def _fmt(x: float) -> str:
+    return f"{x:g}"
+
+
+def _pantalon_cierra(
+    talle: str, medidas: dict[str, float], cintura_al_suelo: float, holgura: float | None
+) -> bool:
+    base = MedidasCuerpo.desde_talle(talle).con(**medidas)
+    try:
+        extra = {} if holgura is None else {"holgura_cadera": holgura}
+        patron = draft_pantalon(base.con(cintura_al_suelo=cintura_al_suelo), talle, **extra)
+    except ValueError:
+        return False
+    return verificar(patron).ok
+
+
+def _largo_pantalon_viable(
+    talle: str, medidas: dict[str, float], pedido: float, holgura: float | None
+) -> float:
+    """Pantalon corto en talles grandes: el trazado de la entrepierna solo cierra
+    desde cierto largo. Sube de a 2 cm hasta el minimo que verifica."""
+    cm = pedido
+    while cm < 120 and not _pantalon_cierra(talle, medidas, cm, holgura):
+        cm += 2.0
+    return cm
+
+
+def disenar(brief: Brief) -> Diseno:
+    """Aplica los criterios al brief. No genera el molde: devuelve parametros
+    verificables que `api.corte.armar_corte` convierte en patron y verifica."""
+    avisos = tuple(dict.fromkeys(brief.no_soportado))
+    talle = brief.talle if brief.talle in BODY_SIZES else "M"
+    ajustes: list[str] = []
+    if brief.talle and brief.talle not in BODY_SIZES:
+        ajustes.append(
+            f"No conozco el talle {brief.talle}; uso el M. Talles: {', '.join(BODY_SIZES)}."
+        )
+    if brief.prenda is None:
+        return Diseno(
+            prenda=None,
+            talle=talle,
+            medidas=dict(brief.medidas),
+            ajustes=tuple(ajustes),
+            no_soportado=avisos,
+            pregunta="¿Qué querés que arme: una pollera recta, un pantalón clásico o una remera de punto?",
+        )
+    prenda = brief.prenda
+    largo: float | None = None
+    medidas = dict(brief.medidas)
+    if brief.largo_cm is not None:
+        if prenda == "pantalon":
+            medidas["cintura_al_suelo"] = brief.largo_cm
+        else:
+            largo = brief.largo_cm
+        ajustes.append(f"Largo: {_fmt(brief.largo_cm)} cm, el que pediste.")
+    elif brief.largo is not None:
+        cm = LARGOS[prenda][brief.largo]
+        etiqueta = ETIQUETA_LARGO[prenda][brief.largo]
+        if prenda == "pantalon":
+            holgura = HOLGURAS["pantalon"][brief.ajuste] if brief.ajuste else None
+            real = (
+                _largo_pantalon_viable(talle, medidas, cm, holgura)
+                if "cintura_al_suelo" not in medidas
+                else cm
+            )
+            medidas.setdefault("cintura_al_suelo", real)
+            ajustes.append(f"Largo {etiqueta}: {_fmt(real)} cm de cintura al piso.")
+            if real != cm:
+                avisos = (
+                    *avisos,
+                    f"En el talle {talle} el pantalon {etiqueta} no cierra a {_fmt(cm)} cm; "
+                    f"el minimo que me da un molde correcto es {_fmt(real)} cm.",
+                )
+        else:
+            largo = cm
+            ajustes.append(f"Largo {etiqueta}: {_fmt(cm)} cm.")
+    holg = HOLGURAS[prenda]
+    h_cadera = h_busto = None
+    if brief.ajuste is not None:
+        cm = holg[brief.ajuste]
+        if prenda == "remera":
+            h_busto = cm
+            ajustes.append(
+                f"Ajuste {ETIQUETA_AJUSTE[brief.ajuste]}: {_fmt(cm)} cm de holgura en el busto."
+            )
+        else:
+            h_cadera = cm
+            ajustes.append(
+                f"Ajuste {ETIQUETA_AJUSTE[brief.ajuste]}: {_fmt(cm)} cm de holgura en la cadera."
+            )
+    largo_manga: float | None = None
+    if prenda == "remera":
+        if brief.manga_cm is not None:
+            largo_manga = brief.manga_cm
+            ajustes.append(f"Manga de {_fmt(largo_manga)} cm, la que pediste.")
+        elif brief.manga is not None:
+            fijo = MANGAS[brief.manga]
+            largo_manga = (
+                fijo
+                if fijo is not None
+                else medidas.get("largo_manga") or MedidasCuerpo.desde_talle(talle).largo_manga
+            )
+            ajustes.append(
+                f"Manga {brief.manga.replace('_', ' ')}: {_fmt(largo_manga)} cm desde el hombro."
+            )
+    elif brief.manga is not None or brief.manga_cm is not None:
+        avisos = (*avisos, f"La {prenda} no lleva mangas; ignoré ese pedido.")
+    return Diseno(
+        prenda=prenda,
+        talle=talle,
+        medidas=medidas,
+        largo=largo,
+        largo_manga=largo_manga,
+        holgura_cadera=h_cadera,
+        holgura_busto=h_busto,
+        ajustes=tuple(ajustes),
+        no_soportado=avisos,
+    )

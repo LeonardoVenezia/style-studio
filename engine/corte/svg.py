@@ -54,15 +54,15 @@ def _path_d(outline: Outline, off: P) -> str:
     parts: list[str] = []
     for i, seg in enumerate(outline.segments):
         if i == 0:
-            parts.append(f"M {seg.a[0]+off[0]:.2f} {seg.a[1]+off[1]:.2f}")
+            parts.append(f"M {seg.a[0] + off[0]:.2f} {seg.a[1] + off[1]:.2f}")
         if isinstance(seg, Cubic):
             parts.append(
-                f"C {seg.c1[0]+off[0]:.2f} {seg.c1[1]+off[1]:.2f} "
-                f"{seg.c2[0]+off[0]:.2f} {seg.c2[1]+off[1]:.2f} "
-                f"{seg.b[0]+off[0]:.2f} {seg.b[1]+off[1]:.2f}"
+                f"C {seg.c1[0] + off[0]:.2f} {seg.c1[1] + off[1]:.2f} "
+                f"{seg.c2[0] + off[0]:.2f} {seg.c2[1] + off[1]:.2f} "
+                f"{seg.b[0] + off[0]:.2f} {seg.b[1] + off[1]:.2f}"
             )
         else:
-            parts.append(f"L {seg.b[0]+off[0]:.2f} {seg.b[1]+off[1]:.2f}")
+            parts.append(f"L {seg.b[0] + off[0]:.2f} {seg.b[1] + off[1]:.2f}")
     parts.append("Z")
     return " ".join(parts)
 

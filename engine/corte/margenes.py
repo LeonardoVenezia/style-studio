@@ -142,9 +142,7 @@ def _offset_polilinea(pts: list[P], dists: list[float]) -> list[P]:
         # evitar picos. En esquinas concavas (punta de una pinza) NO: el
         # margen sigue el hueco entero y cierra en un pico por debajo de la
         # punta, como en un patron de papel (se recorta despues de coser).
-        cruz = (
-            dirs[k_prev][0] * dirs[j][1] - dirs[k_prev][1] * dirs[j][0]
-        ) * sign
+        cruz = (dirs[k_prev][0] * dirs[j][1] - dirs[k_prev][1] * dirs[j][0]) * sign
         limite = MITER_LIMITE * d_max
         alej = p_dist(p, pts[j])
         if cruz > 0.0 and alej > limite > 0.0:

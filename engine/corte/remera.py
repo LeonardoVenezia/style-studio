@@ -189,7 +189,12 @@ def draft_remera(
         SeamPair("hombro", (("espalda", (1, 2)),), (("delantera", (1, 2)),), ease_cm=0.0),
         SeamPair("costado", (("espalda", (3, 4)),), (("delantera", (3, 4)),), ease_cm=0.0),
         # La copa (2 tramos) se cose contra la sisa completa (del. + esp.).
-        SeamPair("copa_sisa", (("manga", (0, 2)),), (("espalda", (2, 3)), ("delantera", (2, 3))), ease_cm=0.0),
+        SeamPair(
+            "copa_sisa",
+            (("manga", (0, 2)),),
+            (("espalda", (2, 3)), ("delantera", (2, 3))),
+            ease_cm=0.0,
+        ),
     )
     objetivos = (
         MedidaObjetivo(

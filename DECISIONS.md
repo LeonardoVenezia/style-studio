@@ -1023,3 +1023,13 @@ distintos (costado 1,5 vs dobladillo 3 quedaba con escalon).
 
 **Limitaciones.** Empaquetado mejorable (paginas con poco contenido);
 sin capas por talle ni salida A0.
+
+## D053 — Chat de diseno de moldes con herramienta de criterios (6-dic-2026)
+Decision: el diseno de moldes se pide por chat; el interprete (reglas hoy,
+modelo despues) produce un `Brief` de vocabulario cerrado y la herramienta
+`disenar` aplica tablas de criterios verificadas (largos, holguras, mangas).
+Razon: Leo prefiere un chatbot a un formulario y que la herramienta garantice
+calidad; pedidos que no existen se contestan con alternativa en vez de fallar.
+Alternativas descartadas: un LLM que escribe parametros libres (rompe "la IA
+interpreta; el codigo calcula"); formulario con mas campos (no escala a pedidos
+nuevos). Ver docs/DISENO-CHAT-CORTE.md.

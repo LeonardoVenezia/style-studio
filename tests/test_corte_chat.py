@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.corte import ChatRequest, chat_turno
+from api.main import app
+from engine.corte import Brief
+from engine.corte.interprete import interpretar
+
+
+def turno(texto: str, brief: Brief | None = None) -> dict[str, object]:
+    return chat_turno(ChatRequest(mensaje=texto, brief=brief))
+
+
+def test_pedido_completo_arma_el_molde_y_explica() -> None:
+    r = turno("Quiero una pollera corta bien suelta")
+    assert r["listo"] is True
+    assert r["pedido"]["largo"] == 48.0  # type: ignore[index]
+    assert r["pedido"]["holgura_cadera"] == 8.0  # type: ignore[index]
+    assert "48" in str(r["mensaje"]) and "hojas A4" in str(r["mensaje"])
+    assert str(r["svg"]).startswith("<svg")
+
+
+def test_sin_prenda_pregunta_y_no_inventa() -> None:
+    r = turno("quiero algo cómodo")
+    assert r["listo"] is False
+    assert "pollera" in str(r["mensaje"])
+
+
+def test_vestido_no_se_inventa_y_ofrece_alternativa() -> None:
+    r = turno("un vestido largo")
+    assert r["listo"] is False
+    assert "vestidos" in str(r["mensaje"]) and "pollera" in str(r["mensaje"])
+
+
+def test_short_cae_al_pantalon_corto_con_aviso() -> None:
+    r = turno("short de jean")
+    assert r["listo"] is True
+    assert r["pedido"]["familia"] == "pantalon"  # type: ignore[index]
+    assert "shorts" in str(r["mensaje"])
+
+
+def test_conversacion_con_cambios_relativos() -> None:
+    r1 = turno("una pollera corta")
+    b = Brief.model_validate(r1["brief"])
+    r2 = turno("más larga y más suelta", b)
+    assert r2["listo"] is True
+    assert r2["pedido"]["largo"] == 58.0  # type: ignore[index]
+    assert r2["pedido"]["holgura_cadera"] == 6.0  # type: ignore[index]
+
+
+def test_cambio_de_prenda_resetea_lo_propio_de_la_otra() -> None:
+    b = interpretar("pollera mini ajustada talle L")
+    b2 = interpretar("mejor una remera", b)
+    assert b2.prenda == "remera" and b2.largo is None and b2.ajuste is None
+    assert b2.talle == "L"
+
+
+def test_numeros_de_la_persona() -> None:
+    r = turno("pantalón ajustado, cintura 82 y cadera 104, talle M")
+    assert r["listo"] is True
+    assert r["pedido"]["medidas"] == {"cintura": 82.0, "cadera": 104.0}  # type: ignore[index]
+    r = turno("pollera de 55 cm de largo")
+    assert r["pedido"]["largo"] == 55.0  # type: ignore[index]
+    r = turno("remera con manga de 25 cm")
+    assert r["pedido"]["largo_manga"] == 25.0  # type: ignore[index]
+
+
+def test_medidas_incoherentes_dan_mensaje_claro() -> None:
+    r = turno("pollera cintura 74 cadera 150")
+    assert r["listo"] is False
+    assert "no encajan" in str(r["mensaje"])
+
+
+def test_ayuda_y_saludo() -> None:
+    assert "pollera" in str(turno("hola")["mensaje"])
+
+
+def test_nunca_inventa_centimetros() -> None:
+    """Todo numero del pedido sale de lo escrito o de las tablas de criterios."""
+    r = turno("remera crop ajustada manga tres cuartos")
+    p = r["pedido"]
+    assert p["largo"] == 45.0 and p["holgura_busto"] == 4.0 and p["largo_manga"] == 42.0  # type: ignore[index]
+
+
+@pytest.mark.parametrize("texto", ["a" * 601, ""])
+def test_endpoint_valida_largo(texto: str) -> None:
+    assert TestClient(app).post("/corte/chat", json={"mensaje": texto}).status_code == 422
+
+
+def test_endpoint_chat() -> None:
+    c = TestClient(app)
+    r = c.post("/corte/chat", json={"mensaje": "una remera suelta manga larga talle L"}).json()
+    assert r["listo"] is True
+    r2 = c.post("/corte/chat", json={"mensaje": "más corta", "brief": r["brief"]}).json()
+    assert r2["pedido"]["largo"] == 55.0

@@ -1,0 +1,239 @@
+"""Interprete de pedidos en castellano (reglas, sin IA ni costo).
+
+Convierte el texto de la persona en un `Brief` de vocabulario cerrado. Es el
+modo base del chat y lo que reemplaza un modelo de lenguaje si no hay uno
+configurado. Un modelo hace el mismo trabajo (texto -> `Brief`) y pasa por la
+misma herramienta `disenar`; ninguno inventa centimetros.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+from engine.corte.diseno import (
+    AJUSTES,
+    ALTERNATIVAS,
+    LARGOS_ORDEN,
+    Brief,
+)
+from engine.sizes import BODY_SIZES
+
+_PRENDAS = {
+    "pollera": ("pollera", "falda"),
+    "pantalon": ("pantalon", "pantalones", "jean", "jeans", "vaquero"),
+    "remera": ("remera", "camiseta", "playera", "t-shirt", "tshirt"),
+}
+# palabra clave -> clave de ALTERNATIVAS
+_NO_SOPORTADO = {
+    "vestido": "vestido",
+    "short": "short",
+    "shorts": "short",
+    "bermuda": "short",
+    "campera": "campera",
+    "abrigo": "campera",
+    "tapado": "campera",
+    "camisa": "camisa",
+    "blusa": "camisa",
+    "buzo": "buzo",
+    "sweater": "buzo",
+    "musculosa": "musculosa",
+    "sin mangas": "musculosa",
+    "sin manga": "musculosa",
+    "volado": "volado",
+    "volados": "volado",
+    "bolsillo": "bolsillo",
+    "bolsillos": "bolsillo",
+    "cargo": "bolsillo",
+    "palazzo": "pierna ancha",
+    "oxford": "pierna ancha",
+    "acampanado": "pierna ancha",
+    "pierna ancha": "pierna ancha",
+    "wide leg": "pierna ancha",
+    "campana": "campana",
+    "tiro alto": "cintura alta",
+    "cintura alta": "cintura alta",
+    "elastico": "elastico",
+}
+# De "short" cae al pantalon muy corto; el resto no tiene prenda cercana segura.
+_PRENDA_CERCANA = {"short": "pantalon"}
+
+_MEDIDAS = {
+    "cintura": "cintura",
+    "cadera": "cadera",
+    "busto": "busto",
+    "pecho": "busto",
+    "hombro": "hombro",
+    "cuello": "cuello",
+    "tiro": "tiro",
+    "sisa": "sisa",
+}
+_NUM = r"(\d{1,3}(?:[.,]\d{1,2})?)"
+
+
+def plano(texto: str) -> str:
+    folded = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in folded if unicodedata.category(c) != "Mn")
+
+
+def _num(s: str) -> float:
+    return float(s.replace(",", "."))
+
+
+def _tiene(low: str, *palabras: str) -> bool:
+    return any(re.search(rf"\b{re.escape(p)}", low) for p in palabras)
+
+
+def _paso(valor: str | None, orden: tuple[str, ...], delta: int, base: str) -> str:
+    i = orden.index(valor if valor in orden else base) + delta
+    return orden[max(0, min(len(orden) - 1, i))]
+
+
+def interpretar(texto: str, previo: Brief | None = None) -> Brief:
+    """`previo` es el brief de turnos anteriores: lo nuevo lo pisa, el resto queda."""
+    low = plano(texto)
+    base = previo or Brief()
+    datos = base.model_dump()
+
+    # --- prenda (si cambia, se pierden largo/ajuste/manga: son de otra prenda)
+    for prenda, palabras in _PRENDAS.items():
+        if _tiene(low, *palabras) and datos["prenda"] != prenda:
+            datos.update(
+                prenda=prenda,
+                largo=None,
+                largo_cm=None,
+                ajuste=None,
+                manga=None,
+                manga_cm=None,
+                no_soportado=[],
+            )
+            break
+
+    # --- pedidos que no hacemos (en la prenda actual o sin prenda)
+    avisos = list(datos["no_soportado"])
+    for clave, alt in _NO_SOPORTADO.items():
+        if _tiene(low, clave):
+            if alt == "bolsillo" and datos["prenda"] == "pantalon" and clave != "cargo":
+                continue  # el pantalon ya lleva bolsillos
+            aviso = ALTERNATIVAS[alt]
+            if aviso not in avisos:
+                avisos.append(aviso)
+            cercana = _PRENDA_CERCANA.get(alt)
+            if cercana and datos["prenda"] in (None, cercana):
+                datos.update(prenda=cercana, largo="muy_corto", largo_cm=None)
+    datos["no_soportado"] = avisos[:6]
+
+    # --- talle
+    m = re.search(r"\btalle:?\s*(3xl|2xl|xxl|xl|xs|s|m|l)\b", low)
+    if m:
+        t = m.group(1).upper()
+        datos["talle"] = "2XL" if t == "XXL" else t
+    elif re.search(r"\btalle:?\s*\w+", low):
+        m2 = re.search(r"\btalle:?\s*(\w+)", low)
+        assert m2 is not None
+        datos["talle"] = m2.group(1).upper()
+
+    # --- numeros escritos por la persona
+    medidas = dict(datos["medidas"])
+    for palabra, campo in _MEDIDAS.items():
+        for pat in (
+            rf"\b{palabra}\s*(?:de|es|:)?\s*{_NUM}",
+            rf"{_NUM}\s*(?:cm)?\s*de\s*{palabra}\b",
+        ):
+            mm = re.search(pat, low)
+            if mm:
+                medidas[campo] = _num(mm.group(1))
+                break
+    datos["medidas"] = medidas
+    mm = re.search(rf"\bmanga\w*\s*(?:de|:)?\s*{_NUM}\s*(?:cm)?", low) or re.search(
+        rf"{_NUM}\s*(?:cm)?\s*de\s*manga", low
+    )
+    if mm:
+        datos["manga_cm"] = _num(mm.group(1))
+        datos["manga"] = None
+    mm = re.search(rf"{_NUM}\s*(?:cm|centimetros)?\s*de\s*largo", low) or re.search(
+        rf"\blargo\w*\s*(?:de|:|es)?\s*{_NUM}", low
+    )
+    if mm and not re.search(rf"manga\w*\s*(?:de|:)?\s*{re.escape(mm.group(1))}", low):
+        datos["largo_cm"] = _num(mm.group(1))
+        datos["largo"] = None
+
+    # --- manga
+    if _tiene(low, "tres cuartos", "3/4"):
+        datos.update(manga="tres_cuartos", manga_cm=None)
+    elif _tiene(low, "manga larga", "mangas largas", "manga larga"):
+        datos.update(manga="larga", manga_cm=None)
+    elif _tiene(low, "manga corta", "mangas cortas", "manga al codo", "codo"):
+        datos.update(manga="codo" if "codo" in low else "corta", manga_cm=None)
+
+    # --- largo (palabras); "mas corta / mas larga" mueve un paso
+    nuevo: str | None = None
+    if _tiene(low, "mini", "crop", "cropped", "pescador"):
+        nuevo = "muy_corto"
+    elif _tiene(low, "capri"):
+        nuevo = "corto"
+    elif _tiene(low, "rodilla", "tobillero", "tobillo"):
+        nuevo = "medio"
+    elif _tiene(low, "midi"):
+        nuevo = "largo"
+    elif _tiene(low, "maxi", "hasta el piso", "hasta los pies"):
+        nuevo = "muy_largo"
+    elif _tiene(low, "mas corta", "mas corto", "mas cortita", "acortar", "acortala", "acortalo"):
+        nuevo = _paso(datos["largo"], LARGOS_ORDEN, -1, "medio")
+    elif _tiene(low, "mas larga", "mas largo", "alargar", "alargala", "alargalo"):
+        nuevo = _paso(datos["largo"], LARGOS_ORDEN, +1, "medio")
+    elif _tiene(low, "corta", "corto", "cortita", "cortito") and "manga" not in low:
+        nuevo = "corto"
+    elif _tiene(low, "larga", "largo") and "manga" not in low and datos["largo_cm"] is None:
+        nuevo = "largo"
+    if nuevo:
+        datos.update(largo=nuevo, largo_cm=None)
+
+    # --- ajuste
+    aj: str | None = None
+    if _tiene(low, "mas suelta", "mas suelto", "aflojar", "aflojala"):
+        aj = _paso(datos["ajuste"], AJUSTES, +1, "regular")
+    elif _tiene(low, "mas ajustada", "mas ajustado", "mas justa", "mas entallada", "ajustala"):
+        aj = _paso(datos["ajuste"], AJUSTES, -1, "regular")
+    elif _tiene(
+        low,
+        "oversize",
+        "muy suelta",
+        "muy suelto",
+        "bien suelta",
+        "bien suelto",
+        "amplia",
+        "amplio",
+        "holgada",
+        "holgado",
+    ):
+        aj = "muy_suelto"
+    elif _tiene(
+        low, "ajustada", "ajustado", "entallada", "entallado", "pegada", "pegado", "al cuerpo"
+    ):
+        aj = "ajustado"
+    elif _tiene(low, "suelta", "suelto", "comoda", "comodo", "relajada", "relajado"):
+        aj = "suelto"
+    elif _tiene(low, "calce regular", "ajuste regular", "regular"):
+        aj = "regular"
+    if aj:
+        datos["ajuste"] = aj
+
+    return Brief.model_validate(datos)
+
+
+def pide_ayuda(texto: str) -> bool:
+    low = plano(texto)
+    return (
+        bool(
+            re.search(
+                r"\b(ayuda|que (podes|puedes|sabes) hacer|que hacen|que ofrecen|opciones|hola)\b",
+                low,
+            )
+        )
+        and len(low) < 60
+    )
+
+
+def talles_validos() -> tuple[str, ...]:
+    return tuple(BODY_SIZES)
