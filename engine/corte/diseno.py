@@ -106,7 +106,7 @@ ALTERNATIVAS: dict[str, str] = {
     "buzo": "Todavía no hago buzos. Puedo armarte una remera suelta con manga larga.",
     "musculosa": "Todavía no hago prendas sin mangas. Puedo armarte una remera con manga corta.",
     "volado": "Todavía no hago volados. Te armo la prenda lisa.",
-    "bolsillo": "Todavía no agrego bolsillos nuevos a pollera ni remera. Te armo la prenda lisa.",
+    "bolsillo": "Todavía no agrego bolsillos. Te armo la prenda lisa.",
     "campana": "Una campana completa (círculo) todavía no la hago; te armo la pollera con el mayor vuelo que sé hacer.",
     "pierna ancha": "Ensanché la boca del pantalón; el muslo queda clásico (todavía no hago palazzo de tiro amplio).",
     "cintura alta": "Todavía no cambio la altura de la cintura. Te armo la cintura clásica.",
