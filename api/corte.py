@@ -163,6 +163,10 @@ def _texto_resultado(
             f"No pude armar la {nombre} con esos datos: las medidas no encajan entre sí "
             "(por ejemplo, una cadera muy distinta de la cintura). Revisalas o probá con las del talle."
         )
+    if d.prenda == "pollera" and d.vuelo:
+        nombre = "pollera con vuelo"
+    elif d.prenda == "pantalon" and d.boca_extra is not None:
+        nombre = "pantalón clásico"
     lineas = [f"Listo, armé tu {nombre} en talle {d.talle}."]
     if d.ajustes:
         lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in d.ajustes))
