@@ -1,0 +1,28 @@
+# Blueprint de Render (plan free, sin tarjeta). Sin secretos en el repo.
+# Orden: 1) crear el blueprint, 2) copiar la URL publica de la API en
+# NEXT_PUBLIC_API_URL del servicio web, 3) copiar la URL de la web en
+# CORS_ORIGINS del servicio API, 4) redeploy de ambos.
+services:
+  - type: web
+    name: style-studio-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: FAKE_AI
+        value: "1"   # sin proveedor de IA: /corte no usa IA
+      - key: DATABASE_PATH
+        value: /tmp/tejedora.sqlite3   # disco efimero en el plan free
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: style-studio-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: ./web
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
