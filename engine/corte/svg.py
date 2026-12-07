@@ -116,6 +116,8 @@ def _piece_svg(piece: Piece, off: P, lang: str, params: ParametrosCorte) -> str:
     x0, y0, x1, y1 = _bbox(piece.outline)
     cx = (x0 + x1) / 2.0 + off[0]
     cy = (y0 + y1) / 2.0 + off[1]
+    if y1 - y0 < 8.0:  # pieza angosta (cuello de rib): rotulo debajo, sin pisar el contorno
+        cy = y1 + off[1] + 4.0
     out.append(
         f'<text x="{_fmt(cx)}" y="{_fmt(cy)}" text-anchor="middle" '
         f'font-size="2.6" font-family="sans-serif">{html.escape(nombre)}</text>'

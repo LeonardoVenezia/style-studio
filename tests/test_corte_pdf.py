@@ -131,7 +131,7 @@ def test_etiqueta_de_pagina() -> None:
 def test_conteo_paginas_golden() -> None:
     """Golden de paginas por familia en talle M (layout actual)."""
     m = MedidasCuerpo.desde_talle("M")
-    esperado = {"pollera": 16, "pantalon": 25, "remera": 14}
+    esperado = {"pollera": 16, "pantalon": 25, "remera": 12}
     for draft, nombre in (
         (draft_pollera, "pollera"),
         (draft_pantalon, "pantalon"),

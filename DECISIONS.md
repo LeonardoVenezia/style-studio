@@ -1053,3 +1053,10 @@ Razon: Leo pidio SubQ (22:43) para entender frases libres; "la IA interpreta, el
 codigo calcula". La clave vive en variables de entorno de Vercel, no en el repo.
 Costo: ASUNCION de US$0,10/M tokens de entrada y US$0,50/M de salida (precios
 publicados); ver PROGRESS.md.
+
+## D056 — Geometria de la remera y presentacion (6-dic-2026)
+Revision visual del molde de remera con Leo: escote en curva redonda (sale horizontal del
+doblez, llega a 90 grados al hombro), copa de manga en S, mas alta (0,58 x sisa) y mas
+profunda en la delantera; rotulos de piezas angostas debajo del contorno; encabezado del PDF en
+columna izquierda sin pisar el cuadrado de control; rotulos centrados; las pinzas no suman picos
+al contorno de corte (se cosen antes de cortar). Remera: 14 a 12 hojas en talle M.

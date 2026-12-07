@@ -118,8 +118,11 @@ def test_distancia_por_borde_en_prenda_real() -> None:
     s = trasera.outline.closed().segments[9]
     assert isinstance(s, Line)
     vertices = corte_p.points(n=1)  # un vertice por punto aplanado
-    # Segmento 9 -> vertices aplanados [9*16, 10*16); uso los interiores.
-    base = vertices[9 * 16 + 2 : 10 * 16 - 2]
+    # Las pinzas no suman vertices al contorno de corte (se cose antes de cortar):
+    # los vertices del bajo son los que caen en la altura de la recta base + 3.
+    alto = max(s.a[1], s.b[1])
+    x0, x1 = sorted((s.a[0], s.b[0]))
+    base = [v for v in vertices if abs(v[1] - (alto + 3.0)) < 0.02 and x0 < v[0] < x1]
     assert len(base) > 4
     for p in base:
         d = distancia_minima([p], s.a, s.b)

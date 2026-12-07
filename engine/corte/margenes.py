@@ -82,10 +82,23 @@ def _aplanar(piece: Piece, params: ParametrosCorte, n: int) -> tuple[list[P], li
     """
     segs = piece.outline.closed().segments
     dists_seg = margenes_pieza(piece, params)
+    tags = piece.edges if piece.edges else ("costura",) * len(segs)
     pts: list[P] = []
     dists: list[float] = []
-    for seg, d in zip(segs, dists_seg, strict=True):
+    previo_pinza = False
+    d_prev = dists_seg[0]
+    for seg, d, tag in zip(segs, dists_seg, tags, strict=True):
         sp = seg_points(seg, n)
+        if tag == "pinza":
+            # La pinza se cose antes de cortar el margen: el contorno de corte pasa
+            # recto por encima del hueco (sin picos), con el margen del borde vecino.
+            if not previo_pinza:
+                pts.append(sp[0])
+                dists.append(d_prev)
+            previo_pinza = True
+            continue
+        previo_pinza = False
+        d_prev = d
         for a, _b in itertools.pairwise(sp):
             pts.append(a)
             dists.append(d)

@@ -19,6 +19,7 @@ PDF crece hacia arriba (el del patron, hacia abajo).
 from __future__ import annotations
 
 import math
+import textwrap
 from dataclasses import dataclass
 
 from engine.corte.geometry import Cubic, Line, Outline, P
@@ -191,6 +192,11 @@ def _texto_pdf(s: str) -> str:
     return "".join(out)
 
 
+def _ancho_texto(s: str, size: float) -> float:
+    """Ancho aproximado en cm de `s` en Helvetica (0,5 em por caracter)."""
+    return len(s) * size * 0.5 / CM_PT
+
+
 def _texto(x: float, y: float, size: float, s: str, col: int, fila: int) -> str:
     px, py = pdf_xy(x, y, col, fila)
     return f"BT /F1 {_f(size)} Tf {_f(px)} {_f(py)} Td ({_texto_pdf(s)}) Tj ET"
@@ -234,34 +240,17 @@ def _header(
     titulo = FAMILIAS[lang].get(pattern.familia, pattern.familia)
     out: list[str] = []
     out.append(_texto(1.0, 1.9, 11.0, f"{titulo} - talle {pattern.talle}", col, 0))
-    out.append(
-        _texto(
-            1.0,
-            3.3,
-            7.5,
-            f"Margenes incluidos: costura {params.margen_costura:g} cm, curvas "
-            f"{params.margen_curva:g} cm, dobladillo {params.margen_dobladillo:g} cm. "
-            "Linea continua: corte. Linea de trazos: costura.",
-            col,
-            0,
-        )
+    texto = (
+        f"Margenes incluidos: costura {params.margen_costura:g} cm, curvas "
+        f"{params.margen_curva:g} cm, dobladillo {params.margen_dobladillo:g} cm. "
+        "Linea continua: corte. Linea de trazos: costura. "
+        f"Imprimir al 100 % (tamano real). Hojas: {plano.cols} col x {plano.filas} "
+        f"filas ({plano.paginas} A4). Recortar el margen superior e izquierdo de cada hoja "
+        "y solapar los otros dos, uniendo por los bordes."
     )
-    out.append(
-        _texto(
-            1.0,
-            4.5,
-            7.5,
-            f"Imprimir al 100 % (tamano real). Hojas: {plano.cols} col x {plano.filas} "
-            f"filas ({plano.paginas} A4). Recortar el margen superior e izquierdo",
-            col,
-            0,
-        )
-    )
-    out.append(
-        _texto(
-            1.0, 5.7, 7.5, "de cada hoja y solapar los otros dos, uniendo por los bordes.", col, 0
-        )
-    )
+    # Columna izquierda (hasta x = 11 cm): el texto no puede pasar bajo el cuadrado de control.
+    for i, linea in enumerate(textwrap.wrap(texto, 70)):
+        out.append(_texto(1.0, 3.2 + 0.72 * i, 7.0, linea, col, 0))
     # Cuadrado de control de 5 x 5 cm (convencion de patrones PDF, ver fuentes).
     cx0, cy0, cx1, cy1 = 12.0, 1.2, 17.0, 6.2
     p0 = pdf_xy(cx0, cy0, col, 0)
@@ -319,12 +308,17 @@ def _pieza_cmds(pp: PiezaPlano, params: ParametrosCorte, col: int, fila: int, la
     x0, y0, x1, y1 = _bbox_outline(piece.outline)
     cx = (x0 + x1) / 2.0 + off[0]
     cy = (y0 + y1) / 2.0 + off[1]
+    if y1 - y0 < 8.0:  # pieza angosta (cuello de rib): rotulo debajo del contorno
+        cy = y1 + off[1] + 2.0
     if _intersecta((cx, cy, cx + 0.01, cy + 0.01), col, fila):
         nombre = t.get(piece.key, piece.key)
         detalle = t["al_hilo"] if piece.fold else t["cortar"].format(n=piece.cut)
         out.append("0 0 0 rg")
-        out.append(_texto(cx, cy, 8.0, nombre, col, fila))
-        out.append("0.35 0.35 0.35 rg " + _texto(cx, cy + 0.9, 6.5, detalle, col, fila))
+        out.append(_texto(cx - _ancho_texto(nombre, 8.0) / 2.0, cy, 8.0, nombre, col, fila))
+        out.append(
+            "0.35 0.35 0.35 rg "
+            + _texto(cx - _ancho_texto(detalle, 6.5) / 2.0, cy + 0.9, 6.5, detalle, col, fila)
+        )
     return "\n".join(out)
 
 

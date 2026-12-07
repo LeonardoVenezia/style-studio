@@ -17,6 +17,8 @@ sobre el ancho de biceps. Nada sale de un LLM.
 
 from __future__ import annotations
 
+import math
+
 from engine.corte.geometry import Cubic, Line, Outline, P, curve_through, p_add, p_lerp
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
@@ -63,8 +65,12 @@ def _bodice_half(
 
     a: P = (0.0, caida)
     g: P = (ancho_cuello, 0.0)
-    # Escote: curva suave hacia arriba (se hunde dentro de la pieza).
-    neck = curve_through(a, ((a[0] + g[0]) / 2.0, caida * 0.35), g)
+    # Escote redondo: sale horizontal del centro (queda liso al abrir el doblez) y sube
+    # vertical al hombro, como en un molde de remera estandar.
+    # Llega al hombro a 90 grados (perpendicular a la linea del hombro): esquina limpia.
+    k = caida * 0.4
+    ang = math.atan2(drop_hombro, max((hombro**2 - drop_hombro**2) ** 0.5, 1.0))
+    neck = Cubic(a, (g[0] * 0.6, caida), (g[0] - k * math.sin(ang), k * math.cos(ang)), g)
     # Hombro: largo `hombro` con caida `drop_hombro` (fuente, pasos 10-11,
     # sin el cm de pinza por ser tejido de punto).
     run = max((hombro**2 - drop_hombro**2) ** 0.5, 1.0)
@@ -88,18 +94,18 @@ def _draft_sleeve(
 ) -> tuple[Outline, float]:
     """Manga corta cuya copa mide `target_cap`. Resuelve el biceps por
     biseccion (determinista, 60 iteraciones ~ exactitud 1e-12)."""
-    altura = sisa * 0.55  # ASUNCION: copa baja de tejido de punto
+    altura = sisa * 0.58  # ASUNCION: copa de tejido de punto (algo mas baja que en tejido plano)
 
     def cap_outline(w: float) -> Outline:
         top: P = (0.0, 0.0)
         left: P = (-w, altura)
         right: P = (w, altura)
-        # Controles casi a la altura de la copa para que el pico quede
-        # redondeado y sin punta en el centro (tangente ~horizontal).
+        # Copa en S: sube empinada desde la axila y se aplana arriba. El lado de la
+        # delantera (derecha) es algo mas profundo que el de la espalda (izquierda).
         return Outline(
             [
-                curve_through(left, (-w * 0.55, altura * 0.02), top),
-                curve_through(top, (w * 0.55, altura * 0.02), right),
+                Cubic(left, (-w * 0.9, altura * 0.38), (-w * 0.45, 0.0), top),
+                Cubic(top, (w * 0.4, 0.0), (w * 0.85, altura * 0.45), right),
             ]
         )
 
