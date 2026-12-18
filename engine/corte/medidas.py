@@ -9,7 +9,7 @@ Todo en cm. Nada de esto viene de un modelo de IA.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 
 from engine.sizes import BODY_SIZES
 
@@ -121,6 +121,37 @@ class MedidasCuerpo:
 
     def con(self, **cambios: float) -> MedidasCuerpo:
         return replace(self, **cambios)
+
+    def con_medidas(self, medidas: dict[str, float]) -> MedidasCuerpo:
+        """Pisa medidas reales y re-deriva las que dependen de ellas.
+
+        Las medidas de arriba (cuello, hombro, espalda, sisa, nuca a cintura)
+        salen del contorno de busto por formula; si la persona da su busto y no
+        da esas, se recalculan sobre el busto real en vez de quedar las del
+        talle. Lo mismo el tiro con la cintura. Una medida dada siempre gana.
+        """
+        desconocidas = sorted(set(medidas) - set(MEDIDAS_CAMPOS))
+        if desconocidas:
+            raise KeyError(f"medidas desconocidas: {', '.join(desconocidas)}")
+        out = replace(self, **medidas)
+        if "busto" in medidas:
+            busto = medidas["busto"]
+            derivadas = {
+                "cuello": cuello_desde_busto(busto),
+                "hombro": hombro_desde_busto(busto),
+                "espalda": espalda_desde_busto(busto),
+                "sisa": sisa_desde_busto(busto),
+                "nuca_a_cintura": nuca_a_cintura(busto),
+            }
+            for clave, valor in derivadas.items():
+                if clave not in medidas:
+                    out = replace(out, **{clave: valor})
+        if "cintura" in medidas and "tiro" not in medidas:
+            out = replace(out, tiro=tiro_desde_cintura(medidas["cintura"]))
+        return out
+
+
+MEDIDAS_CAMPOS: tuple[str, ...] = tuple(f.name for f in fields(MedidasCuerpo))
 
 
 @dataclass(frozen=True)

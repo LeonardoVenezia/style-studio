@@ -49,10 +49,18 @@ def test_corte_medidas_reales_cambian_paginas_o_piezas(client: TestClient) -> No
 
 
 def test_corte_medidas_incoherentes_rechazadas(client: TestClient) -> None:
-    """Cadera 130 con la cintura del talle M: el verificador no deja pasar el patron."""
-    r = client.post("/corte", json={"familia": "pollera", "medidas": {"cadera": 130.0}})
+    """Cadera 150 con la cintura del talle M: el verificador no deja pasar el patron."""
+    r = client.post("/corte", json={"familia": "pollera", "medidas": {"cadera": 150.0}})
     assert r.status_code == 422
     assert "invalido" in r.json()["detail"]
+
+
+def test_corte_cuerpo_de_cintura_definida_cierra(client: TestClient) -> None:
+    """Un cuerpo medido (87,5 / 61,2 / 93,2) arma remera y pollera sin 422."""
+    cuerpo = {"busto": 87.5, "cintura": 61.2, "cadera": 93.2}
+    for familia in ("remera", "pollera"):
+        r = client.post("/corte", json={"familia": familia, "medidas": cuerpo})
+        assert r.status_code == 200, r.json()
 
 
 @pytest.mark.parametrize(

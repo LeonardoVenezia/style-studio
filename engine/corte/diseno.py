@@ -175,7 +175,7 @@ def _fmt(x: float) -> str:
 
 
 def boca_pantalon(talle: str, medidas: dict[str, float], extra: float) -> float:
-    cintura = MedidasCuerpo.desde_talle(talle).con(**medidas).cintura
+    cintura = MedidasCuerpo.desde_talle(talle).con_medidas(medidas).cintura
     return boca_pierna_desde_cintura(cintura) + extra
 
 
@@ -186,7 +186,7 @@ def _pantalon_cierra(
     holgura: float | None,
     boca_extra: float = 0.0,
 ) -> bool:
-    base = MedidasCuerpo.desde_talle(talle).con(**medidas)
+    base = MedidasCuerpo.desde_talle(talle).con_medidas(medidas)
     try:
         extra: dict[str, float] = {} if holgura is None else {"holgura_cadera": holgura}
         if boca_extra:

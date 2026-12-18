@@ -363,3 +363,20 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
 ## Pollera de volados
 - ASUNCION: fruncido 1,5 entre niveles (rango de control 1,3 a 2,0), alturas de nivel crecientes
   (1; 1,15; 1,3; 1,45), primer nivel del ancho de cadera + holgura, piezas partidas si pasan 135 cm.
+
+## Pollera: regimen de cadera-cintura grande (agregado el 17-dic-2026)
+
+- **Fuente:** gedwoods, *Drafting the Basic Skirt* (PDF citado arriba, leido
+  el 17-dic-2026). Paso 7: la cintura trasera es cintura/4 + 4,25 cm, y
+  **5,25 cm si la cintura es mas de 30 cm menor que la cadera**. Paso 15: la
+  delantera es cintura/4 + 2,25 cm, y **2,75 cm** en el mismo caso. Pasos 10,
+  12 y 18: las pinzas son de 2 cm de ancho y **pasan a 2,5 cm** con esa
+  diferencia.
+- **Lectura:** 5,25 = 2 x 2,5 (las dos pinzas traseras) + 0,25 (la parte de la
+  holgura de cintura); 2,75 = 2,5 (la pinza delantera) + 0,25. O sea que el
+  borde de cintura ya incluye las pinzas mas anchas: no se le suma nada aparte.
+  El motor sumaba +1 cm (trasera) y +0,5 (delantera) ademas del ensanche de las
+  pinzas, contando dos veces el mismo ensanche; la cintura salia 3,56 cm mas
+  larga que el objetivo y el molde no cerraba en ningun cuerpo con cintura
+  definida (ningun talle de la tabla llega a 30 cm de diferencia, por eso la
+  rama no se habia visto). Corregido en D060.

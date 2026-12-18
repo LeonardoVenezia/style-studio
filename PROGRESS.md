@@ -727,3 +727,19 @@ Escote redondo, copa en S, rotulos/encabezado PDF, pinzas sin picos; controles a
 
 ## Hito H — pollera de volados (7-dic-2026)
 Nueva silueta con 2-4 niveles, instrucciones propias, titulo propio en SVG/PDF. Tests: test_corte_volados.py.
+
+## Hito I — molde sobre un cuerpo medido (17-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `MedidasCuerpo.con_medidas` (D060): pisa medidas reales y re-deriva cuello, hombro,
+  espalda, sisa, nuca-cintura del busto y el tiro de la cintura. Lo usan la API y `diseno`.
+- [x] Pollera: el regimen de cadera-cintura > 30 cm usa los valores de la fuente (pinzas de
+  2,5 y bordes de 5,25 / 2,75) sin sumar centimetros de mas; antes no cerraba en ningun
+  cuerpo con cintura definida.
+- [x] `scripts/molde_cuerpo.py`: molde de remera, pollera o pantalon sobre un cuerpo medido,
+  con medidas por pieza y export JSON de los contornos.
+- [x] Molde nuevo sobre el cuerpo f_bal (87,5 / 61,2 / 93,2): tabla y veredicto de la banda
+  de +-1 cm en D060.
+- Tests: tests/test_corte_cuerpos.py (derivacion, pollera con cintura definida x 35 cuerpos,
+  moldes f_bal como golden) y un caso nuevo en tests/test_api_corte.py.

@@ -65,7 +65,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         raise ValueError(f"medidas desconocidas: {', '.join(invalidas)}")
     if any(not 1 < v < 300 for v in req.medidas.values()):
         raise ValueError("las medidas deben estar entre 1 y 300 cm")
-    medidas = MedidasCuerpo.desde_talle(req.talle).con(**req.medidas)
+    medidas = MedidasCuerpo.desde_talle(req.talle).con_medidas(req.medidas)
     params = ParametrosCorte(
         **_sin_none(margen_costura=req.margen_costura, margen_dobladillo=req.margen_dobladillo)
     )

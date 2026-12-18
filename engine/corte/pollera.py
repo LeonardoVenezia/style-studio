@@ -70,11 +70,13 @@ def draft_pollera(
     pinza_ancho = PINZA_ANCHO_ANCHO if amplio else PINZA_ANCHO
     # Cintura: cintura/4 + pinzas + holgura/4 (fuente: +4,25 trasero y
     # +2,25 delantero con pinzas de 2 y holgura de 1).
+    # El borde de cintura de cada pieza mide cintura/4 + lo que se comen sus
+    # pinzas + su parte de la holgura. En el regimen `amplio` son las pinzas
+    # mas anchas las que absorben la diferencia cadera-cintura: sumarle
+    # centimetros al borde lo dejaba mas largo que el objetivo (medido 65,76
+    # contra 62,20 en un cuerpo 93,2 de cadera y 61,2 de cintura).
     add_trasera = 2 * pinza_ancho + holgura_cintura / 4.0
     add_delantera = pinza_ancho + holgura_cintura / 4.0
-    if amplio:
-        add_trasera += 1.0
-        add_delantera += 0.5
 
     j: P = (cintura / 4.0 + add_trasera, -SUBIDA_CINTURA)
     q: P = (ancho_total - (cintura / 4.0 + add_delantera), -SUBIDA_CINTURA)

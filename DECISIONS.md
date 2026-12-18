@@ -1081,3 +1081,69 @@ La remera sigue fallando con mensaje (sus extremos ya se corrigen en el motor).
 ancho de la cadera, mas cinturilla. Piezas: `volado_1`..`volado_4`, `cinturilla` (nombres estables).
 Se pide con `volados` (API) o "pollera con volados / de 4 volados" (chat). Control de fruncido
 1,3 a 2,0 entre niveles y 1,0 a 2,0 en cintura. Vestido con volados sigue sin existir.
+
+## D060 — Molde sobre un cuerpo medido y pollera de cintura definida (17-dic-2026)
+
+**Contexto.** Leo eligio la variante C del catalogo de cuerpos: la forma `f_bal` pasa a
+168,4 cm de alto / 87,5 de pecho / 61,2 de cintura / 93,2 de cadera. Las prendas de muestra
+del carril 3D estan hechas sobre el maniqui procedural Basic Form (169,87 / 90,16 / 71,53 /
+96,90), asi que hay que rehacer el molde de remera y pollera.
+
+**Decision (a): `MedidasCuerpo.con_medidas`.** Las medidas de arriba (cuello, hombro,
+espalda, sisa, nuca a cintura) salen por formula del contorno de busto y el tiro de la
+cintura (ver docs/fuentes.md). Con `.con(**medidas)` quedaban las del talle: una persona con
+busto 87,5 recibia el escote y el hombro del talle M (busto 94). `con_medidas` las re-deriva
+del busto y la cintura reales; una medida que la persona escribio siempre gana. Lo usan la
+API (`_armar_exacto`) y `diseno` (viabilidad de pantalon).
+
+**Decision (b): el regimen de cadera-cintura grande de la pollera.** Con 93,2 - 61,2 = 32 cm
+la pollera entra en el regimen que la fuente define para mas de 30 cm: pinzas de 2,5 cm y
+bordes de cintura de 5,25 / 2,75 cm (pasos 7, 10, 12, 15 y 18). El motor sumaba +1,0 y +0,5
+encima del ensanche de las pinzas, o sea contaba dos veces el mismo ensanche: la cintura
+salia 65,76 contra un objetivo de 62,20 (tolerancia 0,75) y el molde no cerraba. Ningun talle
+de la tabla llega a 30 cm de diferencia (24 a 26), asi que la rama nunca se habia ejercitado.
+Ahora el borde de cintura es cintura/4 + las pinzas + la parte de holgura, como en la fuente.
+Efecto lateral: una pollera con cadera 130 y cintura 76 (54 cm de diferencia) ahora cierra en
+vez de dar 422; el test de medidas incoherentes usa cadera 150, que sigue sin cerrar.
+
+**Alternativas descartadas.** (i) Dejar la cintura mas larga y subir la tolerancia:
+contradice el objetivo de la prenda y la fuente. (ii) Llevar la diferencia a la costura
+lateral: la fuente no lo pide y cambiaria el trazado del costado.
+
+**Molde nuevo sobre f_bal (talle M, holguras del motor: remera 8 cm de busto, pollera 3 de
+cadera y 1 de cintura).** Contra el molde de muestra (Basic Form, camino viejo):
+
+| medida | muestra | f_bal | delta |
+| --- | --- | --- | --- |
+| remera: busto de la prenda | 98,16 | 95,50 | -2,66 |
+| remera: media espalda / delantera | 24,54 | 23,88 | -0,66 |
+| remera: contorno de cuello | 38,50 | 36,88 | -1,63 |
+| remera: escote (borde) | 22,23 | 21,43 | -0,80 |
+| remera: rib (pieza de cuello) | 18,90 | 18,21 | -0,69 |
+| remera: sisa espalda / delantera | 21,06 / 21,51 | 20,58 / 21,03 | -0,48 |
+| remera: copa de manga | 42,57 | 41,61 | -0,96 |
+| remera: biceps / ancho de manga | 15,43 / 30,86 | 15,17 / 30,34 | -0,26 / -0,53 |
+| remera: largo / largo de manga | 62,00 / 20,00 | 62,00 / 20,00 | 0 |
+| pollera: cintura de la prenda | 72,53 | 62,20 | -10,33 |
+| pollera: cinturilla (tira) | 75,53 | 65,20 | -10,33 |
+| pollera: cadera de la prenda | 99,90 | 96,20 | -3,70 |
+| pollera: ancho trasera / delantera | 25,73 / 24,23 | 24,80 / 23,30 | -0,93 |
+| pollera: ancho de pinza / largo | 2,00 / 13,92 | 2,50 / 13,90 | +0,50 / -0,02 |
+| pollera: largo | 61,25 | 61,25 | 0 |
+
+**Banda de +-1 cm.** La pollera no entra: la cintura se corre 10,33 cm (14 %) y la cadera
+3,70. La remera entra en las piezas (el mayor cambio de ancho es la copa, 0,96 cm) pero no en
+los contornos: busto -2,66 y cuello -1,63. Consecuencia: las prendas de muestra hay que
+rehacerlas y la calibracion del carril 3D (p99, lazos, correcciones) no se traslada sola.
+Si se dejaran las muestras viejas sobre el cuerpo nuevo, la remera tendria 2,66 cm de holgura
+de mas en el busto y la pollera 10,33 cm de mas en la cintura (se cae).
+
+**Lo que el motor todavia no puede hacer.** El alto no entra en ninguna formula: las
+verticales son ASUNCION fija (cintura-cadera 20 cm, cintura-suelo 104 cm) y el largo del
+pantalon no se escala con la altura. Para remera y pollera no cambia nada (los largos son
+parametros de la prenda); para el pantalon, con 168,4 cm de alto, cintura-suelo estimada
+seria 103,1 cm y hoy se usa 104.
+
+**Script de reproduccion.** `scripts/molde_cuerpo.py` arma el cuerpo, traza la prenda, la
+verifica e imprime las medidas de cada pieza; con `--json` devuelve los contornos exactos
+(segmentos y pinzas en cm) para que otro programa use el molde.
