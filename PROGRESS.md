@@ -743,3 +743,13 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   de +-1 cm en D060.
 - Tests: tests/test_corte_cuerpos.py (derivacion, pollera con cintura definida x 35 cuerpos,
   moldes f_bal como golden) y un caso nuevo en tests/test_api_corte.py.
+
+## Hito I (2) — mapa de costuras en datos (18-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_remera` declara las tres uniones que faltaban: `manga_tubo`, `cuello_anillo` y
+  `cuello_escote` (rib al 85 % del escote, ease negativo). Tests en `tests/test_corte_costuras.py`.
+- [x] `scripts/mapa_costuras.py`: piezas con sus tramos (nombre, tipo, largo), costuras con
+  los dos lados resueltos, uniones no verificadas (centros, cinturilla, dobladillos) y orden
+  de armado. Salida JSON para el carril de simulacion.

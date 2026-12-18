@@ -1147,3 +1147,31 @@ seria 103,1 cm y hoy se usa 104.
 **Script de reproduccion.** `scripts/molde_cuerpo.py` arma el cuerpo, traza la prenda, la
 verifica e imprime las medidas de cada pieza; con `--json` devuelve los contornos exactos
 (segmentos y pinzas en cm) para que otro programa use el molde.
+
+## D061 — Mapa de costuras completo y en datos (18-dic-2026)
+
+**Contexto.** El carril de simulacion arma la prenda nueva a partir del molde y necesita
+saber, tramo por tramo, que borde de que pieza se cose con cual. Sus tres primeros intentos
+salian mal por eso: dibujaba una espalda y una delantera sueltas (las piezas son medias
+piezas cortadas al doblez, o sea cada una da el panel entero) y le faltaban costuras.
+
+**Decision.** El mapa ya vive en el motor: `Piece.edges` nombra cada tramo del contorno y
+`CortePattern.seams` declara que tramo se cose con cual, con el embebido permitido. Faltaban
+tres uniones de la remera, que se agregaron a `draft_remera` y ahora verifica el verificador:
+`manga_tubo` (los dos bordes bajo la copa, 8,10 cm cada uno: cierra el tubo de la manga),
+`cuello_anillo` (los dos extremos cortos del rib, 3,50 cm) y `cuello_escote` (el rib contra el
+escote, con ease negativo de 0,15 x escote: el rib mide el 85 % y se estira al coser).
+La copa se declara entera contra la sisa completa; por largo, el tramo 0 de la copa (21,04 cm)
+corresponde a la sisa delantera (21,03) y el tramo 1 (20,57) a la de espalda (20,58).
+
+Las uniones que no son costura entre dos tramos distintos (centros de la pollera contra su
+espejo, cinturilla contra la cintura con los 3 cm de extension del cierre, dobladillos
+doblados, borde al doblez de la remera) no se declaran como `SeamPair` porque el verificador
+no tendria nada que medir; se listan en `scripts/mapa_costuras.py`.
+
+**Alternativas descartadas.** Declarar los centros como `SeamPair` de un tramo consigo mismo:
+compara un largo con si mismo y siempre pasa, ruido en el verificador.
+
+**Herramienta.** `scripts/mapa_costuras.py remera|pollera --busto .. --cintura .. --cadera ..`
+imprime piezas, tramos con nombre y largo, costuras con sus dos lados, uniones no verificadas
+y el orden de armado; con `--json` lo devuelve como dato para otro programa.

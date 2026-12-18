@@ -1,0 +1,248 @@
+"""Mapa de costuras de una prenda: que tramo se cose con que tramo.
+
+Para armar la prenda en un simulador o a mano hace falta saber, tramo por tramo,
+que borde de que pieza se une con cual. Eso ya vive en el motor: cada pieza
+declara sus tramos (`Piece.edges`, mismo orden que los segmentos del contorno) y
+el patron declara las costuras (`CortePattern.seams`). Este script lo devuelve
+tal cual, resuelto a nombres de pieza, nombre de tramo y largo en cm, y agrega
+las uniones que la prenda necesita y el motor no verifica (centros, cinturilla)
+y el orden de armado de `armado.instrucciones`.
+
+Uso:
+  python scripts/mapa_costuras.py remera --busto 87.5 --cintura 61.2 --cadera 93.2
+  python scripts/mapa_costuras.py pollera --busto 87.5 --cintura 61.2 --cadera 93.2 --json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any
+
+from engine.corte.armado import CIERRE_POLLERA_CM, instrucciones
+from engine.corte.geometry import Cubic
+from engine.corte.medidas import MedidasCuerpo
+from engine.corte.pantalon import draft_pantalon
+from engine.corte.patron import CortePattern
+from engine.corte.pollera import draft_pollera
+from engine.corte.remera import draft_remera
+from engine.corte.verificar import verificar
+
+
+def _tramos(pat: CortePattern, lados: tuple[tuple[str, tuple[int, int]], ...]) -> list[dict[str, Any]]:
+    """Resuelve (pieza, rango de segmentos) a tramos con nombre y largo."""
+    out: list[dict[str, Any]] = []
+    for clave, (i, j) in lados:
+        pieza = pat.piece(clave)
+        for k in range(i, j):
+            seg = pieza.outline.closed().segments[k]
+            out.append(
+                {
+                    "pieza": clave,
+                    "segmento": k,
+                    "borde": pieza.edges[k] if pieza.edges else "costura",
+                    "tipo": "curva" if isinstance(seg, Cubic) else "recta",
+                    "largo_cm": round(pieza.outline.sub_outline(k, k + 1).length(), 2),
+                }
+            )
+    return out
+
+
+def _largo(lados: list[dict[str, Any]]) -> float:
+    return round(sum(t["largo_cm"] for t in lados), 2)
+
+
+def _piezas(pat: CortePattern) -> list[dict[str, Any]]:
+    out = []
+    for pieza in pat.pieces:
+        como = "una pieza"
+        if pieza.fold:
+            como = "media pieza cortada al doblez (da el panel entero)"
+        elif pieza.cut == 2:
+            como = "dos piezas en espejo"
+        out.append(
+            {
+                "key": pieza.key,
+                "cut": pieza.cut,
+                "fold": pieza.fold,
+                "se_corta": como,
+                "segmentos": [
+                    {
+                        "segmento": k,
+                        "borde": pieza.edges[k] if pieza.edges else "costura",
+                        "tipo": "curva" if isinstance(seg, Cubic) else "recta",
+                        "largo_cm": round(pieza.outline.sub_outline(k, k + 1).length(), 2),
+                    }
+                    for k, seg in enumerate(pieza.outline.closed().segments)
+                ],
+                "pinzas": [
+                    {
+                        "ancho_cm": round(
+                            ((d.p2[0] - d.p1[0]) ** 2 + (d.p2[1] - d.p1[1]) ** 2) ** 0.5, 2
+                        ),
+                        "largo_cm": round(
+                            ((d.apex[0] - d.p1[0]) ** 2 + (d.apex[1] - d.p1[1]) ** 2) ** 0.5, 2
+                        ),
+                        "p1": list(d.p1),
+                        "p2": list(d.p2),
+                        "apex": list(d.apex),
+                    }
+                    for d in pieza.darts
+                ],
+            }
+        )
+    return out
+
+
+def _costuras(pat: CortePattern) -> list[dict[str, Any]]:
+    out = []
+    for seam in pat.seams:
+        a, b = _tramos(pat, seam.lado_a), _tramos(pat, seam.lado_b)
+        out.append(
+            {
+                "nombre": seam.name,
+                "lado_a": a,
+                "lado_b": b,
+                "largo_a_cm": _largo(a),
+                "largo_b_cm": _largo(b),
+                "ease_cm": round(seam.ease_cm, 2),
+                "verificada": abs(_largo(a) - _largo(b) - seam.ease_cm) <= 0.5,
+            }
+        )
+    return out
+
+
+def _uniones_no_verificadas(pat: CortePattern) -> list[dict[str, Any]]:
+    """Uniones reales de la prenda que el motor no declara como costura."""
+    if pat.familia == "remera":
+        return [
+            {
+                "nombre": "centro_doblado",
+                "detalle": (
+                    "espalda y delantera son medias piezas: el borde centro_doblado va sobre "
+                    "la tela doblada, no se cose (el doblez es el centro del panel)"
+                ),
+                "tramos": [
+                    {"pieza": "espalda", "segmento": 5},
+                    {"pieza": "delantera", "segmento": 5},
+                ],
+            },
+            {
+                "nombre": "dobladillos",
+                "detalle": "se doblan 3 cm al reves y se cosen; no unen dos piezas",
+                "tramos": [
+                    {"pieza": "espalda", "segmento": 4},
+                    {"pieza": "delantera", "segmento": 4},
+                    {"pieza": "manga", "segmento": 3},
+                ],
+            },
+        ]
+    if pat.familia == "pollera":
+        trasera, delantera = pat.piece("trasera"), pat.piece("delantera")
+        cinturilla = pat.piece("cinturilla")
+        cintura = next((o.objetivo_cm for o in pat.objetivos if o.name == "cintura"), 0.0)
+        return [
+            {
+                "nombre": "centro_trasero",
+                "detalle": (
+                    f"la pieza trasera se corta 2 veces: su borde centro se une con el espejo, "
+                    f"dejando abiertos {CIERRE_POLLERA_CM} cm desde la cintura para el cierre"
+                ),
+                "tramos": [{"pieza": "trasera", "segmento": 10}],
+                "largo_cm": round(trasera.outline.sub_outline(10, 11).length(), 2),
+            },
+            {
+                "nombre": "centro_delantero",
+                "detalle": "la pieza delantera se corta 2 veces: su borde centro se une con el espejo",
+                "tramos": [{"pieza": "delantera", "segmento": 7}],
+                "largo_cm": round(delantera.outline.sub_outline(7, 8).length(), 2),
+            },
+            {
+                "nombre": "cinturilla_cintura",
+                "detalle": (
+                    "el borde largo de la cinturilla se cose al borde de cintura de la prenda "
+                    f"(objetivo {cintura:.2f} cm) con la extension del cierre; la cinturilla "
+                    "mide 3 cm mas y se dobla al medio a lo largo"
+                ),
+                "tramos": [
+                    {"pieza": "cinturilla", "segmento": 0, "largo_cm": round(cinturilla.outline.sub_outline(0, 1).length(), 2)},
+                    {"pieza": "trasera", "segmento": 0},
+                    {"pieza": "trasera", "segmento": 3},
+                    {"pieza": "trasera", "segmento": 6},
+                    {"pieza": "delantera", "segmento": 0},
+                    {"pieza": "delantera", "segmento": 3},
+                ],
+                "largo_cm": round(cintura, 2),
+            },
+            {
+                "nombre": "dobladillo",
+                "detalle": "se dobla 3 cm al reves y se cose",
+                "tramos": [
+                    {"pieza": "trasera", "segmento": 9},
+                    {"pieza": "delantera", "segmento": 6},
+                ],
+            },
+        ]
+    return []
+
+
+def mapa(familia: str, medidas: MedidasCuerpo, talle: str) -> dict[str, Any]:
+    if familia == "remera":
+        patron = draft_remera(medidas, talle)
+    elif familia == "pollera":
+        patron = draft_pollera(medidas, talle)
+    else:
+        patron = draft_pantalon(medidas, talle)
+    report = verificar(patron)
+    return {
+        "familia": patron.familia,
+        "talle": patron.talle,
+        "piezas": _piezas(patron),
+        "costuras": _costuras(patron),
+        "uniones_no_verificadas": _uniones_no_verificadas(patron),
+        "orden_de_armado": list(instrucciones(patron).pasos),
+        "verifica": report.ok,
+        "problemas": [f"{i.code}: {i.detail}" for i in report.issues],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("familia", choices=("remera", "pollera", "pantalon"))
+    ap.add_argument("--talle", default="M")
+    ap.add_argument("--busto", type=float, required=True)
+    ap.add_argument("--cintura", type=float, required=True)
+    ap.add_argument("--cadera", type=float, required=True)
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+    medidas = MedidasCuerpo.desde_talle(args.talle).con_medidas(
+        {"busto": args.busto, "cintura": args.cintura, "cadera": args.cadera}
+    )
+    salida = mapa(args.familia, medidas, args.talle)
+    if args.json:
+        print(json.dumps(salida, ensure_ascii=False, indent=1))
+        return 0 if salida["verifica"] else 1
+    print(f"{salida['familia']} talle {salida['talle']}")
+    for pieza in salida["piezas"]:
+        print(f"  {pieza['key']} ({pieza['se_corta']}, cortar {pieza['cut']})")
+        for seg in pieza["segmentos"]:
+            print(f"    [{seg['segmento']}] {seg['borde']:14s} {seg['tipo']:6s} {seg['largo_cm']:6.2f} cm")
+        for pinza in pieza["pinzas"]:
+            print(f"    pinza {pinza['ancho_cm']} x {pinza['largo_cm']} cm")
+    print("  costuras verificadas:")
+    for cos in salida["costuras"]:
+        a = " + ".join(f"{t['pieza']}[{t['segmento']}]{t['borde']} {t['largo_cm']}" for t in cos["lado_a"])
+        b = " + ".join(f"{t['pieza']}[{t['segmento']}]{t['borde']} {t['largo_cm']}" for t in cos["lado_b"])
+        print(f"    {cos['nombre']}: {a}  <>  {b}   (ease {cos['ease_cm']}, ok {cos['verificada']})")
+    print("  uniones no verificadas:")
+    for union in salida["uniones_no_verificadas"]:
+        print(f"    {union['nombre']}: {union['detalle']}")
+    print("  orden de armado:")
+    for i, paso in enumerate(salida["orden_de_armado"], 1):
+        print(f"    {i}. {paso}")
+    return 0 if salida["verifica"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

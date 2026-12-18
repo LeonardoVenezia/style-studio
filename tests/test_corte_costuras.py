@@ -1,0 +1,65 @@
+"""Mapa de costuras de remera y pollera.
+
+El carril de simulacion arma la prenda a partir de este mapa: cada costura dice
+que tramo de que pieza se cose con que tramo de cual otra. Estos tests fijan
+las uniones que la prenda necesita y que antes no estaban declaradas (el tubo
+de la manga y el cuello), para que no vuelvan a faltar.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from engine.corte import MedidasCuerpo, draft_pollera, draft_remera, verificar
+
+FBAL = {"busto": 87.5, "cintura": 61.2, "cadera": 93.2}
+
+
+def _largo(pat, lados):
+    return sum(pat.piece(k).outline.sub_outline(*r).length() for k, r in lados)
+
+
+@pytest.mark.parametrize("cuerpo", [FBAL, {"busto": 94.0, "cintura": 76.0, "cadera": 100.0}])
+def test_remera_declara_todas_las_costuras(cuerpo: dict[str, float]) -> None:
+    m = MedidasCuerpo.desde_talle("M").con_medidas(cuerpo)
+    pat = draft_remera(m, "M")
+    nombres = [s.name for s in pat.seams]
+    assert nombres == [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote",
+    ]
+    assert verificar(pat).ok
+
+
+def test_tubo_de_la_manga_cierra_por_igual() -> None:
+    m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
+    pat = draft_remera(m, "M")
+    tubo = next(s for s in pat.seams if s.name == "manga_tubo")
+    assert _largo(pat, tubo.lado_a) == pytest.approx(_largo(pat, tubo.lado_b), abs=0.01)
+
+
+def test_cuello_entra_estirado_al_escote() -> None:
+    m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
+    pat = draft_remera(m, "M")
+    cuello = next(s for s in pat.seams if s.name == "cuello_escote")
+    rib = _largo(pat, cuello.lado_a)
+    escote = _largo(pat, cuello.lado_b)
+    assert rib == pytest.approx(0.85 * escote, abs=0.01)
+    assert cuello.ease_cm == pytest.approx(rib - escote, abs=0.01)
+
+
+def test_pollera_costado_une_trasera_y_delantera() -> None:
+    m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
+    pat = draft_pollera(m, "M")
+    assert [s.name for s in pat.seams] == ["costado"]
+    costado = pat.seams[0]
+    assert costado.lado_a[0][0] == "trasera"
+    assert costado.lado_b[0][0] == "delantera"
+    # La holgura de cadera va toda al panel trasero: el costado trasero es algo mas largo.
+    assert _largo(pat, costado.lado_a) - _largo(pat, costado.lado_b) == pytest.approx(
+        -0.22, abs=0.05
+    )
