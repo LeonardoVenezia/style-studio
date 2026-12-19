@@ -1482,3 +1482,23 @@ medición completa y los números en `experiments/verificador-abierto/README.md`
 - **Consecuencia:** la cintura y el tiro dejan de ser agujeros. La hoja de armado se ajusto para
   describir la misma costura que declara el verificador. El campo `factor` de la declaracion
   (2 = el lado va dibujado como media prenda) es el mismo concepto que `MedidaObjetivo.factor`.
+
+**Forma en costuras compuestas: asignación tramo contra tramo (mismo día).** Con un lado compuesto
+(sisa de dos piezas, cintura de cinco tramos) comparar el borde entero no sirve: la cuerda atraviesa
+el cuerpo y el promedio de tangentes diluye el tramo que no va. La solución es resolver **qué tramo
+va con cuál**: se recorre un lado y se asigna cada tramo a un grupo de 1 o 2 tramos del otro,
+exigiendo largos compatibles y eligiendo la asignación de mejor forma; si no se puede cubrir el otro
+lado entero, la costura no cierra. Medido sobre 60 sustituciones compuestas de igual largo: 18 las
+ataja la cobertura, 36 de las 42 restantes tienen embebido declarado (rib, fruncidos, pinza de codo,
+donde la forma cambia a propósito) y **las 6 comparables se atajan todas**, con la peor costura buena
+en 0,70 contra un umbral de 0,50. Dar vuelta el orden de los tramos de la sisa no se nota (54/54
+pasan): las mitades son casi iguales y eso lo tiene que atrapar la declaración, no la geometría.
+
+**Salida nueva: el orden de costura.** `orden_de_costura(patron, costura)` devuelve qué tramo se
+cose contra qué tramo, con la misma asignación que usa el verificador. Es lo que necesita el carril
+de simulación para ubicar las piezas antes de vestir.
+
+**Límite que queda.** Las costuras con embebido declarado mayor a 0,5 cm (42 de 225) se aceptan con
+largo y cobertura, sin comparar forma, porque la forma cambia a propósito. El portón arregló el
+agujero grande (una costura menos: 225 de 225 propuestas pasaban) y deja uno chico y medido (forma en
+costuras con embebido: 42 de 225), cada uno con su número al lado.

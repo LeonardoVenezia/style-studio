@@ -13,12 +13,14 @@ Comprueba:
 
 from __future__ import annotations
 
+import itertools
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from engine.corte.controles import controles_geometricos
 from engine.corte.geometry import P, p_dist, seg_points
 from engine.corte.medidas import ParametrosCorte
-from engine.corte.patron import CortePattern, Piece
+from engine.corte.patron import CortePattern, Piece, SeamPair
 
 TOLERANCIA_COSTURA = 0.5
 # Forma de la costura: ademas del largo, los dos bordes tienen que parecerse.
@@ -27,6 +29,7 @@ UMBRAL_FORMA = 0.5  # coseno minimo entre los perfiles de curvatura
 UMBRAL_ORIENTACION = 0.5  # las tangentes de los extremos van en sentidos contrarios
 TOL_EASE_FORMA = 0.5  # con embebido declarado mas grande, la forma cambia a proposito
 MUESTRAS_FORMA = 9
+MUESTRAS_COMPUESTA = 24  # muestras por largo de arco cuando un lado tiene varios tramos
 
 
 @dataclass(frozen=True)
@@ -156,6 +159,165 @@ def _forma(
     return forma, alineacion
 
 
+def _tramos_polilinea(
+    patron: CortePattern, lado: tuple[tuple[str, tuple[int, int]], ...]
+) -> list[tuple[list[P], float]]:
+    """Cada tramo del lado como polilinea, con su largo.
+
+    No se concatenan: entre dos tramos de piezas distintas el borde salta (las
+    piezas se dibujan superpuestas) y no hay continuidad que comparar.
+    """
+    out: list[tuple[list[P], float]] = []
+    for piece_key, (i, j) in lado:
+        contorno = patron.piece(piece_key).outline.closed()
+        pts: list[P] = []
+        for k in range(i, j):
+            tramo = seg_points(contorno.segments[k], 12)
+            pts.extend(tramo if not pts else tramo[1:])
+        largo = 0.0
+        for a, b in itertools.pairwise(pts):
+            largo += ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+        out.append((pts, largo))
+    return out
+
+
+def _grupo_puntos(
+    tramos: list[tuple[list[P], float]], i: int, j: int, muestras: int = 10
+) -> list[P]:
+    """Puntos muestreados por largo sobre los tramos i..j-1, sin unirlos."""
+    sub = tramos[i:j]
+    total = sum(largo for _, largo in sub) or 1.0
+    out: list[P] = []
+    for pts, largo in sub:
+        k = max(2, round(muestras * largo / total))
+        for m in range(k):
+            idx = (m / (k - 1)) * (len(pts) - 1)
+            i0 = min(int(idx), len(pts) - 2)
+            f = idx - i0
+            out.append(
+                (
+                    pts[i0][0] + f * (pts[i0 + 1][0] - pts[i0][0]),
+                    pts[i0][1] + f * (pts[i0 + 1][1] - pts[i0][1]),
+                )
+            )
+    return out
+
+
+def _parecido_puntos(a: list[P], b: list[P]) -> float:
+    """Parecido de forma entre dos polilineas (0..1), en las dos orientaciones."""
+    pa, recto_a = _perfil(a)
+    pb, recto_b = _perfil(b)
+    if recto_a and recto_b:
+        return 1.0
+    if recto_a or recto_b:
+        return 0.0
+    reverso = tuple(-x for x in reversed(pb))
+    return max(abs(_cos(pa, pb)), abs(_cos(pa, reverso)))
+
+
+def _asignar(
+    tramos_a: list[tuple[list[P], float]], tramos_b: list[tuple[list[P], float]]
+) -> tuple[float, float, list[tuple[int, int, int]]] | None:
+    """Que tramo de un lado va con que tramo del otro, en orden.
+
+    Recorre A de punta a punta y para cada tramo elige el grupo de 1 o 2 tramos
+    de B (desde donde quedo) cuyo largo coincide y cuya forma se parece mas. Si
+    no hay forma de cubrir B entero, no hay asignacion: la costura no cierra y
+    el verificador la rechaza.
+
+    Devuelve (peor parecido, peor alineacion, camino) donde el camino es
+    [(tramo de A, desde en B, hasta en B), ...]: eso es el orden de costura.
+    """
+    la = [largo for _, largo in tramos_a]
+    lb = [largo for _, largo in tramos_b]
+    j = 0
+    peor = 1.0
+    peor_orient = 1.0
+    camino: list[tuple[int, int, int]] = []
+    for i in range(len(tramos_a)):
+        mejor: tuple[float, int] | None = None
+        for cuantos in (1, 2):
+            if j + cuantos > len(tramos_b):
+                continue
+            sa = la[i]
+            sb = sum(lb[j : j + cuantos])
+            if abs(sa - sb) > max(TOLERANCIA_COSTURA, 0.05 * max(sa, sb)):
+                continue
+            pa = _grupo_puntos(tramos_a, i, i + 1)
+            pb = _grupo_puntos(tramos_b, j, j + cuantos)
+            parecido = _parecido_puntos(pa, pb)
+            if mejor is None or parecido > mejor[0]:
+                mejor = (parecido, cuantos)
+        if mejor is None:
+            return None
+        parecido, cuantos = mejor
+        pa = _grupo_puntos(tramos_a, i, i + 1)
+        pb = _grupo_puntos(tramos_b, j, j + cuantos)
+        ca, cb = _cuerda(pa), _cuerda(pb)
+        orient = abs(ca[0] * cb[0] + ca[1] * cb[1])
+        peor = min(peor, parecido)
+        peor_orient = min(peor_orient, orient)
+        camino.append((i, j, j + cuantos))
+        j += cuantos
+    if j != len(tramos_b):
+        return None
+    return peor, peor_orient, camino
+
+
+def _invertir(tramos: list[tuple[list[P], float]]) -> list[tuple[list[P], float]]:
+    return [(list(reversed(pts)), largo) for pts, largo in reversed(tramos)]
+
+
+def _forma_por_tramo(
+    patron: CortePattern,
+    lado_a: tuple[tuple[str, tuple[int, int]], ...],
+    lado_b: tuple[tuple[str, tuple[int, int]], ...],
+) -> tuple[float, float]:
+    """Forma de una costura con un lado compuesto: se compara tramo contra tramo.
+
+    No alcanza con comparar puntos al mismo largo (un tramo mal puesto entre
+    cinco se diluye en el promedio): hay que resolver que tramo va con cual. Se
+    prueban las dos orientaciones y se toma la mejor asignacion. Sin asignacion
+    posible, la costura no cierra: (0, 0).
+    """
+    ta = _tramos_polilinea(patron, lado_a)
+    tb = _tramos_polilinea(patron, lado_b)
+    if not ta or not tb:
+        return 1.0, 1.0
+    opciones = [r for r in (_asignar(ta, tb), _asignar(ta, _invertir(tb))) if r is not None]
+    if not opciones:
+        return 0.0, 0.0
+    mejor = max(opciones, key=lambda r: r[0])
+    # La alineacion por cuerdas no aplica aca: la cuerda de un tramo de la copa y
+    # la de un trozo de sisa no describen la misma cosa. La forma ya lo cubre.
+    return mejor[0], 1.0
+
+
+def orden_de_costura(
+    patron: CortePattern, costura: SeamPair
+) -> list[tuple[tuple[str, tuple[int, int]], tuple[tuple[str, tuple[int, int]], ...]]] | None:
+    """Orden de costura: que tramo va con que tramo.
+
+    Es la salida que necesita el carril de simulacion para ubicar las piezas
+    antes de vestir (que tramo de la copa se cose contra que tramo de la sisa y
+    en que orden). Se calcula con la misma asignacion que usa el verificador.
+    Devuelve None si la costura no admite una asignacion.
+    """
+    ta = _tramos_polilinea(patron, costura.lado_a)
+    tb = _tramos_polilinea(patron, costura.lado_b)
+    for invertido in (False, True):
+        base = _invertir(tb) if invertido else tb
+        r = _asignar(ta, base)
+        if r is None:
+            continue
+        _, _, camino = r
+        pares = []
+        for i, j0, j1 in camino:
+            pares.append((costura.lado_a[i], tuple(costura.lado_b[j] for j in range(j0, j1))))
+        return pares
+    return None
+
+
 def _tramos_cubiertos(
     pattern: CortePattern,
 ) -> tuple[dict[tuple[str, int], str], dict[tuple[str, int], str]]:
@@ -205,6 +367,7 @@ def verificar(
     geometria: bool = True,
     cobertura: bool = True,
     forma: bool = True,
+    forma_compuesta: bool = True,
 ) -> CorteReport:
     report = CorteReport()
 
@@ -243,9 +406,23 @@ def verificar(
         # direccion del borde), asi que aplicarlo rechazaria costuras buenas.
         # No es un pendiente ni un atajo: es el alcance del control. Para
         # cubrirlas habria que comparar tramo contra tramo, que es otro trabajo.
+        # Costura simple: perfil del borde entero. Costura con un lado compuesto
+        # (la sisa son dos tramos de dos piezas, la cintura cinco): se resuelve
+        # que tramo va con cual y se compara tramo contra tramo. Sin asignacion
+        # posible, la costura no cierra.
         simple = len(seam.lado_a) == 1 and len(seam.lado_b) == 1
-        if forma and simple and abs(seam.ease_cm) <= TOL_EASE_FORMA:
-            parecido, orientacion = _forma(pattern, seam.lado_a, seam.lado_b)
+        medir: Callable[
+            [
+                CortePattern,
+                tuple[tuple[str, tuple[int, int]], ...],
+                tuple[tuple[str, tuple[int, int]], ...],
+            ],
+            tuple[float, float],
+        ] | None = _forma if simple else _forma_por_tramo
+        if not simple and not forma_compuesta:
+            medir = None
+        if forma and medir is not None and abs(seam.ease_cm) <= TOL_EASE_FORMA:
+            parecido, orientacion = medir(pattern, seam.lado_a, seam.lado_b)
             if parecido < UMBRAL_FORMA:
                 report.add(
                     "costura_forma",

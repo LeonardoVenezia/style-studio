@@ -13,9 +13,35 @@
       "forma": {
         "aceptadas": 0,
         "propuestas": 0
+      },
+      "forma_compuesta": {
+        "aceptadas": 0,
+        "propuestas": 0
       }
     },
     "por_tipo": {
+      "compuesto_reorden": {
+        "original": {
+          "propuestas": 54,
+          "aceptadas": 54,
+          "tasa": 1.0
+        },
+        "cobertura": {
+          "propuestas": 54,
+          "aceptadas": 54,
+          "tasa": 1.0
+        },
+        "forma": {
+          "propuestas": 54,
+          "aceptadas": 54,
+          "tasa": 1.0
+        },
+        "forma_compuesta": {
+          "propuestas": 54,
+          "aceptadas": 54,
+          "tasa": 1.0
+        }
+      },
       "falta": {
         "original": {
           "propuestas": 225,
@@ -28,6 +54,11 @@
           "tasa": 0.0
         },
         "forma": {
+          "propuestas": 225,
+          "aceptadas": 0,
+          "tasa": 0.0
+        },
+        "forma_compuesta": {
           "propuestas": 225,
           "aceptadas": 0,
           "tasa": 0.0
@@ -48,6 +79,11 @@
           "propuestas": 38,
           "aceptadas": 0,
           "tasa": 0.0
+        },
+        "forma_compuesta": {
+          "propuestas": 38,
+          "aceptadas": 0,
+          "tasa": 0.0
         }
       },
       "sustitucion_libre": {
@@ -65,6 +101,33 @@
           "propuestas": 38,
           "aceptadas": 0,
           "tasa": 0.0
+        },
+        "forma_compuesta": {
+          "propuestas": 38,
+          "aceptadas": 0,
+          "tasa": 0.0
+        }
+      },
+      "compuesto_sustitucion": {
+        "original": {
+          "propuestas": 60,
+          "aceptadas": 60,
+          "tasa": 1.0
+        },
+        "cobertura": {
+          "propuestas": 60,
+          "aceptadas": 42,
+          "tasa": 0.7
+        },
+        "forma": {
+          "propuestas": 60,
+          "aceptadas": 42,
+          "tasa": 0.7
+        },
+        "forma_compuesta": {
+          "propuestas": 60,
+          "aceptadas": 36,
+          "tasa": 0.6
         }
       }
     }
