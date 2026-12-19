@@ -830,3 +830,6 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   larga, con codo y pinza) y `vuelo`; antes solo la remera podía elegir manga y el vuelo no se
   mandaba nunca. Verificado en la web de producción: vestido M con manga 58 y vuelo 14 devuelve
   el molde con la pinza de codo (7 pinzas en el SVG: 6 de cintura + 1 de codo), 30 hojas A4.
+- [x] La hoja de armado del vestido avisa de la pinza de codo cuando la manga es larga ("Pinza
+  de codo: ... Va antes que el tubo de la manga"), después de las pinzas de cintura. La manga
+  corta no la menciona. Test en tests/test_corte_armado.py.

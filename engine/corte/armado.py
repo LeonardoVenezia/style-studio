@@ -248,6 +248,14 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "Costados: cerralos de una pasada, del bajo de la manga al bajo de la falda.",
             f"Dobladillos: doblá {dob} cm en las mangas y en el bajo; cosé con aguja doble.",
         ]
+        if any(p.key == "manga" and p.darts for p in pattern.pieces):
+            # La manga larga trae pinza de codo: se cose antes de cerrar el tubo de la manga.
+            pasos.insert(
+                2,
+                "Pinza de codo: doblá la pinza de cada manga al medio, derecho con derecho, "
+                "uní las dos líneas y cosé del borde a la punta. Planchala hacia atrás. Va "
+                "antes que el tubo de la manga.",
+            )
         notas.append(
             "Las pinzas del cuerpo y de la falda son una sola pinza continua: al unir la cintura "
             "tienen que coincidir."

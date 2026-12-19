@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from api.corte import ChatRequest, armar_corte, chat_turno, pdf_corte, pedido_desde_diseno
-from engine.corte import Brief, MedidasCuerpo, disenar, draft_pollera, draft_remera
+from engine.corte import Brief, MedidasCuerpo, disenar, draft_pollera, draft_remera, draft_vestido
 from engine.corte.armado import instrucciones, lineas_hoja, tela_estimada_cm
 from engine.corte.diseno import PIERNAS, VUELOS
 from engine.sizes import BODY_SIZES
@@ -70,3 +70,16 @@ def test_pdf_incluye_hoja_de_armado() -> None:
     from engine.corte import pattern_pdf
 
     assert len(pdf_corte(patron, params)) > len(pattern_pdf(patron, params))
+
+
+def test_pinza_de_codo_aparece_en_las_instrucciones() -> None:
+    """La manga larga trae pinza de codo: la hoja de armado tiene que decir como coserla."""
+    m = MedidasCuerpo.desde_talle("M")
+    larga = instrucciones(draft_vestido(m, "M", largo_manga=m.largo_manga))
+    corta = instrucciones(draft_vestido(m, "M", largo_manga=20.0))
+    assert any(p.startswith("Pinza de codo") for p in larga.pasos)
+    assert not any("Pinza de codo" in p for p in corta.pasos)
+    # Va despues de las pinzas de cintura y antes de cerrar el tubo de la manga.
+    i_codo = next(i for i, p in enumerate(larga.pasos) if p.startswith("Pinza de codo"))
+    i_cintura = next(i for i, p in enumerate(larga.pasos) if p.startswith("Pinzas del cuerpo"))
+    assert i_cintura < i_codo
