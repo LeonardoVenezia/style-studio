@@ -21,6 +21,7 @@ import sys
 from typing import Any
 
 from engine.corte.armado import CIERRE_POLLERA_CM, instrucciones
+from engine.corte.buzo import draft_buzo
 from engine.corte.geometry import Cubic
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.pantalon import draft_pantalon
@@ -249,6 +250,8 @@ def mapa(
 ) -> dict[str, Any]:
     if familia == "remera":
         patron = draft_remera(medidas, talle)
+    elif familia == "buzo":
+        patron = draft_buzo(medidas, talle)
     elif familia == "pollera":
         patron = draft_pollera(medidas, talle)
     elif familia == "vestido":
@@ -281,7 +284,7 @@ def mapa(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("familia", choices=("remera", "pollera", "pantalon", "vestido"))
+    ap.add_argument("familia", choices=("remera", "buzo", "pollera", "pantalon", "vestido"))
     ap.add_argument("--talle", default="M")
     ap.add_argument("--busto", type=float, required=True)
     ap.add_argument("--cintura", type=float, required=True)
