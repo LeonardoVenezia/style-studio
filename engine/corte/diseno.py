@@ -396,11 +396,13 @@ def disenar(brief: Brief) -> Diseno:
     if brief.pinzas is not None:
         if prenda == "pollera":
             pinzas = brief.pinzas
-            ajustes.append(
-                "Sin pinzas: la diferencia cadera-cintura la toma el costado."
-                if pinzas == "ninguna"
-                else "Pinzas de cintura como las de la fuente."
-            )
+            # Con ubicacion elegida, la linea de abajo ya dice donde van las pinzas.
+            if brief.pinzas_ubicacion is None:
+                ajustes.append(
+                    "Sin pinzas: la diferencia cadera-cintura la toma el costado."
+                    if pinzas == "ninguna"
+                    else "Pinzas de cintura como las de la fuente."
+                )
         else:
             avisos = (*avisos, f"La {prenda} todavía no elige tipo de pinza; la dejé como la fuente.")
     ubicacion: str | None = None
