@@ -1206,3 +1206,34 @@ los controles geometricos son los que verifican.
 cintura): mas simple, pero el carril 3D necesita la costura para colocar la prenda y no es el
 vestido que se pidio. (ii) Falda fruncida contra un cuerpo recto: no necesita pinzas pero
 cambia la silueta y el fruncido tapa la cintura.
+
+## D063 — La altura entra en las formulas verticales (18-dic-2026)
+
+**Contexto.** Las verticales del cuerpo eran supuestos fijos: cintura-cadera 20 cm y
+cintura-suelo 104 cm para todos los talles, y nuca-cintura salia del busto. Eso bloquea el
+pantalon con cuerpos de otra altura (el largo de cintura al piso es justo lo que cambia).
+
+**Decision.** `MedidasCuerpo` tiene un campo opcional `alto` (cm). Si viene, las tres
+verticales estimadas se escalan por `alto / ALTO_REFERENCIA` y el tiro no se toca (sale de la
+cintura por la formula de la fuente). Una medida que la persona escribio siempre gana sobre el
+escalado.
+
+**El ancla no es un numero nuevo.** `ALTO_REFERENCIA = 168` sale de las cuentas que el motor ya
+hacia: 41 de nuca a cintura + 104 de cintura al piso + 23 de cabeza y cuello dan 168. O sea
+que el motor ya estaba calibrado para 1,68 m y ahora se puede correr de ahi. Con 1,80 m:
+nuca-cintura 44,6, cintura-cadera 21,4 y cintura-suelo 111,4.
+
+**Como llega.** La API ya acepta cualquier campo de `MedidasCuerpo` en `medidas`, asi que
+`{"alto": 175}` funciona sin tocar el endpoint; el chat lo entiende por reglas ("mido 1,70",
+"170 cm de alto", "alto 175") y por el modelo (se agrego `alto` a la lista de medidas que
+puede extraer).
+
+**Alternativas descartadas.** (i) Poner una altura por talle en `BODY_SIZES`: la tabla de la
+Craft Yarn Council que usa el motor no publica alturas, seria inventarlas. (ii) Escalar tambien
+el tiro: el tiro tiene formula propia de la fuente (0,175 x cintura + 15,4) y escalarlo la
+rompe.
+
+**Efecto.** Pollera: la linea de cadera se corre con la altura. Vestido: la cintura (que esta a
+nuca-cintura) se corre con la altura. Pantalon: el largo de cintura al piso ahora puede
+acompañar el cuerpo (con f_bal, 168,4 cm, da 104,2 en vez de 104 clavado). Remera: sin cambios,
+sus verticales son largos de prenda.

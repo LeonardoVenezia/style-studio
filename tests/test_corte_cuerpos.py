@@ -98,3 +98,80 @@ def test_molde_pollera_sobre_el_cuerpo_fbal() -> None:
         2 * (65.2 + 8.0), abs=0.05
     )
     assert patron.meta["objetivo_cadera"] == pytest.approx(96.2, abs=0.01)
+
+
+def test_alto_escala_las_verticales_estimadas() -> None:
+    base = MedidasCuerpo.desde_talle("M")
+    alto = MedidasCuerpo.desde_talle("M", alto=180.0)
+    factor = 180.0 / 168.0
+    assert alto.alto == 180.0
+    assert alto.cintura_al_suelo == pytest.approx(104.0 * factor)
+    assert alto.cintura_a_cadera == pytest.approx(20.0 * factor)
+    assert alto.nuca_a_cintura == pytest.approx(base.nuca_a_cintura * factor)
+    # El tiro sale de la cintura por la formula de la fuente: no se escala.
+    assert alto.tiro == pytest.approx(base.tiro)
+
+
+def test_las_verticales_conservan_su_proporcion_con_la_altura() -> None:
+    """Con altura, las tres verticales escalan por el mismo factor: el cuerpo no se deforma."""
+    from engine.corte.medidas import ALTO_REFERENCIA, CABEZA_Y_CUELLO
+
+    base = MedidasCuerpo.desde_talle("M")
+    for altura in (150.0, 160.0, 175.0, 190.0):
+        m = MedidasCuerpo.desde_talle("M", alto=altura)
+        factor = altura / ALTO_REFERENCIA
+        assert m.nuca_a_cintura == pytest.approx(base.nuca_a_cintura * factor)
+        assert m.cintura_a_cadera == pytest.approx(base.cintura_a_cadera * factor)
+        assert m.cintura_al_suelo == pytest.approx(base.cintura_al_suelo * factor)
+    # El ancla de las verticales del motor: 41 + 104 + 23 = 168 con el busto de la
+    # tabla en 88 (la formula de nuca a cintura da 41 justo ahi).
+    justo = MedidasCuerpo.desde_talle("M").con_medidas({"busto": 88.0})
+    assert justo.nuca_a_cintura + justo.cintura_al_suelo + CABEZA_Y_CUELLO == pytest.approx(
+        ALTO_REFERENCIA, abs=0.01
+    )
+
+
+def test_con_medidas_toma_la_altura_y_respeta_lo_que_dio_la_persona() -> None:
+    m = MedidasCuerpo.desde_talle("M").con_medidas({"alto": 160.0})
+    assert m.cintura_al_suelo == pytest.approx(104.0 * 160.0 / 168.0)
+    assert m.nuca_a_cintura == pytest.approx(
+        MedidasCuerpo.desde_talle("M").nuca_a_cintura * 160.0 / 168.0
+    )
+    fijo = MedidasCuerpo.desde_talle("M").con_medidas({"alto": 160.0, "cintura_al_suelo": 100.0})
+    assert fijo.cintura_al_suelo == pytest.approx(100.0)
+
+
+def test_con_medidas_rechaza_altura_invalida() -> None:
+    with pytest.raises(ValueError):
+        MedidasCuerpo.desde_talle("M").con_medidas({"alto": 0.0})
+
+
+@pytest.mark.parametrize("altura", [150.0, 168.0, 190.0])
+def test_prendas_verifican_con_altura(altura: float) -> None:
+    from engine.corte import draft_pantalon, draft_vestido
+
+    m = MedidasCuerpo.desde_talle("M", alto=altura)
+    for familia, patron in (
+        ("remera", draft_remera(m, "M")),
+        ("pollera", draft_pollera(m, "M")),
+        ("vestido", draft_vestido(m, "M")),
+        ("pantalon", draft_pantalon(m, "M")),
+    ):
+        report = verificar(patron)
+        assert report.ok, (familia, altura, report.issues)
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("mido 1,70", 170.0),
+        ("mido 1.65 y quiero una pollera", 165.0),
+        ("remera de 175 cm de alto", 175.0),
+        ("alto 160", 160.0),
+    ],
+)
+def test_el_chat_entiende_la_altura(texto: str, esperado: float) -> None:
+    from engine.corte.interprete import interpretar
+
+    brief = interpretar(texto)
+    assert brief.medidas.get("alto") == pytest.approx(esperado)

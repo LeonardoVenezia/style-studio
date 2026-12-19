@@ -766,3 +766,17 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
 - Tests: tests/test_corte_vestido.py (7 talles, nombres de pieza, pinzas compartidas, costura
   de cintura, orden de costuras, largo). El test de chat del vestido pasa a comprobar que se
   arma.
+
+## Hito K — altura en las formulas verticales (18-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `MedidasCuerpo.alto` (opcional) y `desde_talle(talle, alto=...)`: con altura, las
+  verticales estimadas (nuca-cintura, cintura-cadera, cintura-suelo) escalan por alto/168; el
+  tiro sigue saliendo de la cintura (D063).
+- [x] `con_medidas` reescala desde la altura que ya tenia el cuerpo y respeta las medidas que
+  dio la persona; rechaza altura <= 0.
+- [x] El chat entiende la altura por reglas ("mido 1,70", "170 cm de alto", "alto 175") y el
+  modelo la puede extraer. La API ya la acepta en `medidas`.
+- Tests: tests/test_corte_cuerpos.py (escalado, proporcion, altura invalida, las cuatro prendas
+  en 150/168/190 cm, y el chat).

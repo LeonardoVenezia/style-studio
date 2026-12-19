@@ -41,7 +41,7 @@ con estos campos y NADA mas (sin texto fuera del JSON). Usa null si no lo dijo.
 - manga: "corta" | "codo" | "tres_cuartos" | "larga" (solo remera)
 - vuelo: "recta" | "leve" | "marcado" (trapecio/evase) | "campana" (solo pollera)
 - pierna: "pitillo" | "recto" | "ancho" (solo pantalon)
-- medidas: objeto con cintura, cadera, busto, hombro, cuello, tiro, sisa en cm, SOLO si la persona escribio el numero
+- medidas: objeto con cintura, cadera, busto, hombro, cuello, tiro, sisa, alto en cm, SOLO si la persona escribio el numero
 - largo_cm, manga_cm: numero SOLO si la persona lo escribio
 - delega: true si la persona te deja elegir ("improvisa", "lo que quieras", "elegi vos")
 - no_soportado: lista con claves de este conjunto si pide algo que no existe: {sorted(ALTERNATIVAS)}

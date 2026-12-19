@@ -188,6 +188,20 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         assert m2 is not None
         datos["talle"] = m2.group(1).upper()
 
+    # --- altura ("mido 1,70", "170 cm de alto", "alto 175")
+    m_alto = (
+        re.search(rf"\bmido\s*{_NUM}\s*(cm|m)?", low)
+        or re.search(rf"{_NUM}\s*(cm|m)?\s*de\s*alto", low)
+        or re.search(rf"\balto\s*(?:de|:)?\s*{_NUM}\s*(cm|m)?", low)
+    )
+    if m_alto:
+        valor = _num(m_alto.group(1))
+        unidad = (m_alto.group(2) or "").strip()
+        if unidad == "m" or valor < 3.0:  # "1,70 m" son 170 cm
+            valor *= 100.0
+        if 120.0 <= valor <= 230.0:
+            datos["medidas"]["alto"] = valor
+
     # --- numeros escritos por la persona
     medidas = dict(datos["medidas"])
     for palabra, campo in _MEDIDAS.items():

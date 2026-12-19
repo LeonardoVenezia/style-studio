@@ -71,6 +71,21 @@ def boca_pierna_desde_cintura(cintura: float) -> float:
     return 0.125 * cintura + 13.0
 
 
+def _escala_alto(alto: float) -> float:
+    """Factor de las verticales para una altura dada (1.0 en 168 cm)."""
+    if alto <= 0.0:
+        raise ValueError("la altura tiene que ser mayor que cero")
+    return alto / ALTO_REFERENCIA
+
+
+# ASUNCION: altura a la que ya estan calibradas las verticales del motor. No es un
+# numero nuevo: 41 de nuca a cintura + 104 de cintura al piso + 23 de cabeza y
+# cuello dan 168. Si la persona da su altura, las verticales estimadas se escalan
+# por alto / 168 y la cuenta sigue cerrando.
+ALTO_REFERENCIA = 168.0
+CABEZA_Y_CUELLO = 23.0
+
+
 @dataclass(frozen=True)
 class MedidasCuerpo:
     """Medidas del cuerpo para corte. Los defaults derivan de BODY_SIZES.
@@ -94,29 +109,36 @@ class MedidasCuerpo:
     sisa: float
     muneca: float
     largo_manga: float
+    # Altura de la persona (cm). Si viene, escala las verticales estimadas
+    # (nuca-cintura, cintura-cadera y cintura-suelo); el tiro sigue saliendo de
+    # la cintura por la formula de la fuente.
+    alto: float | None = None
 
     @classmethod
-    def desde_talle(cls, talle: str) -> MedidasCuerpo:
+    def desde_talle(cls, talle: str, alto: float | None = None) -> MedidasCuerpo:
         if talle not in BODY_SIZES:
             raise KeyError(f"talle desconocido: {talle}")
         s = BODY_SIZES[talle]
         # ASUNCION: cintura-cadera 20 cm y cintura-suelo 104 cm en todos los
         # talles (gedwoods no publica estimacion para estas; ver
-        # docs/fuentes.md). Editable por la usuaria.
+        # docs/fuentes.md). Con altura, las verticales se escalan por
+        # alto / ALTO_REFERENCIA.
+        escala = 1.0 if alto is None else _escala_alto(alto)
         return cls(
             busto=s.bust_cm,
             cintura=s.waist_cm,
             cadera=s.hip_cm,
-            cintura_a_cadera=20.0,
+            cintura_a_cadera=20.0 * escala,
             tiro=tiro_desde_cintura(s.waist_cm),
-            cintura_al_suelo=104.0,
-            nuca_a_cintura=nuca_a_cintura(s.bust_cm),
+            cintura_al_suelo=104.0 * escala,
+            nuca_a_cintura=nuca_a_cintura(s.bust_cm) * escala,
             cuello=cuello_desde_busto(s.bust_cm),
             hombro=hombro_desde_busto(s.bust_cm),
             espalda=espalda_desde_busto(s.bust_cm),
             sisa=sisa_desde_busto(s.bust_cm),
             muneca=s.wrist_cm,
             largo_manga=s.sleeve_length_cm,
+            alto=alto,
         )
 
     def con(self, **cambios: float) -> MedidasCuerpo:
@@ -148,6 +170,15 @@ class MedidasCuerpo:
                     out = replace(out, **{clave: valor})
         if "cintura" in medidas and "tiro" not in medidas:
             out = replace(out, tiro=tiro_desde_cintura(medidas["cintura"]))
+        if "alto" in medidas:
+            # Las verticales estimadas se reescalan desde la altura que ya tenia
+            # el cuerpo (1,68 m si no tenia), sin tocar las que dio la persona.
+            factor = _escala_alto(medidas["alto"]) / (
+                1.0 if self.alto is None else _escala_alto(self.alto)
+            )
+            for clave in ("nuca_a_cintura", "cintura_a_cadera", "cintura_al_suelo"):
+                if clave not in medidas:
+                    out = replace(out, **{clave: getattr(out, clave) * factor})
         return out
 
 

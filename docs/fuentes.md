@@ -380,3 +380,11 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
   larga que el objetivo y el molde no cerraba en ningun cuerpo con cintura
   definida (ningun talle de la tabla llega a 30 cm de diferencia, por eso la
   rama no se habia visto). Corregido en D060.
+
+## Altura y verticales (agregado el 18-dic-2026)
+
+- **ASUNCION:** el motor estaba calibrado para una persona de 168 cm: nuca a cintura 41
+  (formula de la fuente con busto 88) + cintura al piso 104 (supuesto propio) + 23 de cabeza y
+  cuello. Con la altura de la persona, esas tres verticales se escalan por alto/168; el tiro
+  conserva su formula (0,175 x cintura + 15,4) y no se escala. Si la persona da una vertical
+  medida, esa gana.
