@@ -833,3 +833,37 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
 - [x] La hoja de armado del vestido avisa de la pinza de codo cuando la manga es larga ("Pinza
   de codo: ... Va antes que el tubo de la manga"), después de las pinzas de cintura. La manga
   corta no la menciona. Test en tests/test_corte_armado.py.
+
+## Hito N — márgenes de costura configurables (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] El motor ya tenía los tres márgenes (1,5 costuras / 1 curvas / 3 dobladillo) pero solo dos
+  llegaban por pedido. Ahora `margen_curva` también: `CorteRequest` y `ParametrosCorte`.
+- [x] El chat entiende márgenes en castellano: "margen de costura de 2", "2,5 cm de margen de
+  costura", "dobladillo de 4 cm", "margen de curvas 1,2", "margen 1,5". No los confunde con
+  medidas ("sisa 20" sigue siendo la medida de sisa) y descarta valores fuera de rango.
+- [x] `Brief` y `Diseno` llevan los tres márgenes y `pedido_desde_diseno` los pasa al pedido; la
+  respuesta del chat dice "Márgenes: costuras 2 cm, dobladillo 4 cm." cuando se cambiaron.
+- [x] Web: tres campos de margen en el formulario (vacío = valor de la fuente), para cualquier
+  prenda.
+- Tests: tests/test_corte_margenes.py (el margen de costura mueve la línea de corte lo que debe,
+  el de curva se cambia por pedido, el chat los entiende, y no se confunden con medidas).
+
+## Hito O — declaración de costuras separada del trazado (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] Paquete `engine/corte/costuras/`: la costura se declara por **nombre de pieza y de borde**
+  (`Borde("espalda", "costado")`, con la ocurrencia cuando el borde se repite), no por índice de
+  segmento. `resolver()` la convierte en `SeamPair` contra el patrón ya trazado, así el verificador
+  sigue comparando largos y nada más (D069).
+- [x] Un módulo por prenda: `costuras/remera.py`, `pollera.py`, `pantalon.py`, `vestido.py`,
+  `volados.py` (los volados declaran según niveles y cortes). Los cinco `draft_*` quedaron con el
+  trazado y una línea de resolución.
+- [x] La cintura del vestido y la manga con pinza de codo se declaran solas: la cintura compara
+  los bordes `cintura` de las cuatro piezas (las pinzas quedan afuera por etiqueta) y la pinza de
+  codo aparece solo si la manga tiene borde `pinza`.
+- [x] El contrato queda probado: tests/test_corte_declaracion_costuras.py verifica que todo
+  borde declarado exista, que los nombres de costura sean los mismos de antes, que la pinza de
+  codo agregue su costura solo con manga larga y que hoy no haya tramos por índice.

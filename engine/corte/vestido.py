@@ -25,6 +25,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from engine.corte.costuras import resolver
+from engine.corte.costuras.vestido import declaraciones
 from engine.corte.geometry import Cubic, Line, Outline, P, p_add, p_lerp, p_scale, p_unit
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, Dart, MedidaObjetivo, Piece, SeamPair
@@ -210,66 +212,10 @@ def draft_vestido(
         edges=("rib", "rib", "rib", "rib"),
     )
 
-    # Indices de la cintura del cuerpo: 4..(4+n) segun 2 o 1 pinza.
+    seams: tuple[SeamPair, ...] = ()
+
     n_e = len(cuerpo_e.outline.closed().segments)
     n_d = len(cuerpo_d.outline.closed().segments)
-    cintura_e = tuple((i, i + 1) for i in range(4, n_e - 1) if cuerpo_e.edges[i] == "cintura")
-    cintura_d = tuple((i, i + 1) for i in range(4, n_d - 1) if cuerpo_d.edges[i] == "cintura")
-
-    seams = (
-        SeamPair("hombro", (("cuerpo_espalda", (1, 2)),), (("cuerpo_delantera", (1, 2)),)),
-        # El costado delantero queda algo mas largo que el trasero porque el trasero
-        # lleva dos pinzas y el delantero una: esa diferencia se embebe al coser.
-        SeamPair(
-            "costado_cuerpo",
-            (("cuerpo_espalda", (3, 4)),),
-            (("cuerpo_delantera", (3, 4)),),
-            ease_cm=cuerpo_e.outline.sub_outline(3, 4).length()
-            - cuerpo_d.outline.sub_outline(3, 4).length(),
-        ),
-        # La costura de cintura compara solo los tramos entre pinzas: las pinzas
-        # del cuerpo y de la falda son la misma pinza, continua.
-        SeamPair(
-            "cintura",
-            tuple(("cuerpo_espalda", r) for r in cintura_e)
-            + tuple(("cuerpo_delantera", r) for r in cintura_d),
-            (("falda_trasera", (0, 1)), ("falda_trasera", (3, 4)), ("falda_trasera", (6, 7)),
-             ("falda_delantera", (0, 1)), ("falda_delantera", (3, 4))),
-        ),
-        SeamPair("costado_falda", (("falda_trasera", (7, 9)),), (("falda_delantera", (4, 6)),)),
-        SeamPair(
-            "copa_sisa",
-            (("manga", sleeve.copa),),
-            (("cuerpo_espalda", (2, 3)), ("cuerpo_delantera", (2, 3))),
-        ),
-        # El tubo de la manga cose el lado derecho con el izquierdo. Cuando hay pinza
-        # de codo el lado izquierdo viene partido: sus dos tramos se cosen y la pinza
-        # se cierra antes, por eso el largo que falta es exactamente la boca de la pinza.
-        SeamPair(
-            "manga_tubo",
-            (("manga", sleeve.lado_derecho),),
-            tuple(("manga", r) for r in sleeve.lado_izquierdo),
-            ease_cm=sleeve.pinza_intake,
-        ),
-        *(
-            (
-                SeamPair(
-                    "pinza_manga",
-                    (("manga", (sleeve.pinza_tramos[0], sleeve.pinza_tramos[0] + 1)),),
-                    (("manga", (sleeve.pinza_tramos[1] - 1, sleeve.pinza_tramos[1])),),
-                ),
-            )
-            if sleeve.pinza_tramos is not None
-            else ()
-        ),
-        SeamPair("cuello_anillo", (("cuello", (1, 2)),), (("cuello", (3, 4)),)),
-        SeamPair(
-            "cuello_escote",
-            (("cuello", (0, 1)),),
-            (("cuerpo_espalda", (0, 1)), ("cuerpo_delantera", (0, 1))),
-            ease_cm=rib_largo - escote,
-        ),
-    )
     objetivos = (
         MedidaObjetivo(
             name="cintura",
@@ -280,7 +226,7 @@ def draft_vestido(
             tolerancia_cm=0.75,
         ),
     )
-    return CortePattern(
+    patron = CortePattern(
         familia="vestido",
         talle=talle,
         pieces=(cuerpo_e, cuerpo_d, falda_t, falda_d, manga, cuello),
@@ -303,3 +249,4 @@ def draft_vestido(
             "boca_manga": boca if boca is not None else 2.0 * sleeve.biceps - 4.0,
         },
     )
+    return replace(patron, seams=resolver(declaraciones(patron), patron))

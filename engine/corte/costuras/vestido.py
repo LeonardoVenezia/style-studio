@@ -1,0 +1,89 @@
+"""Costuras del vestido: cuerpo de remera y falda recta unidos en la cintura."""
+
+from __future__ import annotations
+
+from engine.corte.costuras import (
+    Borde,
+    DeclaracionCostura,
+    ancho_pinza,
+    largo_borde,
+)
+from engine.corte.patron import CortePattern
+
+# ASUNCION: rib al 85 % del escote, igual que la remera.
+ESCOTE_RIB = 0.85
+
+
+def _ease_cuello(patron: CortePattern) -> float:
+    escote = largo_borde(patron, "cuerpo_espalda", "cuello") + largo_borde(
+        patron, "cuerpo_delantera", "cuello"
+    )
+    return escote * ESCOTE_RIB - escote
+
+
+def _ease_costado(patron: CortePattern) -> float:
+    """El costado trasero es mas corto: lleva dos pinzas de cintura y el delantero una."""
+    return largo_borde(patron, "cuerpo_espalda", "costado") - largo_borde(
+        patron, "cuerpo_delantera", "costado"
+    )
+
+
+def _ease_manga(patron: CortePattern) -> float:
+    """Con pinza de codo, el lado izquierdo viene partido: falta justo la boca."""
+    return ancho_pinza(patron, "manga")
+
+
+_BASE = (
+    DeclaracionCostura(
+        "hombro", (Borde("cuerpo_espalda", "hombro"),), (Borde("cuerpo_delantera", "hombro"),)
+    ),
+    DeclaracionCostura(
+        "costado_cuerpo",
+        (Borde("cuerpo_espalda", "costado"),),
+        (Borde("cuerpo_delantera", "costado"),),
+        ease_cm=_ease_costado,
+    ),
+    # La cintura compara solo los tramos entre pinzas: las pinzas del cuerpo y de la
+    # falda son la misma pinza, continua (por eso se declaran por borde y no por indice).
+    DeclaracionCostura(
+        "cintura",
+        (Borde("cuerpo_espalda", "cintura"), Borde("cuerpo_delantera", "cintura")),
+        (Borde("falda_trasera", "cintura"), Borde("falda_delantera", "cintura")),
+    ),
+    DeclaracionCostura(
+        "costado_falda", (Borde("falda_trasera", "costado"),), (Borde("falda_delantera", "costado"),)
+    ),
+    DeclaracionCostura(
+        "copa_sisa",
+        (Borde("manga", "copa"),),
+        (Borde("cuerpo_espalda", "sisa"), Borde("cuerpo_delantera", "sisa")),
+    ),
+    # El tubo de la manga cose el lado derecho con el izquierdo completo (con pinza de
+    # codo el izquierdo viene en dos tramos: ocurrencias 1 y 2 del borde).
+    DeclaracionCostura(
+        "manga_tubo",
+        (Borde("manga", "lado_manga", 0),),
+        (Borde("manga", "lado_manga", (1, 2)),),
+        ease_cm=_ease_manga,
+    ),
+    DeclaracionCostura("cuello_anillo", (Borde("cuello", "rib", 1),), (Borde("cuello", "rib", 3),)),
+    DeclaracionCostura(
+        "cuello_escote",
+        (Borde("cuello", "rib", 0),),
+        (Borde("cuerpo_espalda", "cuello"), Borde("cuerpo_delantera", "cuello")),
+        ease_cm=_ease_cuello,
+    ),
+)
+
+# La pinza de codo se cose sobre si misma: las dos patas se declaran como la primera y la
+# segunda ocurrencia del borde "pinza" de la manga.
+PINZA_MANGA = DeclaracionCostura(
+    "pinza_manga", (Borde("manga", "pinza", 0),), (Borde("manga", "pinza", 1),)
+)
+
+
+def declaraciones(patron: CortePattern | None = None) -> tuple[DeclaracionCostura, ...]:
+    """Costuras del vestido; la de la pinza solo si la manga la tiene."""
+    if patron is not None and "pinza" in patron.piece("manga").edges:
+        return (*_BASE, PINZA_MANGA)
+    return _BASE

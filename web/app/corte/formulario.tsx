@@ -32,6 +32,15 @@ const MEDIDAS: Record<Familia, Campo[]> = {
 };
 
 // Holgura = centímetros de aire que se suman a tu medida.
+// Margenes de corte: son de la prenda, no del cuerpo. Vacio = el valor de la fuente
+// (1,5 cm en costuras, 1 cm en curvas, 3 cm en dobladillos). El cuarto valor es la
+// ayuda chica que va debajo del campo, no dentro de la etiqueta.
+const MARGENES: [string, string, string, string][] = [
+  ["margen_costura", "costuras", "1,5", ""],
+  ["margen_curva", "curvas", "1", "sisa, escote"],
+  ["margen_dobladillo", "dobladillo", "3", ""],
+];
+
 const HOLGURAS: Record<Familia, [string, string, string][]> = {
   pollera: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "3"]],
   pantalon: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "4"]],
@@ -48,6 +57,7 @@ export default function Formulario() {
   const [manga, setManga] = useState("");
   const [vuelo, setVuelo] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
+  const [marg, setMarg] = useState<Record<string, string>>({});
   const [res, setRes] = useState<CorteResumen | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -71,6 +81,10 @@ export default function Formulario() {
     if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
     for (const [k] of HOLGURAS[familia]) {
       const v = holg[k];
+      if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
+    }
+    for (const [k] of MARGENES) {
+      const v = marg[k];
       if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
     }
     return { familia, talle, medidas: m, ...extra };
@@ -122,6 +136,7 @@ export default function Formulario() {
                   setManga("");
                   setVuelo("");
                   setHolg({});
+                  setMarg({});
                   setRes(null);
                   setError("");
                 }}
@@ -174,6 +189,26 @@ export default function Formulario() {
                   onChange={(e) => setHolg({ ...holg, [k]: e.target.value })}
                 />
               </label>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 items-start gap-2">
+            {MARGENES.map(([k, n, d, ayuda]) => (
+              <div key={k} className="flex flex-col">
+                {/* Etiqueta de dos lineas como maximo y alto fijo de tres: los tres
+                    campos de la fila arrancan a la misma altura. */}
+                <span className="mb-1 flex h-10 items-end text-xs leading-tight">
+                  Margen en {n} (cm)
+                </span>
+                <input
+                  inputMode="decimal"
+                  className={campo}
+                  placeholder={d}
+                  aria-label={`Margen en ${n} (cm)`}
+                  value={marg[k] ?? ""}
+                  onChange={(e) => setMarg({ ...marg, [k]: e.target.value })}
+                />
+                <span className="mt-1 h-4 text-[11px] leading-tight opacity-70">{ayuda}</span>
+              </div>
             ))}
           </div>
           {llevaManga && (

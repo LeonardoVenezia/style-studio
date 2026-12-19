@@ -17,7 +17,10 @@ Decisiones propias (ASUNCION, ver docs/fuentes.md):
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
+from engine.corte.costuras import resolver
+from engine.corte.costuras.volados import declaraciones
 from engine.corte.geometry import Line, Outline
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, MedidaObjetivo, Piece, SeamPair
@@ -93,30 +96,7 @@ def draft_pollera_volados(
         grainline=((0.0, 4.0), (cin_largo, 4.0)),
         edges=("costura", "costura", "costura", "costura"),
     )
-    seams: list[SeamPair] = []
-    for i in range(niveles):
-        seams.append(
-            SeamPair(
-                f"costado_volado_{i + 1}",
-                ((f"volado_{i + 1}", (1, 2)),),
-                ((f"volado_{i + 1}", (3, 4)),),
-                ease_cm=0.0,
-            )
-        )
-    for i in range(1, niveles):
-        # Borde de arriba del nivel i+1 (mas largo) contra el bajo del nivel i: la diferencia
-        # es el fruncido declarado (por pieza; los dos niveles tienen la misma cantidad de piezas
-        # solo si no se parten, por eso se compara el total).
-        arriba = anchos[i]
-        abajo = anchos[i - 1]
-        seams.append(
-            SeamPair(
-                f"fruncido_{i}_{i + 1}",
-                ((f"volado_{i + 1}", (0, 1)),) * cortes[i],
-                ((f"volado_{i}", (2, 3)),) * cortes[i - 1],
-                ease_cm=arriba - abajo,
-            )
-        )
+    seams: tuple[SeamPair, ...] = ()
     objetivos = (
         MedidaObjetivo(
             name="cadera",
@@ -126,7 +106,7 @@ def draft_pollera_volados(
             tolerancia_cm=0.3,
         ),
     )
-    return CortePattern(
+    patron = CortePattern(
         familia="pollera",
         talle=talle,
         pieces=(*piezas, cinturilla),
@@ -140,3 +120,4 @@ def draft_pollera_volados(
             "vuelo_bajo": math.ceil(anchos[-1]),
         },
     )
+    return replace(patron, seams=resolver(declaraciones(niveles, anchos, cortes), patron))

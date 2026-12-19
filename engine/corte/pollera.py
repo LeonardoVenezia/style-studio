@@ -18,6 +18,10 @@ Diferencias declaradas:
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+from engine.corte.costuras import resolver
+from engine.corte.costuras.pollera import DECLARACION
 from engine.corte.geometry import Line, Outline, P
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
@@ -174,7 +178,8 @@ def draft_pollera(
         edges=("costura", "costura", "costura", "costura"),
     )
 
-    seams = (SeamPair("costado", (("trasera", (7, 9)),), (("delantera", (4, 6)),), ease_cm=0.0),)
+    seams: tuple[SeamPair, ...] = ()
+
     objetivos = (
         MedidaObjetivo(
             name="cintura",
@@ -187,7 +192,7 @@ def draft_pollera(
             tolerancia_cm=0.75,
         ),
     )
-    return CortePattern(
+    patron = CortePattern(
         familia="pollera",
         talle=talle,
         pieces=(trasera, delantera, cinturilla),
@@ -200,3 +205,4 @@ def draft_pollera(
             "objetivo_cadera": cadera + holgura_cadera,
         },
     )
+    return replace(patron, seams=resolver(DECLARACION, patron))

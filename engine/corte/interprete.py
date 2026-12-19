@@ -118,6 +118,49 @@ def _tiene(low: str, *palabras: str) -> bool:
     return any(re.search(rf"\b{re.escape(p)}", low) for p in palabras)
 
 
+_MARGENES = (
+    ("margen_dobladillo", ("dobladillo", "dobladillos", "ruedo", "basta"), 10.0),
+    ("margen_curva", ("curva", "curvas"), 5.0),
+    ("margen_costura", ("costura", "costuras"), 5.0),
+)
+_CM = r"(\d+(?:[.,]\d+)?)"
+
+
+def _margenes(low: str) -> dict[str, float]:
+    """Margenes de corte pedidos en cm: "margen de costura de 2", "2 cm de dobladillo".
+
+    Solo toca los margenes, no las medidas: "sisa 20" sigue siendo una medida.
+    El numero puede ir antes o despues de la palabra, y sin "de" en el medio.
+    """
+    salida: dict[str, float] = {}
+    for clave, palabras, tope in _MARGENES:
+        for palabra in palabras:
+            patrones = (
+                rf"margen(?:es)? (?:de |en )?(?:la |las )?{palabra}(?: de)? {_CM}",
+                rf"{palabra}(?: de)? {_CM} ?cm",
+                rf"{_CM} ?cm (?:de )?margen(?:es)? (?:de |en )?(?:la |las )?{palabra}",
+                rf"{_CM} ?cm (?:de )?{palabra}",
+            )
+            for patron in patrones:
+                m = re.search(patron, low)
+                if m:
+                    valor = _num(m.group(1))
+                    if 0.0 <= valor <= tope:
+                        salida[clave] = valor
+                    break
+            if clave in salida:
+                break
+    if not salida:
+        m = re.search(rf"margen(?:es)?(?: de)? {_CM}(?: ?cm)?", low) or re.search(
+            rf"{_CM} ?cm de margen", low
+        )
+        if m:
+            valor = _num(m.group(1))
+            if 0.0 <= valor <= 5.0:
+                salida["margen_costura"] = valor
+    return salida
+
+
 def _paso(valor: str | None, orden: tuple[str, ...], delta: int, base: str) -> str:
     i = orden.index(valor if valor in orden else base) + delta
     return orden[max(0, min(len(orden) - 1, i))]
@@ -329,6 +372,9 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     if elegido:
         motivo = "para el calor" if fresco else "una opción cómoda de usar"
         datos["elegido"] = f"Elegí yo por vos: {', '.join(elegido)} ({motivo})."
+
+    # --- margenes de corte (no son medidas del cuerpo: van al parametro de corte)
+    datos.update(_margenes(low))
     return Brief.model_validate(datos)
 
 

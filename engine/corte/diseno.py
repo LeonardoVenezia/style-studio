@@ -150,6 +150,10 @@ class Brief(BaseModel):
     vuelo: Vuelo | None = None
     volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles
     pierna: Pierna | None = None
+    # Margenes de corte en cm: los mismos que usan el trazado, el PDF y el armado.
+    margen_costura: float | None = Field(default=None, ge=0, le=5)
+    margen_curva: float | None = Field(default=None, ge=0, le=5)
+    margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
     elegido: str | None = Field(
         default=None, max_length=200
     )  # lo que eligio el chat por la persona
@@ -170,6 +174,9 @@ class Diseno:
     vuelo: float | None = None  # pollera: cm de apertura por costado
     boca_extra: float | None = None  # pantalon: cm sobre la boca de la formula
     volados: int | None = None  # pollera: cantidad de niveles fruncidos
+    margen_costura: float | None = None  # cm de margen en las costuras
+    margen_curva: float | None = None  # cm de margen en sisas, escotes y copas
+    margen_dobladillo: float | None = None  # cm de margen en los dobladillos
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
     no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
     pregunta: str | None = None  # falta algo: la prenda
@@ -351,6 +358,18 @@ def disenar(brief: Brief) -> Diseno:
             )
     elif brief.manga is not None or brief.manga_cm is not None:
         avisos = (*avisos, f"La {prenda} no lleva mangas; ignoré ese pedido.")
+    # Margenes de corte: solo se nombran los que la persona cambio.
+    pedidos = [
+        (nombre, valor)
+        for nombre, valor in (
+            ("costuras", brief.margen_costura),
+            ("curvas", brief.margen_curva),
+            ("dobladillo", brief.margen_dobladillo),
+        )
+        if valor is not None
+    ]
+    if pedidos:
+        ajustes.append("Márgenes: " + ", ".join(f"{n} {_fmt(v)} cm" for n, v in pedidos) + ".")
     return Diseno(
         prenda=prenda,
         talle=talle,
@@ -362,6 +381,9 @@ def disenar(brief: Brief) -> Diseno:
         vuelo=vuelo,
         volados=volados,
         boca_extra=boca_extra,
+        margen_costura=brief.margen_costura,
+        margen_curva=brief.margen_curva,
+        margen_dobladillo=brief.margen_dobladillo,
         ajustes=tuple(ajustes),
         no_soportado=avisos,
     )

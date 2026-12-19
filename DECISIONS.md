@@ -1328,3 +1328,57 @@ embebido la boca de la pinza, porque la pinza se cierra antes de coser el tubo.
 **Verificado.** Siete talles x dos cuerpos con manga larga: `verificar` en verde, la boca mide
 2,5 cm, la punta cae a 8 cm y a la altura del codo, las dos patas miden lo mismo (8,1 cm de
 curva) y la manga corta sigue sin pinza.
+
+## D068 — Márgenes de costura configurables de punta a punta (19-dic-2026)
+
+**Contexto.** El trazado ya distinguía tres márgenes (costura 1,5 cm, curvas 1 cm, dobladillo
+3 cm, fuente BurdaStyle, ver docs/fuentes.md) y `ParametrosCorte` los tenía como campos, pero el
+pedido solo dejaba cambiar dos: el de curvas quedaba siempre en 1 cm. Nadie podía pedir una
+prenda con 2 cm en las costuras desde el chat ni desde la web.
+
+**Decision.** Los tres márgenes son parte del pedido, con el mismo camino que las holguras:
+`CorteRequest` (API) -> `Brief` (chat) -> `Diseno` -> `pedido_desde_diseno` -> `ParametrosCorte`.
+Los límites son 0 a 5 cm para costuras y curvas y 0 a 10 cm para el dobladillo: por debajo de 0
+no existe y por arriba de esos valores el molde deja de ser cosible a mano.
+
+**Como se piden.** En la web, tres campos con el valor de la fuente como pista (vacío = el
+valor de la fuente). En el chat, en castellano: "margen de costura de 2", "2,5 cm de margen de
+costura", "dobladillo de 4 cm", "margen de curvas 1,2" o "margen 1,5" (sin apellido, se toma como
+margen de costura). El intérprete mira solo las palabras de margen, así que "sisa 20" sigue
+siendo una medida y no un margen; un valor fuera de rango se ignora en vez de romper el pedido.
+
+**Que se ve.** El encabezado del PDF ya imprimía los tres márgenes usados y la hoja de armado usa
+el de costura en el texto; la respuesta del chat agrega una línea "Márgenes: ..." cuando la
+persona los cambió.
+
+**Verificado.** El ancho de corte de la pollera crece exactamente el doble de la diferencia de
+margen (1,5 -> 2,5 cm suma 3 cm de ancho en una pieza con dos costados); el margen de curva
+alarga el contorno de corte de la espalda; el chat devuelve el pedido con los márgenes y la
+respuesta los nombra; "remera con sisa 20" no toca ningún margen. Tests en
+tests/test_corte_margenes.py.
+
+## D069 — La declaración de costuras sale del trazado (19-dic-2026)
+
+**Contexto.** Cada `draft_*` declaraba sus costuras adentro, con índices de segmento escritos a
+mano (`("espalda", (3, 4))`). Eso funciona mientras nadie toque la pieza, pero se rompe en
+silencio cuando una prenda suma un tramo: con la pinza de codo hubo que recalcular los índices de
+la manga a mano. Además el carril nuevo del verificador necesita leer qué se cose con qué sin
+depender del trazado.
+
+**Decisión.** La declaración vive en `engine/corte/costuras/`, un módulo por prenda, y se escribe
+con nombres: `Borde(pieza, borde)` toma todos los segmentos de ese borde, `Borde(pieza, borde,
+ocurrencia)` toma una ocurrencia (o varias) cuando el borde se repite, y `Tramo(pieza, desde,
+hasta)` queda como escape por índice para lo que no se puede nombrar. `resolver()` traduce la
+declaración a `SeamPair` contra el patrón ya trazado; el verificador no cambia. El embebido puede
+ser un número o una función del patrón, para los casos que salen de la geometría (costados, rib,
+boca de la pinza).
+
+**Qué gana cada prenda.** La cintura del vestido ya no escanea índices: declara los bordes
+`cintura` de las cuatro piezas y las pinzas quedan afuera solas, porque están etiquetadas
+`pinza`. La manga larga declara su `pinza_manga` como la primera ocurrencia del borde `pinza`
+contra la segunda, y la costura aparece solo si esa manga tiene pinza. Los volados declaran una
+costura por nivel y una por fruncido, según cuántos niveles se pidan.
+
+**Verificado.** Las costuras resueltas son las mismas de antes en las cuatro prendas y en los
+volados de 2, 3 y 4 niveles; todas las prendas siguen verificando. Tests en
+tests/test_corte_declaracion_costuras.py.
