@@ -23,6 +23,7 @@ from engine.corte import (
     verificar,
 )
 from engine.corte.armado import instrucciones, lineas_hoja
+from engine.corte.buzo import draft_buzo
 from engine.corte.diseno import PREGUNTA_PRENDA_2
 from engine.corte.interprete import interpretar, pide_ayuda
 from engine.corte.marcado import piezas_marcables
@@ -38,7 +39,7 @@ MEDIDAS_CAMPOS = tuple(f.name for f in fields(MedidasCuerpo))
 
 
 class CorteRequest(BaseModel):
-    familia: Literal["pollera", "pantalon", "remera", "vestido"]
+    familia: Literal["pollera", "pantalon", "remera", "vestido", "buzo"]
     talle: str = "M"
     # Medidas reales de la persona (cm); pisan las estimadas del talle.
     medidas: dict[str, float] = Field(default_factory=dict)
@@ -114,6 +115,18 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 boca=None
                 if req.boca_extra is None
                 else boca_pierna_desde_cintura(medidas.cintura) + req.boca_extra,
+            ),
+        )
+    elif req.familia == "buzo":
+        patron = draft_buzo(
+            medidas,
+            req.talle,
+            **_sin_none(
+                largo=req.largo,
+                largo_manga=req.largo_manga,
+                holgura_busto=req.holgura_busto,
+                escote=req.escote or "redondo",
+                escote_cm=req.escote_cm,
             ),
         )
     elif req.familia == "vestido":
@@ -203,6 +216,35 @@ def _marcables_dict(patron: CortePattern, params: ParametrosCorte) -> list[dict[
     ]
 
 
+def _costuras_dict(patron: CortePattern) -> list[dict[str, object]]:
+    """Costuras del molde con el orden tramo-contra-tramo ya resuelto.
+
+    El orden sale de `orden_de_costura`, la misma funcion que usa el verificador:
+    el carril de simulacion lo lee de aca y no hay dos verdades. `None` cuando la
+    costura tiene embebido declarado (no se compara forma ni se resuelve orden).
+    """
+    from engine.corte.verificar import orden_de_costura
+
+    out: list[dict[str, object]] = []
+    for seam in patron.seams:
+        orden = orden_de_costura(patron, seam)
+        out.append(
+            {
+                "nombre": seam.name,
+                "lado_a": [list(t) for t in seam.lado_a],
+                "lado_b": [list(t) for t in seam.lado_b],
+                "ease_cm": round(seam.ease_cm, 2),
+                "factor": seam.factor,
+                "orden": (
+                    None
+                    if orden is None
+                    else [[list(a), [list(b) for b in bs]] for a, bs in orden]
+                ),
+            }
+        )
+    return out
+
+
 def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, object]:
     plano = armar_plano(patron, params)
     return {
@@ -214,6 +256,7 @@ def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, ob
         "objetivos": [{k: getattr(o, k) for k in o.__dataclass_fields__} for o in patron.objetivos],
         "verificado": True,
         "marcables": _marcables_dict(patron, params),
+        "costuras": _costuras_dict(patron),
     }
 
 
@@ -270,6 +313,7 @@ def _texto_resultado(
         "pantalon": "pantalón clásico",
         "remera": "remera de punto",
         "vestido": "vestido",
+        "buzo": "buzo de cuello redondo",
     }[d.prenda or ""]
     if error:
         return (

@@ -966,3 +966,21 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   hilo fuera de las pinzas en los siete talles, y la cintura dibujada midiendo lo mismo.
 - [x] Se pide por API (`pinzas_ubicacion`) y por chat ("pinzas al costado", "pinzas cerca del
   centro"). Sin pinzas no hay ubicacion; en otra prenda el chat avisa.
+
+## Hito U — buzo de cuello redondo, con punos y cinturilla (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_buzo`: cuerpo de remera (mismo bodice, sisas y los cuatro escotes) con holgura de
+  buzo, manga larga y dos piezas de punto nuevas: `puno` y `cinturilla`. Verifica en los siete
+  talles y con los cuatro escotes.
+- [x] El estiramiento del punto es una decision declarada, no un parecido: el puno mide el 90 %
+  de la boca de la manga y la cinturilla el 90 % del bajo, y las dos costuras (`puno_manga`,
+  `cinturilla_cuerpo`) verifican largo con ese embebido. Lo unico que no se controla de una pieza
+  de punto es como se comporta la tela al estirarse: eso no esta en el molde.
+- [x] Sin capucha: una pieza sin fuente ni control de forma seria la primera que verifica sin
+  verificar nada (D076).
+- [x] Hoja de armado propia (puños y cinturilla estirados), piezas marcables, API, chat ("un buzo
+  de frisa talle L"), web y ya no aparece como alternativa de la remera.
+- [x] El mapa de costuras ahora trae el orden tramo-contra-tramo (`orden_de_costura`) por costura,
+  tambien en la respuesta del molde de la API: el carril 3D lo lee y no copia logica.

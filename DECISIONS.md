@@ -1535,3 +1535,19 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   arregla la causa (un tramo corto se arqueaba lo mismo que uno largo) y no el sintoma.
 - **Consecuencia:** las tres ubicaciones verifican en los siete talles, con el mismo ancho de
   cintura y el mismo costado; los tests lo fijan. El residuo de ~0,08 cm queda anotado.
+
+## D076 — Buzo sin capucha, y el orden de costura en la respuesta (19-dic-2026)
+
+- **Decision:** el buzo es cuerpo de remera con punos y cinturilla de punto. La capucha no entra
+  al catalogo. El orden de costura tramo-contra-tramo sale en la respuesta del molde.
+- **Alternativas:** (a) buzo con capucha; (b) no exponer el orden y que el carril de simulacion
+  reconstruya el mapa por su cuenta; (c) copiar la logica del verificador a un script aparte.
+- **Motivo:** (a) la capucha no tiene fuente ni control de forma posible con lo que hay: seria la
+  primera pieza que "verifica" sin que nada la controle, y el catalogo se sostiene en que lo que
+  se ofrece se verifica. (b) y (c) crean dos verdades sobre que tramo se cose con cual: el orden
+  sale de `orden_de_costura`, la misma funcion que usa el verificador, y viaja como campo nuevo
+  (`costuras` en la respuesta, `orden` por costura en el mapa). El campo es aditivo: no cambia
+  nada de lo que ya devolvia la API.
+- **Consecuencia:** un molde guardado antes de este cambio (o del arreglo de la copa) esta viejo:
+  hay que regenerarlo con el motor actual. El orden es `None` en las costuras con embebido
+  declarado, y eso tambien se informa.

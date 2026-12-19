@@ -21,7 +21,7 @@ from engine.corte.pantalon import draft_pantalon
 from engine.corte.verificar import verificar
 from engine.sizes import BODY_SIZES
 
-Prenda = Literal["pollera", "pantalon", "remera", "vestido"]
+Prenda = Literal["pollera", "pantalon", "remera", "vestido", "buzo"]
 Largo = Literal["muy_corto", "corto", "medio", "largo", "muy_largo"]
 Ajuste = Literal["ajustado", "regular", "suelto", "muy_suelto"]
 Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
@@ -48,7 +48,7 @@ VUELOS: dict[str, float] = {"recta": 0.0, "leve": 6.0, "marcado": 14.0, "campana
 # el pitillo pide menos y se corrige por talle si el molde no cierra).
 PIERNAS: dict[str, float] = {"pitillo": -3.0, "recto": 0.0, "ancho": 8.0}
 
-PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "remera", "vestido")
+PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "remera", "vestido", "buzo")
 LARGOS_ORDEN: tuple[str, ...] = ("muy_corto", "corto", "medio", "largo", "muy_largo")
 AJUSTES: tuple[str, ...] = ("ajustado", "regular", "suelto", "muy_suelto")
 
@@ -80,6 +80,8 @@ HOLGURAS: dict[str, dict[str, float]] = {
     "remera": {"ajustado": 4.0, "regular": 8.0, "suelto": 16.0, "muy_suelto": 28.0},
     # Vestido: la holgura del ajuste va al busto; la falda usa las de la pollera.
     "vestido": {"ajustado": 4.0, "regular": 8.0, "suelto": 16.0, "muy_suelto": 28.0},
+    # Buzo: mas aire que la remera por debajo (lleva cinturilla que lo toma).
+    "buzo": {"ajustado": 8.0, "regular": 14.0, "suelto": 20.0, "muy_suelto": 30.0},
 }
 
 # Manga de remera, desde el hombro (cm). "larga" usa el largo de brazo del talle.
@@ -128,7 +130,6 @@ ALTERNATIVAS: dict[str, str] = {
     "campera": "Todavía no hago camperas ni abrigos. Te armo una remera suelta como base.",
     "camisa": "Todavía no hago camisas (cuello y botones). Te armo una remera, que es lo más parecido.",
     "estampa": "El molde no lleva estampa: el diseño floreado lo ponés vos con la tela que elijas.",
-    "buzo": "Todavía no hago buzos. Te armo una remera suelta con manga larga.",
     "musculosa": "Todavía no hago prendas sin mangas. Te armo una remera con manga corta.",
     "volado": "Los volados los hago solo en la pollera. Te armo la prenda lisa.",
     "bolsillo": "Todavía no agrego bolsillos. Te armo la prenda lisa.",
@@ -140,10 +141,10 @@ ALTERNATIVAS: dict[str, str] = {
 
 
 PREGUNTA_PRENDA = (
-    "¿Qué querés que arme: una pollera recta, un pantalón clásico o una remera de punto?"
+    "¿Qué querés que arme: una pollera recta, un pantalón clásico, una remera de punto o un buzo?"
 )
 PREGUNTA_PRENDA_2 = (
-    "Para seguir necesito que elijas una prenda: pollera, pantalón o remera. "
+    "Para seguir necesito que elijas una prenda: pollera, pantalón, remera o buzo. "
     "Si preferís, decime «elegí vos» y te armo una remera suelta de manga corta."
 )
 
@@ -353,7 +354,7 @@ def disenar(brief: Brief) -> Diseno:
     h_cadera = h_busto = None
     if brief.ajuste is not None:
         cm = holg[brief.ajuste]
-        if prenda in ("remera", "vestido"):
+        if prenda in ("remera", "vestido", "buzo"):
             h_busto = cm
             ajustes.append(
                 f"Ajuste {ETIQUETA_AJUSTE[brief.ajuste]}: {_fmt(cm)} cm de holgura en el busto."
@@ -364,7 +365,7 @@ def disenar(brief: Brief) -> Diseno:
                 f"Ajuste {ETIQUETA_AJUSTE[brief.ajuste]}: {_fmt(cm)} cm de holgura en la cadera."
             )
     largo_manga: float | None = None
-    if prenda in ("remera", "vestido"):
+    if prenda in ("remera", "vestido", "buzo"):
         if brief.manga_cm is not None:
             largo_manga = brief.manga_cm
             ajustes.append(f"Manga de {_fmt(largo_manga)} cm, la que pediste.")
@@ -417,7 +418,7 @@ def disenar(brief: Brief) -> Diseno:
     escote: str | None = None
     escote_cm: float | None = None
     if brief.escote is not None or brief.escote_cm is not None:
-        if prenda in ("remera", "vestido"):
+        if prenda in ("remera", "vestido", "buzo"):
             escote = brief.escote or "redondo"
             escote_cm = brief.escote_cm
             detalle = f"Escote {ETIQUETA_ESCOTE[escote]}"

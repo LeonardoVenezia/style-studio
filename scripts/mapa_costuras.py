@@ -27,7 +27,7 @@ from engine.corte.pantalon import draft_pantalon
 from engine.corte.patron import CortePattern
 from engine.corte.pollera import draft_pollera
 from engine.corte.remera import draft_remera
-from engine.corte.verificar import verificar
+from engine.corte.verificar import orden_de_costura, verificar
 from engine.corte.vestido import draft_vestido
 
 
@@ -96,6 +96,16 @@ def _piezas(pat: CortePattern) -> list[dict[str, Any]]:
     return out
 
 
+def _orden(pat: CortePattern, seam: Any) -> list[Any] | None:
+    orden = orden_de_costura(pat, seam)
+    if orden is None:
+        return None
+    return [
+        {"tramo": list(a), "con": [list(b) for b in bs]}
+        for a, bs in orden
+    ]
+
+
 def _costuras(pat: CortePattern) -> list[dict[str, Any]]:
     out = []
     for seam in pat.seams:
@@ -109,6 +119,9 @@ def _costuras(pat: CortePattern) -> list[dict[str, Any]]:
                 "largo_b_cm": _largo(b),
                 "ease_cm": round(seam.ease_cm, 2),
                 "verificada": abs(_largo(a) - _largo(b) - seam.ease_cm) <= 0.5,
+                # Que tramo se cose contra que tramo, resuelto por la misma funcion que
+                # usa el verificador. None cuando hay embebido declarado.
+                "orden": _orden(pat, seam),
             }
         )
     return out

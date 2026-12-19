@@ -1,6 +1,6 @@
 import { API_URL } from "@/lib/api";
 
-export type Familia = "pollera" | "pantalon" | "remera" | "vestido";
+export type Familia = "pollera" | "pantalon" | "remera" | "vestido" | "buzo";
 
 export type Escote = "redondo" | "en_v" | "cuadrado" | "barco";
 

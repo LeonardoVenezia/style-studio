@@ -23,6 +23,7 @@ _PRENDAS = {
     "pollera": ("pollera", "falda"),
     "pantalon": ("pantalon", "pantalones", "jean", "jeans", "vaquero"),
     "remera": ("remera", "camiseta", "playera", "t-shirt", "tshirt"),
+    "buzo": ("buzo", "sweater", "sudadera", "hoodie", "frisa"),
     "vestido": ("vestido", "vestidito"),
 }
 # palabra clave -> clave de ALTERNATIVAS
@@ -35,8 +36,6 @@ _NO_SOPORTADO = {
     "tapado": "campera",
     "camisa": "camisa",
     "blusa": "camisa",
-    "buzo": "buzo",
-    "sweater": "buzo",
     "musculosa": "musculosa",
     "sin mangas": "musculosa",
     "sin manga": "musculosa",
@@ -61,14 +60,12 @@ _NO_SOPORTADO = {
 _PRENDA_CERCANA = {
     "short": "pantalon",
     "camisa": "remera",
-    "buzo": "remera",
     "campera": "remera",
     "musculosa": "remera",
 }
 # Que se elige cuando la prenda pedida cae a la remera: (ajuste, manga).
 _DEFECTO_CERCANA = {
     "camisa": ("suelto", "corta"),
-    "buzo": ("suelto", "larga"),
     "campera": ("muy_suelto", "larga"),
     "musculosa": (None, "corta"),
 }

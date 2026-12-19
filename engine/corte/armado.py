@@ -257,6 +257,34 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "Las pinzas del cuerpo y de la falda son una sola pinza continua: al unir la cintura "
             "tienen que coincidir."
         )
+    elif fam == "buzo":
+        materiales = [
+            f"Tela de punto gruesa (frisa, rústico, canguro) de {ANCHO_TELA_CM:g} cm de ancho: "
+            f"{tela / 100:.1f} m aprox.",
+            "Rib o puño de punto para el cuello, los puños y la cinturilla (ya incluido en las "
+            "piezas)",
+            "Hilo del color de la tela y aguja para punto (punta redonda)",
+        ]
+        pasos = [
+            corte.replace(
+                "Cortá por la línea continua",
+                "Cortá la espalda y la delantera al doblez (el lado del doblez va sobre la tela "
+                "doblada) por la línea continua",
+            ),
+            "Hombros: unilos derecho con derecho con puntada elástica (zigzag angosto u overlock).",
+            "Cuello: cerrá la tira de cuello en un anillo, doblala al medio a lo largo y cosela "
+            "al escote estirándola un poco.",
+            "Mangas: cosé la copa de cada manga en la sisa con el tubo abierto.",
+            "Puños: cerrá cada puño en un anillo, doblalo al medio y coselo a la boca de la manga "
+            "estirándolo hasta que coincida (el puño mide menos a propósito).",
+            "Costados y tubo de manga: cerralos de una pasada, del puño al bajo del cuerpo.",
+            "Cinturilla: cerrá la tira en un anillo, doblala al medio y cosela al bajo del cuerpo "
+            "estirándola hasta que coincida con la vuelta entera.",
+        ]
+        notas.append(
+            "El puño y la cinturilla se cosen estirados: el molde los da más cortos que el borde "
+            "al que van y esa diferencia es la que hace que ajusten."
+        )
     else:
         materiales = [
             f"Tela de punto elástica (jersey de algodón, viscosa) de {ANCHO_TELA_CM:g} cm de "

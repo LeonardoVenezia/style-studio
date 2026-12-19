@@ -25,6 +25,13 @@ const MEDIDAS: Record<Familia, Par[]> = {
     ["cintura_al_suelo", "De cintura al piso"],
   ],
   remera: [["busto", "Busto"], ["hombro", "Largo de hombro"], ["cuello", "Contorno de cuello"], ["sisa", "Alto de sisa"]],
+  buzo: [
+    ["busto", "Busto"],
+    ["hombro", "Largo de hombro"],
+    ["cuello", "Contorno de cuello"],
+    ["sisa", "Alto de sisa"],
+    ["muneca", "Contorno de muñeca"],
+  ],
   vestido: [
     ["busto", "Busto"],
     ["cintura", "Cintura"],
@@ -47,6 +54,7 @@ const HOLGURAS: Record<Familia, [string, string, string][]> = {
   pollera: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "3"]],
   pantalon: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "4"]],
   remera: [["holgura_busto", "Holgura en busto", "8"]],
+  buzo: [["holgura_busto", "Holgura en busto", "14"]],
   vestido: [["holgura_busto", "Holgura en busto", "8"], ["holgura_cadera", "Holgura en cadera", "3"]],
 };
 
@@ -92,7 +100,7 @@ export default function Formulario() {
   const prenda = PRENDAS.find((p) => p.id === familia)!;
   // La remera y el vestido llevan manga propia. En el vestido, de 40 cm para arriba el
   // motor la traza larga, con curva de codo y pinza de codo.
-  const llevaManga = familia === "remera" || familia === "vestido";
+  const llevaManga = familia === "remera" || familia === "vestido" || familia === "buzo";
   // El escote es de la remera y del vestido; la pollera y el pantalón no llevan.
   const llevaEscote = llevaManga;
 

@@ -366,6 +366,22 @@ costura con sus dos tramos.
   dentro de una pinza; ahi se corre al medio del tramo libre mas ancho. No se
   mueve si no hace falta.
 
+## Buzo de cuello redondo (corte)
+
+- **Fuente:** el cuerpo es el mismo bloque de remera de punto de Aldrich/gedwoods
+  (sin fuente nueva). Lo propio del buzo son las piezas de punto.
+- **ASUNCION:** holgura de busto 14 cm (buzo holgado), largo 66 cm, manga 58 cm,
+  alto de puno 7 cm (3,5 terminado, doblado), alto de cinturilla 8 cm (4
+  terminada). La boca de la manga llega 6 cm mas ancha que la muneca y el puno la
+  toma.
+- **ASUNCION (estiramiento declarado):** el puno mide el 90 % de la boca de la
+  manga y la cinturilla el 90 % del bajo del cuerpo. La diferencia no es un
+  parecido: va declarada como embebido de la costura, que es lo que el verificador
+  mide (`puno_manga`, `cinturilla_cuerpo`).
+- **Sin capucha, a proposito:** una capucha no tiene fuente ni control de forma
+  posible con lo que hay; seria la primera pieza que "verifica" sin que nada la
+  controle (D076).
+
 ## Cinturilla (pollera y pantalon)
 
 - **ASUNCION:** la cinturilla es un rectangulo de 8 cm (4 cm terminada,

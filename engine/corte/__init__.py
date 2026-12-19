@@ -7,6 +7,7 @@ bloques de gedwoods/BurdaStyle, adaptada de Aldrich, Metric Pattern
 Cutting, 5a ed.).
 """
 
+from engine.corte.buzo import draft_buzo
 from engine.corte.diseno import Brief, Diseno, disenar
 from engine.corte.margenes import margen_borde, outline_corte, piques_corte
 from engine.corte.medidas import MedidasCuerpo, ParametrosCorte
@@ -32,6 +33,7 @@ __all__ = [
     "SeamPair",
     "armar_plano",
     "disenar",
+    "draft_buzo",
     "draft_pantalon",
     "draft_pollera",
     "draft_remera",
