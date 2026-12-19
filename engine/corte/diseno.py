@@ -129,9 +129,21 @@ ETIQUETA_LARGO = {
         "muy_largo": "largo clásico",
     },
 }
+# Nombre con articulo para los avisos: "la pollera", "el pantalón". La clave interna
+# va sin tilde; lo que lee la persona no.
+_NOMBRE_CON_ARTICULO = {
+    "pollera": "la pollera",
+    "pantalon": "el pantalón",
+    "short": "el short",
+    "remera": "la remera",
+    "vestido": "el vestido",
+    "buzo": "el buzo",
+}
+
+
 def _nombre_prenda(prenda: str) -> str:
-    """Con articulo, para los avisos: "la pollera", "el short"."""
-    return "el short" if prenda == "short" else f"la {prenda}"
+    """Con articulo y con tilde, para los avisos: "la pollera", "el pantalón"."""
+    return _NOMBRE_CON_ARTICULO.get(prenda, f"la {prenda}")
 
 
 ETIQUETA_AJUSTE = {
@@ -454,6 +466,12 @@ def disenar(brief: Brief) -> Diseno:
             ajustes.append(f"Pinzas de cintura {ETIQUETA_UBICACION[ubicacion]}.")
         elif prenda == "pollera":
             avisos = (*avisos, "Pediste pinzas corridas y sin pinzas a la vez; las saqué.")
+        elif prenda == "short" or (prenda == "pantalon" and brief.cintura == "elastica"):
+            avisos = (
+                *avisos,
+                "Con cintura elástica va sin pinzas: el fruncido toma la diferencia, así que "
+                "la ubicación que pediste no se usa.",
+            )
         else:
             avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} todavía no elige dónde van las pinzas.")
     escote: str | None = None
@@ -478,7 +496,11 @@ def disenar(brief: Brief) -> Diseno:
             if cintura_tipo == "elastica":
                 ajustes.append("Cintura elástica: el fruncido toma la diferencia y va sin pinzas.")
         else:
-            avisos = (*avisos, f"La {prenda} todavía no ofrece cintura elástica; la dejé rígida.")
+            avisos = (
+                *avisos,
+                f"{_nombre_prenda(prenda).capitalize()} todavía no ofrece cintura elástica; "
+                "la dejé rígida.",
+            )
     return Diseno(
         prenda=prenda,
         talle=talle,

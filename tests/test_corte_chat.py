@@ -105,3 +105,15 @@ def test_endpoint_chat() -> None:
     assert r["listo"] is True
     r2 = c.post("/corte/chat", json={"mensaje": "más corta", "brief": r["brief"]}).json()
     assert r2["pedido"]["largo"] == 55.0
+
+
+def test_avisos_con_articulo_y_tilde() -> None:
+    """Los avisos decian "La pantalon": clave interna sin tilde y genero equivocado."""
+    r = turno("un pantalon con pinzas al costado")
+    assert "La pantalon" not in str(r["mensaje"])
+    assert "El pantalón todavía no elige" in str(r["mensaje"])
+
+
+def test_short_con_pinzas_avisa_que_no_van() -> None:
+    r = turno("un short con pinzas al centro")
+    assert "sin pinzas" in str(r["mensaje"])
