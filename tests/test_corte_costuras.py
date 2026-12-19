@@ -63,3 +63,33 @@ def test_pollera_costado_une_trasera_y_delantera() -> None:
     assert _largo(pat, costado.lado_a) - _largo(pat, costado.lado_b) == pytest.approx(
         -0.22, abs=0.05
     )
+
+
+def test_mapa_de_costuras_del_vestido() -> None:
+    """El mapa del vestido une cuerpo con falda y lista los centros de la falda."""
+    from scripts.mapa_costuras import mapa
+
+    m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
+    datos = mapa("vestido", m, "M")
+    assert datos["verifica"] is True
+    nombres = [c["nombre"] for c in datos["costuras"]]
+    assert nombres == [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote",
+    ]
+    cintura = next(c for c in datos["costuras"] if c["nombre"] == "cintura")
+    assert {t["pieza"] for t in cintura["lado_a"]} == {"cuerpo_espalda", "cuerpo_delantera"}
+    assert {t["pieza"] for t in cintura["lado_b"]} == {"falda_trasera", "falda_delantera"}
+    uniones = [u["nombre"] for u in datos["uniones_no_verificadas"]]
+    assert uniones == [
+        "centro_doblado",
+        "centro_trasero_falda",
+        "centro_delantero_falda",
+        "dobladillos",
+    ]

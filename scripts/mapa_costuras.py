@@ -28,6 +28,7 @@ from engine.corte.patron import CortePattern
 from engine.corte.pollera import draft_pollera
 from engine.corte.remera import draft_remera
 from engine.corte.verificar import verificar
+from engine.corte.vestido import draft_vestido
 
 
 def _tramos(pat: CortePattern, lados: tuple[tuple[str, tuple[int, int]], ...]) -> list[dict[str, Any]]:
@@ -138,6 +139,45 @@ def _uniones_no_verificadas(pat: CortePattern) -> list[dict[str, Any]]:
                 ],
             },
         ]
+    if pat.familia == "vestido":
+        falda_t, falda_d = pat.piece("falda_trasera"), pat.piece("falda_delantera")
+        return [
+            {
+                "nombre": "centro_doblado",
+                "detalle": (
+                    "el cuerpo (espalda y delantera) son medias piezas: el borde centro_doblado "
+                    "va sobre la tela doblada, no se cose"
+                ),
+                "tramos": [
+                    {"pieza": "cuerpo_espalda", "segmento": len(pat.piece("cuerpo_espalda").edges) - 1},
+                    {"pieza": "cuerpo_delantera", "segmento": len(pat.piece("cuerpo_delantera").edges) - 1},
+                ],
+            },
+            {
+                "nombre": "centro_trasero_falda",
+                "detalle": (
+                    f"la falda trasera se corta 2 veces: su borde centro se une con el espejo, "
+                    f"dejando abiertos {CIERRE_POLLERA_CM} cm desde la cintura para el cierre"
+                ),
+                "tramos": [{"pieza": "falda_trasera", "segmento": 10}],
+                "largo_cm": round(falda_t.outline.sub_outline(10, 11).length(), 2),
+            },
+            {
+                "nombre": "centro_delantero_falda",
+                "detalle": "la falda delantera se corta 2 veces: su borde centro se une con el espejo",
+                "tramos": [{"pieza": "falda_delantera", "segmento": 7}],
+                "largo_cm": round(falda_d.outline.sub_outline(7, 8).length(), 2),
+            },
+            {
+                "nombre": "dobladillos",
+                "detalle": "se doblan 3 cm al reves y se cosen",
+                "tramos": [
+                    {"pieza": "falda_trasera", "segmento": 9},
+                    {"pieza": "falda_delantera", "segmento": 6},
+                    {"pieza": "manga", "segmento": 3},
+                ],
+            },
+        ]
     if pat.familia == "pollera":
         trasera, delantera = pat.piece("trasera"), pat.piece("delantera")
         cinturilla = pat.piece("cinturilla")
@@ -192,6 +232,8 @@ def mapa(familia: str, medidas: MedidasCuerpo, talle: str) -> dict[str, Any]:
         patron = draft_remera(medidas, talle)
     elif familia == "pollera":
         patron = draft_pollera(medidas, talle)
+    elif familia == "vestido":
+        patron = draft_vestido(medidas, talle)
     else:
         patron = draft_pantalon(medidas, talle)
     report = verificar(patron)
@@ -209,7 +251,7 @@ def mapa(familia: str, medidas: MedidasCuerpo, talle: str) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("familia", choices=("remera", "pollera", "pantalon"))
+    ap.add_argument("familia", choices=("remera", "pollera", "pantalon", "vestido"))
     ap.add_argument("--talle", default="M")
     ap.add_argument("--busto", type=float, required=True)
     ap.add_argument("--cintura", type=float, required=True)
