@@ -58,10 +58,12 @@ class CorteRequest(BaseModel):
     escote: Literal["redondo", "en_v", "cuadrado", "barco"] | None = None
     escote_cm: float | None = Field(default=None, ge=1, le=40)
     bolsillos: Literal["ninguno", "delantero", "trasero", "ambos"] | None = None
+    bolsillo_tipo: Literal["parche", "vivo"] | None = None
     bolsillo_ancho: float | None = Field(default=None, ge=8, le=24)
     bolsillo_alto: float | None = Field(default=None, ge=8, le=26)
     bolsillo_desde_costado: float | None = Field(default=None, ge=2, le=20)
     bolsillo_bajo_cintura: float | None = Field(default=None, ge=1, le=20)
+    bolsillo_boca: float | None = Field(default=None, ge=8, le=20)
     margen_costura: float | None = Field(default=None, ge=0, le=5)
     margen_curva: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
@@ -112,10 +114,12 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 pinzas_ubicacion=req.pinzas_ubicacion or "repartidas",
                 cintura_tipo=req.cintura or "rigida",
                 bolsillos=req.bolsillos or "ninguno",
+                bolsillo_tipo=req.bolsillo_tipo or "parche",
                 bolsillo_ancho=req.bolsillo_ancho,
                 bolsillo_alto=req.bolsillo_alto,
                 bolsillo_desde_costado=req.bolsillo_desde_costado,
                 bolsillo_bajo_cintura=req.bolsillo_bajo_cintura,
+                bolsillo_boca=req.bolsillo_boca,
             ),
         )
     elif req.familia == "pantalon":
@@ -130,10 +134,12 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 else boca_pierna_desde_cintura(medidas.cintura) + req.boca_extra,
                 cintura_tipo=req.cintura or "rigida",
                 bolsillos=req.bolsillos or "ninguno",
+                bolsillo_tipo=req.bolsillo_tipo or "parche",
                 bolsillo_ancho=req.bolsillo_ancho,
                 bolsillo_alto=req.bolsillo_alto,
                 bolsillo_desde_costado=req.bolsillo_desde_costado,
                 bolsillo_bajo_cintura=req.bolsillo_bajo_cintura,
+                bolsillo_boca=req.bolsillo_boca,
             ),
         )
     elif req.familia == "short":
@@ -316,9 +322,11 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         escote=d.escote,  # type: ignore[arg-type]
         escote_cm=d.escote_cm,
         bolsillos=d.bolsillos,  # type: ignore[arg-type]
+        bolsillo_tipo=d.bolsillo_tipo,  # type: ignore[arg-type]
         bolsillo_ancho=d.bolsillo_ancho,
         bolsillo_alto=d.bolsillo_alto,
         bolsillo_bajo_cintura=d.bolsillo_bajo_cintura,
+        bolsillo_boca=d.bolsillo_boca,
     )
 
 

@@ -31,6 +31,8 @@ export type CorteRequest = {
   bolsillo_ancho?: number;
   bolsillo_alto?: number;
   bolsillo_bajo_cintura?: number;
+  bolsillo_tipo?: "parche" | "vivo";
+  bolsillo_boca?: number;
   pinzas_ubicacion?: "repartidas" | "al_centro" | "al_costado";
   escote?: Escote;
   escote_cm?: number;

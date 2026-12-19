@@ -415,8 +415,19 @@ def _pasos_bolsillo_vivo(pattern: CortePattern) -> list[str]:
     ancho = pattern.meta.get("bolsillo_vivo_ancho_cm", VIVO_ANCHO_CM)
     desde = pattern.meta.get("bolsillo_vivo_desde_costado_cm", 6.0)
     altura = pattern.meta.get("bolsillo_vivo_bajo_cintura_cm", 4.0)
+    # donde esta la marca: el trasero cae en la trasera/espalda, el delantero en la delantera
+    cuerpo = next(
+        (
+            "el trasero"
+            if p.key in ("trasera", "espalda")
+            else "el delantero"
+            for p in pattern.pieces
+            if p.marks and p.key in ("trasera", "espalda", "delantera")
+        ),
+        "el delantero",
+    )
     return [
-        f"Bolsillo de vivo: marcá la boca de {boca:g} cm sobre el delantero, a {desde:g} cm del "
+        f"Bolsillo de vivo: marcá la boca de {boca:g} cm sobre {cuerpo}, a {desde:g} cm del "
         f"costado y a {altura:g} cm bajo la cintura.",
         f"Vivo: doblá la tira al medio a lo largo, derecho con derecho, y cosé las dos puntas. "
         f"Coselo por el revés sobre la línea de la boca, centrado, con la costura a "

@@ -136,6 +136,7 @@ def draft_pollera(
     bolsillo_alto: float | None = None,
     bolsillo_desde_costado: float | None = None,
     bolsillo_bajo_cintura: float | None = None,
+    bolsillo_boca: float | None = None,
 ) -> CortePattern:
     """Traza la pollera recta. Devuelve piezas cerradas listas para verificar.
 
@@ -392,9 +393,12 @@ def draft_pollera(
 
         # el vivo va de a uno: adelante o atras, no en las dos
         donde = "delantero" if bolsillos in ("delantero", "ambos") else "trasero"
+        from engine.corte.bolsillos import VIVO_BOCA_CM
+
         return con_bolsillo_vivo(
             patron,
             donde,
+            boca=bolsillo_boca if bolsillo_boca is not None else VIVO_BOCA_CM,
             desde_costado=bolsillo_desde_costado,
             bajo_cintura=bolsillo_bajo_cintura,
         )

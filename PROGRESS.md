@@ -1068,5 +1068,8 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   profundidad y la boca marcada sobre el cuerpo como una LINEA (no un rectangulo). Verifica en
   pollera y pantalon. La hoja de armado explica los cuatro pasos: marcar la boca, coser el vivo,
   abrir la tela y cerrar la bolsa.
-- [ ] Falta del vivo: API, chat y web, y la verificacion en la web y en el celular.
+- [x] Bolsillo de vivo, API, chat y web: `bolsillo_tipo` (parche o vivo) y `bolsillo_boca` viajan
+  por el pedido; el chat entiende "un pantalon con bolsillo de vivo"; la web tiene el selector de
+  tipo y pide la boca en vez del ancho y el alto.
+- [ ] Falta del vivo: la verificacion en la web y en el celular.
 - [ ] Mas adelante: boca reforzada y trabilla (lo que pide un cinco bolsillos).

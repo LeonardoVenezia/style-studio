@@ -566,3 +566,21 @@ costura con sus dos tramos.
   bolsillo, no en el promedio de la pieza).
 - **Marca en la pieza:** el rectangulo de ubicacion se dibuja punteado sobre la pieza del cuerpo
   (`Piece.marks`), con la misma medida que dice la hoja de armado, para no tener que medir a mano.
+
+## Bolsillo de vivo (agregado el 19-dic-2026)
+
+- **Fuente:** bolsillo de vivo o de ribete, la construccion de sastreria para el bolsillo de
+  delantero del pantalon y el de ojal en la pollera (Aldrich, *Metric Pattern Cutting for Women's
+  Wear*, seccion de bolsillos; Cabrera y Meyers, *Classic Tailoring Techniques*). El vivo es una
+  tira que se cose al borde de la boca y se vuelve al reves; la bolsa queda por dentro.
+- **ASUNCION (boca):** 13 cm de ancho, elegible por API, chat y web. Es la boca de bolsillo de
+  pantalon de caballero mas comun; en la pollera suele ser algo menor y se pide por parametro.
+- **ASUNCION (vivo):** 2 cm de ancho antes de doblar (queda 1 cm a la vista) y 3 cm de extension por
+  punta, que es lo que entra bajo el pespunte de los extremos.
+- **ASUNCION (bolsa):** 14 cm de profundidad por 16 cm de ancho (la boca mas 3 cm por lado); la mano
+  entra sin tirar. La bolsa va en tela de forreria, no en la tela de la prenda.
+- **ASUNCION (ubicacion):** igual que el de parche: delantero a 6 cm del costado y 4 cm bajo la
+  cintura; trasero a 8 cm y 7 cm. Se mide sobre el borde "costado" a la altura del bolsillo.
+- **Marca en la pieza:** la boca se dibuja como LINEA sobre la pieza del cuerpo (no como
+  rectangulo): es el eje donde se cose el vivo, y el test la mide (largo, distancia al costado y
+  altura bajo la cintura) contra lo que dice la hoja de armado.

@@ -38,6 +38,7 @@ ETIQUETA_UBICACION = {
 }
 Escote = Literal["redondo", "en_v", "cuadrado", "barco"]
 Bolsillos = Literal["delantero", "trasero", "ambos"]
+BolsilloTipo = Literal["parche", "vivo"]
 ETIQUETA_ESCOTE = {
     "redondo": "redondo",
     "en_v": "en V",
@@ -204,9 +205,11 @@ class Brief(BaseModel):
     escote: Escote | None = None
     escote_cm: float | None = Field(default=None, ge=1, le=40)
     bolsillos: Bolsillos | None = None
+    bolsillo_tipo: BolsilloTipo | None = None
     bolsillo_ancho: float | None = Field(default=None, ge=8, le=24)
     bolsillo_alto: float | None = Field(default=None, ge=8, le=26)
     bolsillo_bajo_cintura: float | None = Field(default=None, ge=1, le=20)
+    bolsillo_boca: float | None = Field(default=None, ge=8, le=20)
     elegido: str | None = Field(
         default=None, max_length=200
     )  # lo que eligio el chat por la persona
@@ -236,9 +239,11 @@ class Diseno:
     escote: str | None = None  # remera/vestido: forma del escote
     escote_cm: float | None = None  # profundidad del escote delantero
     bolsillos: str | None = None  # pollera/pantalon: "delantero", "trasero" o "ambos"
+    bolsillo_tipo: str | None = None  # "parche" o "vivo"
     bolsillo_ancho: float | None = None
     bolsillo_alto: float | None = None
     bolsillo_bajo_cintura: float | None = None
+    bolsillo_boca: float | None = None
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
     no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
     pregunta: str | None = None  # falta algo: la prenda
@@ -419,10 +424,12 @@ def disenar(brief: Brief) -> Diseno:
                 "trasero": "atrás",
                 "ambos": "adelante y atrás",
             }[bolsillos]
-            medida = (
-                f"{_fmt(brief.bolsillo_ancho or 14)} x {_fmt(brief.bolsillo_alto or 16)} cm"
-            )
-            detalle = f"Bolsillos de parche {donde}, de {medida}"
+            if brief.bolsillo_tipo == "vivo":
+                medida = f"boca de {_fmt(brief.bolsillo_boca or 13)} cm"
+            else:
+                medida = f"{_fmt(brief.bolsillo_ancho or 14)} x {_fmt(brief.bolsillo_alto or 16)} cm"
+            clase = "de vivo" if brief.bolsillo_tipo == "vivo" else "de parche"
+            detalle = f"Bolsillos {clase} {donde}, de {medida}"
             if brief.bolsillo_bajo_cintura is not None:
                 detalle += f", a {_fmt(brief.bolsillo_bajo_cintura)} cm bajo la cintura"
             ajustes.append(detalle + ".")
@@ -553,9 +560,11 @@ def disenar(brief: Brief) -> Diseno:
         escote=escote,
         escote_cm=escote_cm,
         bolsillos=bolsillos,
+        bolsillo_tipo=brief.bolsillo_tipo,
         bolsillo_ancho=brief.bolsillo_ancho,
         bolsillo_alto=brief.bolsillo_alto,
         bolsillo_bajo_cintura=brief.bolsillo_bajo_cintura,
+        bolsillo_boca=brief.bolsillo_boca,
         ajustes=tuple(ajustes),
         no_soportado=avisos,
     )

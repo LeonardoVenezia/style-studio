@@ -104,6 +104,8 @@ export default function Formulario() {
   const [bolsilloAncho, setBolsilloAncho] = useState("");
   const [bolsilloAlto, setBolsilloAlto] = useState("");
   const [bolsilloAltura, setBolsilloAltura] = useState("");
+  const [bolsilloTipo, setBolsilloTipo] = useState<"parche" | "vivo">("parche");
+  const [bolsilloBoca, setBolsilloBoca] = useState("");
   const [escoteCm, setEscoteCm] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [marg, setMarg] = useState<Record<string, string>>({});
@@ -140,6 +142,8 @@ export default function Formulario() {
       bolsillo_ancho?: number;
       bolsillo_alto?: number;
       bolsillo_bajo_cintura?: number;
+      bolsillo_tipo?: "parche" | "vivo";
+      bolsillo_boca?: number;
     } = {};
     if (familia === "short") escotePedido.cintura = "elastica";
     else if ((familia === "pollera" || familia === "pantalon") && cintura === "elastica")
@@ -154,6 +158,8 @@ export default function Formulario() {
       if (bolsilloAncho.trim() && Number.isFinite(num(bolsilloAncho))) escotePedido.bolsillo_ancho = num(bolsilloAncho);
       if (bolsilloAlto.trim() && Number.isFinite(num(bolsilloAlto))) escotePedido.bolsillo_alto = num(bolsilloAlto);
       if (bolsilloAltura.trim() && Number.isFinite(num(bolsilloAltura))) escotePedido.bolsillo_bajo_cintura = num(bolsilloAltura);
+      escotePedido.bolsillo_tipo = bolsilloTipo;
+      if (bolsilloTipo === "vivo" && bolsilloBoca.trim() && Number.isFinite(num(bolsilloBoca))) escotePedido.bolsillo_boca = num(bolsilloBoca);
     }
     if (llevaEscote) {
       if (escote !== "redondo") escotePedido.escote = escote;
@@ -330,7 +336,7 @@ export default function Formulario() {
           )}
           {(familia === "pollera" || familia === "pantalon") && (
             <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Bolsillos" ayuda="parche, se pespuntea">
+              <Campo label="Bolsillos" ayuda={bolsilloTipo === "vivo" ? "de vivo, con ribete" : "parche, se pespuntea"}>
                 <select
                   className={campo}
                   value={bolsillos}
@@ -343,22 +349,37 @@ export default function Formulario() {
                 </select>
               </Campo>
               {bolsillos !== "ninguno" && (
-                <Campo label="Altura bajo la cintura (cm)" ayuda="vacío = la de la fuente">
-                  <input
-                    inputMode="decimal"
+                <Campo label="Tipo de bolsillo">
+                  <select
                     className={campo}
-                    value={bolsilloAltura}
-                    onChange={(e) => { setBolsilloAltura(e.target.value); setRes(null); }}
-                  />
+                    value={bolsilloTipo}
+                    onChange={(e) => { setBolsilloTipo(e.target.value as "parche" | "vivo"); setRes(null); }}
+                  >
+                    <option value="parche">De parche</option>
+                    <option value="vivo">De vivo</option>
+                  </select>
                 </Campo>
               )}
             </div>
           )}
           {bolsillos !== "ninguno" && (familia === "pollera" || familia === "pantalon") && (
             <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Ancho del bolsillo (cm)" ayuda="vacío = 14">
-                <input inputMode="decimal" className={campo} value={bolsilloAncho} onChange={(e) => { setBolsilloAncho(e.target.value); setRes(null); }} />
+              <Campo label="Altura bajo la cintura (cm)" ayuda="vacío = la de la fuente">
+                <input inputMode="decimal" className={campo} value={bolsilloAltura} onChange={(e) => { setBolsilloAltura(e.target.value); setRes(null); }} />
               </Campo>
+              {bolsilloTipo === "vivo" ? (
+                <Campo label="Boca del bolsillo (cm)" ayuda="vacío = 13">
+                  <input inputMode="decimal" className={campo} value={bolsilloBoca} onChange={(e) => { setBolsilloBoca(e.target.value); setRes(null); }} />
+                </Campo>
+              ) : (
+                <Campo label="Ancho del bolsillo (cm)" ayuda="vacío = 14">
+                  <input inputMode="decimal" className={campo} value={bolsilloAncho} onChange={(e) => { setBolsilloAncho(e.target.value); setRes(null); }} />
+                </Campo>
+              )}
+            </div>
+          )}
+          {bolsillos !== "ninguno" && bolsilloTipo === "parche" && (familia === "pollera" || familia === "pantalon") && (
+            <div className="grid grid-cols-2 items-start gap-2">
               <Campo label="Alto del bolsillo (cm)" ayuda="vacío = 16">
                 <input inputMode="decimal" className={campo} value={bolsilloAlto} onChange={(e) => { setBolsilloAlto(e.target.value); setRes(null); }} />
               </Campo>

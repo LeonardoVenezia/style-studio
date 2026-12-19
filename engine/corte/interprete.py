@@ -183,7 +183,7 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             )
             break
 
-    # --- bolsillos de parche (pollera y pantalon)
+    # --- bolsillos (pollera y pantalon)
     if _tiene(low, "bolsillo", "bolsillos", "cargo"):
         adelante = _tiene(low, "adelante", "delantero", "delantera", "delante")
         atras = _tiene(low, "atras", "atrás", "trasero", "traseros", "trasera")
@@ -202,6 +202,11 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         if m_b:
             datos["bolsillo_ancho"] = _num(m_b.group(1))
             datos["bolsillo_alto"] = _num(m_b.group(2))
+        if _tiene(low, "de vivo", "vivo", "ribete"):
+            datos["bolsillo_tipo"] = "vivo"
+            m_boca = re.search(rf"(?:boca|de) {_CM} ?cm", low)
+            if m_boca:
+                datos["bolsillo_boca"] = _num(m_boca.group(1))
         m_c = re.search(rf"(?:a|con el borde de arriba a) {_CM} ?cm bajo la cintura", low)
         if m_c:
             datos["bolsillo_bajo_cintura"] = _num(m_c.group(1))

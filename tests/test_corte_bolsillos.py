@@ -217,3 +217,29 @@ def test_la_boca_del_vivo_queda_determinada(familia: str, cuerpo: str) -> None:
     # adentro de la pieza
     cuerpo_xs = [pt[0] for seg in pieza.outline.segments for pt in (seg.a, seg.b)]
     assert min(x1, x2) > min(cuerpo_xs) and max(x1, x2) < max(cuerpo_xs)
+
+
+def test_el_vivo_dice_sobre_que_pieza_va() -> None:
+    """Decia "sobre el delantero" aunque el bolsillo fuera trasero."""
+    from api.corte import CorteRequest, armar_corte
+
+    for donde, esperado in (("trasero", "sobre el trasero"), ("delantero", "sobre el delantero")):
+        patron, _ = armar_corte(
+            CorteRequest(familia="pantalon", talle="M", bolsillos=donde, bolsillo_tipo="vivo")
+        )
+        pasos = " ".join(instrucciones(patron).pasos)
+        assert esperado in pasos
+
+
+def test_la_boca_del_vivo_se_puede_elegir() -> None:
+    from api.corte import CorteRequest, armar_corte
+
+    patron, _ = armar_corte(
+        CorteRequest(
+            familia="pantalon", talle="M", bolsillos="delantero", bolsillo_tipo="vivo", bolsillo_boca=15
+        )
+    )
+    assert verificar(patron).ok
+    pieza = next(p for p in patron.pieces if p.key == "delantera")
+    assert pieza.marks[0].length() == pytest.approx(15.0)
+    assert "boca de 15 cm" in " ".join(instrucciones(patron).pasos)

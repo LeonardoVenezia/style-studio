@@ -1619,3 +1619,21 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   exige la distancia que dice la hoja (6 cm adelante, 8 atras), en la trasera y la delantera de la
   pollera y en la delantera y la espalda del pantalon. Si el signo "hacia adentro" se invierte, el
   test falla. Falta el bolsillo de vivo, y mas adelante la boca reforzada y la trabilla.
+
+## D081 — Bolsillo de vivo: la boca es una linea marcada, no un rectangulo (19-dic-2026)
+
+- **Decision:** el bolsillo de vivo trae tres piezas propias (el vivo, con 3 cm de extension por
+  punta, y la bolsa) y marca la boca sobre la pieza del cuerpo como una linea. La boca se puede
+  pedir (13 cm por defecto) y la ubicacion sigue los mismos dos ejes que el bolsillo de parche.
+  El tipo de bolsillo (parche o vivo) es un campo propio en API, chat y web, no una variante del
+  nombre.
+- **Alternativas:** (a) marcar la boca con un rectangulo, como el de parche; (b) no marcar nada y
+  dejar la boca solo en la hoja de armado; (c) derivar el tipo del texto libre del pedido.
+- **Motivo:** (a) miente sobre la costura: el vivo se cose sobre una linea, y un rectangulo sugiere
+  un contorno que hay que cortar; (b) obliga a medir a mano justo el eje que mas se corre; (c) la
+  web manda campos, y un booleano disfrazado de texto se rompe en cuanto alguien escribe "de
+  ribete".
+- **Consecuencia:** el test mide la boca (largo, distancia al costado a la altura del bolsillo y
+  altura bajo la cintura) y exige que caiga dentro de la pieza. La hoja de armado dice sobre que
+  pieza va la marca ("sobre el trasero" o "sobre el delantero"), que antes decia siempre
+  "delantero". Falta la boca reforzada y la trabilla del cinco bolsillos.
