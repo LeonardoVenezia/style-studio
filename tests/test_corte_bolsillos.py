@@ -185,3 +185,35 @@ def test_la_hoja_explica_el_bolsillo_de_vivo() -> None:
     assert "13 cm" in pasos and "cm del costado" in pasos
     assert "Abrí la tela" in pasos and "Bolsa:" in pasos
     assert "Vivo del bolsillo" in " ".join(instrucciones(patron).piezas)
+
+
+@pytest.mark.parametrize(
+    ("familia", "cuerpo"),
+    [("pollera", "delantera"), ("pantalon", "delantera"), ("pantalon", "espalda")],
+)
+def test_la_boca_del_vivo_queda_determinada(familia: str, cuerpo: str) -> None:
+    """La boca se corta con tijera: largo, distancia al costado y altura, medidos."""
+    from engine.corte.bolsillos import UBICACION, VIVO_BOCA_CM
+
+    donde = "trasero" if cuerpo in ("trasera", "espalda") else "delantero"
+    patron = (
+        draft_pollera(MedidasCuerpo.desde_talle("M"), "M", bolsillos=donde, bolsillo_tipo="vivo")
+        if familia == "pollera"
+        else draft_pantalon(MedidasCuerpo.desde_talle("M"), "M", bolsillos=donde, bolsillo_tipo="vivo")
+    )
+    assert verificar(patron).ok
+    pieza = next(p for p in patron.pieces if p.key == cuerpo)
+    marca = pieza.marks[0]
+    (x1, y1), (x2, y2) = marca.segments[0].a, marca.segments[0].b
+    # largo de la boca
+    assert abs(x1 - x2) == pytest.approx(VIVO_BOCA_CM)
+    # horizontal: el extremo mas cercano al costado, a la distancia de la hoja
+    costado = _costado(pieza, y1)
+    cerca = min(x1, x2, key=lambda x: abs(x - costado))
+    assert abs(abs(cerca - costado) - UBICACION[donde]["desde_costado_cm"]) < 0.05
+    # vertical: la altura pedida, y los dos extremos a la misma altura (linea recta)
+    assert y1 == pytest.approx(UBICACION[donde]["bajo_cintura_cm"])
+    assert y1 == pytest.approx(y2)
+    # adentro de la pieza
+    cuerpo_xs = [pt[0] for seg in pieza.outline.segments for pt in (seg.a, seg.b)]
+    assert min(x1, x2) > min(cuerpo_xs) and max(x1, x2) < max(cuerpo_xs)
