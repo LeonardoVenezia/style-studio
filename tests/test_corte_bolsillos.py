@@ -243,3 +243,16 @@ def test_la_boca_del_vivo_se_puede_elegir() -> None:
     pieza = next(p for p in patron.pieces if p.key == "delantera")
     assert pieza.marks[0].length() == pytest.approx(15.0)
     assert "boca de 15 cm" in " ".join(instrucciones(patron).pasos)
+
+
+def test_las_piezas_del_vivo_llevan_nombre() -> None:
+    """En la vista previa salian en minuscula: "vivo" y "bolsa"."""
+    from api.corte import CorteRequest, armar_corte
+    from engine.corte.svg import NOMBRES
+
+    patron, _ = armar_corte(
+        CorteRequest(familia="pantalon", talle="M", bolsillos="delantero", bolsillo_tipo="vivo")
+    )
+    for pieza in patron.pieces:
+        if pieza.key in ("vivo", "bolsa"):
+            assert NOMBRES["es"][pieza.key][0].isupper()
