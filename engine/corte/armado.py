@@ -28,6 +28,10 @@ NOMBRE_PIEZA = {
     "cinturilla": "Cinturilla",
     "manga": "Manga",
     "cuello": "Cuello (tira de cuello)",
+    "cuerpo_espalda": "Cuerpo espalda",
+    "cuerpo_delantera": "Cuerpo delantera",
+    "falda_trasera": "Falda trasera",
+    "falda_delantera": "Falda delantera",
     "volado_1": "Volado 1 (arriba)",
     "volado_2": "Volado 2",
     "volado_3": "Volado 3",
@@ -217,6 +221,34 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         notas.append(
             "Este molde no incluye bolsillos ni cinturilla: son tareas de terminación aparte. "
             "El cierre y la entretela son estimaciones habituales."
+        )
+    elif fam == "vestido":
+        materiales = [
+            f"Tela de punto elástica (jersey de algodón, viscosa) de {ANCHO_TELA_CM:g} cm de "
+            f"ancho: {tela / 100:.1f} m aprox. (con al menos 30 % de elasticidad)",
+            "Tela de punto o rib para el cuello (ya incluida en las piezas)",
+            "Hilo del color de la tela y aguja para punto (punta redonda)",
+        ]
+        pasos = [
+            corte.replace(
+                "Cortá por la línea continua",
+                "Cortá el cuerpo (espalda y delantera) al doblez (el lado del doblez va sobre la "
+                "tela doblada) por la línea continua",
+            ),
+            "Pinzas del cuerpo y de la falda: doblá cada pinza al medio, derecho con derecho, "
+            "uní las dos líneas y cosé del borde a la punta. Planchalas hacia el centro.",
+            "Hombros: unilos derecho con derecho con puntada elástica.",
+            "Cuello: cerrá la tira en un anillo, doblala al medio a lo largo y cosela al escote "
+            "estirándola un poco.",
+            "Mangas: cosé la copa de cada manga en la sisa con el tubo abierto.",
+            "Cintura: uní el cuerpo con la falda derecho con derecho, haciendo coincidir las "
+            "pinzas y las costuras de costado; cosé con puntada elástica.",
+            "Costados: cerralos de una pasada, del bajo de la manga al bajo de la falda.",
+            f"Dobladillos: doblá {dob} cm en las mangas y en el bajo; cosé con aguja doble.",
+        ]
+        notas.append(
+            "Las pinzas del cuerpo y de la falda son una sola pinza continua: al unir la cintura "
+            "tienen que coincidir."
         )
     else:
         materiales = [

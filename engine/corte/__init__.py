@@ -16,6 +16,7 @@ from engine.corte.pdf import armar_plano, paginas_contenido, pattern_pdf
 from engine.corte.pollera import draft_pollera
 from engine.corte.remera import draft_remera
 from engine.corte.verificar import CorteReport, Issue, verificar
+from engine.corte.vestido import draft_vestido
 
 __all__ = [
     "Brief",
@@ -34,6 +35,7 @@ __all__ = [
     "draft_pantalon",
     "draft_pollera",
     "draft_remera",
+    "draft_vestido",
     "margen_borde",
     "outline_corte",
     "paginas_contenido",

@@ -29,6 +29,7 @@ from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pdf import pattern_pdf
 from engine.corte.svg import pattern_svg
+from engine.corte.vestido import draft_vestido
 from engine.corte.volados import draft_pollera_volados
 from engine.sizes import BODY_SIZES
 
@@ -36,7 +37,7 @@ MEDIDAS_CAMPOS = tuple(f.name for f in fields(MedidasCuerpo))
 
 
 class CorteRequest(BaseModel):
-    familia: Literal["pollera", "pantalon", "remera"]
+    familia: Literal["pollera", "pantalon", "remera", "vestido"]
     talle: str = "M"
     # Medidas reales de la persona (cm); pisan las estimadas del talle.
     medidas: dict[str, float] = Field(default_factory=dict)
@@ -101,6 +102,18 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 boca=None
                 if req.boca_extra is None
                 else boca_pierna_desde_cintura(medidas.cintura) + req.boca_extra,
+            ),
+        )
+    elif req.familia == "vestido":
+        patron = draft_vestido(
+            medidas,
+            req.talle,
+            **_sin_none(
+                largo=req.largo,
+                largo_manga=req.largo_manga,
+                holgura_busto=req.holgura_busto,
+                holgura_cadera=req.holgura_cadera,
+                holgura_cintura=req.holgura_cintura,
             ),
         )
     else:
@@ -213,6 +226,7 @@ def _texto_resultado(
         "pollera": "pollera recta",
         "pantalon": "pantalón clásico",
         "remera": "remera de punto",
+        "vestido": "vestido",
     }[d.prenda or ""]
     if error:
         return (

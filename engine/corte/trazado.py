@@ -28,6 +28,12 @@ def curve_down(a: P, b: P, desvio: float = 0.3) -> Cubic:
     return curve_through(a, through, b)
 
 
+def curve_up(a: P, b: P, desvio: float = 0.3) -> Cubic:
+    """Curva suave que se arquea hacia arriba (-y) `desvio` cm."""
+    through = p_add(p_mid(a, b), (0.0, -desvio * 2.0))
+    return curve_through(a, through, b)
+
+
 def curve_side(a: P, b: P, desvio: float, hacia: float) -> Cubic:
     """Curva de costura lateral: se desvia `desvio` cm en direccion x `hacia`.
 

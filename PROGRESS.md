@@ -753,3 +753,16 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
 - [x] `scripts/mapa_costuras.py`: piezas con sus tramos (nombre, tipo, largo), costuras con
   los dos lados resueltos, uniones no verificadas (centros, cinturilla, dobladillos) y orden
   de armado. Salida JSON para el carril de simulacion.
+
+## Hito J — vestido como familia (18-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `engine/corte/vestido.py`: `draft_vestido` con cuerpo de remera + falda recta unidos en
+  la cintura, 6 piezas de nombres estables y 8 costuras declaradas (D062).
+- [x] Enchufado en la API (`familia: "vestido"`), en el diseno (`prenda: "vestido"`, largos y
+  holguras) y en el chat (palabra clave "vestido"; ya no se ofrece como alternativa).
+- [x] Titulos en SVG/PDF e instrucciones de armado propias.
+- Tests: tests/test_corte_vestido.py (7 talles, nombres de pieza, pinzas compartidas, costura
+  de cintura, orden de costuras, largo). El test de chat del vestido pasa a comprobar que se
+  arma.

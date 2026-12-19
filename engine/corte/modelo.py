@@ -34,7 +34,7 @@ _llamadas = 0
 
 SISTEMA = f"""Sos el interprete de un chat que arma moldes de ropa. Traducis el mensaje de la persona a un JSON
 con estos campos y NADA mas (sin texto fuera del JSON). Usa null si no lo dijo.
-- prenda: "pollera" | "pantalon" | "remera"
+- prenda: "pollera" | "pantalon" | "remera" | "vestido"
 - talle: uno de {list(BODY_SIZES)} (solo si lo dijo)
 - largo: "muy_corto" (mini/crop/pescador) | "corto" | "medio" (rodilla) | "largo" (midi) | "muy_largo" (maxi)
 - ajuste: "ajustado" | "regular" | "suelto" | "muy_suelto" (oversize)

@@ -23,10 +23,10 @@ _PRENDAS = {
     "pollera": ("pollera", "falda"),
     "pantalon": ("pantalon", "pantalones", "jean", "jeans", "vaquero"),
     "remera": ("remera", "camiseta", "playera", "t-shirt", "tshirt"),
+    "vestido": ("vestido", "vestidito"),
 }
 # palabra clave -> clave de ALTERNATIVAS
 _NO_SOPORTADO = {
-    "vestido": "vestido",
     "short": "short",
     "shorts": "short",
     "bermuda": "short",

@@ -1175,3 +1175,34 @@ compara un largo con si mismo y siempre pasa, ruido en el verificador.
 **Herramienta.** `scripts/mapa_costuras.py remera|pollera --busto .. --cintura .. --cadera ..`
 imprime piezas, tramos con nombre y largo, costuras con sus dos lados, uniones no verificadas
 y el orden de armado; con `--json` lo devuelve como dato para otro programa.
+
+## D062 — Vestido: cuerpo de remera y falda recta unidos en la cintura (18-dic-2026)
+
+**Decision.** Nueva familia `vestido` (`engine/corte/vestido.py`). El cuerpo reusa el bloque
+de la remera (escote, hombro, sisa y copa salen de `remera.py`) y la falda es la pollera recta
+tal cual (`draft_pollera`, con las piezas renombradas). Lo propio del vestido es la cintura:
+el cuerpo baja del sobaco a la cintura y su borde de cintura es el **espejo** del de la falda,
+con las mismas pinzas, asi la costura de cintura cierra exacto y la pinza queda continua (sube
+en el cuerpo, baja en la falda).
+
+**Nombres de pieza (estables, para el carril 3D):** `cuerpo_espalda`, `cuerpo_delantera`,
+`falda_trasera`, `falda_delantera`, `manga`, `cuello`.
+
+**Costuras (8):** hombro, costado_cuerpo, cintura, costado_falda, copa_sisa, manga_tubo,
+cuello_anillo, cuello_escote. La costura de cintura compara solo los tramos entre pinzas
+(las pinzas son la misma de los dos lados, no se comparan contra si mismas).
+
+**ASUNCIONES (docs/fuentes.md):** la cintura queda a `nuca_a_cintura` del hombro (la misma
+estimacion del bloque de corpiño que usa el pantalon para el tiro); las pinzas de cintura del
+cuerpo tienen el mismo ancho y largo que las de la falda; el costado del cuerpo va del sobaco
+a la cintura con desvio 0,5 cm; largos de vestido de la cintura al bajo (35 / 45 / 55 / 65 / 80
+para mini, corto, rodilla, midi y maxi); holguras 8 de busto, 1 de cintura, 3 de cadera.
+El costado delantero del cuerpo queda hasta ~0,65 cm mas largo que el trasero (el trasero
+lleva dos pinzas y el delantero una): se declara como embebido del par `costado_cuerpo` y se
+embebe al coser. Por eso ese par no discrimina errores de largo; los objetivos de cintura y
+los controles geometricos son los que verifican.
+
+**Alternativas descartadas.** (i) Un solo cuerpo con falda de una pieza (sin costura de
+cintura): mas simple, pero el carril 3D necesita la costura para colocar la prenda y no es el
+vestido que se pidio. (ii) Falda fruncida contra un cuerpo recto: no necesita pinzas pero
+cambia la silueta y el fruncido tapa la cintura.

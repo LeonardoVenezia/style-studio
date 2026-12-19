@@ -21,7 +21,7 @@ from engine.corte.pantalon import draft_pantalon
 from engine.corte.verificar import verificar
 from engine.sizes import BODY_SIZES
 
-Prenda = Literal["pollera", "pantalon", "remera"]
+Prenda = Literal["pollera", "pantalon", "remera", "vestido"]
 Largo = Literal["muy_corto", "corto", "medio", "largo", "muy_largo"]
 Ajuste = Literal["ajustado", "regular", "suelto", "muy_suelto"]
 Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
@@ -34,7 +34,7 @@ VUELOS: dict[str, float] = {"recta": 0.0, "leve": 6.0, "marcado": 14.0, "campana
 # el pitillo pide menos y se corrige por talle si el molde no cierra).
 PIERNAS: dict[str, float] = {"pitillo": -3.0, "recto": 0.0, "ancho": 8.0}
 
-PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "remera")
+PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "remera", "vestido")
 LARGOS_ORDEN: tuple[str, ...] = ("muy_corto", "corto", "medio", "largo", "muy_largo")
 AJUSTES: tuple[str, ...] = ("ajustado", "regular", "suelto", "muy_suelto")
 
@@ -45,6 +45,8 @@ AJUSTES: tuple[str, ...] = ("ajustado", "regular", "suelto", "muy_suelto")
 LARGOS: dict[str, dict[str, float]] = {
     "pollera": {"muy_corto": 40.0, "corto": 48.0, "medio": 58.0, "largo": 75.0, "muy_largo": 90.0},
     "remera": {"muy_corto": 45.0, "corto": 55.0, "medio": 62.0, "largo": 70.0, "muy_largo": 80.0},
+    # Vestido: largo de la cintura al bajo (el cuerpo mide nuca a cintura).
+    "vestido": {"muy_corto": 35.0, "corto": 45.0, "medio": 55.0, "largo": 65.0, "muy_largo": 80.0},
     # Pantalón: largo = cintura al piso (cm). 104 es el valor base del motor.
     "pantalon": {
         "muy_corto": 70.0,
@@ -62,6 +64,8 @@ HOLGURAS: dict[str, dict[str, float]] = {
     "pollera": {"ajustado": 1.0, "regular": 3.0, "suelto": 6.0, "muy_suelto": 8.0},
     "pantalon": {"ajustado": 2.0, "regular": 4.0, "suelto": 5.0, "muy_suelto": 6.0},
     "remera": {"ajustado": 4.0, "regular": 8.0, "suelto": 16.0, "muy_suelto": 28.0},
+    # Vestido: la holgura del ajuste va al busto; la falda usa las de la pollera.
+    "vestido": {"ajustado": 4.0, "regular": 8.0, "suelto": 16.0, "muy_suelto": 28.0},
 }
 
 # Manga de remera, desde el hombro (cm). "larga" usa el largo de brazo del talle.
@@ -82,6 +86,13 @@ ETIQUETA_LARGO = {
         "largo": "larga",
         "muy_largo": "muy larga",
     },
+    "vestido": {
+        "muy_corto": "corto",
+        "corto": "corta",
+        "medio": "a la rodilla",
+        "largo": "midi",
+        "muy_largo": "maxi",
+    },
     "pantalon": {
         "muy_corto": "pescador",
         "corto": "capri",
@@ -99,7 +110,6 @@ ETIQUETA_AJUSTE = {
 
 # Pedidos conocidos que el motor NO hace, con la alternativa mas cercana.
 ALTERNATIVAS: dict[str, str] = {
-    "vestido": "Todavía no hago vestidos. Puedo armarte la pollera y la remera por separado.",
     "short": "Todavía no hago shorts. El pantalón con largo muy corto (pescador) es lo más cerca.",
     "campera": "Todavía no hago camperas ni abrigos. Te armo una remera suelta como base.",
     "camisa": "Todavía no hago camisas (cuello y botones). Te armo una remera, que es lo más parecido.",
@@ -314,7 +324,7 @@ def disenar(brief: Brief) -> Diseno:
     h_cadera = h_busto = None
     if brief.ajuste is not None:
         cm = holg[brief.ajuste]
-        if prenda == "remera":
+        if prenda in ("remera", "vestido"):
             h_busto = cm
             ajustes.append(
                 f"Ajuste {ETIQUETA_AJUSTE[brief.ajuste]}: {_fmt(cm)} cm de holgura en el busto."
@@ -325,7 +335,7 @@ def disenar(brief: Brief) -> Diseno:
                 f"Ajuste {ETIQUETA_AJUSTE[brief.ajuste]}: {_fmt(cm)} cm de holgura en la cadera."
             )
     largo_manga: float | None = None
-    if prenda == "remera":
+    if prenda in ("remera", "vestido"):
         if brief.manga_cm is not None:
             largo_manga = brief.manga_cm
             ajustes.append(f"Manga de {_fmt(largo_manga)} cm, la que pediste.")

@@ -28,10 +28,11 @@ def test_sin_prenda_pregunta_y_no_inventa() -> None:
     assert "pollera" in str(r["mensaje"])
 
 
-def test_vestido_no_se_inventa_y_ofrece_alternativa() -> None:
+def test_vestido_es_una_prenda() -> None:
     r = turno("un vestido largo")
-    assert r["listo"] is False
-    assert "vestidos" in str(r["mensaje"]) and "pollera" in str(r["mensaje"])
+    assert r["listo"] is True
+    assert r["pedido"]["familia"] == "vestido"  # type: ignore[index]
+    assert r["pedido"]["largo"] == 65.0  # type: ignore[index]  # midi: cintura al bajo
 
 
 def test_short_cae_al_pantalon_corto_con_aviso() -> None:

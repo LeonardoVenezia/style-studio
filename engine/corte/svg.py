@@ -25,6 +25,10 @@ NOMBRES = {
         "manga": "Manga",
         "cuello": "Cuello (rib)",
         "cinturilla": "Cinturilla",
+        "cuerpo_espalda": "Cuerpo espalda",
+        "cuerpo_delantera": "Cuerpo delantera",
+        "falda_trasera": "Falda trasera",
+        "falda_delantera": "Falda delantera",
         "volado_1": "Volado 1 (arriba)",
         "volado_2": "Volado 2",
         "volado_3": "Volado 3",
@@ -53,8 +57,18 @@ NOMBRES = {
 }
 
 FAMILIAS = {
-    "es": {"pollera": "Pollera recta", "pantalon": "Pantalon", "remera": "Remera"},
-    "en": {"pollera": "Straight skirt", "pantalon": "Trousers", "remera": "T-shirt"},
+    "es": {
+        "pollera": "Pollera recta",
+        "pantalon": "Pantalon",
+        "remera": "Remera",
+        "vestido": "Vestido",
+    },
+    "en": {
+        "pollera": "Straight skirt",
+        "pantalon": "Trousers",
+        "remera": "T-shirt",
+        "vestido": "Dress",
+    },
 }
 
 
