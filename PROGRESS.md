@@ -946,8 +946,8 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   ocurrencia del borde `copa` que corresponde: asi el verificador mide cada mitad y el carril
   3D recibe que tramo va con que sisa.
 - [x] La manga va dibujada en otro marco que el cuerpo (grano vertical), asi que la direccion de
-  las cuerdas no es comparable: esas dos costuras se declaran con `compara_direccion=False` y se
-  siguen controlando por largo y forma. El campo es explicito y por costura, no un umbral mas
-  bajo.
+  las cuerdas no es comparable: esas dos costuras llevan `sin_direccion` con el motivo escrito en
+  el dato, y se siguen controlando por largo y forma. Un test exige que el permiso venga con motivo
+  y que la costura toque la manga: no se puede apagar en silencio.
 - [x] La remera y el vestido verifican en los siete talles y en los cuatro escotes; 392 tests del
   corte en verde; 54/54 moldes buenos verifican y 54/54 rotos se detectan.

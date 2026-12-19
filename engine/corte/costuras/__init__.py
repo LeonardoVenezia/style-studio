@@ -56,9 +56,10 @@ class DeclaracionCostura:
     # 2 si el lado A esta dibujado como media prenda (los paneles de la pollera se
     # trazan a la mitad y la cinturilla da la vuelta entera).
     factor: float = 1.0
-    # False cuando las dos piezas van en marcos distintos (la manga se dibuja con su
-    # grano vertical): el largo y la forma se comparan igual, la direccion no.
-    compara_direccion: bool = True
+    # Motivo por el que esta costura no compara direccion de cuerdas (o None). Solo
+    # para costuras entre piezas dibujadas en marcos distintos: el largo y la forma
+    # se comparan igual, la direccion no (D074).
+    sin_direccion: str | None = None
 
 
 def largo_borde(patron: CortePattern, pieza: str, borde: str) -> float:
@@ -147,7 +148,7 @@ def resolver(
                 _lado(patron, d.lado_b),
                 ease_cm=ease,
                 factor=d.factor,
-                compara_direccion=d.compara_direccion,
+                sin_direccion=d.sin_direccion,
             )
         )
     return tuple(out)

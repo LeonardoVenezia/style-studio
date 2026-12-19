@@ -111,3 +111,34 @@ def test_la_declaracion_se_escribe_por_borde_y_no_por_indice() -> None:
             assert isinstance(parte, Borde | Tramo)
             if isinstance(parte, Tramo):
                 raise AssertionError(f"{d.nombre}: declara un tramo por indice")
+
+
+def test_el_permiso_de_direccion_lleva_motivo_y_solo_para_la_manga() -> None:
+    """`sin_direccion` no puede ser un interruptor silencioso (D074).
+
+    Una costura solo puede apagar el control de direccion si las dos piezas se
+    dibujan en marcos distintos, y tiene que decir por que en el dato. Hoy la unica
+    pieza en otro marco es la manga: si aparece otra, este test obliga a revisarlo.
+    """
+    from engine.corte.costuras import pantalon as costuras_pantalon
+    from engine.corte.costuras import pollera as costuras_pollera
+    from engine.corte.costuras import remera as costuras_remera
+    from engine.corte.costuras import vestido as costuras_vestido
+
+    casos = [
+        *costuras_remera.DECLARACION,
+        *costuras_vestido.declaraciones(draft_vestido(M, "M")),
+        *costuras_pollera.DECLARACION,
+        *costuras_pantalon.DECLARACION,
+    ]
+    apagadas = 0
+    for declaracion in casos:
+        if declaracion.sin_direccion is None:
+            continue
+        apagadas += 1
+        motivo = declaracion.sin_direccion
+        assert len(motivo) >= 20, f"{declaracion.nombre}: motivo demasiado corto"
+        assert "marco" in motivo, f"{declaracion.nombre}: el motivo tiene que decir que son marcos"
+        piezas = {lado.pieza for lado in (*declaracion.lado_a, *declaracion.lado_b)}
+        assert "manga" in piezas, f"{declaracion.nombre}: solo la manga va en otro marco"
+    assert apagadas == 4, "hoy son las dos mitades de la copa en remera y vestido; si cambia, revisar el motivo"

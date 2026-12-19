@@ -25,13 +25,13 @@ DECLARACION = (
         "copa_sisa_espalda",
         (Borde("manga", "copa", 0),),
         (Borde("espalda", "sisa"),),
-        compara_direccion=False,
+        sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
     ),
     DeclaracionCostura(
         "copa_sisa_delantera",
         (Borde("manga", "copa", 1),),
         (Borde("delantera", "sisa"),),
-        compara_direccion=False,
+        sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
     ),
     # Tubo de la manga: los dos bordes bajo la copa se cosen entre si (sobaco).
     DeclaracionCostura(

@@ -58,13 +58,13 @@ _BASE = (
         "copa_sisa_espalda",
         (Borde("manga", "copa", 0),),
         (Borde("cuerpo_espalda", "sisa"),),
-        compara_direccion=False,
+        sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
     ),
     DeclaracionCostura(
         "copa_sisa_delantera",
         (Borde("manga", "copa", 1),),
         (Borde("cuerpo_delantera", "sisa"),),
-        compara_direccion=False,
+        sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
     ),
     # El tubo de la manga cose el lado derecho con el izquierdo completo (con pinza de
     # codo el izquierdo viene en dos tramos: ocurrencias 1 y 2 del borde).

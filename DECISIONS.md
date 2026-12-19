@@ -1516,4 +1516,8 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   no se compara porque la manga se dibuja en su propio marco (grano vertical): comparar cuerdas
   entre marcos distintos no dice nada, y eso es un limite del control, no un permiso.
 - **Consecuencia:** el verificador mide cada mitad y el carril de simulacion recibe el orden real
-  (copa 0 = espalda, copa 1 = delantera). El campo `compara_direccion` es por costura y explicito.
+  (copa 0 = espalda, copa 1 = delantera). El permiso es un dato de la costura, `sin_direccion`, con
+  el motivo escrito adentro ("marcos distintos: el grano de la manga no es el del cuerpo"): no es un
+  booleano que se apaga sin explicar, y un test exige motivo y que la costura toque la manga.
+- **Camino mejor, anotado para despues:** llevar la manga al marco del cuerpo (rotarla por su
+  grano) y comparar ahi. Si eso sale, el permiso deja de hacer falta y se puede borrar.
