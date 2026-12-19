@@ -91,9 +91,15 @@ def _draft_sleeve(
     target_cap: float,
     sisa: float,
     largo_manga: float,
+    boca: float | None = None,
 ) -> tuple[Outline, float]:
-    """Manga corta cuya copa mide `target_cap`. Resuelve el biceps por
-    biseccion (determinista, 60 iteraciones ~ exactitud 1e-12)."""
+    """Manga cuya copa mide `target_cap`. Resuelve el biceps por biseccion
+    (determinista, 60 iteraciones ~ exactitud 1e-12).
+
+    `boca` es el ancho total del puno: si no viene, el clasico de manga corta
+    (biceps - 4 cm, o sea 2 cm menos por lado). Para manga larga se pasa el
+    puno real y los lados se angostan hacia abajo.
+    """
     altura = sisa * 0.58  # ASUNCION: copa de tejido de punto (algo mas baja que en tejido plano)
 
     def cap_outline(w: float) -> Outline:
@@ -117,7 +123,7 @@ def _draft_sleeve(
         else:
             hi = mid
     w = (lo + hi) / 2.0
-    cuff = w - 2.0  # ASUNCION
+    cuff = w - 2.0 if boca is None else boca / 2.0  # ASUNCION: manga corta, 2 cm menos por lado
     u1: P = (-w, altura)
     u2: P = (w, altura)
     c2: P = (-cuff, largo_manga)

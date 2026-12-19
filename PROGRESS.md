@@ -780,3 +780,15 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   modelo la puede extraer. La API ya la acepta en `medidas`.
 - Tests: tests/test_corte_cuerpos.py (escalado, proporcion, altura invalida, las cuatro prendas
   en 150/168/190 cm, y el chat).
+
+## Hito J (2) — vestido con vuelo y manga larga propia (18-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_vestido(vuelo=..., boca_manga=...)`: el vuelo va a la falda (parametro de la
+  pollera) y la manga larga se traza con puno propio (muneca + 2 cm) desde 40 cm de largo.
+- [x] `_draft_sleeve` acepta `boca`; la manga corta queda igual (biceps - 4).
+- [x] Enchufado en la API (`vuelo` ya estaba en el request) y en el diseno (vuelo tambien para
+  vestido; manga larga usa el largo de brazo del talle).
+- Tests: tests/test_corte_vestido.py, siete talles x dos cuerpos con vuelo, con manga larga y
+  con los dos juntos (D064).

@@ -44,6 +44,10 @@ from engine.corte.trazado import curve_side, curve_up
 
 DESVIO_COSTADO = 0.5
 ALTO_RIB = 3.5
+# Desde este largo (hombro a puno) la manga se traza larga: los lados se angostan
+# hasta el puno en vez de bajar rectos como en la manga corta.
+MANGA_LARGA_MIN = 40.0
+HOLGURA_PUNO = 2.0  # ASUNCION: puno de punto 2 cm mas que la muneca
 
 
 def _pinzas_cintura(medidas: MedidasCuerpo) -> tuple[float, list[tuple[float, float, float]]]:
@@ -132,8 +136,16 @@ def draft_vestido(
     holgura_busto: float = 8.0,
     holgura_cadera: float = 3.0,
     holgura_cintura: float = 1.0,
+    vuelo: float = 0.0,
+    boca_manga: float | None = None,
 ) -> CortePattern:
-    """Traza el vestido: cuerpo, falda recta, manga corta y rib. `largo` es de la cintura al bajo."""
+    """Traza el vestido: cuerpo, falda, manga y rib.
+
+    `largo` es de la cintura al bajo; `vuelo` abre el bajo de la falda `vuelo` cm
+    por costado de cada pieza (0 = recta). Con `largo_manga` de 40 cm o mas la
+    manga se traza larga, angostando hasta el puno (`boca_manga`, o la muneca mas
+    2 cm).
+    """
     y_cintura = medidas.nuca_a_cintura
     ancho_busto = (medidas.busto + holgura_busto) / 4.0
     avisos: list[str] = []
@@ -153,13 +165,17 @@ def draft_vestido(
         largo=largo,
         holgura_cadera=holgura_cadera,
         holgura_cintura=holgura_cintura,
+        vuelo=vuelo,
     )
     falda_t = replace(falda.piece("trasera"), key="falda_trasera")
     falda_d = replace(falda.piece("delantera"), key="falda_delantera")
 
     armhole_e = cuerpo_e.outline.sub_outline(2, 3).length()
     armhole_d = cuerpo_d.outline.sub_outline(2, 3).length()
-    sleeve_outline, biceps = _draft_sleeve(armhole_e + armhole_d, medidas.sisa, largo_manga)
+    boca = boca_manga
+    if boca is None and largo_manga >= MANGA_LARGA_MIN:
+        boca = medidas.muneca + HOLGURA_PUNO
+    sleeve_outline, biceps = _draft_sleeve(armhole_e + armhole_d, medidas.sisa, largo_manga, boca)
     manga = Piece(
         key="manga",
         outline=sleeve_outline,
@@ -252,5 +268,7 @@ def draft_vestido(
             "biceps": biceps,
             "escote": escote,
             "pinza_ancho": _pinzas_cintura(medidas)[0],
+            "vuelo": vuelo,
+            "boca_manga": boca if boca is not None else 2.0 * biceps - 4.0,
         },
     )

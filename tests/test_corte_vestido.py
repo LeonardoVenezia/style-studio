@@ -72,3 +72,61 @@ def test_largo_del_vestido_es_cintura_al_bajo() -> None:
     assert pat.meta["largo_falda"] == pytest.approx(55.0)
     assert pat.meta["largo_cuerpo"] == pytest.approx(pat.meta["cintura_y"])
     assert isinstance(pat.piece("cuerpo_espalda").outline.segments[0], Cubic)
+
+
+CUERPOS = [None, FBAL]  # talle de la tabla y cuerpo medido
+
+
+def _ancho(pieza):
+    pts = pieza.outline.closed().points(n=16)
+    return max(p[0] for p in pts) - min(p[0] for p in pts)
+
+
+def _alto(pieza):
+    pts = pieza.outline.closed().points(n=16)
+    return max(p[1] for p in pts) - min(p[1] for p in pts)
+
+
+@pytest.mark.parametrize("talle", TALLES)
+@pytest.mark.parametrize("cuerpo", CUERPOS)
+def test_vestido_con_vuelo_verifica(talle: str, cuerpo: dict[str, float] | None) -> None:
+    m = MedidasCuerpo.desde_talle(talle)
+    if cuerpo:
+        m = m.con_medidas(cuerpo)
+    recta = draft_vestido(m, talle)
+    vuelo = draft_vestido(m, talle, vuelo=14.0)
+    assert verificar(vuelo).ok
+    # El bajo de cada pieza de falda se abre 14 cm por costado.
+    for key in ("falda_trasera", "falda_delantera"):
+        assert _ancho(vuelo.piece(key)) == pytest.approx(_ancho(recta.piece(key)) + 14.0, abs=0.05)
+    assert vuelo.meta["vuelo"] == 14.0
+
+
+@pytest.mark.parametrize("talle", TALLES)
+@pytest.mark.parametrize("cuerpo", CUERPOS)
+def test_vestido_con_manga_larga_verifica(talle: str, cuerpo: dict[str, float] | None) -> None:
+    m = MedidasCuerpo.desde_talle(talle)
+    if cuerpo:
+        m = m.con_medidas(cuerpo)
+    pat = draft_vestido(m, talle, largo_manga=m.largo_manga)
+    assert verificar(pat).ok
+    manga = pat.piece("manga")
+    assert _alto(manga) == pytest.approx(m.largo_manga, abs=0.05)
+    # Manga larga: el puno es la muneca mas 2 cm, no el ancho del biceps.
+    assert pat.meta["boca_manga"] == pytest.approx(m.muneca + 2.0, abs=0.01)
+    assert _ancho(manga) > pat.meta["boca_manga"]
+
+
+def test_manga_corta_sigue_siendo_la_de_siempre() -> None:
+    m = MedidasCuerpo.desde_talle("M")
+    pat = draft_vestido(m, "M", largo_manga=20.0)
+    # Sin puno propio: biceps - 4 cm, como la manga corta de la remera.
+    assert pat.meta["boca_manga"] == pytest.approx(2.0 * pat.meta["biceps"] - 4.0, abs=0.01)
+
+
+@pytest.mark.parametrize("talle", TALLES)
+def test_vestido_vuelo_y_manga_larga_juntos(talle: str) -> None:
+    m = MedidasCuerpo.desde_talle(talle)
+    pat = draft_vestido(m, talle, largo_manga=m.largo_manga, vuelo=14.0)
+    report = verificar(pat)
+    assert report.ok, report.issues

@@ -264,10 +264,10 @@ def disenar(brief: Brief) -> Diseno:
                 f"dejé la boca más angosta que me da un molde correcto ({_fmt(round(real, 1))} cm).",
             )
     vuelo: float | None = None
-    if prenda == "pollera" and brief.vuelo is not None:
+    if prenda in ("pollera", "vestido") and brief.vuelo is not None:
         vuelo = VUELOS[brief.vuelo]
         ajustes.append(
-            "Pollera recta."
+            ("Pollera recta." if prenda == "pollera" else "Falda recta.")
             if vuelo == 0
             else f"Vuelo {brief.vuelo}: el bajo se abre {_fmt(vuelo)} cm por costado."
         )
@@ -280,9 +280,9 @@ def disenar(brief: Brief) -> Diseno:
         if vuelo:
             vuelo = None
             avisos = (*avisos, "Con volados el vuelo lo da el fruncido; ignoré el vuelo aparte.")
-    elif prenda != "pollera" and brief.volados:
+    elif prenda not in ("pollera", "vestido") and brief.volados:
         avisos = (*avisos, f"La {prenda} no lleva volados; ignoré ese pedido.")
-    if prenda != "pollera" and brief.vuelo is not None:
+    if prenda not in ("pollera", "vestido") and brief.vuelo is not None:
         avisos = (*avisos, f"La {prenda} no lleva vuelo; ignoré ese pedido.")
     if prenda != "pantalon" and brief.pierna is not None:
         avisos = (*avisos, f"La {prenda} no tiene piernas; ignoré ese pedido.")

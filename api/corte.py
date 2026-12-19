@@ -114,6 +114,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 holgura_busto=req.holgura_busto,
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
+                vuelo=req.vuelo,
             ),
         )
     else:

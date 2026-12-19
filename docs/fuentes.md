@@ -388,3 +388,11 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
   cuello. Con la altura de la persona, esas tres verticales se escalan por alto/168; el tiro
   conserva su formula (0,175 x cintura + 15,4) y no se escala. Si la persona da una vertical
   medida, esa gana.
+
+## Manga larga del vestido (agregado el 18-dic-2026)
+
+- **Fuente:** la copa y el ancho de biceps son los mismos del bloque de manga del corpiño
+  (gedwoods/BurdaStyle, citado arriba): la copa se resuelve por calculo contra la sisa.
+- **ASUNCION:** el puno de la manga larga mide la muneca del talle + 2 cm de holgura (tela de
+  punto, para que pase la mano). Los lados bajan rectos del biceps al puno: sin curva de
+  codo, que pide un trazado aparte.

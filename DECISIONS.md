@@ -1237,3 +1237,27 @@ rompe.
 nuca-cintura) se corre con la altura. Pantalon: el largo de cintura al piso ahora puede
 acompañar el cuerpo (con f_bal, 168,4 cm, da 104,2 en vez de 104 clavado). Remera: sin cambios,
 sus verticales son largos de prenda.
+
+## D064 — Vestido con vuelo y manga larga propia (18-dic-2026)
+
+**Decision.** El vestido toma dos parametros que antes no tenia:
+
+- **Vuelo:** se pasa tal cual a `draft_pollera` (el mismo parametro de la pollera: cm que se abre
+  el bajo por costado de cada pieza). `vuelo=0` es la falda recta de antes; 6 / 14 / 22 son los
+  tres niveles que ya usa el diseno (leve, marcado, campana). La costura de cintura no cambia.
+- **Manga larga:** con `largo_manga` de 40 cm o mas (hombro a puno), la manga se traza larga:
+  los lados bajan del biceps angostando hasta el puno en vez de seguir rectos. El puno por
+  defecto es la muneca + 2 cm (ASUNCION: holgura de punto para que pase la mano), o lo que se
+  pase en `boca_manga`. La manga corta no cambia: sigue con el puno clasico (biceps - 4 cm).
+
+Para eso `_draft_sleeve` acepta `boca` (ancho total del puno). La copa se sigue resolviendo
+por biseccion contra la sisa, asi que la manga larga entra en la misma sisa que la corta.
+
+**Por que el vestido y no la remera.** La remera conserva su manga tubular: es una camiseta de
+punto y el tubo recto es lo correcto ahi. El vestido con manga larga tubular se veia como una
+remera pegada a una falda; la manga propia es lo que cambia la silueta.
+
+**Verificado.** Siete talles x dos cuerpos (tabla y f_bal), con vuelo, con manga larga y con
+los dos juntos. El vuelo se comprueba por medida (el bajo de cada pieza de falda se abre
+exactamente el valor pedido) y la manga por dos cosas: el alto de la pieza es el largo pedido y
+el puno es la muneca + 2.
