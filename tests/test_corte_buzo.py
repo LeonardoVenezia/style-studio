@@ -106,3 +106,14 @@ def test_la_respuesta_del_molde_trae_el_orden_de_costura() -> None:
     # Las costuras con embebido declarado no resuelven orden (no se comparan por forma).
     assert costuras["cuello_escote"]["orden"] is None
     assert costuras["cinturilla_cuerpo"]["orden"] is None
+
+
+def test_el_puno_se_llama_puno_con_tilde() -> None:
+    """La pieza salia como "puno" crudo en la vista previa y en la hoja de armado."""
+    from engine.corte import MedidasCuerpo, draft_buzo
+    from engine.corte.armado import instrucciones
+
+    patron = draft_buzo(MedidasCuerpo.desde_talle("M"), "M")
+    ins = instrucciones(patron)
+    assert any("Puño x" in p for p in ins.piezas)
+    assert not any("puno" in p for p in ins.piezas)

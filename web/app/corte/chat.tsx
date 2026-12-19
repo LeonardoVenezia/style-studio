@@ -11,10 +11,12 @@ const SUGERENCIAS = [
   "Pantalón tobillero ajustado",
   "Pollera trapecio midi",
   "Pantalón pitillo",
+  "Un short con cintura elástica",
+  "Buzo de frisa talle L",
 ];
 
 const SALUDO =
-  "Hola. Contame qué querés y te armo el molde para imprimir: una pollera, un pantalón, una remera o un vestido. " +
+  "Hola. Contame qué querés y te armo el molde para imprimir: una pollera, un pantalón, un short, una remera, un vestido o un buzo. " +
   "Decime cómo la querés (largo, ajuste, manga) y tu talle o tus medidas.";
 
 export default function Chat() {

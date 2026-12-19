@@ -29,6 +29,7 @@ NOMBRE_PIEZA = {
     "cinturilla": "Cinturilla",
     "manga": "Manga",
     "cuello": "Cuello (tira de cuello)",
+    "puno": "Puño",
     "cuerpo_espalda": "Cuerpo espalda",
     "cuerpo_delantera": "Cuerpo delantera",
     "falda_trasera": "Falda trasera",
