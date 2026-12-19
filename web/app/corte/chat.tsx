@@ -118,7 +118,7 @@ export default function Chat() {
           <input
             className="min-w-0 flex-1 rounded-lg border border-sage/50 bg-white p-2"
             aria-label="Tu mensaje"
-            placeholder="Ej.: una pollera midi ajustada"
+            placeholder="Ej.: una pollera midi"
             value={texto}
             maxLength={600}
             onChange={(e) => setTexto(e.target.value)}
