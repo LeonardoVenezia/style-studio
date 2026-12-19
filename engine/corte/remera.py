@@ -18,8 +18,10 @@ sobre el ancho de biceps. Nada sale de un LLM.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from engine.corte.costuras import resolver
+from engine.corte.costuras.remera import DECLARACION
 from engine.corte.geometry import (
     Cubic,
     Line,
@@ -42,7 +44,6 @@ from engine.corte.patron import (
     Dart,
     MedidaObjetivo,
     Piece,
-    SeamPair,
 )
 
 TOLERANCIA_COPA = 0.4
@@ -371,38 +372,8 @@ def draft_remera(
         edges=("rib", "rib", "rib", "rib"),
     )
 
-    # Mapa de costuras. Las piezas de torso son medias piezas cortadas al doblez: cada
-    # una da el panel entero y cada costura se declara una vez (vale para los dos lados,
-    # en espejo). La manga se corta 2 veces: una manga por lado.
-    seams = (
-        SeamPair("hombro", (("espalda", (1, 2)),), (("delantera", (1, 2)),), ease_cm=0.0),
-        SeamPair("costado", (("espalda", (3, 4)),), (("delantera", (3, 4)),), ease_cm=0.0),
-        # La copa (2 tramos) se cose contra la sisa completa (del. + esp.).
-        SeamPair(
-            "copa_sisa",
-            (("manga", sleeve.copa),),
-            (("espalda", (2, 3)), ("delantera", (2, 3))),
-            ease_cm=0.0,
-        ),
-        # Tubo de la manga: los dos bordes bajo la copa se cosen entre si (sobaco).
-        # En la prenda real va en la misma pasada que el costado, desde la manga al bajo.
-        SeamPair(
-            "manga_tubo",
-            (("manga", sleeve.lado_derecho),),
-            tuple(("manga", r) for r in sleeve.lado_izquierdo),
-            ease_cm=0.0,
-        ),
-        # El rib se cierra en anillo por sus dos extremos cortos.
-        SeamPair("cuello_anillo", (("cuello", (1, 2)),), (("cuello", (3, 4)),), ease_cm=0.0),
-        # El rib se cose al escote estirado: mide el 85 % del escote (ASUNCION), o sea
-        # 0,15 x escote menos que el borde del escote.
-        SeamPair(
-            "cuello_escote",
-            (("cuello", (0, 1)),),
-            (("espalda", (0, 1)), ("delantera", (0, 1))),
-            ease_cm=rib_largo - escote,
-        ),
-    )
+    # Mapa de costuras: la declaracion vive en engine/corte/costuras/remera.py, por
+    # nombre de pieza y de borde. Aca solo se resuelve contra las piezas ya trazadas.
     objetivos = (
         MedidaObjetivo(
             name="busto",
@@ -412,11 +383,11 @@ def draft_remera(
             tolerancia_cm=0.3,
         ),
     )
-    return CortePattern(
+    patron = CortePattern(
         familia="remera",
         talle=talle,
         pieces=(espalda, delantera, manga, cuello),
-        seams=seams,
+        seams=(),
         objetivos=objetivos,
         warnings=avisos,
         meta={
@@ -427,3 +398,4 @@ def draft_remera(
             "escote": escote,
         },
     )
+    return replace(patron, seams=resolver(DECLARACION, patron))

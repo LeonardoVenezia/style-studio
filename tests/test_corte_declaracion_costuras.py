@@ -1,0 +1,105 @@
+"""Tests de la declaracion de costuras por prenda (engine/corte/costuras/).
+
+La declaracion vive fuera del trazado y se escribe con nombres de pieza y de
+borde. Estos tests son el contrato: si un borde cambia de nombre o una pieza
+desaparece, aca se ve antes de que lo vea el carril de simulacion.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from engine.corte import (
+    MedidasCuerpo,
+    draft_pantalon,
+    draft_pollera,
+    draft_remera,
+    draft_vestido,
+    verificar,
+)
+from engine.corte.costuras import Borde, DeclaracionCostura, Tramo, resolver
+from engine.corte.costuras import pantalon as costuras_pantalon
+from engine.corte.costuras import pollera as costuras_pollera
+from engine.corte.costuras import remera as costuras_remera
+from engine.corte.costuras import vestido as costuras_vestido
+from engine.corte.volados import draft_pollera_volados
+
+M = MedidasCuerpo.desde_talle("M")
+
+
+def _nombres(patron) -> list[str]:
+    return [s.name for s in patron.seams]
+
+
+@pytest.mark.parametrize(
+    ("declaraciones", "patron"),
+    [
+        (costuras_pollera.DECLARACION, draft_pollera(M, "M")),
+        (costuras_pantalon.DECLARACION, draft_pantalon(M, "M")),
+        (costuras_remera.DECLARACION, draft_remera(M, "M")),
+        (costuras_vestido.declaraciones(), draft_vestido(M, "M")),
+    ],
+)
+def test_toda_pieza_y_borde_declarado_existe(declaraciones, patron) -> None:
+    """Resolver no puede fallar: cada (pieza, borde) declarado tiene segmentos."""
+    seams = resolver(declaraciones, patron)
+    assert len(seams) == len(declaraciones)
+    for seam in seams:
+        assert seam.lado_a and seam.lado_b
+        for pieza, (i, j) in (*seam.lado_a, *seam.lado_b):
+            assert 0 <= i < j <= len(patron.piece(pieza).outline.closed().segments)
+
+
+def test_las_costuras_resueltas_son_las_de_siempre() -> None:
+    assert _nombres(draft_pollera(M, "M")) == ["costado"]
+    assert _nombres(draft_pantalon(M, "M")) == ["entrepierna", "costado"]
+    assert _nombres(draft_remera(M, "M")) == [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote",
+    ]
+    assert _nombres(draft_vestido(M, "M")) == [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote",
+    ]
+
+
+def test_la_pinza_de_codo_agrega_su_costura_solo_con_manga_larga() -> None:
+    corta = draft_vestido(M, "M", largo_manga=20.0)
+    larga = draft_vestido(M, "M", largo_manga=M.largo_manga)
+    assert "pinza_manga" not in _nombres(corta)
+    assert _nombres(larga)[-1] == "pinza_manga"
+
+
+def test_los_volados_declaran_una_costura_por_nivel_y_por_fruncido() -> None:
+    for niveles in (2, 3, 4):
+        patron = draft_pollera_volados(M, "M", niveles=niveles)
+        nombres = _nombres(patron)
+        assert sum(1 for n in nombres if n.startswith("costado_volado_")) == niveles
+        assert sum(1 for n in nombres if n.startswith("fruncido_")) == niveles - 1
+        assert verificar(patron).ok
+
+
+def test_la_declaracion_se_escribe_por_borde_y_no_por_indice() -> None:
+    """El contrato es (pieza, borde); los indices quedan solo como escape."""
+    declaraciones = (
+        *costuras_pollera.DECLARACION,
+        *costuras_pantalon.DECLARACION,
+        *costuras_remera.DECLARACION,
+        *costuras_vestido.declaraciones(),
+    )
+    for d in declaraciones:
+        assert isinstance(d, DeclaracionCostura)
+        for parte in (*d.lado_a, *d.lado_b):
+            assert isinstance(parte, Borde | Tramo)
+            if isinstance(parte, Tramo):
+                raise AssertionError(f"{d.nombre}: declara un tramo por indice")

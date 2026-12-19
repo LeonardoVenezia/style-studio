@@ -849,3 +849,21 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   prenda.
 - Tests: tests/test_corte_margenes.py (el margen de costura mueve la línea de corte lo que debe,
   el de curva se cambia por pedido, el chat los entiende, y no se confunden con medidas).
+
+## Hito O — declaración de costuras separada del trazado (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] Paquete `engine/corte/costuras/`: la costura se declara por **nombre de pieza y de borde**
+  (`Borde("espalda", "costado")`, con la ocurrencia cuando el borde se repite), no por índice de
+  segmento. `resolver()` la convierte en `SeamPair` contra el patrón ya trazado, así el verificador
+  sigue comparando largos y nada más (D069).
+- [x] Un módulo por prenda: `costuras/remera.py`, `pollera.py`, `pantalon.py`, `vestido.py`,
+  `volados.py` (los volados declaran según niveles y cortes). Los cinco `draft_*` quedaron con el
+  trazado y una línea de resolución.
+- [x] La cintura del vestido y la manga con pinza de codo se declaran solas: la cintura compara
+  los bordes `cintura` de las cuatro piezas (las pinzas quedan afuera por etiqueta) y la pinza de
+  codo aparece solo si la manga tiene borde `pinza`.
+- [x] El contrato queda probado: tests/test_corte_declaracion_costuras.py verifica que todo
+  borde declarado exista, que los nombres de costura sean los mismos de antes, que la pinza de
+  codo agregue su costura solo con manga larga y que hoy no haya tramos por índice.

@@ -17,7 +17,10 @@ verificador la comprueba como `ease` declarado, no como error.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
+from engine.corte.costuras import resolver
+from engine.corte.costuras.pantalon import DECLARACION
 from engine.corte.geometry import (
     Line,
     Outline,
@@ -215,12 +218,8 @@ def draft_pantalon(
         ),
     )
 
-    seams = (
-        # Entrepierna: la espalda queda ~1 cm mas larga (embebe).
-        SeamPair("entrepierna", (("delantera", (8, 10)),), (("espalda", (11, 13)),), ease_cm=0.0),
-        # Costado: la espalda queda mas larga por la cadera trasera.
-        SeamPair("costado", (("delantera", (4, 7)),), (("espalda", (7, 10)),), ease_cm=0.0),
-    )
+    seams: tuple[SeamPair, ...] = ()
+
     objetivos = (
         MedidaObjetivo(
             name="cintura",
@@ -231,7 +230,7 @@ def draft_pantalon(
             tolerancia_cm=0.6,
         ),
     )
-    return CortePattern(
+    patron = CortePattern(
         familia="pantalon",
         talle=talle,
         pieces=(delantera, espalda),
@@ -245,3 +244,4 @@ def draft_pantalon(
             "boca": boca,
         },
     )
+    return replace(patron, seams=resolver(DECLARACION, patron))
