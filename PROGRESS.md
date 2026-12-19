@@ -1071,5 +1071,8 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 - [x] Bolsillo de vivo, API, chat y web: `bolsillo_tipo` (parche o vivo) y `bolsillo_boca` viajan
   por el pedido; el chat entiende "un pantalon con bolsillo de vivo"; la web tiene el selector de
   tipo y pide la boca en vez del ancho y el alto.
-- [ ] Falta del vivo: la verificacion en la web y en el celular.
+- [x] Bolsillo de vivo verificado en la web y en el celular: el formulario pide tipo y boca, el
+  pedido viaja con `bolsillo_tipo` y `bolsillo_boca`, la vista previa muestra las piezas Vivo y
+  Bolsa, y el PDF trae la boca como linea verde punteada a la altura y a la distancia que dice la
+  hoja de armado. En el chat, "mejor de parche" cambia el tipo en un turno siguiente.
 - [ ] Mas adelante: boca reforzada y trabilla (lo que pide un cinco bolsillos).
