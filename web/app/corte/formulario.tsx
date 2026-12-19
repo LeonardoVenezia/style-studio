@@ -98,6 +98,8 @@ export default function Formulario() {
   const [vuelo, setVuelo] = useState("");
   const [escote, setEscote] = useState<Escote>("redondo");
   const [cintura, setCintura] = useState<"rigida" | "elastica">("rigida");
+  const [pinzas, setPinzas] = useState<"cintura" | "ninguna">("cintura");
+  const [pinzasUbic, setPinzasUbic] = useState<"repartidas" | "al_centro" | "al_costado">("repartidas");
   const [escoteCm, setEscoteCm] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [marg, setMarg] = useState<Record<string, string>>({});
@@ -124,11 +126,21 @@ export default function Formulario() {
     if (prenda.largo && largo.trim() && num(largo) > 0) extra.largo = num(largo);
     if (llevaManga && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
     if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
-    const escotePedido: { escote?: Escote; escote_cm?: number; cintura?: "rigida" | "elastica" } = {};
+    const escotePedido: {
+      escote?: Escote;
+      escote_cm?: number;
+      cintura?: "rigida" | "elastica";
+      pinzas?: "cintura" | "ninguna";
+      pinzas_ubicacion?: "repartidas" | "al_centro" | "al_costado";
+    } = {};
     if (familia === "short") escotePedido.cintura = "elastica";
     else if ((familia === "pollera" || familia === "pantalon") && cintura === "elastica")
       escotePedido.cintura = "elastica";
 
+    if (familia === "pollera" && cintura !== "elastica") {
+      escotePedido.pinzas = pinzas;
+      if (pinzas === "cintura" && pinzasUbic !== "repartidas") escotePedido.pinzas_ubicacion = pinzasUbic;
+    }
     if (llevaEscote) {
       if (escote !== "redondo") escotePedido.escote = escote;
       if (escoteCm.trim() && num(escoteCm) > 0) escotePedido.escote_cm = num(escoteCm);
@@ -274,6 +286,33 @@ export default function Formulario() {
                 <option value="elastica">Elástica</option>
               </select>
             </Campo>
+          )}
+          {familia === "pollera" && cintura !== "elastica" && (
+            <div className="grid grid-cols-2 items-start gap-2">
+              <Campo label="Pinzas" ayuda="vacío = las de la fuente">
+                <select
+                  className={campo}
+                  value={pinzas}
+                  onChange={(e) => { setPinzas(e.target.value as "cintura" | "ninguna"); setRes(null); }}
+                >
+                  <option value="cintura">De cintura</option>
+                  <option value="ninguna">Sin pinzas</option>
+                </select>
+              </Campo>
+              {pinzas === "cintura" && (
+                <Campo label="Ubicación de las pinzas" ayuda="vacío = repartidas">
+                  <select
+                    className={campo}
+                    value={pinzasUbic}
+                    onChange={(e) => { setPinzasUbic(e.target.value as "repartidas" | "al_centro" | "al_costado"); setRes(null); }}
+                  >
+                    <option value="repartidas">Repartidas</option>
+                    <option value="al_centro">Al centro</option>
+                    <option value="al_costado">Al costado</option>
+                  </select>
+                </Campo>
+              )}
+            </div>
           )}
           {llevaEscote && (
             <div className="grid grid-cols-2 items-start gap-2">

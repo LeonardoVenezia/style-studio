@@ -117,3 +117,12 @@ def test_avisos_con_articulo_y_tilde() -> None:
 def test_short_con_pinzas_avisa_que_no_van() -> None:
     r = turno("un short con pinzas al centro")
     assert "sin pinzas" in str(r["mensaje"])
+
+
+def test_pinzas_en_pantalon_avisa_una_sola_vez() -> None:
+    """Decia dos cosas casi iguales: tipo de pinza y ubicacion de las pinzas."""
+    r = turno("un pantalon con pinzas al costado")
+    avisos = [linea for linea in str(r["mensaje"]).split("\n") if linea.startswith("•")]
+    de_pinzas = [linea for linea in avisos if "pinza" in linea]
+    assert len(de_pinzas) == 1, de_pinzas
+    assert "ni el tipo ni la ubicación" in de_pinzas[0]

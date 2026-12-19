@@ -457,7 +457,8 @@ def disenar(brief: Brief) -> Diseno:
                 )
         elif prenda == "short":
             avisos = (*avisos, "El short va sin pinzas: el elástico toma la diferencia.")
-        else:
+        elif brief.pinzas_ubicacion is None:
+            # Con ubicacion pedida habla el aviso de abajo: uno solo, no dos.
             avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} todavía no elige tipo de pinza; la dejé como la fuente.")
     ubicacion: str | None = None
     if brief.pinzas_ubicacion is not None:
@@ -473,7 +474,11 @@ def disenar(brief: Brief) -> Diseno:
                 "la ubicación que pediste no se usa.",
             )
         else:
-            avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} todavía no elige dónde van las pinzas.")
+            avisos = (
+                *avisos,
+                f"{_nombre_prenda(prenda).capitalize()} todavía no elige ni el tipo ni la "
+                "ubicación de las pinzas; las dejé como la fuente.",
+            )
     escote: str | None = None
     escote_cm: float | None = None
     if brief.escote is not None or brief.escote_cm is not None:

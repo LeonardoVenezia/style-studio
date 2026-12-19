@@ -328,7 +328,7 @@ def test_el_chat_entiende_donde_van_las_pinzas() -> None:
     assert sin["pedido"].get("pinzas_ubicacion") is None  # type: ignore[union-attr]
     assert any("sin pinzas a la vez" in a for a in sin["no_soportado"])  # type: ignore[attr-defined]
     otra = chat_turno(ChatRequest(mensaje="una remera con pinzas al costado"))
-    assert any("dónde van las pinzas" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
+    assert any("ubicación de las pinzas" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
 
 
 # --- cintura elastica (D077) ---
