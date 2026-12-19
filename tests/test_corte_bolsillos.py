@@ -88,7 +88,7 @@ def test_la_vista_previa_nombra_los_bolsillos() -> None:
 
     patron = draft_pollera(MedidasCuerpo.desde_talle("M"), "M", bolsillos="ambos")
     svg = pattern_svg(patron, params=ParametrosCorte())
-    assert "Bolsillo (delantero)" in svg and "Bolsillo (trasero)" in svg
+    assert "Bolsillo del." in svg and "Bolsillo tras." in svg
     assert "bolsillo_delantero" not in svg
 
 
