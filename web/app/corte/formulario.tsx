@@ -23,6 +23,12 @@ const MEDIDAS: Record<Familia, Campo[]> = {
     ["cintura_al_suelo", "De cintura al piso"],
   ],
   remera: [["busto", "Busto"], ["hombro", "Largo de hombro"], ["cuello", "Contorno de cuello"], ["sisa", "Alto de sisa"]],
+  vestido: [
+    ["busto", "Busto"],
+    ["cintura", "Cintura"],
+    ["cadera", "Cadera"],
+    ["alto", "Alto (estatura)"],
+  ],
 };
 
 // Holgura = centímetros de aire que se suman a tu medida.
@@ -30,6 +36,7 @@ const HOLGURAS: Record<Familia, [string, string, string][]> = {
   pollera: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "3"]],
   pantalon: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "4"]],
   remera: [["holgura_busto", "Holgura en busto", "8"]],
+  vestido: [["holgura_busto", "Holgura en busto", "8"], ["holgura_cadera", "Holgura en cadera", "3"]],
 };
 
 export default function Formulario() {

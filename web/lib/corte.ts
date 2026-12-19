@@ -1,6 +1,6 @@
 import { API_URL } from "@/lib/api";
 
-export type Familia = "pollera" | "pantalon" | "remera";
+export type Familia = "pollera" | "pantalon" | "remera" | "vestido";
 
 export type CorteRequest = {
   familia: Familia;
@@ -20,6 +20,7 @@ export type Armado = {
   materiales: string[];
   pasos: string[];
   notas: string[];
+  marcado?: string[];
   tela_m: number;
 };
 
@@ -38,6 +39,7 @@ export const PRENDAS: { id: Familia; nombre: string; detalle: string; largo?: [n
   { id: "pollera", nombre: "Pollera recta", detalle: "Con pinzas y cinturilla", largo: [30, 110] },
   { id: "pantalon", nombre: "Pantalón clásico", detalle: "Con tiro, pinzas y bragueta" },
   { id: "remera", nombre: "Remera de punto", detalle: "Manga corta, cuello redondo", largo: [40, 90] },
+  { id: "vestido", nombre: "Vestido", detalle: "Cuerpo y falda unidos en la cintura", largo: [35, 110] },
 ];
 
 async function mensajeError(r: Response): Promise<string> {

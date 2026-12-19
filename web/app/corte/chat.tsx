@@ -14,7 +14,7 @@ const SUGERENCIAS = [
 ];
 
 const SALUDO =
-  "Hola. Contame qué querés y te armo el molde para imprimir: una pollera, un pantalón o una remera. " +
+  "Hola. Contame qué querés y te armo el molde para imprimir: una pollera, un pantalón, una remera o un vestido. " +
   "Decime cómo la querés (largo, ajuste, manga) y tu talle o tus medidas.";
 
 export default function Chat() {
@@ -174,6 +174,16 @@ export default function Chat() {
                     <li key={i}>{p}</li>
                   ))}
                 </ol>
+                {armado.marcado && armado.marcado.length > 0 && (
+                  <>
+                    <p className="mt-2 font-medium">Para marcar en la tela (sin imprimir)</p>
+                    <ul className="list-disc pl-5">
+                      {armado.marcado.map((m, i) => (
+                        <li key={i}>{m}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
                 {armado.notas.map((n, i) => (
                   <p key={i} className="mt-2 text-sm">
                     {n}
