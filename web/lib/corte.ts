@@ -27,6 +27,10 @@ export type CorteRequest = {
   margen_dobladillo?: number;
   cintura?: "rigida" | "elastica";
   pinzas?: "cintura" | "ninguna";
+  bolsillos?: "ninguno" | "delantero" | "trasero" | "ambos";
+  bolsillo_ancho?: number;
+  bolsillo_alto?: number;
+  bolsillo_bajo_cintura?: number;
   pinzas_ubicacion?: "repartidas" | "al_centro" | "al_costado";
   escote?: Escote;
   escote_cm?: number;

@@ -100,6 +100,10 @@ export default function Formulario() {
   const [cintura, setCintura] = useState<"rigida" | "elastica">("rigida");
   const [pinzas, setPinzas] = useState<"cintura" | "ninguna">("cintura");
   const [pinzasUbic, setPinzasUbic] = useState<"repartidas" | "al_centro" | "al_costado">("repartidas");
+  const [bolsillos, setBolsillos] = useState<"ninguno" | "delantero" | "trasero" | "ambos">("ninguno");
+  const [bolsilloAncho, setBolsilloAncho] = useState("");
+  const [bolsilloAlto, setBolsilloAlto] = useState("");
+  const [bolsilloAltura, setBolsilloAltura] = useState("");
   const [escoteCm, setEscoteCm] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [marg, setMarg] = useState<Record<string, string>>({});
@@ -132,6 +136,10 @@ export default function Formulario() {
       cintura?: "rigida" | "elastica";
       pinzas?: "cintura" | "ninguna";
       pinzas_ubicacion?: "repartidas" | "al_centro" | "al_costado";
+      bolsillos?: "delantero" | "trasero" | "ambos";
+      bolsillo_ancho?: number;
+      bolsillo_alto?: number;
+      bolsillo_bajo_cintura?: number;
     } = {};
     if (familia === "short") escotePedido.cintura = "elastica";
     else if ((familia === "pollera" || familia === "pantalon") && cintura === "elastica")
@@ -140,6 +148,12 @@ export default function Formulario() {
     if (familia === "pollera" && cintura !== "elastica") {
       escotePedido.pinzas = pinzas;
       if (pinzas === "cintura" && pinzasUbic !== "repartidas") escotePedido.pinzas_ubicacion = pinzasUbic;
+    }
+    if ((familia === "pollera" || familia === "pantalon") && bolsillos !== "ninguno") {
+      escotePedido.bolsillos = bolsillos;
+      if (bolsilloAncho.trim() && Number.isFinite(num(bolsilloAncho))) escotePedido.bolsillo_ancho = num(bolsilloAncho);
+      if (bolsilloAlto.trim() && Number.isFinite(num(bolsilloAlto))) escotePedido.bolsillo_alto = num(bolsilloAlto);
+      if (bolsilloAltura.trim() && Number.isFinite(num(bolsilloAltura))) escotePedido.bolsillo_bajo_cintura = num(bolsilloAltura);
     }
     if (llevaEscote) {
       if (escote !== "redondo") escotePedido.escote = escote;
@@ -312,6 +326,42 @@ export default function Formulario() {
                   </select>
                 </Campo>
               )}
+            </div>
+          )}
+          {(familia === "pollera" || familia === "pantalon") && (
+            <div className="grid grid-cols-2 items-start gap-2">
+              <Campo label="Bolsillos" ayuda="parche, se aplican y se pespuntean">
+                <select
+                  className={campo}
+                  value={bolsillos}
+                  onChange={(e) => { setBolsillos(e.target.value as "ninguno" | "delantero" | "trasero" | "ambos"); setRes(null); }}
+                >
+                  <option value="ninguno">Sin bolsillos</option>
+                  <option value="delantero">Adelante</option>
+                  <option value="trasero">Atrás</option>
+                  <option value="ambos">Adelante y atrás</option>
+                </select>
+              </Campo>
+              {bolsillos !== "ninguno" && (
+                <Campo label="Altura bajo la cintura (cm)" ayuda="vacío = la de la fuente">
+                  <input
+                    inputMode="decimal"
+                    className={campo}
+                    value={bolsilloAltura}
+                    onChange={(e) => { setBolsilloAltura(e.target.value); setRes(null); }}
+                  />
+                </Campo>
+              )}
+            </div>
+          )}
+          {bolsillos !== "ninguno" && (familia === "pollera" || familia === "pantalon") && (
+            <div className="grid grid-cols-2 items-start gap-2">
+              <Campo label="Ancho del bolsillo (cm)" ayuda="vacío = 14">
+                <input inputMode="decimal" className={campo} value={bolsilloAncho} onChange={(e) => { setBolsilloAncho(e.target.value); setRes(null); }} />
+              </Campo>
+              <Campo label="Alto del bolsillo (cm)" ayuda="vacío = 16">
+                <input inputMode="decimal" className={campo} value={bolsilloAlto} onChange={(e) => { setBolsilloAlto(e.target.value); setRes(null); }} />
+              </Campo>
             </div>
           )}
           {llevaEscote && (
