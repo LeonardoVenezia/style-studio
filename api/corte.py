@@ -25,6 +25,7 @@ from engine.corte import (
 from engine.corte.armado import instrucciones, lineas_hoja
 from engine.corte.diseno import PREGUNTA_PRENDA_2
 from engine.corte.interprete import interpretar, pide_ayuda
+from engine.corte.marcado import piezas_marcables
 from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pdf import pattern_pdf
@@ -169,6 +170,24 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
     raise original
 
 
+def _marcables_dict(patron: CortePattern, params: ParametrosCorte) -> list[dict[str, object]]:
+    """Piezas rectangulares que se pueden marcar en la tela sin imprimir."""
+    from engine.corte.armado import NOMBRE_PIEZA
+
+    return [
+        {
+            "pieza": p.key,
+            "nombre": p.nombre,
+            "ancho_cm": p.ancho_corte,
+            "alto_cm": p.alto_corte,
+            "ancho_costura_cm": p.ancho_costura,
+            "alto_costura_cm": p.alto_costura,
+            "cortar": p.cortar,
+        }
+        for p in piezas_marcables(patron, params, NOMBRE_PIEZA)
+    ]
+
+
 def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, object]:
     plano = armar_plano(patron, params)
     return {
@@ -179,6 +198,7 @@ def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, ob
         "warnings": list(patron.warnings),
         "objetivos": [{k: getattr(o, k) for k in o.__dataclass_fields__} for o in patron.objetivos],
         "verificado": True,
+        "marcables": _marcables_dict(patron, params),
     }
 
 
@@ -266,6 +286,7 @@ def _armado_dict(patron: CortePattern, params: ParametrosCorte) -> dict[str, obj
         "materiales": list(ins.materiales),
         "pasos": list(ins.pasos),
         "notas": list(ins.notas),
+        "marcado": list(ins.marcado),
         "tela_m": round(ins.tela_m, 1),
     }
 
@@ -317,6 +338,16 @@ def chat_turno(req: ChatRequest, usar_modelo: bool = False) -> dict[str, object]
         out["error"] = str(exc)
         return out
     resumen = resumen_corte(patron, params)
+    marcables = resumen.get("marcables") or []
+    if marcables and not (req.brief is not None and _igual(req.brief, brief)):
+        piezas_txt = ", ".join(
+            f"{m['nombre']} {m['ancho_cm']:g} x {m['alto_cm']:g} cm"
+            f"{' (x' + str(m['cortar']) + ')' if m['cortar'] > 1 else ''}"
+            for m in marcables  # type: ignore[union-attr]
+        )
+        resumen["marcado_texto"] = (
+            f"Sin imprimir podés marcar {piezas_txt}: son rectángulos, van con regla sobre la tela."
+        )
     repetido = req.brief is not None and _igual(req.brief, brief)
     out.update(
         listo=True,
@@ -327,6 +358,7 @@ def chat_turno(req: ChatRequest, usar_modelo: bool = False) -> dict[str, object]
         ),
         pedido=pedido_desde_diseno(d).model_dump(exclude_none=True),
         resumen={k: v for k, v in resumen.items() if k != "objetivos"},
+        marcado=resumen.get("marcado_texto", ""),
         ajustes=list(d.ajustes),
         no_soportado=list(d.no_soportado),
         armado=_armado_dict(patron, params),

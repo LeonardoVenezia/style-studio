@@ -1276,3 +1276,27 @@ tramos con angulo, y no lo hice. La manga corta queda igual (codo 0).
 
 **Verificado.** Siete talles x dos cuerpos con manga larga y con manga larga + vuelo; el test
 comprueba el alto de la pieza, el puno y que la costura del tubo siga cerrando.
+
+## D066 — Medidas para marcar en la tela sin imprimir (19-dic-2026)
+
+**Contexto.** Un molde son 20 a 60 hojas A4 para recortar y pegar, y las piezas rectangulares
+(los volados, la cinturilla, la tira de cuello) no necesitan papel: se marcan con regla y
+escuadra sobre la tela con dos medidas.
+
+**Decision.** `engine/corte/marcado.py` reconoce las piezas cuyo contorno de corte es
+exactamente el rectangulo de su caja (cuatro esquinas y ningun vertice adentro: si hay un pico,
+una pinza o una curva, no es marcable) y devuelve, por pieza, la medida de corte (ya con los
+margenes por borde de `margenes.py`) y la de costura, mas cuantas veces se corta. No hay numeros
+nuevos: todo sale del contorno y de los margenes.
+
+Se muestra en tres lugares: la hoja de instrucciones del PDF ("Para marcar en la tela (sin
+imprimir)"), el resumen de la API (`marcables`, con las dos medidas y el corte) y el chat, que
+lo dice en una linea cuando el molde tiene piezas asi.
+
+**Que queda afuera.** Solo rectangulos. Un trapecio recto (por ejemplo una falda evase sin
+curvas) tambien se podria marcar con tres medidas, pero ninguna pieza del motor es un trapecio
+puro hoy, asi que no lo implemente.
+
+**Efecto medido (talle M).** Pollera de tres volados: los tres volados (55 x 22,1 / 81 x 25 /
+120 x 29,4 cm, dos cada uno) y la cinturilla (84 x 11) se marcan sin imprimir. Remera y vestido:
+la tira de cuello (20,9 x 5,5). Pollera recta y pantalon: la cinturilla.

@@ -12,6 +12,7 @@ import math
 import textwrap
 from dataclasses import dataclass
 
+from engine.corte.marcado import lineas_marcado, piezas_marcables
 from engine.corte.margenes import outline_corte
 from engine.corte.medidas import ParametrosCorte
 from engine.corte.patron import CortePattern, Piece
@@ -47,6 +48,7 @@ class Instrucciones:
     pasos: tuple[str, ...]
     tela_cm: float  # largo de tela estimado, de ancho ANCHO_TELA_CM
     notas: tuple[str, ...] = ()
+    marcado: tuple[str, ...] = ()  # piezas simples que se marcan sin imprimir
 
     @property
     def tela_m(self) -> float:
@@ -281,6 +283,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         pasos=tuple(pasos),
         tela_cm=tela,
         notas=tuple(notas),
+        marcado=lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA)),
     )
 
 
@@ -293,6 +296,10 @@ def lineas_hoja(instr: Instrucciones, ancho: int = 98) -> list[str]:
     out += ["", "Pasos"]
     for i, p in enumerate(instr.pasos, 1):
         out += textwrap.wrap(f"{i}. {p}", ancho, subsequent_indent="   ")
+    if instr.marcado:
+        out += ["", "Para marcar en la tela (sin imprimir)"]
+        for linea in instr.marcado:
+            out += textwrap.wrap("- " + linea, ancho, subsequent_indent="  ")
     if instr.notas:
         out += ["", "Notas"]
         for n in instr.notas:

@@ -799,3 +799,14 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   linea del codo; la manga corta no cambia.
 - [x] El vestido la usa cuando la manga es larga (`CODO_CM = 1,5`). Tests en
   tests/test_corte_vestido.py (siete talles x dos cuerpos).
+
+## Hito L — piezas para marcar sin imprimir (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `engine/corte/marcado.py`: `piezas_marcables` reconoce las piezas rectangulares y devuelve
+  medida de corte (con margenes) y de costura; `lineas_marcado` las escribe en castellano (D066).
+- [x] Hoja de instrucciones del PDF con la seccion "Para marcar en la tela (sin imprimir)".
+- [x] API: `resumen_corte` devuelve `marcables` y `armado` devuelve `marcado`; el chat lo dice en
+  una linea ("Sin imprimir podés marcar Volado 1 55 x 22,1 cm (x2)...").
+- Tests: tests/test_corte_marcado.py.
