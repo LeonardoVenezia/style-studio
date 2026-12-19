@@ -83,6 +83,10 @@ class SeamPair:
     # 2 cuando el lado A esta dibujado como media prenda (un panel de dos): su largo
     # se cuenta dos veces para compararlo con una pieza que da la vuelta entera.
     factor: float = 1.0
+    # False cuando las dos piezas se dibujan en marcos distintos (la manga va con su
+    # grano vertical, no en el marco del cuerpo): la direccion de las cuerdas no es
+    # comparable, aunque el largo y la forma si (D074).
+    compara_direccion: bool = True
 
 
 @dataclass(frozen=True)

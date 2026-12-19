@@ -302,6 +302,26 @@ delantero (cuello/5 + 3), ancho extra de escote (+0,5), huecos de sisa
 corta = biceps - 2, cuello de rib al 85 % del escote. La copa se ajusta
 por calculo: su largo iguala la suma de sisas (biseccion determinista).
 
+## Copa de la manga: cada mitad contra su sisa
+
+- **Fuente:** la manga se traza con la copa resuelta por calculo contra la sisa
+  (Aldrich: la copa mide la sisa mas el embebido; gedwoods: la copa se ajusta al
+  contorno de sisa). La fuente no dice como repartir el embebido entre la mitad
+  de la espalda y la de la delantera.
+- **ASUNCION:** sin embebido (copa = sisa, tejido de punto), cada mitad de la
+  copa mide exactamente su sisa: la de la espalda contra la sisa de la espalda y
+  la de la delantera contra la de la delantera. El alto de copa (0,58 x sisa) y
+  el biceps no cambian: cambia la forma de cada mitad (un parametro de
+  "cuadradez" resuelto por biseccion), que es lo que hacia falta para que las
+  dos mitades cerraran a la vez.
+- Antes de esto la copa se ajustaba solo al total, y las mitades quedaban
+  cruzadas ~0,5 cm: la mitad de la espalda se cosia a la sisa delantera. El
+  total cerraba y el molde se veia bien, pero la manga se torcia al coser.
+- **Nota de alcance:** la manga se dibuja con su grano vertical, en otro marco
+  que el cuerpo, asi que la direccion de las cuerdas de la copa y de la sisa no
+  es comparable; esas dos costuras se declaran con `compara_direccion=False` y se
+  siguen controlando por largo y por forma.
+
 ## Formas de escote (remera y vestido)
 
 La fuente (Aldrich, paso 8; gedwoods) traza **un solo** escote: redondo, con

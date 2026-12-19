@@ -17,11 +17,21 @@ def _ease_rib(patron: CortePattern) -> float:
 DECLARACION = (
     DeclaracionCostura("hombro", (Borde("espalda", "hombro"),), (Borde("delantera", "hombro"),)),
     DeclaracionCostura("costado", (Borde("espalda", "costado"),), (Borde("delantera", "costado"),)),
-    # La copa (los dos tramos curvos de la manga) se cose contra la sisa completa.
+    # La copa son dos tramos curvos y cada uno se cose contra SU sisa: el tramo 0 es
+    # la mitad de la espalda y el 1 la de la delantera. Declarar la copa entera contra
+    # las dos sisas juntas dejaba pasar medio centimetro cruzado (la mitad de la
+    # espalda cosida a la sisa delantera), que es lo que torcia la manga (D074).
     DeclaracionCostura(
-        "copa_sisa",
-        (Borde("manga", "copa"),),
-        (Borde("espalda", "sisa"), Borde("delantera", "sisa")),
+        "copa_sisa_espalda",
+        (Borde("manga", "copa", 0),),
+        (Borde("espalda", "sisa"),),
+        compara_direccion=False,
+    ),
+    DeclaracionCostura(
+        "copa_sisa_delantera",
+        (Borde("manga", "copa", 1),),
+        (Borde("delantera", "sisa"),),
+        compara_direccion=False,
     ),
     # Tubo de la manga: los dos bordes bajo la copa se cosen entre si (sobaco).
     DeclaracionCostura(

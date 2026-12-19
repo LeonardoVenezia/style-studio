@@ -36,6 +36,7 @@ from engine.corte.geometry import (
     p_scale,
     p_sub,
     p_unit,
+    seg_length,
     split_segment,
 )
 from engine.corte.medidas import MedidasCuerpo
@@ -292,6 +293,8 @@ def _draft_sleeve(
     codo: float = 0.0,
     pinza_codo: float = 0.0,
     largo_pinza: float = PINZA_CODO_LARGO,
+    target_espalda: float | None = None,
+    target_delantera: float | None = None,
 ) -> MangaTrazo:
     """Manga cuya copa mide `target_cap`. Resuelve el biceps por biseccion
     (determinista, 60 iteraciones ~ exactitud 1e-12).
@@ -309,18 +312,23 @@ def _draft_sleeve(
     """
     altura = sisa * 0.58  # ASUNCION: copa de tejido de punto (algo mas baja que en tejido plano)
 
-    def cap_outline(w: float) -> Outline:
+    def media_copa(
+        w: float, izquierda: bool, k: float = 1.0
+    ) -> Cubic:
+        """Media copa en S. `k` escala la altura de los puntos de control: con k=0 la
+        media copa es la cuerda recta (lo mas corta posible) y crece con k."""
         top: P = (0.0, 0.0)
-        left: P = (-w, altura)
-        right: P = (w, altura)
+        axila: P = (-w, altura) if izquierda else (w, altura)
+        if izquierda:
+            # Espalda: sube empinada desde la axila y se aplana arriba.
+            return Cubic(axila, (-w * 0.9, altura * 0.38 * k), (-w * 0.45, 0.0), top)
+        # Delantera: algo mas profunda que la de la espalda.
+        return Cubic(top, (w * 0.4, 0.0), (w * 0.85, altura * 0.45 * k), axila)
+
+    def cap_outline(w: float) -> Outline:
         # Copa en S: sube empinada desde la axila y se aplana arriba. El lado de la
         # delantera (derecha) es algo mas profundo que el de la espalda (izquierda).
-        return Outline(
-            [
-                Cubic(left, (-w * 0.9, altura * 0.38), (-w * 0.45, 0.0), top),
-                Cubic(top, (w * 0.4, 0.0), (w * 0.85, altura * 0.45), right),
-            ]
-        )
+        return Outline([media_copa(w, True), media_copa(w, False)])
 
     lo, hi = 4.0, 40.0
     for _ in range(60):
@@ -330,6 +338,26 @@ def _draft_sleeve(
         else:
             hi = mid
     w = (lo + hi) / 2.0
+
+    # Cada mitad de la copa tiene que medir lo que SU sisa, no solo la suma: si la
+    # copa se ajusta nada mas que al total, la mitad de la espalda puede caer en la
+    # sisa delantera (0,5 cm en el talle M) y la manga se cose torcida. Se resuelve
+    # la forma de cada mitad por biseccion sobre `k`, sin mover el biceps ni el alto
+    # de copa, asi el molde cambia de forma y no de medida (D074).
+    def _k_para(objetivo: float, izquierda: bool) -> float:
+        lo_k, hi_k = 0.0, 2.0
+        for _ in range(60):
+            mid_k = (lo_k + hi_k) / 2.0
+            # El largo baja al crecer k (los puntos de control se acercan a la cuerda).
+            if seg_length(media_copa(w, izquierda, mid_k)) > objetivo:
+                lo_k = mid_k
+            else:
+                hi_k = mid_k
+        return (lo_k + hi_k) / 2.0
+
+    k_esp = _k_para(target_espalda, True) if target_espalda else 1.0
+    k_del = _k_para(target_delantera, False) if target_delantera else 1.0
+
     cuff = w - 2.0 if boca is None else boca / 2.0  # ASUNCION: manga corta, 2 cm menos por lado
     u1: P = (-w, altura)
     u2: P = (w, altura)
@@ -353,7 +381,7 @@ def _draft_sleeve(
         tramos_izq, pinza = _lado_con_pinza(lado_izq, y_codo, pinza_codo, largo_pinza)
     else:
         tramos_izq = [lado_izq]
-    cap = cap_outline(w)
+    cap = Outline([media_copa(w, True, k_esp), media_copa(w, False, k_del)])
     segs: list[Segment] = [
         cap.segments[0],
         cap.segments[1],
@@ -426,7 +454,13 @@ def draft_remera(
 
     armhole_e = espalda_half.sisa.length()
     armhole_d = delantera_half.sisa.length()
-    sleeve = _draft_sleeve(armhole_e + armhole_d, medidas.sisa, largo_manga)
+    sleeve = _draft_sleeve(
+        armhole_e + armhole_d,
+        medidas.sisa,
+        largo_manga,
+        target_espalda=armhole_e,
+        target_delantera=armhole_d,
+    )
     manga = Piece(
         key="manga",
         outline=sleeve.outline,

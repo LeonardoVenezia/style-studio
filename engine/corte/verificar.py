@@ -428,7 +428,7 @@ def verificar(
                     "costura_forma",
                     f"{seam.name}: los bordes no se parecen (forma {parecido:.2f} < {UMBRAL_FORMA})",
                 )
-            if orientacion < UMBRAL_ORIENTACION:
+            if seam.compara_direccion and orientacion < UMBRAL_ORIENTACION:
                 report.add(
                     "costura_direccion",
                     f"{seam.name}: los bordes no van en la misma direccion "

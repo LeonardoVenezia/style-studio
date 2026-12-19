@@ -53,14 +53,15 @@ def test_costura_de_cintura_une_cuerpo_con_falda() -> None:
     assert largo_a == pytest.approx(largo_b, abs=0.05)
 
 
-def test_vestido_tiene_las_ocho_costuras() -> None:
+def test_vestido_tiene_las_nueve_costuras() -> None:
     pat = draft_vestido(MedidasCuerpo.desde_talle("M"), "M")
     assert [s.name for s in pat.seams] == [
         "hombro",
         "costado_cuerpo",
         "cintura",
         "costado_falda",
-        "copa_sisa",
+        "copa_sisa_espalda",
+        "copa_sisa_delantera",
         "manga_tubo",
         "cuello_anillo",
         "cuello_escote",

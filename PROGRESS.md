@@ -932,3 +932,22 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   espalda. Y el pantalon ya no avisa que no trae cinturilla, porque la trae.
 - Tests: la cobertura del carril corre sobre las tres prendas; los siete talles del pantalon y
   de la pollera verifican; el golden de la cinturilla se calcula desde la cintura dibujada.
+
+## Hito S — la copa de la manga se cose a su sisa, mitad por mitad (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] Cada mitad de la copa se resuelve contra SU sisa (espalda con espalda, delantera con
+  delantera) por biseccion sobre la forma de esa mitad. El alto de copa y el biceps no cambian.
+- [x] Antes la copa se ajustaba solo al total y las mitades quedaban cruzadas 0,5 cm en el talle
+  M: la mitad de la espalda se cosia a la sisa delantera. El total cerraba, asi que el
+  verificador no lo veia.
+- [x] La costura se declara partida (`copa_sisa_espalda`, `copa_sisa_delantera`) con la
+  ocurrencia del borde `copa` que corresponde: asi el verificador mide cada mitad y el carril
+  3D recibe que tramo va con que sisa.
+- [x] La manga va dibujada en otro marco que el cuerpo (grano vertical), asi que la direccion de
+  las cuerdas no es comparable: esas dos costuras se declaran con `compara_direccion=False` y se
+  siguen controlando por largo y forma. El campo es explicito y por costura, no un umbral mas
+  bajo.
+- [x] La remera y el vestido verifican en los siete talles y en los cuatro escotes; 392 tests del
+  corte en verde; 54/54 moldes buenos verifican y 54/54 rotos se detectan.

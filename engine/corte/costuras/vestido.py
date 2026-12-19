@@ -53,10 +53,18 @@ _BASE = (
     DeclaracionCostura(
         "costado_falda", (Borde("falda_trasera", "costado"),), (Borde("falda_delantera", "costado"),)
     ),
+    # Cada mitad de la copa contra su sisa: tramo 0 = espalda, tramo 1 = delantera.
     DeclaracionCostura(
-        "copa_sisa",
-        (Borde("manga", "copa"),),
-        (Borde("cuerpo_espalda", "sisa"), Borde("cuerpo_delantera", "sisa")),
+        "copa_sisa_espalda",
+        (Borde("manga", "copa", 0),),
+        (Borde("cuerpo_espalda", "sisa"),),
+        compara_direccion=False,
+    ),
+    DeclaracionCostura(
+        "copa_sisa_delantera",
+        (Borde("manga", "copa", 1),),
+        (Borde("cuerpo_delantera", "sisa"),),
+        compara_direccion=False,
     ),
     # El tubo de la manga cose el lado derecho con el izquierdo completo (con pinza de
     # codo el izquierdo viene en dos tramos: ocurrencias 1 y 2 del borde).

@@ -1502,3 +1502,18 @@ de simulación para ubicar las piezas antes de vestir.
 largo y cobertura, sin comparar forma, porque la forma cambia a propósito. El portón arregló el
 agujero grande (una costura menos: 225 de 225 propuestas pasaban) y deja uno chico y medido (forma en
 costuras con embebido: 42 de 225), cada uno con su número al lado.
+
+## D074 — La copa se cose mitad por mitad, y por que la direccion no se compara ahi (19-dic-2026)
+
+- **Decision:** la copa de la manga se declara en dos costuras, una por mitad, cada una contra su
+  sisa; la forma de cada mitad se resuelve para medir exactamente su sisa. Esas dos costuras se
+  declaran con `compara_direccion=False`.
+- **Alternativas:** (a) dejar la copa entera contra las dos sisas (lo de antes); (b) relajar el
+  umbral de direccion para que pase la copa; (c) no partir la costura y conformarse con que el
+  total cierre.
+- **Motivo:** (a) y (c) dejan pasar medio centimetro cruzado, que es lo que torcia la manga: el
+  total cierra igual. (b) mueve la vara del verificador, que es lo que no se quiere. La direccion
+  no se compara porque la manga se dibuja en su propio marco (grano vertical): comparar cuerdas
+  entre marcos distintos no dice nada, y eso es un limite del control, no un permiso.
+- **Consecuencia:** el verificador mide cada mitad y el carril de simulacion recibe el orden real
+  (copa 0 = espalda, copa 1 = delantera). El campo `compara_direccion` es por costura y explicito.

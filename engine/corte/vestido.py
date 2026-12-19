@@ -197,6 +197,8 @@ def draft_vestido(
         boca,
         codo=CODO_CM if manga_larga else 0.0,
         pinza_codo=PINZA_CODO_ANCHO if manga_larga else 0.0,
+        target_espalda=armhole_e,
+        target_delantera=armhole_d,
     )
     manga = Piece(
         key="manga",

@@ -84,19 +84,47 @@ def test_el_vestido_declara_sus_libres() -> None:
 def test_forma_compuesta_sin_asignacion_posible() -> None:
     # La copa de la manga (43 cm) contra el bajo de la espalda (25,5 cm): no hay
     # forma de repartir el bajo para que cubra la copa, asi que no hay asignacion.
+    # La cintura del vestido (cuerpo contra falda) es compuesta: un lado son cinco
+    # tramos y el otro tambien, pero no hay forma de repartirlos uno a uno contra el
+    # bajo de la espalda de la remera (un solo tramo corto).
     patron = _remera()
-    copa = next(s for s in patron.seams if s.name == "copa_sisa")
-    parecido, _ = _forma_por_tramo(patron, copa.lado_a, (("espalda", (4, 5)),))
+    costado = next(s for s in patron.seams if s.name == "costado")
+    parecido, _ = _forma_por_tramo(patron, costado.lado_a, (("espalda", (4, 5)),))
     assert parecido == 0.0
 
 
-def test_orden_de_costura_de_la_copa() -> None:
+def test_orden_de_costura_de_la_cintura_del_vestido() -> None:
     # La salida que consume el carril de simulacion: que tramo va con que tramo.
-    patron = _remera()
-    copa = next(s for s in patron.seams if s.name == "copa_sisa")
-    orden = orden_de_costura(patron, copa)
+    from engine.corte import draft_vestido
+
+    patron = draft_vestido(MedidasCuerpo.desde_talle("M"), "M")
+    cintura = next(s for s in patron.seams if s.name == "cintura")
+    orden = orden_de_costura(patron, cintura)
     assert orden is not None
-    assert len(orden) == 1
-    tramo_a, tramos_b = orden[0]
-    assert tramo_a == copa.lado_a[0]
-    assert {pieza for pieza, _ in tramos_b} == {"espalda", "delantera"}
+    assert len(orden) == 5
+    # El orden va del lado del cuerpo al de la falda (o al reves, pero siempre
+    # cruzando cuerpo con falda), un tramo contra un tramo.
+    for tramo_a, tramos_b in orden:
+        piezas = {tramo_a[0]} | {pieza for pieza, _ in tramos_b}
+        assert any(p.startswith("cuerpo_") for p in piezas)
+        assert any(p.startswith("falda_") for p in piezas)
+
+
+def test_la_copa_se_cose_contra_su_sisa_y_no_contra_la_otra() -> None:
+    # Antes la copa entera iba contra las dos sisas juntas y medio centimetro cruzado
+    # pasaba: la mitad de la espalda cosida a la sisa delantera. Ahora cada mitad
+    # tiene su costura y el verificador lo mide (D074).
+    from engine.corte.geometry import seg_length
+
+    for talle in ("S", "M", "XL", "3XL"):
+        patron = _remera(talle)
+        manga = patron.piece("manga")
+        copa = [
+            seg_length(seg)
+            for seg, etiqueta in zip(manga.outline.closed().segments, manga.edges, strict=True)
+            if etiqueta == "copa"
+        ]
+        from engine.corte.costuras import largo_borde
+
+        assert copa[0] == pytest.approx(largo_borde(patron, "espalda", "sisa"), abs=1e-6)
+        assert copa[1] == pytest.approx(largo_borde(patron, "delantera", "sisa"), abs=1e-6)
