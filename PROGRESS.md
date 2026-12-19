@@ -825,3 +825,8 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   larga (el carril 3D necesita el mapa con la pinza).
 - Tests: tests/test_corte_vestido.py (siete talles x dos cuerpos con manga larga, posicion y
   medidas de la pinza, costura de la pinza, y manga corta sin pinza).
+
+- [x] Web: el formulario del vestido ahora manda `largo_manga` (desde 40 cm el motor la traza
+  larga, con codo y pinza) y `vuelo`; antes solo la remera podía elegir manga y el vuelo no se
+  mandaba nunca. Verificado en la web de producción: vestido M con manga 58 y vuelo 14 devuelve
+  el molde con la pinza de codo (7 pinzas en el SVG: 6 de cintura + 1 de codo), 30 hojas A4.

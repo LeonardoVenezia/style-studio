@@ -46,12 +46,16 @@ export default function Formulario() {
   const [medidas, setMedidas] = useState<Record<string, string>>({});
   const [largo, setLargo] = useState("");
   const [manga, setManga] = useState("");
+  const [vuelo, setVuelo] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [res, setRes] = useState<CorteResumen | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const prenda = PRENDAS.find((p) => p.id === familia)!;
+  // La remera y el vestido llevan manga propia. En el vestido, de 40 cm para arriba el
+  // motor la traza larga, con curva de codo y pinza de codo.
+  const llevaManga = familia === "remera" || familia === "vestido";
 
   function pedido(): CorteRequest {
     const m: Record<string, number> = {};
@@ -63,7 +67,8 @@ export default function Formulario() {
     const num = (v: string) => Number(v.replace(",", "."));
     const extra: Record<string, number> = {};
     if (prenda.largo && largo.trim() && num(largo) > 0) extra.largo = num(largo);
-    if (familia === "remera" && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
+    if (llevaManga && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
+    if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
     for (const [k] of HOLGURAS[familia]) {
       const v = holg[k];
       if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
@@ -115,6 +120,7 @@ export default function Formulario() {
                   setMedidas({});
                   setLargo("");
                   setManga("");
+                  setVuelo("");
                   setHolg({});
                   setRes(null);
                   setError("");
@@ -170,10 +176,16 @@ export default function Formulario() {
               </label>
             ))}
           </div>
-          {familia === "remera" && (
+          {llevaManga && (
             <label className="block">
-              Largo de la manga en cm (opcional)
-              <input inputMode="decimal" className={campo} placeholder="20" value={manga} onChange={(e) => setManga(e.target.value)} />
+              {familia === "vestido" ? "Largo de la manga en cm (opcional, 58 = manga larga)" : "Largo de la manga en cm (opcional)"}
+              <input inputMode="decimal" className={campo} placeholder={familia === "vestido" ? "58" : "20"} value={manga} onChange={(e) => setManga(e.target.value)} />
+            </label>
+          )}
+          {familia === "vestido" && (
+            <label className="block">
+              Vuelo de la falda en cm por costado (opcional, 0 = recta)
+              <input inputMode="decimal" className={campo} placeholder="14" value={vuelo} onChange={(e) => setVuelo(e.target.value)} />
             </label>
           )}
           {prenda.largo && (
