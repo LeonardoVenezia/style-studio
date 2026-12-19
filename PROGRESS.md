@@ -1002,4 +1002,25 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   cintura = banda). Verifica en los siete talles. Dos ajustes del molde: el ancho de cintura de la
   espalda va derecho con elastico (para que el punto del costado coincida) y el costado declara su
   0,3 cm de diferencia por la cadera trasera en vez de dejarla a la tolerancia.
-- [x] Falta el short, que se arma sobre el pantalon con cintura elastica.
+- [x] El short: se arma sobre el pantalon con cintura elastica, pero con tiro y boca propios (D079).
+  Verifica en los siete talles.
+
+## Hito X — short de verdad (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_short(...)`: familia propia, no un pantalon con otro largo. El tiro se apoya 2 cm
+  mas abajo y la boca sale del muslo (55 % de la cadera, media circunferencia con holgura), no del
+  tobillo como la formula del pantalon largo. Largo propio de cintura al bajo (45 cm al muslo por
+  defecto).
+- [x] Cintura elastica siempre: banda que mide la cintura, cuerpo fruncido (embebido declarado),
+  sin pinzas. La banda es la medida objetivo de cintura.
+- [x] Sin cierre: el borde delantero se declara `centro`, no `bragueta`, asi el mapa que lee el
+  carril 3D no anuncia una abertura que no existe.
+- [x] Por que no alcanza con acortar el pantalon: con la pierna corta, la boca del tobillo deja la
+  entrepierna y el costado sin cerrar (1,3 a 2,5 cm segun el talle) y la boca queda angosta para
+  el muslo. El arreglo va del lado del molde: tiro y boca propios.
+- [x] Hoja de armado propia, API (`familia: "short"`, `largo` de cintura al bajo), chat ("un short",
+  "bermuda", "pantalon corto") y formulario web.
+- [x] El buzo vuelve al formulario web: se habia quedado sin entrada en la lista de prendas (Hito U
+  lo dejo en la API y el chat).

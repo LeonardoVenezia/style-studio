@@ -24,6 +24,12 @@ const MEDIDAS: Record<Familia, Par[]> = {
     ["tiro", "Tiro (alto de entrepierna)"],
     ["cintura_al_suelo", "De cintura al piso"],
   ],
+  short: [
+    ["cintura", "Cintura"],
+    ["cadera", "Cadera"],
+    ["cintura_a_cadera", "De cintura a cadera"],
+    ["tiro", "Tiro (alto de entrepierna)"],
+  ],
   remera: [["busto", "Busto"], ["hombro", "Largo de hombro"], ["cuello", "Contorno de cuello"], ["sisa", "Alto de sisa"]],
   buzo: [
     ["busto", "Busto"],
@@ -53,6 +59,7 @@ const MARGENES: [string, string, string, string][] = [
 const HOLGURAS: Record<Familia, [string, string, string][]> = {
   pollera: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "3"]],
   pantalon: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "4"]],
+  short: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "4"]],
   remera: [["holgura_busto", "Holgura en busto", "8"]],
   buzo: [["holgura_busto", "Holgura en busto", "14"]],
   vestido: [["holgura_busto", "Holgura en busto", "8"], ["holgura_cadera", "Holgura en cadera", "3"]],
@@ -118,7 +125,8 @@ export default function Formulario() {
     if (llevaManga && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
     if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
     const escotePedido: { escote?: Escote; escote_cm?: number; cintura?: "rigida" | "elastica" } = {};
-    if ((familia === "pollera" || familia === "pantalon") && cintura === "elastica")
+    if (familia === "short") escotePedido.cintura = "elastica";
+    else if ((familia === "pollera" || familia === "pantalon") && cintura === "elastica")
       escotePedido.cintura = "elastica";
 
     if (llevaEscote) {

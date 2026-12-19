@@ -1583,3 +1583,21 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   tolerancia.
 - **Consecuencia:** el short se arma sobre este pantalon con cintura elastica. Falta darle tiro y
   boca propios.
+
+## D079 — El short tiene tiro y boca propios, no es el pantalon acortado (19-dic-2026)
+
+- **Decision:** `draft_short` es una familia propia. Toma el bloque del pantalon (tiro, cadera,
+  entrepierna) pero con tres cosas propias: el tiro se apoya 2 cm mas abajo, la boca sale del muslo
+  (55 % de la cadera, media circunferencia con holgura) en vez de la cintura, y la cintura va
+  elastica siempre. Largo propio, de cintura al bajo.
+- **Alternativas:** (a) `draft_pantalon(largo=45)`, el "pantalon con largo 45"; (b) acortar el
+  pantalon y ensanchar la boca con `boca_extra`; (c) subir la tolerancia de entrepierna y costado
+  para que cierre con la pierna corta.
+- **Motivo:** (a) y (b) dejan la prenda sin tiro propio: el short se apoya mas abajo y la boca del
+  tobillo no sirve para el muslo. Con la pierna corta y la boca del tobillo, la entrepierna y el
+  costado no cierran (1,3 a 2,5 cm segun el talle), y (c) seria bajar la vara. El short se traza
+  desde el cuerpo, no desde el largo.
+- **Consecuencia:** el short declara `centro` en el borde delantero (no lleva cierre) y su hoja de
+  armado no menciona cierre. La boca no se elige por tipo de pierna: sale del muslo y el chat lo
+  dice. Si alguna vez se pide un short de tiro alto o una bermuda larga, son parametros nuevos
+  (`largo` ya lo es; el tiro necesitaria su propio campo).

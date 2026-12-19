@@ -218,6 +218,32 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         notas.append(
             "El largo del cierre y la entretela son estimaciones habituales, no salen del molde."
         )
+    elif fam == "short":
+        materiales = [
+            f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "
+            f"{tela / 100:.1f} m aprox.",
+            "1 elástico de 3 cm de ancho, del largo de tu cintura",
+            "Hilo del color de la tela",
+        ]
+        pasos = [
+            corte,
+            "Entrepierna: cosé la costura interna de cada pierna (delantera y espalda, por "
+            "separado) con los piques coincidiendo. Planchá abierta.",
+            "Costados: unilos derecho con derecho; planchá abiertos.",
+            "Tiro: cerrá el centro delantero cosiendo la delantera con su par espejado por el "
+            "tiro, desde la cintura hasta el punto de entrepierna; después la espalda con su "
+            "espejo por el centro trasero. En el short no va cierre: el elástico de la cintura "
+            "da la abertura.",
+            "Cinturilla: cerrá la banda en un anillo, doblala al medio con el elástico adentro y "
+            "cosela al borde de la cintura frunciendo el cuerpo hasta que coincida con la banda.",
+            f"Dobladillo: doblá {dob} cm hacia el revés en cada pierna, planchá y cosé. En la "
+            "boca ancha conviene un dobladillo simple y un pespunte a máquina.",
+        ]
+        notas.append(
+            "El short va sin pinzas: el fruncido sobre el elástico toma la diferencia entre "
+            "cadera y cintura. El tiro está 2 cm más bajo que el del pantalón y la boca sale del "
+            "muslo, no del tobillo: no es un pantalón acortado."
+        )
     elif fam == "pantalon" and pattern.opciones.get("cintura") == "elastica":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "
@@ -231,8 +257,8 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "separado) con los piques coincidiendo. Planchá abierta.",
             "Costados: unilos derecho con derecho; planchá abiertos.",
             "Tiro: cerrá el centro delantero cosiendo la delantera con su par espejado por el "
-            "tiro, desde la bragueta hasta el punto de entrepierna; después la espalda con su "
-            f"espejo por el centro trasero. Cierre de {CIERRE_PANTALON_CM} cm en la bragueta.",
+            "tiro, desde la cintura hasta el punto de entrepierna; después la espalda con su "
+            "espejo por el centro trasero. Con cintura elástica no va cierre.",
             "Cinturilla: cerrá la banda en un anillo, doblala al medio con el elástico adentro y "
             "cosela al borde de la cintura frunciendo el cuerpo hasta que coincida con la banda.",
             f"Dobladillo: doblá {dob} cm hacia el revés en cada pierna, planchá y cosé.",

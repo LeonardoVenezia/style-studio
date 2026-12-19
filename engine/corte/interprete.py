@@ -20,6 +20,8 @@ from engine.corte.diseno import (
 from engine.sizes import BODY_SIZES
 
 _PRENDAS = {
+    # El short va primero: "pantalon corto" tiene que caer en el short y no en el pantalon.
+    "short": ("short", "shorts", "bermuda", "bermudas", "pantalon corto", "pantalones cortos"),
     "pollera": ("pollera", "falda"),
     "pantalon": ("pantalon", "pantalones", "jean", "jeans", "vaquero"),
     "remera": ("remera", "camiseta", "playera", "t-shirt", "tshirt"),
@@ -28,9 +30,6 @@ _PRENDAS = {
 }
 # palabra clave -> clave de ALTERNATIVAS
 _NO_SOPORTADO = {
-    "short": "short",
-    "shorts": "short",
-    "bermuda": "short",
     "campera": "campera",
     "abrigo": "campera",
     "tapado": "campera",
@@ -55,9 +54,8 @@ _NO_SOPORTADO = {
     "tiro alto": "cintura alta",
     "cintura alta": "cintura alta",
 }
-# De "short" cae al pantalon muy corto; el resto no tiene prenda cercana segura.
+# El resto de lo no soportado no tiene prenda cercana segura.
 _PRENDA_CERCANA = {
-    "short": "pantalon",
     "camisa": "remera",
     "campera": "remera",
     "musculosa": "remera",

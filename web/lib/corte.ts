@@ -1,6 +1,6 @@
 import { API_URL } from "@/lib/api";
 
-export type Familia = "pollera" | "pantalon" | "remera" | "vestido" | "buzo";
+export type Familia = "pollera" | "pantalon" | "short" | "remera" | "vestido" | "buzo";
 
 export type Escote = "redondo" | "en_v" | "cuadrado" | "barco";
 
@@ -53,8 +53,10 @@ export const TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
 export const PRENDAS: { id: Familia; nombre: string; detalle: string; largo?: [number, number] }[] = [
   { id: "pollera", nombre: "Pollera recta", detalle: "Con pinzas y cinturilla", largo: [30, 110] },
   { id: "pantalon", nombre: "Pantalón clásico", detalle: "Con tiro, pinzas y bragueta" },
+  { id: "short", nombre: "Short", detalle: "Tiro bajo, boca de muslo y cintura elástica", largo: [30, 70] },
   { id: "remera", nombre: "Remera de punto", detalle: "Manga corta, cuello redondo", largo: [40, 90] },
   { id: "vestido", nombre: "Vestido", detalle: "Cuerpo y falda unidos en la cintura", largo: [35, 110] },
+  { id: "buzo", nombre: "Buzo", detalle: "Cuello redondo, puños y cinturilla de punto" },
 ];
 
 async function mensajeError(r: Response): Promise<string> {

@@ -532,3 +532,20 @@ costura con sus dos tramos.
   (ver `margenes.py`).
 - **Cuando se abre:** solo con manga larga (largo hombro-puno de 40 cm o mas). La manga corta de
   la remera y la del vestido no llevan pinza.
+
+## Short (agregado el 19-dic-2026)
+
+- **Fuente:** el mismo bloque de pantalon (gedwoods/BurdaStyle, "Constructing the Basic Trouser
+  Block", adaptado de Aldrich, *Metric Pattern Cutting for Women's Wear*, 5a ed.). El short se traza
+  sobre ese bloque; lo que cambia son tres parametros, no las formulas del tiro ni de la cadera.
+- **ASUNCION (tiro):** el short se apoya 2 cm mas abajo que el pantalon (`TIRO_MAS_BAJO = 2`), que
+  es lo habitual en un tiro bajo o al talle. La fuente no trae un bloque de short; el alto de tiro
+  del pantalon menos 2 cm es la practica comun.
+- **ASUNCION (boca):** la boca del short mide media circunferencia de muslo con 1,5 cm de holgura, y
+  el muslo se aproxima como el 55 % del contorno de cadera (`MUSLO_SOBRE_CADERA = 0.55`). La fuente
+  da la boca del pantalon desde la cintura porque termina en el tobillo; el short termina en el
+  muslo, asi que la referencia es el muslo. Para el talle M da 29 cm de boca (58 cm de contorno).
+- **ASUNCION (largo):** 45 cm de cintura al bajo por defecto (medio muslo). El largo es parametro
+  (`largo`), de 32 a 58 cm en las etiquetas de catalogo.
+- **Sin cierre:** con cintura elastica el short no lleva cierre; el borde delantero se declara como
+  borde `centro` y no `bragueta`.

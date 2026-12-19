@@ -28,6 +28,7 @@ from engine.corte.pantalon import draft_pantalon
 from engine.corte.patron import CortePattern
 from engine.corte.pollera import draft_pollera
 from engine.corte.remera import draft_remera
+from engine.corte.short import draft_short
 from engine.corte.verificar import orden_de_costura, verificar
 from engine.corte.vestido import draft_vestido
 
@@ -267,6 +268,8 @@ def mapa(
             if largo_manga is not None or vuelo
             else draft_vestido(medidas, talle)
         )
+    elif familia == "short":
+        patron = draft_short(medidas, talle)
     else:
         patron = draft_pantalon(medidas, talle)
     report = verificar(patron)
@@ -284,7 +287,9 @@ def mapa(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("familia", choices=("remera", "buzo", "pollera", "pantalon", "vestido"))
+    ap.add_argument(
+        "familia", choices=("remera", "buzo", "pollera", "pantalon", "short", "vestido")
+    )
     ap.add_argument("--talle", default="M")
     ap.add_argument("--busto", type=float, required=True)
     ap.add_argument("--cintura", type=float, required=True)

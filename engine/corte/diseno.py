@@ -18,10 +18,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from engine.corte.medidas import MedidasCuerpo, boca_pierna_desde_cintura
 from engine.corte.pantalon import draft_pantalon
+from engine.corte.short import TIRO_MAS_BAJO, boca_short
 from engine.corte.verificar import verificar
 from engine.sizes import BODY_SIZES
 
-Prenda = Literal["pollera", "pantalon", "remera", "vestido", "buzo"]
+Prenda = Literal["pollera", "pantalon", "short", "remera", "vestido", "buzo"]
 Largo = Literal["muy_corto", "corto", "medio", "largo", "muy_largo"]
 Ajuste = Literal["ajustado", "regular", "suelto", "muy_suelto"]
 Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
@@ -49,7 +50,7 @@ VUELOS: dict[str, float] = {"recta": 0.0, "leve": 6.0, "marcado": 14.0, "campana
 # el pitillo pide menos y se corrige por talle si el molde no cierra).
 PIERNAS: dict[str, float] = {"pitillo": -3.0, "recto": 0.0, "ancho": 8.0}
 
-PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "remera", "vestido", "buzo")
+PRENDAS: tuple[str, ...] = ("pollera", "pantalon", "short", "remera", "vestido", "buzo")
 LARGOS_ORDEN: tuple[str, ...] = ("muy_corto", "corto", "medio", "largo", "muy_largo")
 AJUSTES: tuple[str, ...] = ("ajustado", "regular", "suelto", "muy_suelto")
 
@@ -63,6 +64,8 @@ LARGOS: dict[str, dict[str, float]] = {
     # Vestido: largo de la cintura al bajo (el cuerpo mide nuca a cintura).
     "vestido": {"muy_corto": 35.0, "corto": 45.0, "medio": 55.0, "largo": 65.0, "muy_largo": 80.0},
     # Pantalón: largo = cintura al piso (cm). 104 es el valor base del motor.
+    # Short: largo de cintura al bajo (el tiro va aparte, 2 cm mas bajo que el pantalon).
+    "short": {"muy_corto": 32.0, "corto": 38.0, "medio": 45.0, "largo": 52.0, "muy_largo": 58.0},
     "pantalon": {
         "muy_corto": 70.0,
         "corto": 82.0,
@@ -78,6 +81,7 @@ LARGOS: dict[str, dict[str, float]] = {
 HOLGURAS: dict[str, dict[str, float]] = {
     "pollera": {"ajustado": 1.0, "regular": 3.0, "suelto": 6.0, "muy_suelto": 8.0},
     "pantalon": {"ajustado": 2.0, "regular": 4.0, "suelto": 5.0, "muy_suelto": 6.0},
+    "short": {"ajustado": 2.0, "regular": 4.0, "suelto": 5.0, "muy_suelto": 6.0},
     "remera": {"ajustado": 4.0, "regular": 8.0, "suelto": 16.0, "muy_suelto": 28.0},
     # Vestido: la holgura del ajuste va al busto; la falda usa las de la pollera.
     "vestido": {"ajustado": 4.0, "regular": 8.0, "suelto": 16.0, "muy_suelto": 28.0},
@@ -110,6 +114,13 @@ ETIQUETA_LARGO = {
         "largo": "midi",
         "muy_largo": "maxi",
     },
+    "short": {
+        "muy_corto": "muy corto",
+        "corto": "corto",
+        "medio": "al muslo",
+        "largo": "sobre la rodilla",
+        "muy_largo": "a la rodilla",
+    },
     "pantalon": {
         "muy_corto": "pescador",
         "corto": "capri",
@@ -118,6 +129,11 @@ ETIQUETA_LARGO = {
         "muy_largo": "largo clásico",
     },
 }
+def _nombre_prenda(prenda: str) -> str:
+    """Con articulo, para los avisos: "la pollera", "el short"."""
+    return "el short" if prenda == "short" else f"la {prenda}"
+
+
 ETIQUETA_AJUSTE = {
     "ajustado": "ajustado",
     "regular": "regular",
@@ -141,10 +157,10 @@ ALTERNATIVAS: dict[str, str] = {
 
 
 PREGUNTA_PRENDA = (
-    "¿Qué querés que arme: una pollera recta, un pantalón clásico, una remera de punto o un buzo?"
+    "¿Qué querés que arme: una pollera, un pantalón, un short, una remera o un buzo?"
 )
 PREGUNTA_PRENDA_2 = (
-    "Para seguir necesito que elijas una prenda: pollera, pantalón, remera o buzo. "
+    "Para seguir necesito que elijas una prenda: pollera, pantalón, short, remera o buzo. "
     "Si preferís, decime «elegí vos» y te armo una remera suelta de manga corta."
 )
 
@@ -219,6 +235,10 @@ def _fmt(x: float) -> str:
 def boca_pantalon(talle: str, medidas: dict[str, float], extra: float) -> float:
     cintura = MedidasCuerpo.desde_talle(talle).con_medidas(medidas).cintura
     return boca_pierna_desde_cintura(cintura) + extra
+
+
+def boca_short_pedido(talle: str, medidas: dict[str, float]) -> float:
+    return boca_short(MedidasCuerpo.desde_talle(talle).con_medidas(medidas))
 
 
 def _pantalon_cierra(
@@ -315,11 +335,16 @@ def disenar(brief: Brief) -> Diseno:
             vuelo = None
             avisos = (*avisos, "Con volados el vuelo lo da el fruncido; ignoré el vuelo aparte.")
     elif prenda not in ("pollera", "vestido") and brief.volados:
-        avisos = (*avisos, f"La {prenda} no lleva volados; ignoré ese pedido.")
+        avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} no lleva volados; ignoré ese pedido.")
     if prenda not in ("pollera", "vestido") and brief.vuelo is not None:
-        avisos = (*avisos, f"La {prenda} no lleva vuelo; ignoré ese pedido.")
-    if prenda != "pantalon" and brief.pierna is not None:
-        avisos = (*avisos, f"La {prenda} no tiene piernas; ignoré ese pedido.")
+        avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} no lleva vuelo; ignoré ese pedido.")
+    if prenda == "short" and brief.pierna is not None:
+        avisos = (
+            *avisos,
+            "La boca del short sale del muslo, no del tobillo: no la cambio por tipo de pierna.",
+        )
+    elif prenda != "pantalon" and brief.pierna is not None:
+        avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} no tiene piernas; ignoré ese pedido.")
     if brief.largo_cm is not None:
         if prenda == "pantalon":
             medidas["cintura_al_suelo"] = brief.largo_cm
@@ -354,6 +379,16 @@ def disenar(brief: Brief) -> Diseno:
             f"Para {volados} volados el largo mínimo es {_fmt(minimo)} cm; lo dejé en {_fmt(minimo)}.",
         )
         largo = minimo
+    if prenda == "short":
+        if largo is None:
+            largo = LARGOS["short"]["medio"]
+            ajustes.append(f"Largo al muslo: {_fmt(largo)} cm de cintura al bajo.")
+        boca = boca_short_pedido(talle, medidas)
+        tiro = MedidasCuerpo.desde_talle(talle).con_medidas(medidas).tiro - TIRO_MAS_BAJO
+        ajustes.append(
+            f"Boca de {_fmt(round(boca, 1))} cm sobre el muslo y tiro de "
+            f"{_fmt(round(tiro, 1))} cm ({_fmt(TIRO_MAS_BAJO)} cm más bajo que el pantalón)."
+        )
     holg = HOLGURAS[prenda]
     h_cadera = h_busto = None
     if brief.ajuste is not None:
@@ -384,7 +419,7 @@ def disenar(brief: Brief) -> Diseno:
                 f"Manga {brief.manga.replace('_', ' ')}: {_fmt(largo_manga)} cm desde el hombro."
             )
     elif brief.manga is not None or brief.manga_cm is not None:
-        avisos = (*avisos, f"La {prenda} no lleva mangas; ignoré ese pedido.")
+        avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} no lleva mangas; ignoré ese pedido.")
     # Margenes de corte: solo se nombran los que la persona cambio.
     pedidos = [
         (nombre, valor)
@@ -408,8 +443,10 @@ def disenar(brief: Brief) -> Diseno:
                     if pinzas == "ninguna"
                     else "Pinzas de cintura como las de la fuente."
                 )
+        elif prenda == "short":
+            avisos = (*avisos, "El short va sin pinzas: el elástico toma la diferencia.")
         else:
-            avisos = (*avisos, f"La {prenda} todavía no elige tipo de pinza; la dejé como la fuente.")
+            avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} todavía no elige tipo de pinza; la dejé como la fuente.")
     ubicacion: str | None = None
     if brief.pinzas_ubicacion is not None:
         if prenda == "pollera" and (brief.pinzas is None or brief.pinzas == "cintura"):
@@ -418,7 +455,7 @@ def disenar(brief: Brief) -> Diseno:
         elif prenda == "pollera":
             avisos = (*avisos, "Pediste pinzas corridas y sin pinzas a la vez; las saqué.")
         else:
-            avisos = (*avisos, f"La {prenda} todavía no elige dónde van las pinzas.")
+            avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} todavía no elige dónde van las pinzas.")
     escote: str | None = None
     escote_cm: float | None = None
     if brief.escote is not None or brief.escote_cm is not None:
@@ -430,9 +467,12 @@ def disenar(brief: Brief) -> Diseno:
                 detalle += f", {_fmt(escote_cm)} cm de profundidad en el delantero"
             ajustes.append(detalle + ".")
         else:
-            avisos = (*avisos, f"La {prenda} no lleva escote; ignoré ese pedido.")
+            avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} no lleva escote; ignoré ese pedido.")
     cintura_tipo: str | None = None
-    if brief.cintura is not None:
+    if prenda == "short":
+        cintura_tipo = "elastica"
+        ajustes.append("Cintura elástica: el fruncido toma la diferencia y va sin pinzas.")
+    elif brief.cintura is not None:
         if prenda in ("pollera", "pantalon"):
             cintura_tipo = brief.cintura
             if cintura_tipo == "elastica":

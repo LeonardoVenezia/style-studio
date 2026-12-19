@@ -30,6 +30,7 @@ from engine.corte.marcado import piezas_marcables
 from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pdf import pattern_pdf
+from engine.corte.short import boca_short, draft_short
 from engine.corte.svg import pattern_svg
 from engine.corte.vestido import draft_vestido
 from engine.corte.volados import draft_pollera_volados
@@ -39,7 +40,7 @@ MEDIDAS_CAMPOS = tuple(f.name for f in fields(MedidasCuerpo))
 
 
 class CorteRequest(BaseModel):
-    familia: Literal["pollera", "pantalon", "remera", "vestido", "buzo"]
+    familia: Literal["pollera", "pantalon", "short", "remera", "vestido", "buzo"]
     talle: str = "M"
     # Medidas reales de la persona (cm); pisan las estimadas del talle.
     medidas: dict[str, float] = Field(default_factory=dict)
@@ -120,6 +121,19 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 cintura_tipo=req.cintura or "rigida",
             ),
         )
+    elif req.familia == "short":
+        patron = draft_short(
+            medidas,
+            req.talle,
+            **_sin_none(
+                largo=req.largo,
+                holgura_cadera=req.holgura_cadera,
+                holgura_cintura=req.holgura_cintura,
+                boca=None
+                if req.boca_extra is None
+                else boca_short(medidas) + req.boca_extra,
+            ),
+        )
     elif req.familia == "buzo":
         patron = draft_buzo(
             medidas,
@@ -177,7 +191,7 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         cambios: dict[str, float] = {}
         if actual.holgura_cadera is not None and actual.holgura_cadera > 0.0:
             cambios["holgura_cadera"] = max(0.0, actual.holgura_cadera - 1.0)
-        if req.familia == "pantalon" and actual.boca_extra not in (None, 0.0):
+        if req.familia in ("pantalon", "short") and actual.boca_extra not in (None, 0.0):
             b = actual.boca_extra or 0.0
             cambios["boca_extra"] = min(0.0, b + 1.0) if b < 0 else max(0.0, b - 1.0)
         if not cambios:
@@ -294,7 +308,7 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
 # herramienta `disenar` aplica los criterios y el codigo escribe la respuesta.
 
 AYUDA = (
-    "Puedo armarte el molde de una pollera recta, un pantalón clásico o una remera de punto, "
+    "Puedo armarte el molde de una pollera, un pantalón, un short, una remera o un buzo, "
     "y dejarlos a tu medida. Contame cómo la querés: por ejemplo «una pollera corta y suelta» "
     "o «remera oversize con manga larga, talle L» o «pollera de tres volados». También podés darme tus medidas "
     "(«cintura 80, cadera 104»)."
@@ -315,6 +329,7 @@ def _texto_resultado(
     nombre = {
         "pollera": "pollera recta",
         "pantalon": "pantalón clásico",
+        "short": "short",
         "remera": "remera de punto",
         "vestido": "vestido",
         "buzo": "buzo de cuello redondo",
@@ -330,6 +345,8 @@ def _texto_resultado(
         nombre = "pollera con vuelo"
     elif d.prenda == "pantalon" and d.boca_extra is not None:
         nombre = "pantalón clásico"
+    elif d.prenda == "short":
+        nombre = "short con cintura elástica"
     lineas = [f"Listo, armé tu {nombre} en talle {d.talle}."]
     if d.ajustes:
         lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in d.ajustes))

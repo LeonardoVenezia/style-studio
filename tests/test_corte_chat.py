@@ -35,11 +35,20 @@ def test_vestido_es_una_prenda() -> None:
     assert r["pedido"]["largo"] == 65.0  # type: ignore[index]  # midi: cintura al bajo
 
 
-def test_short_cae_al_pantalon_corto_con_aviso() -> None:
+def test_short_se_arma_como_short() -> None:
     r = turno("short de jean")
     assert r["listo"] is True
-    assert r["pedido"]["familia"] == "pantalon"  # type: ignore[index]
-    assert "shorts" in str(r["mensaje"])
+    assert r["pedido"]["familia"] == "short"  # type: ignore[index]
+    assert r["pedido"]["cintura"] == "elastica"  # type: ignore[index]
+    assert "short" in str(r["mensaje"])
+    # Lo que lo hace short y no pantalon acortado queda dicho en el mensaje.
+    assert "muslo" in str(r["mensaje"])
+
+
+def test_pantalon_corto_es_short() -> None:
+    r = turno("un pantalon corto talle L")
+    assert r["pedido"]["familia"] == "short"  # type: ignore[index]
+    assert r["pedido"]["largo"] == 38.0  # type: ignore[index]
 
 
 def test_conversacion_con_cambios_relativos() -> None:

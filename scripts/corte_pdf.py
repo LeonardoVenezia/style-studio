@@ -3,7 +3,7 @@
 Uso:  uv run python scripts/corte_pdf.py [directorio_salida] [talle]
 
 Escribe corte_<familia>.pdf (A4 apilable, escala 1:1, con margenes) y
-corte_<familia>.svg (vista previa) para pollera, pantalon y remera.
+corte_<familia>.svg (vista previa) para pollera, pantalon, short y remera.
 """
 
 from __future__ import annotations
@@ -11,7 +11,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from engine.corte import MedidasCuerpo, draft_pantalon, draft_pollera, draft_remera
+from engine.corte import (
+    MedidasCuerpo,
+    draft_pantalon,
+    draft_pollera,
+    draft_remera,
+    draft_short,
+)
 from engine.corte.medidas import ParametrosCorte
 from engine.corte.pdf import armar_plano, pattern_pdf
 from engine.corte.svg import pattern_svg
@@ -26,6 +32,7 @@ def main() -> None:
     for draft, nombre in (
         (draft_pollera, "pollera"),
         (draft_pantalon, "pantalon"),
+        (draft_short, "short"),
         (draft_remera, "remera"),
     ):
         patron = draft(medidas, talle=talle)
