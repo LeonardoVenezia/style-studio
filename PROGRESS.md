@@ -1047,3 +1047,18 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 - [x] Selector de pinzas en el formulario de la pollera (de cintura / sin pinzas, y ubicacion
   repartidas / al centro / al costado). Con cintura elastica la fila no aparece: ahi no hay pinzas.
 - [x] El chat avisa una sola vez cuando pide pinzas en una prenda que no las elige.
+
+## Hito Y — bolsillo de parche (en curso, 19-dic-2026)
+
+- [x] Motor: `bolsillos="ninguno" | "delantero" | "trasero" | "ambos"` en `draft_pollera` y
+  `draft_pantalon`. La pieza del bolsillo va aparte (14 x 16 cm, ASUNCION), con el borde de arriba
+  para doblar 3 cm y los otros tres de costura. Declara sus bordes libres: el bolsillo se aplica y
+  se pespuntea, no se cose con costura de union, y el verificador de cobertura no lo puede contar.
+- [x] La hoja de armado dice donde va (cm desde el costado y bajo la cintura) y como se cose
+  (doblar el borde de arriba, pespuntear a 0,2 cm por los tres lados). Un molde que dibuja el
+  bolsillo sin explicar donde va no esta terminado.
+- [x] Tests: las cuatro opciones en pollera y tres en pantalon verifican, la pieza mide lo que dice,
+  la hoja nombra el bolsillo y su ubicacion.
+- [ ] Falta: API (`bolsillos` en el pedido), chat ("con bolsillos adelante y atrás"), selector en la
+  web, y la verificacion en la web y en el celular antes de darlo por terminado.
+- [ ] Despues: bolsillo de vivo, si el de parche cierra limpio.

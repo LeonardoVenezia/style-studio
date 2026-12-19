@@ -17,6 +17,7 @@ from engine.corte.margenes import outline_corte
 from engine.corte.medidas import ParametrosCorte
 from engine.corte.patron import CortePattern, Piece
 
+DOBLADILLO_BOLSILLO = 3.0  # ASUNCION: el borde de arriba del bolsillo se dobla 3 cm
 ANCHO_TELA_CM = 140.0  # ASUNCION: ancho de tela habitual (pollera/pantalon/remera)
 MARGEN_TELA_CM = 10.0  # ASUNCION: sobrante para error de corte y encogimiento
 CIERRE_POLLERA_CM = 18  # ASUNCION: cierre comun de pollera
@@ -30,6 +31,9 @@ NOMBRE_PIEZA = {
     "manga": "Manga",
     "cuello": "Cuello (tira de cuello)",
     "puno": "Puño",
+    "bolsillo_delantero": "Bolsillo (delantero)",
+    "bolsillo_trasero": "Bolsillo (trasero)",
+    "bolsillo": "Bolsillo",
     "cuerpo_espalda": "Cuerpo espalda",
     "cuerpo_delantera": "Cuerpo delantera",
     "falda_trasera": "Falda trasera",
@@ -386,6 +390,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "zigzag angosto para que el punto no se corte.",
         ]
         notas.append("En tela de punto usá puntada elástica en todas las costuras.")
+    pasos.extend(_pasos_bolsillos(pattern))
     return Instrucciones(
         familia=fam,
         piezas=piezas,
@@ -395,6 +400,27 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         notas=tuple(notas),
         marcado=lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA)),
     )
+
+
+def _pasos_bolsillos(pattern: CortePattern) -> list[str]:
+    """Donde va cada bolsillo y como se cose, con las medidas del molde."""
+    from engine.corte.bolsillos import UBICACION
+
+    salida: list[str] = []
+    for pieza in pattern.pieces:
+        if not pieza.key.startswith("bolsillo"):
+            continue
+        ubic = "trasero" if pieza.key.endswith("trasero") else "delantero"
+        datos = UBICACION[ubic]
+        salida.append(
+            f"Bolsillo {ubic}: doblá {DOBLADILLO_BOLSILLO:g} cm del borde de arriba hacia el "
+            "revés y pespuntealo. Apoyalo sobre el "
+            f"{'trasero' if ubic == 'trasero' else 'delantero'} de la prenda, a "
+            f"{datos['desde_costado_cm']:g} cm del costado y con el borde de arriba a "
+            f"{datos['bajo_cintura_cm']:g} cm bajo la cintura. Planchá, hilvaná y pespunteá a "
+            "0,2 cm del borde por los tres lados, rematando bien las puntas."
+        )
+    return salida
 
 
 def lineas_hoja(instr: Instrucciones, ancho: int = 98) -> list[str]:

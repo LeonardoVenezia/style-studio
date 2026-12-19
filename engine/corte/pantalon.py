@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
+from engine.corte.bolsillos import con_bolsillos
 from engine.corte.costuras import resolver, resolver_libres
 from engine.corte.costuras.pantalon import declaraciones, libres
 from engine.corte.geometry import (
@@ -81,6 +82,7 @@ def draft_pantalon(
     holgura_cadera: float = 4.0,
     boca: float | None = None,
     cintura_tipo: str = "rigida",
+    bolsillos: str = "ninguno",
 ) -> CortePattern:
     """Traza delantera y espalda del pantalon. Piezas cerradas verificables.
 
@@ -320,7 +322,7 @@ def draft_pantalon(
         pieces=(delantera, espalda, cinturilla),
         seams=seams,
         objetivos=objetivos,
-        opciones={"cintura": cintura_tipo},
+        opciones={"cintura": cintura_tipo, "bolsillos": bolsillos},
         meta={
             "tiro": tiro,
             "cadera_delantera": cadera / 4.0 + holgura_cadera / 8.0,
@@ -329,8 +331,9 @@ def draft_pantalon(
             "boca": boca,
         },
     )
-    return replace(
+    patron = replace(
         patron,
         seams=resolver(declaraciones(patron), patron),
         libres=resolver_libres(libres(patron), patron),
     )
+    return con_bolsillos(patron, bolsillos)

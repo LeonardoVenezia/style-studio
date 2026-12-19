@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from engine.corte.bolsillos import con_bolsillos
 from engine.corte.costuras import resolver, resolver_libres
 from engine.corte.costuras.pollera import declaraciones, libres
 from engine.corte.geometry import Line, Outline, P, p_dist, seg_length
@@ -129,6 +130,7 @@ def draft_pollera(
     pinzas: str = "cintura",
     pinzas_ubicacion: str = "repartidas",
     cintura_tipo: str = "rigida",
+    bolsillos: str = "ninguno",
 ) -> CortePattern:
     """Traza la pollera recta. Devuelve piezas cerradas listas para verificar.
 
@@ -371,10 +373,11 @@ def draft_pollera(
             "ancho_cadera_delantera": ancho_total - gx,
             "objetivo_cadera": cadera + holgura_cadera,
         },
-        opciones={"cintura": cintura_tipo},
+        opciones={"cintura": cintura_tipo, "bolsillos": bolsillos},
     )
-    return replace(
+    patron = replace(
         patron,
         seams=resolver(declaraciones(patron), patron),
         libres=resolver_libres(libres(patron), patron),
     )
+    return con_bolsillos(patron, bolsillos)
