@@ -32,6 +32,14 @@ const MEDIDAS: Record<Familia, Campo[]> = {
 };
 
 // Holgura = centímetros de aire que se suman a tu medida.
+// Margenes de corte: son de la prenda, no del cuerpo. Vacio = el valor de la fuente
+// (1,5 cm en costuras, 1 cm en curvas, 3 cm en dobladillos).
+const MARGENES: [string, string, string][] = [
+  ["margen_costura", "Costuras", "1,5"],
+  ["margen_curva", "Curvas (sisa, escote)", "1"],
+  ["margen_dobladillo", "Dobladillo", "3"],
+];
+
 const HOLGURAS: Record<Familia, [string, string, string][]> = {
   pollera: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "3"]],
   pantalon: [["holgura_cintura", "Holgura en cintura", "1"], ["holgura_cadera", "Holgura en cadera", "4"]],
@@ -48,6 +56,7 @@ export default function Formulario() {
   const [manga, setManga] = useState("");
   const [vuelo, setVuelo] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
+  const [marg, setMarg] = useState<Record<string, string>>({});
   const [res, setRes] = useState<CorteResumen | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -71,6 +80,10 @@ export default function Formulario() {
     if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
     for (const [k] of HOLGURAS[familia]) {
       const v = holg[k];
+      if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
+    }
+    for (const [k] of MARGENES) {
+      const v = marg[k];
       if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
     }
     return { familia, talle, medidas: m, ...extra };
@@ -122,6 +135,7 @@ export default function Formulario() {
                   setManga("");
                   setVuelo("");
                   setHolg({});
+                  setMarg({});
                   setRes(null);
                   setError("");
                 }}
@@ -172,6 +186,20 @@ export default function Formulario() {
                   placeholder={d}
                   value={holg[k] ?? ""}
                   onChange={(e) => setHolg({ ...holg, [k]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {MARGENES.map(([k, n, d]) => (
+              <label key={k}>
+                Margen {n.toLowerCase()} (cm)
+                <input
+                  inputMode="decimal"
+                  className={campo}
+                  placeholder={d}
+                  value={marg[k] ?? ""}
+                  onChange={(e) => setMarg({ ...marg, [k]: e.target.value })}
                 />
               </label>
             ))}

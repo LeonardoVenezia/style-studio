@@ -1328,3 +1328,31 @@ embebido la boca de la pinza, porque la pinza se cierra antes de coser el tubo.
 **Verificado.** Siete talles x dos cuerpos con manga larga: `verificar` en verde, la boca mide
 2,5 cm, la punta cae a 8 cm y a la altura del codo, las dos patas miden lo mismo (8,1 cm de
 curva) y la manga corta sigue sin pinza.
+
+## D068 — Márgenes de costura configurables de punta a punta (19-dic-2026)
+
+**Contexto.** El trazado ya distinguía tres márgenes (costura 1,5 cm, curvas 1 cm, dobladillo
+3 cm, fuente BurdaStyle, ver docs/fuentes.md) y `ParametrosCorte` los tenía como campos, pero el
+pedido solo dejaba cambiar dos: el de curvas quedaba siempre en 1 cm. Nadie podía pedir una
+prenda con 2 cm en las costuras desde el chat ni desde la web.
+
+**Decision.** Los tres márgenes son parte del pedido, con el mismo camino que las holguras:
+`CorteRequest` (API) -> `Brief` (chat) -> `Diseno` -> `pedido_desde_diseno` -> `ParametrosCorte`.
+Los límites son 0 a 5 cm para costuras y curvas y 0 a 10 cm para el dobladillo: por debajo de 0
+no existe y por arriba de esos valores el molde deja de ser cosible a mano.
+
+**Como se piden.** En la web, tres campos con el valor de la fuente como pista (vacío = el
+valor de la fuente). En el chat, en castellano: "margen de costura de 2", "2,5 cm de margen de
+costura", "dobladillo de 4 cm", "margen de curvas 1,2" o "margen 1,5" (sin apellido, se toma como
+margen de costura). El intérprete mira solo las palabras de margen, así que "sisa 20" sigue
+siendo una medida y no un margen; un valor fuera de rango se ignora en vez de romper el pedido.
+
+**Que se ve.** El encabezado del PDF ya imprimía los tres márgenes usados y la hoja de armado usa
+el de costura en el texto; la respuesta del chat agrega una línea "Márgenes: ..." cuando la
+persona los cambió.
+
+**Verificado.** El ancho de corte de la pollera crece exactamente el doble de la diferencia de
+margen (1,5 -> 2,5 cm suma 3 cm de ancho en una pieza con dos costados); el margen de curva
+alarga el contorno de corte de la espalda; el chat devuelve el pedido con los márgenes y la
+respuesta los nombra; "remera con sisa 20" no toca ningún margen. Tests en
+tests/test_corte_margenes.py.

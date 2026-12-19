@@ -170,3 +170,59 @@ def test_area_corte_mayor_que_costura() -> None:
     for draft in (draft_pollera, draft_pantalon, draft_remera):
         for piece in draft(m).pieces:
             assert area(outline_corte(piece, params)) > area(piece.outline.closed())
+
+
+# --- Margenes configurables de punta a punta: pedido -> parametros -> corte ---
+
+
+def _ancho_corte(pieza: Piece, params: ParametrosCorte) -> float:
+    pts = outline_corte(pieza, params).points()
+    return max(p[0] for p in pts) - min(p[0] for p in pts)
+
+
+def test_el_margen_de_costura_mueve_la_linea_de_corte() -> None:
+    m = MedidasCuerpo.desde_talle("M")
+    patron = draft_pollera(m, "M")
+    fino = ParametrosCorte(margen_costura=1.0)
+    ancho = ParametrosCorte(margen_costura=2.5)
+    # Los dos costados de la pieza: 1,5 cm mas de margen a cada lado = 3 cm mas de ancho.
+    assert _ancho_corte(patron.piece("trasera"), ancho) == pytest.approx(
+        _ancho_corte(patron.piece("trasera"), fino) + 3.0, abs=0.05
+    )
+
+
+def test_el_margen_de_curva_se_puede_cambiar_por_pedido() -> None:
+    from api.corte import CorteRequest, armar_corte
+
+    base, params_base = armar_corte(CorteRequest(familia="remera", talle="M"))
+    otra, params_otra = armar_corte(CorteRequest(familia="remera", talle="M", margen_curva=2.0))
+    assert params_base.margen_curva == 1.0 and params_otra.margen_curva == 2.0
+    # El escote y la sisa son bordes curvos: con 1 cm mas de margen el contorno de corte
+    # se alarga. El ancho no cambia porque lo fijan el costado y el doblez.
+    largo_base = outline_corte(base.piece("espalda"), params_base).length()
+    largo_otra = outline_corte(otra.piece("espalda"), params_otra).length()
+    assert largo_otra > largo_base + 0.5
+
+
+def test_el_chat_entiende_los_margenes() -> None:
+    from api.corte import ChatRequest, chat_turno
+
+    out = chat_turno(
+        ChatRequest(mensaje="una pollera recta con margen de costura de 2 y dobladillo de 4 cm")
+    )
+    assert out["listo"]
+    pedido = out["pedido"]
+    assert pedido["margen_costura"] == 2.0  # type: ignore[index]
+    assert pedido["margen_dobladillo"] == 4.0  # type: ignore[index]
+    assert "Márgenes" in out["mensaje"]  # type: ignore[operator]
+
+
+def test_el_margen_no_se_confunde_con_una_medida() -> None:
+    from engine.corte.interprete import interpretar
+
+    b = interpretar("remera con sisa 20")
+    assert b.medidas == {"sisa": 20.0}
+    assert b.margen_costura is None and b.margen_curva is None and b.margen_dobladillo is None
+    # Un margen fuera de rango se ignora en vez de romper el pedido.
+    fuera = interpretar("pollera con margen de costura 9")
+    assert fuera.margen_costura is None

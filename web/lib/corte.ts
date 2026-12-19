@@ -13,6 +13,9 @@ export type CorteRequest = {
   holgura_busto?: number;
   vuelo?: number;
   boca_extra?: number;
+  margen_costura?: number;
+  margen_curva?: number;
+  margen_dobladillo?: number;
 };
 
 export type Armado = {

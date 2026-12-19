@@ -51,6 +51,7 @@ class CorteRequest(BaseModel):
     volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles fruncidos
     boca_extra: float | None = Field(default=None, ge=-8, le=8)  # pantalon: cm sobre la formula
     margen_costura: float | None = Field(default=None, ge=0, le=5)
+    margen_curva: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
 
 
@@ -69,7 +70,11 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         raise ValueError("las medidas deben estar entre 1 y 300 cm")
     medidas = MedidasCuerpo.desde_talle(req.talle).con_medidas(req.medidas)
     params = ParametrosCorte(
-        **_sin_none(margen_costura=req.margen_costura, margen_dobladillo=req.margen_dobladillo)
+        **_sin_none(
+            margen_costura=req.margen_costura,
+            margen_curva=req.margen_curva,
+            margen_dobladillo=req.margen_dobladillo,
+        )
     )
     if req.familia == "pollera" and req.volados:
         patron = draft_pollera_volados(
@@ -217,6 +222,9 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         vuelo=d.vuelo,
         volados=d.volados,
         boca_extra=d.boca_extra,
+        margen_costura=d.margen_costura,
+        margen_curva=d.margen_curva,
+        margen_dobladillo=d.margen_dobladillo,
     )
 
 
