@@ -58,10 +58,19 @@ def test_chat_trapecio_y_armado() -> None:
     assert out["armado"]["pasos"] and out["armado"]["tela_m"] > 0  # type: ignore[index]
 
 
-def test_chat_pitillo_y_bolsillo_en_pantalon_avisa() -> None:
+def test_chat_pitillo_con_bolsillos_aplica_los_dos() -> None:
+    """Antes avisaba que los bolsillos no estaban; ahora el pedido lleva las dos cosas."""
     out = chat_turno(ChatRequest(mensaje="pantalón pitillo con bolsillos"))
     assert out["listo"] and "boca_extra" in out["pedido"]  # type: ignore[operator]
+    assert out["pedido"]["bolsillos"] == "trasero"  # type: ignore[index]
+    assert not any("bolsillo" in a for a in out["no_soportado"])  # type: ignore[attr-defined]
+
+
+def test_chat_avisa_cuando_la_prenda_no_lleva_bolsillos() -> None:
+    """El camino "esta prenda no lo soporta" sigue cubierto, con una que no los lleva."""
+    out = chat_turno(ChatRequest(mensaje="un buzo con bolsillos"))
     assert any("bolsillos" in a for a in out["no_soportado"])  # type: ignore[attr-defined]
+    assert "bolsillos" not in (out["pedido"] or {})
 
 
 def test_pdf_incluye_hoja_de_armado() -> None:
