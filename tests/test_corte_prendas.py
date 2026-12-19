@@ -376,5 +376,27 @@ def test_el_chat_entiende_la_cintura_elastica() -> None:
     assert out["listo"]
     assert out["pedido"]["cintura"] == "elastica"  # type: ignore[index]
     assert "elástica" in out["mensaje"]  # type: ignore[operator]
-    otra = chat_turno(ChatRequest(mensaje="un pantalon con cintura elastica"))
+    # El pantalon ya la ofrece; el vestido todavia no.
+    pantalon = chat_turno(ChatRequest(mensaje="un pantalon con cintura elastica"))
+    assert pantalon["pedido"]["cintura"] == "elastica"  # type: ignore[index]
+    otra = chat_turno(ChatRequest(mensaje="un vestido con cintura elastica"))
     assert any("todavía no ofrece cintura elástica" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize("talle", TALLES)
+def test_el_pantalon_con_cintura_elastica_verifica(talle) -> None:
+    patron = draft_pantalon(MedidasCuerpo.desde_talle(talle), talle, cintura_tipo="elastica")
+    report = verificar(patron)
+    assert report.ok, report.issues
+
+
+def test_el_pantalon_elastico_va_sin_pinzas_y_con_banda_corta() -> None:
+    m = MedidasCuerpo.desde_talle("M")
+    elastica = draft_pantalon(m, "M", cintura_tipo="elastica")
+    rigida = draft_pantalon(m, "M", cintura_tipo="rigida")
+    assert not elastica.piece("delantera").darts
+    assert not elastica.piece("espalda").darts
+    banda = elastica.piece("cinturilla").outline.sub_outline(0, 1).length()
+    assert banda == pytest.approx(m.cintura + 1.0, abs=0.01)
+    assert rigida.piece("cinturilla").outline.sub_outline(0, 1).length() > banda
+    assert any(s.name == "cinturilla_anillo" for s in elastica.seams)

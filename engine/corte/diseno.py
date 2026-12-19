@@ -230,10 +230,12 @@ def _pantalon_cierra(
 ) -> bool:
     base = MedidasCuerpo.desde_talle(talle).con_medidas(medidas)
     try:
-        extra: dict[str, float] = {} if holgura is None else {"holgura_cadera": holgura}
-        if boca_extra:
-            extra["boca"] = boca_pantalon(talle, medidas, boca_extra)
-        patron = draft_pantalon(base.con(cintura_al_suelo=cintura_al_suelo), talle, **extra)
+        patron = draft_pantalon(
+            base.con(cintura_al_suelo=cintura_al_suelo),
+            talle,
+            holgura_cadera=holgura if holgura is not None else 4.0,
+            boca=boca_pantalon(talle, medidas, boca_extra) if boca_extra else None,
+        )
     except ValueError:
         return False
     return verificar(patron, geometria=False).ok
@@ -431,7 +433,7 @@ def disenar(brief: Brief) -> Diseno:
             avisos = (*avisos, f"La {prenda} no lleva escote; ignoré ese pedido.")
     cintura_tipo: str | None = None
     if brief.cintura is not None:
-        if prenda == "pollera":
+        if prenda in ("pollera", "pantalon"):
             cintura_tipo = brief.cintura
             if cintura_tipo == "elastica":
                 ajustes.append("Cintura elástica: el fruncido toma la diferencia y va sin pinzas.")

@@ -117,6 +117,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 boca=None
                 if req.boca_extra is None
                 else boca_pierna_desde_cintura(medidas.cintura) + req.boca_extra,
+                cintura_tipo=req.cintura or "rigida",
             ),
         )
     elif req.familia == "buzo":

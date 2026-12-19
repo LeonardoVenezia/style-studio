@@ -20,11 +20,12 @@ import math
 from dataclasses import replace
 
 from engine.corte.costuras import resolver, resolver_libres
-from engine.corte.costuras.pantalon import DECLARACION, LIBRES
+from engine.corte.costuras.pantalon import declaraciones, libres
 from engine.corte.geometry import (
     Line,
     Outline,
     P,
+    Segment,
     curve_through,
     p_add,
     p_lerp,
@@ -37,6 +38,7 @@ from engine.corte.patron import (
     Piece,
     SeamPair,
 )
+from engine.corte.pollera import CINTURAS, FRUNCIDO_ELASTICO
 from engine.corte.trazado import curve_down, curve_side, dart_on_line
 
 _DIAG = math.sqrt(2.0) / 2.0
@@ -78,8 +80,19 @@ def draft_pantalon(
     holgura_cintura: float = 1.0,
     holgura_cadera: float = 4.0,
     boca: float | None = None,
+    cintura_tipo: str = "rigida",
 ) -> CortePattern:
-    """Traza delantera y espalda del pantalon. Piezas cerradas verificables."""
+    """Traza delantera y espalda del pantalon. Piezas cerradas verificables.
+
+    `cintura_tipo`: "rigida" (cinturilla con cruce y cierre, pinzas de cintura) o
+    "elastica" (banda con elastico adentro, cuerpo fruncido y sin pinzas).
+    """
+    if cintura_tipo not in CINTURAS:
+        raise ValueError(
+            f"tipo de cintura desconocido: {cintura_tipo} (opciones: {', '.join(CINTURAS)})"
+        )
+    con_pinzas = cintura_tipo == "rigida"
+    fruncido = 0.0 if con_pinzas else FRUNCIDO_ELASTICO / 4.0
     cadera = medidas.cadera
     cintura = medidas.cintura
     tiro = medidas.tiro
@@ -97,7 +110,8 @@ def draft_pantalon(
     h: P = (e[0] - (cadera / 16.0 + 0.5), tiro)
     i_pt: P = (f[0] + cadera / 4.0 + holgura_cadera / 8.0, h2)
     j: P = (g_pt[0] + 1.0, 0.0)
-    k: P = (j[0] + cintura / 4.0 + 2.0 + ease_c, 0.0)
+    # El +2 de la fuente es el ancho de la pinza delantera: sin pinzas no va.
+    k: P = (j[0] + cintura / 4.0 + (2.0 if con_pinzas else 0.0) + ease_c + fruncido, 0.0)
     dardo_d = dart_on_line(j, k, (0.0 - j[0]) / (k[0] - j[0]), 2.0, 10.0)
     dd = _diag_crotch(cintura, False)
     diag_d = p_add(e, (-_DIAG * dd, -_DIAG * dd))
@@ -107,21 +121,28 @@ def draft_pantalon(
     n_pt: P = (media_boca, suelo)
     p_pt: P = (media_boca + extra, rodilla)
 
+    cintura_del: list[Segment] = (
+        [
+            Line(j, dardo_d.p1),
+            Line(dardo_d.p1, dardo_d.apex),
+            Line(dardo_d.apex, dardo_d.p2),
+            Line(dardo_d.p2, k),
+        ]
+        if con_pinzas
+        else [Line(j, k)]
+    )
     delantera_outline = Outline(
         [
-            Line(j, dardo_d.p1),  # 0 cintura
-            Line(dardo_d.p1, dardo_d.apex),  # 1 pinza
-            Line(dardo_d.apex, dardo_d.p2),  # 2 pinza
-            Line(dardo_d.p2, k),  # 3 cintura
-            curve_side(k, i_pt, 0.5, 1.0),  # 4 costado cintura-cadera
-            curve_side(i_pt, p_pt, 0.5, 1.0),  # 5 costado cadera-rodilla
-            Line(p_pt, n_pt),  # 6 costado rodilla-bajo
-            Line(n_pt, l_pt),  # 7 bajo
-            Line(l_pt, m),  # 8 entrepierna bajo-rodilla
-            curve_side(m, h, 0.5, -1.0),  # 9 entrepierna rodilla-tiro
-            # 10 tiro delantero: curva por el extremo de la diagonal
+            *cintura_del,
+            curve_side(k, i_pt, 0.5, 1.0),  # costado cintura-cadera
+            curve_side(i_pt, p_pt, 0.5, 1.0),  # costado cadera-rodilla
+            Line(p_pt, n_pt),  # costado rodilla-bajo
+            Line(n_pt, l_pt),  # bajo
+            Line(l_pt, m),  # entrepierna bajo-rodilla
+            curve_side(m, h, 0.5, -1.0),  # entrepierna rodilla-tiro
+            # tiro delantero: curva por el extremo de la diagonal
             curve_through(h, diag_d, f),
-            Line(f, j),  # 11 bragueta
+            Line(f, j),  # bragueta
         ]
     ).closed()
 
@@ -134,8 +155,16 @@ def draft_pantalon(
     t: P = (q[0], tiro / 2.0)
     u: P = (s[0] + 2.0, 0.0)
     v: P = (u[0], -2.0)
-    vw = cintura / 4.0 + 4.0 + ease_c  # 4,25 con la fuente (pinzas 4)
-    w: P = (v[0] + math.sqrt(max(vw * vw - 4.0, 0.0)), 0.0)
+    # 4,25 con la fuente: los 4 cm son las dos pinzas de la espalda.
+    vw = cintura / 4.0 + (4.0 if con_pinzas else 0.0) + ease_c + fruncido
+    # La fuente baja v 2 cm y compensa con la raiz; con elastico el ancho de cintura
+    # va derecho para que el punto del costado caiga donde el de la delantera y la
+    # costura cierre igual con el cuerpo fruncido (D078).
+    w: P = (
+        (v[0] + math.sqrt(max(vw * vw - 4.0, 0.0)), 0.0)
+        if con_pinzas
+        else (v[0] + vw, 0.0)
+    )
     x: P = (hb[0] - (eb[0] - hb[0]) / 2.0, tiro)
     y: P = (x[0], tiro + 0.5)
     z: P = (r[0] + cadera / 4.0 + 3.0 * holgura_cadera / 8.0, h2)
@@ -149,18 +178,25 @@ def draft_pantalon(
     de = _diag_crotch(cintura, True)
     diag_p = p_add(q, (-_DIAG * de, _DIAG * de))
 
+    cintura_esp: list[Segment] = (
+        [
+            Line(v, pinza_e1.p1),
+            Line(pinza_e1.p1, pinza_e1.apex),
+            Line(pinza_e1.apex, pinza_e1.p2),
+            Line(pinza_e1.p2, pinza_e2.p1),
+            Line(pinza_e2.p1, pinza_e2.apex),
+            Line(pinza_e2.apex, pinza_e2.p2),
+            Line(pinza_e2.p2, w),
+        ]
+        if con_pinzas
+        else [Line(v, w)]
+    )
     espalda_outline = Outline(
         [
-            Line(v, pinza_e1.p1),  # 0 cintura
-            Line(pinza_e1.p1, pinza_e1.apex),  # 1 pinza 1
-            Line(pinza_e1.apex, pinza_e1.p2),  # 2 pinza 1
-            Line(pinza_e1.p2, pinza_e2.p1),  # 3 cintura
-            Line(pinza_e2.p1, pinza_e2.apex),  # 4 pinza 2
-            Line(pinza_e2.apex, pinza_e2.p2),  # 5 pinza 2
-            Line(pinza_e2.p2, w),  # 6 cintura
-            curve_side(w, z, 0.5, 1.0),  # 7 costado cintura-cadera
-            curve_side(z, ad, 0.5, 1.0),  # 8 costado cadera-rodilla
-            Line(ad, ac),  # 9 costado rodilla-bajo
+            *cintura_esp,
+            curve_side(w, z, 0.5, 1.0),  # costado cintura-cadera
+            curve_side(z, ad, 0.5, 1.0),  # costado cadera-rodilla
+            Line(ad, ac),  # costado rodilla-bajo
             # 10 bajo de espalda, curvado 1 cm hacia abajo (fuente, paso 24)
             curve_down(ac, aa, 1.0),
             Line(aa, ab),  # 11 entrepierna bajo-rodilla
@@ -175,14 +211,20 @@ def draft_pantalon(
         key="delantera",
         outline=delantera_outline,
         cut=2,
-        darts=(dardo_d,),
+        darts=(dardo_d,) if con_pinzas else (),
         notches=(p_pt,),
         grainline=((0.0, tiro), (0.0, suelo)),
         edges=(
-            "cintura",
-            "pinza",
-            "pinza",
-            "cintura",
+            (
+                "cintura",
+                "pinza",
+                "pinza",
+                "cintura",
+            )
+            if con_pinzas
+            else ("cintura",)
+        )
+        + (
             "costado",
             "costado",
             "costado",
@@ -197,17 +239,23 @@ def draft_pantalon(
         key="espalda",
         outline=espalda_outline,
         cut=2,
-        darts=(pinza_e1, pinza_e2),
+        darts=(pinza_e1, pinza_e2) if con_pinzas else (),
         notches=(ad,),
         grainline=((q[0] + 6.0, tiro), (q[0] + 6.0, suelo)),
         edges=(
-            "cintura",
-            "pinza",
-            "pinza",
-            "cintura",
-            "pinza",
-            "pinza",
-            "cintura",
+            (
+                "cintura",
+                "pinza",
+                "pinza",
+                "cintura",
+                "pinza",
+                "pinza",
+                "cintura",
+            )
+            if con_pinzas
+            else ("cintura",)
+        )
+        + (
             "costado",
             "costado",
             "costado",
@@ -228,7 +276,11 @@ def draft_pantalon(
         for seg, etiqueta in zip(pieza.outline.closed().segments, pieza.edges, strict=True)
         if etiqueta == "cintura"
     )
-    cin_largo = 2.0 * cintura_dibujada + 3.0
+    cin_largo = (
+        cintura + holgura_cintura  # el elastico adentro: la banda mide la cintura
+        if not con_pinzas
+        else 2.0 * cintura_dibujada + 3.0
+    )
     cinturilla = Piece(
         key="cinturilla",
         outline=Outline(
@@ -250,9 +302,15 @@ def draft_pantalon(
         MedidaObjetivo(
             name="cintura",
             objetivo_cm=cintura + holgura_cintura,
-            tramos=(("delantera", (0, 4)), ("espalda", (0, 7))),
-            pinzas=(("delantera", 0), ("espalda", 0), ("espalda", 1)),
-            factor=2.0,
+            tramos=(
+                (("delantera", (0, 4)), ("espalda", (0, 7)))
+                if con_pinzas
+                # Con elastico la medida que manda es la banda (el elastico adentro).
+                else (("cinturilla", (0, 1)),)
+            ),
+            pinzas=(("delantera", 0), ("espalda", 0), ("espalda", 1)) if con_pinzas else (),
+            # Con elastico la banda manda (el elastico adentro): se mide ella sola.
+            factor=1.0 if not con_pinzas else 2.0,
             tolerancia_cm=0.6,
         ),
     )
@@ -262,6 +320,7 @@ def draft_pantalon(
         pieces=(delantera, espalda, cinturilla),
         seams=seams,
         objetivos=objetivos,
+        opciones={"cintura": cintura_tipo},
         meta={
             "tiro": tiro,
             "cadera_delantera": cadera / 4.0 + holgura_cadera / 8.0,
@@ -272,6 +331,6 @@ def draft_pantalon(
     )
     return replace(
         patron,
-        seams=resolver(DECLARACION, patron),
-        libres=resolver_libres(LIBRES, patron),
+        seams=resolver(declaraciones(patron), patron),
+        libres=resolver_libres(libres(patron), patron),
     )

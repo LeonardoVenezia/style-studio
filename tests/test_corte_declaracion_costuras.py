@@ -39,7 +39,11 @@ def _nombres(patron) -> list[str]:
             costuras_pollera.declaraciones(draft_pollera(M, "M", cintura_tipo="elastica")),
             draft_pollera(M, "M", cintura_tipo="elastica"),
         ),
-        (costuras_pantalon.DECLARACION, draft_pantalon(M, "M")),
+        (costuras_pantalon.declaraciones(draft_pantalon(M, "M")), draft_pantalon(M, "M")),
+        (
+            costuras_pantalon.declaraciones(draft_pantalon(M, "M", cintura_tipo="elastica")),
+            draft_pantalon(M, "M", cintura_tipo="elastica"),
+        ),
         (costuras_remera.DECLARACION, draft_remera(M, "M")),
         (costuras_vestido.declaraciones(), draft_vestido(M, "M")),
     ],
@@ -105,7 +109,7 @@ def test_la_declaracion_se_escribe_por_borde_y_no_por_indice() -> None:
     """El contrato es (pieza, borde); los indices quedan solo como escape."""
     declaraciones = (
         *costuras_pollera.declaraciones(draft_pollera(M, "M")),
-        *costuras_pantalon.DECLARACION,
+        *costuras_pantalon.declaraciones(draft_pantalon(M, "M")),
         *costuras_remera.DECLARACION,
         *costuras_vestido.declaraciones(),
     )
@@ -133,7 +137,7 @@ def test_el_permiso_de_direccion_lleva_motivo_y_solo_para_la_manga() -> None:
         *costuras_remera.DECLARACION,
         *costuras_vestido.declaraciones(draft_vestido(M, "M")),
         *costuras_pollera.declaraciones(draft_pollera(M, "M")),
-        *costuras_pantalon.DECLARACION,
+        *costuras_pantalon.declaraciones(draft_pantalon(M, "M")),
     ]
     for declaracion in casos:
         if declaracion.sin_direccion is None:

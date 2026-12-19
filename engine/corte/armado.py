@@ -218,6 +218,29 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         notas.append(
             "El largo del cierre y la entretela son estimaciones habituales, no salen del molde."
         )
+    elif fam == "pantalon" and pattern.opciones.get("cintura") == "elastica":
+        materiales = [
+            f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "
+            f"{tela / 100:.1f} m aprox.",
+            "1 elástico de 3 cm de ancho, del largo de tu cintura",
+            "Hilo del color de la tela",
+        ]
+        pasos = [
+            corte,
+            "Entrepierna: cosé la costura interna de cada pierna (delantera y espalda, por "
+            "separado) con los piques coincidiendo. Planchá abierta.",
+            "Costados: unilos derecho con derecho; planchá abiertos.",
+            "Tiro: cerrá el centro delantero cosiendo la delantera con su par espejado por el "
+            "tiro, desde la bragueta hasta el punto de entrepierna; después la espalda con su "
+            f"espejo por el centro trasero. Cierre de {CIERRE_PANTALON_CM} cm en la bragueta.",
+            "Cinturilla: cerrá la banda en un anillo, doblala al medio con el elástico adentro y "
+            "cosela al borde de la cintura frunciendo el cuerpo hasta que coincida con la banda.",
+            f"Dobladillo: doblá {dob} cm hacia el revés en cada pierna, planchá y cosé.",
+        ]
+        notas.append(
+            "La cintura va sin pinzas: el fruncido sobre el elástico toma la diferencia entre "
+            "cadera y cintura."
+        )
     elif fam == "pantalon":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "

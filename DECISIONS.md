@@ -1566,3 +1566,20 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   parecido.
 - **Consecuencia:** el objetivo de cintura mide la banda; el cuerpo se controla por la costura.
   Falta llevar la misma regla al pantalon y al short.
+
+## D078 — Cintura elastica en el pantalon, y el costado que se declara (19-dic-2026)
+
+- **Decision:** el pantalon acepta cintura elastica con la misma regla que la pollera. Con elastico
+  no hay pinzas, la banda mide la cintura, el cuerpo se frunce sobre ella (embebido declarado) y la
+  medida objetivo pasa a ser la banda. El costado declara 0,3 cm de diferencia (la espalda es mas
+  larga por la cadera trasera).
+- **Alternativas:** (a) dejar el pantalon solo con cintura rigida; (b) con elastico, dejar la
+  formula de la espalda como esta y subir la tolerancia del costado en 3XL; (c) mantener el ancho de
+  cintura de la espalda con la raiz de la fuente.
+- **Motivo:** (a) deja media coleccion afuera; (b) es bajar la vara por 0,05 cm; (c) la raiz
+  compensa una bajada de 2 cm que con elastico ya no existe, y dejaba el punto del costado corrido
+  respecto del de la delantera. La diferencia del costado es de diseno y esta documentada: va
+  declarada como embebido, que es lo que el contrato ofrece para eso, en vez de esconderse en la
+  tolerancia.
+- **Consecuencia:** el short se arma sobre este pantalon con cintura elastica. Falta darle tiro y
+  boca propios.

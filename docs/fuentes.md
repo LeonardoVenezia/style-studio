@@ -382,13 +382,20 @@ costura con sus dos tramos.
   posible con lo que hay; seria la primera pieza que "verifica" sin que nada la
   controle (D076).
 
-## Cintura elastica (pollera)
+## Cintura elastica (pollera y pantalon)
 
 - **ASUNCION:** el cuerpo se corta 12 cm mas ancho que la banda (fruncido 1,2) y
   se frunce sobre ella al coser. La banda mide la cintura de la persona (el
   elastico va adentro), se cierra en anillo y no lleva cruce de cierre.
 - **Sin pinzas:** con elastico el fruncido reemplaza a las pinzas; el motor no
   las dibuja (forzar `pinzas="ninguna"`).
+- **Pantalon:** la misma construccion. Ademas, con elastico el ancho de cintura de
+  la espalda va derecho (sin la raiz que compensa la bajada de 2 cm de la fuente):
+  asi el punto del costado cae donde el de la delantera y la costura cierra con el
+  cuerpo fruncido.
+- **Costado del pantalon (ASUNCION):** la espalda queda 0,3 cm mas larga por la
+  cadera trasera; esa diferencia va declarada como embebido de la costura en vez
+  de quedar tapada por la tolerancia.
 - **Verificacion:** la medida objetivo pasa a ser la banda (el elastico manda en
   el calce) y la union cuerpo-banda se verifica como costura con el fruncido
   declarado como embebido (12 cm), igual que el punto del buzo. No se relajo

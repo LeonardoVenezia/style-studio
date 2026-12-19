@@ -998,4 +998,8 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   union verifica largo de verdad. Nada de tolerancias tocadas.
 - [x] Hoja de armado propia (sin cierre, con elastico), API (`cintura`), chat ("cintura elástica",
   "con elástico") y formulario web (selector de cintura en la pollera).
-- [x] Falta el pantalon y el short: la misma pieza y la misma regla, proximo paso.
+- [x] El pantalon tambien: misma regla (banda con elastico, cuerpo fruncido, sin pinzas, objetivo de
+  cintura = banda). Verifica en los siete talles. Dos ajustes del molde: el ancho de cintura de la
+  espalda va derecho con elastico (para que el punto del costado coincida) y el costado declara su
+  0,3 cm de diferencia por la cadera trasera en vez de dejarla a la tolerancia.
+- [x] Falta el short, que se arma sobre el pantalon con cintura elastica.

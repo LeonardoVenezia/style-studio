@@ -118,7 +118,8 @@ export default function Formulario() {
     if (llevaManga && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
     if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
     const escotePedido: { escote?: Escote; escote_cm?: number; cintura?: "rigida" | "elastica" } = {};
-    if (familia === "pollera" && cintura === "elastica") escotePedido.cintura = "elastica";
+    if ((familia === "pollera" || familia === "pantalon") && cintura === "elastica")
+      escotePedido.cintura = "elastica";
 
     if (llevaEscote) {
       if (escote !== "redondo") escotePedido.escote = escote;
@@ -254,7 +255,7 @@ export default function Formulario() {
               <input inputMode="decimal" className={campo} value={manga} onChange={(e) => setManga(e.target.value)} />
             </Campo>
           )}
-          {familia === "pollera" && (
+          {(familia === "pollera" || familia === "pantalon") && (
             <Campo label="Cintura" ayuda="elástica = sin pinzas, fruncida">
               <select
                 className={campo}
