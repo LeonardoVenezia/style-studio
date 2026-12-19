@@ -33,11 +33,12 @@ const MEDIDAS: Record<Familia, Campo[]> = {
 
 // Holgura = centímetros de aire que se suman a tu medida.
 // Margenes de corte: son de la prenda, no del cuerpo. Vacio = el valor de la fuente
-// (1,5 cm en costuras, 1 cm en curvas, 3 cm en dobladillos).
-const MARGENES: [string, string, string][] = [
-  ["margen_costura", "Costuras", "1,5"],
-  ["margen_curva", "Curvas (sisa, escote)", "1"],
-  ["margen_dobladillo", "Dobladillo", "3"],
+// (1,5 cm en costuras, 1 cm en curvas, 3 cm en dobladillos). El cuarto valor es la
+// ayuda chica que va debajo del campo, no dentro de la etiqueta.
+const MARGENES: [string, string, string, string][] = [
+  ["margen_costura", "costuras", "1,5", ""],
+  ["margen_curva", "curvas", "1", "sisa, escote"],
+  ["margen_dobladillo", "dobladillo", "3", ""],
 ];
 
 const HOLGURAS: Record<Familia, [string, string, string][]> = {
@@ -190,18 +191,24 @@ export default function Formulario() {
               </label>
             ))}
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            {MARGENES.map(([k, n, d]) => (
-              <label key={k}>
-                Margen {n.toLowerCase()} (cm)
+          <div className="grid grid-cols-3 items-start gap-2">
+            {MARGENES.map(([k, n, d, ayuda]) => (
+              <div key={k} className="flex flex-col">
+                {/* Etiqueta de dos lineas como maximo y alto fijo de tres: los tres
+                    campos de la fila arrancan a la misma altura. */}
+                <span className="mb-1 flex h-10 items-end text-xs leading-tight">
+                  Margen en {n} (cm)
+                </span>
                 <input
                   inputMode="decimal"
                   className={campo}
                   placeholder={d}
+                  aria-label={`Margen en ${n} (cm)`}
                   value={marg[k] ?? ""}
                   onChange={(e) => setMarg({ ...marg, [k]: e.target.value })}
                 />
-              </label>
+                <span className="mt-1 h-4 text-[11px] leading-tight opacity-70">{ayuda}</span>
+              </div>
             ))}
           </div>
           {llevaManga && (
