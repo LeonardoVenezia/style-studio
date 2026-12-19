@@ -14,7 +14,7 @@ import pytest
 
 from engine.corte import MedidasCuerpo, draft_pantalon, draft_pollera, draft_remera, verificar
 from engine.corte.costuras.vestido import LIBRES as LIBRES_VESTIDO
-from engine.corte.verificar import UMBRAL_FORMA, _forma
+from engine.corte.verificar import UMBRAL_FORMA, _forma, _forma_por_tramo, orden_de_costura
 
 TALLES = ("S", "M", "XL")
 
@@ -79,3 +79,24 @@ def test_el_vestido_declara_sus_libres() -> None:
     # tiene que cubrir las piezas del cuerpo y la falda.
     piezas = {b.pieza for b in LIBRES_VESTIDO}
     assert {"cuerpo_espalda", "cuerpo_delantera", "falda_trasera", "falda_delantera"} <= piezas
+
+
+def test_forma_compuesta_sin_asignacion_posible() -> None:
+    # La copa de la manga (43 cm) contra el bajo de la espalda (25,5 cm): no hay
+    # forma de repartir el bajo para que cubra la copa, asi que no hay asignacion.
+    patron = _remera()
+    copa = next(s for s in patron.seams if s.name == "copa_sisa")
+    parecido, _ = _forma_por_tramo(patron, copa.lado_a, (("espalda", (4, 5)),))
+    assert parecido == 0.0
+
+
+def test_orden_de_costura_de_la_copa() -> None:
+    # La salida que consume el carril de simulacion: que tramo va con que tramo.
+    patron = _remera()
+    copa = next(s for s in patron.seams if s.name == "copa_sisa")
+    orden = orden_de_costura(patron, copa)
+    assert orden is not None
+    assert len(orden) == 1
+    tramo_a, tramos_b = orden[0]
+    assert tramo_a == copa.lado_a[0]
+    assert {pieza for pieza, _ in tramos_b} == {"espalda", "delantera"}

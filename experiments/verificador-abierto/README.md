@@ -25,7 +25,7 @@ propia, cada sesión documentada acá.
 | 1. Cobertura: todo borde cosido o declarado libre | hecho | 225/225 propuestas con una costura menos pasaban | **0/225** |
 | 2. Forma: perfil de curvatura + dirección | hecho | 28/38 sustituciones de igual largo pasaban | **0/38** |
 | 3. Sacar los controles por prenda del núcleo | hecho | `controles.py` decidía por `familia` y pedía piezas por nombre | núcleo genérico + `engine/corte/prendas/` por registro |
-| 4. Forma en costuras compuestas (tramo contra tramo) | **medido: no discrimina con este enfoque** | 42/60 sustituciones compuestas pasaban | 42/60: el control no ataja ninguna |
+| 4. Forma en costuras compuestas (asignación tramo contra tramo) | hecho | 42/60 sustituciones compuestas pasaban | 36/60 (las 6 comparables, todas atajadas; las otras 36 tienen embebido declarado) |
 
 Los moldes buenos siguen verificando: **54/54** con cobertura y forma prendidas
 (eran 54/54 antes). Los rotos se siguen detectando: **54/54** (una pieza
@@ -71,40 +71,37 @@ Además del largo, cada costura simple (un tramo de cada lado) tiene que cumplir
 Calibrado contra las 225 costuras declaradas: la peor da forma 0,61 y dirección
 0,70, así que el umbral 0,50 deja margen y no rechaza nada bueno.
 
-**Límite conocido (explícito, no "cubierto"):** con un lado compuesto (la sisa
-son dos tramos de dos piezas, la cintura cinco, el fruncido dos) el verificador
-**acepta la costura sin comparar forma**. Solo mira largo y cobertura. Son 72 de
-las 225 costuras: 30 compuestas sin embebido declarado y 42 que además tienen
-embebido (rib, fruncidos, pinza de codo), donde la forma cambia a propósito.
+**Costuras compuestas: asignación tramo contra tramo.** Cuando un lado tiene
+varios tramos (la sisa son dos piezas, la cintura cinco) el verificador resuelve
+**qué tramo va con cuál** — recorre un lado y asigna cada tramo a un grupo de 1 o
+2 tramos del otro, exigiendo que los largos coincidan y quedándose con la
+asignación de mejor forma. Si no hay forma de cubrir el otro lado entero, no hay
+asignación y la costura no cierra.
 
-Se intentó cubrirlas comparando el campo de tangentes punto a punto (muestreado
-por largo de arco, en las dos orientaciones, con `_forma_compuesta`). **Medido y
-no discrimina:**
+Medido sobre las 60 sustituciones compuestas de igual largo:
 
-- 60 sustituciones de igual largo en un lado compuesto: con cobertura pasan 42;
-  con el control de forma compuesta siguen pasando **42 de 42**. Ataja 0.
-- Dar vuelta el orden de los tramos de la sisa (la mitad delantera de la copa
-  contra la sisa trasera): pasan **54 de 54**, en todas las configuraciones.
-- Una variante por tramo (mínimo en vez de promedio) ataja 24 de 42, pero las
-  costuras buenas bajan hasta 0,48 y el umbral tendría que ser 0,45: margen
-  0,03. No sirve para producción.
+- 18 las ataja la cobertura.
+- de las 42 restantes, **36 tienen embebido declarado** (rib, fruncidos, pinza
+  de codo): ahí la forma cambia a propósito y el control no aplica. Siguen
+  aceptándose con largo y cobertura.
+- las **6 comparables se atajan todas** (0,70 la peor costura buena contra un
+  umbral de 0,50).
+- Dar vuelta el orden de los tramos de la sisa no se nota (54/54 pasan): las dos
+  mitades de la copa y de la sisa son geométricamente casi iguales, así que
+  cualquier orden asigna parecido. Ese caso lo tiene que atrapar la declaración,
+  no la geometría.
 
-Por eso `_forma_compuesta` queda implementada pero **apagada por defecto**
-(`forma_compuesta=False`), con el resultado medido escrito en su docstring para
-que nadie la prenda creyendo que cubre algo. Cubrirlo de verdad pide resolver qué
-tramo va con cuál (una asignación entre tramos), no un umbral.
+**Salida nueva del verificador: el orden de costura.** La asignación no se tira:
+`orden_de_costura(patron, costura)` devuelve qué tramo se cose contra qué tramo
+(por ejemplo, la copa entera contra las dos sisas, en orden). Es lo que necesita
+el carril de simulación para ubicar las piezas antes de vestir, y sale del mismo
+cálculo que usa el verificador.
 
-Medición del portón, con las tres configuraciones del verificador:
-
-| propuesta equivocada | original | + cobertura | + forma |
-|---|---|---|---|
-| una costura menos (225) | 225 pasan | **0** | **0** |
-| un borde de igual largo en lugar del correcto (38) | 28 pasan | **0** | **0** |
-| lo mismo, pero declarando libre el borde que sacó (38) | 28 pasan | 28 pasan | **0** |
-
-La tercera fila es la que dice si el control de forma sirve: es el único caso
-que la cobertura no puede ver (el mapa sigue completo y los largos coinciden) y
-el control de forma lo ataja entero.
+**Límite que queda (explícito, no "cubierto"):** las costuras con **embebido
+declarado mayor a 0,5 cm** (rib al 85 %, fruncidos al 150 %, pinza de codo) se
+aceptan con largo y cobertura, **sin comparar forma**, porque la forma cambia a
+propósito. Son 42 de las 225 costuras declaradas. Ahí el portón mira largo y
+cobertura, nada más.
 
 ### Paso 3 — Controles por prenda fuera del núcleo
 
