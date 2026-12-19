@@ -147,3 +147,41 @@ def test_la_marca_respeta_la_altura_elegida() -> None:
     marca = pieza.marks[0]
     ys = [pt[1] for seg in marca.segments for pt in (seg.a, seg.b)]
     assert min(ys) == pytest.approx(9.0)
+
+
+def test_bolsillo_de_vivo_verifica_y_trae_sus_piezas() -> None:
+    """Vivo, bolsa y la boca marcada sobre el cuerpo (una linea, no un rectangulo)."""
+    from engine.corte.bolsillos import BOLSA_ALTO_CM, VIVO_BOCA_CM, VIVO_EXTRA_CM
+
+    for familia, cuerpo in (("pollera", "delantera"), ("pantalon", "delantera")):
+        patron = (
+            draft_pollera(MedidasCuerpo.desde_talle("M"), "M", bolsillos="delantero", bolsillo_tipo="vivo")
+            if familia == "pollera"
+            else draft_pantalon(MedidasCuerpo.desde_talle("M"), "M", bolsillos="delantero", bolsillo_tipo="vivo")
+        )
+        assert verificar(patron).ok, familia
+        claves = [p.key for p in patron.pieces]
+        assert "vivo" in claves and "bolsa" in claves
+        pieza = next(p for p in patron.pieces if p.key == cuerpo)
+        assert len(pieza.marks) == 1
+        boca = pieza.marks[0]
+        # la boca es una linea del largo pedido
+        assert len(boca.segments) == 1
+        assert boca.length() == pytest.approx(VIVO_BOCA_CM)
+        vivo = next(p for p in patron.pieces if p.key == "vivo")
+        xs = [pt[0] for seg in vivo.outline.segments for pt in (seg.a, seg.b)]
+        assert max(xs) - min(xs) == pytest.approx(VIVO_BOCA_CM + 2 * VIVO_EXTRA_CM)
+        bolsa = next(p for p in patron.pieces if p.key == "bolsa")
+        ys = [pt[1] for seg in bolsa.outline.segments for pt in (seg.a, seg.b)]
+        assert max(ys) - min(ys) == pytest.approx(BOLSA_ALTO_CM)
+
+
+def test_la_hoja_explica_el_bolsillo_de_vivo() -> None:
+    patron = draft_pollera(
+        MedidasCuerpo.desde_talle("M"), "M", bolsillos="delantero", bolsillo_tipo="vivo"
+    )
+    pasos = " ".join(instrucciones(patron).pasos)
+    assert "Bolsillo de vivo" in pasos
+    assert "13 cm" in pasos and "cm del costado" in pasos
+    assert "Abrí la tela" in pasos and "Bolsa:" in pasos
+    assert "Vivo del bolsillo" in " ".join(instrucciones(patron).piezas)

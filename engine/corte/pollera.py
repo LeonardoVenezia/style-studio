@@ -131,6 +131,7 @@ def draft_pollera(
     pinzas_ubicacion: str = "repartidas",
     cintura_tipo: str = "rigida",
     bolsillos: str = "ninguno",
+    bolsillo_tipo: str = "parche",
     bolsillo_ancho: float | None = None,
     bolsillo_alto: float | None = None,
     bolsillo_desde_costado: float | None = None,
@@ -377,7 +378,7 @@ def draft_pollera(
             "ancho_cadera_delantera": ancho_total - gx,
             "objetivo_cadera": cadera + holgura_cadera,
         },
-        opciones={"cintura": cintura_tipo, "bolsillos": bolsillos},
+        opciones={"cintura": cintura_tipo, "bolsillos": bolsillos, "bolsillo_tipo": bolsillo_tipo},
     )
     patron = replace(
         patron,
@@ -386,6 +387,17 @@ def draft_pollera(
     )
     if bolsillos == "ninguno":
         return patron
+    if bolsillo_tipo == "vivo":
+        from engine.corte.bolsillos import con_bolsillo_vivo
+
+        # el vivo va de a uno: adelante o atras, no en las dos
+        donde = "delantero" if bolsillos in ("delantero", "ambos") else "trasero"
+        return con_bolsillo_vivo(
+            patron,
+            donde,
+            desde_costado=bolsillo_desde_costado,
+            bajo_cintura=bolsillo_bajo_cintura,
+        )
     from engine.corte.bolsillos import ALTO_CM, ANCHO_CM
 
     return con_bolsillos(

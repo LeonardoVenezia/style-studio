@@ -34,6 +34,8 @@ NOMBRE_PIEZA = {
     "bolsillo_delantero": "Bolsillo (delantero)",
     "bolsillo_trasero": "Bolsillo (trasero)",
     "bolsillo": "Bolsillo",
+    "vivo": "Vivo del bolsillo",
+    "bolsa": "Bolsa del bolsillo",
     "cuerpo_espalda": "Cuerpo espalda",
     "cuerpo_delantera": "Cuerpo delantera",
     "falda_trasera": "Falda trasera",
@@ -391,6 +393,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         ]
         notas.append("En tela de punto usá puntada elástica en todas las costuras.")
     pasos.extend(_pasos_bolsillos(pattern))
+    pasos.extend(_pasos_bolsillo_vivo(pattern))
     return Instrucciones(
         familia=fam,
         piezas=piezas,
@@ -400,6 +403,29 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         notas=tuple(notas),
         marcado=lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA)),
     )
+
+
+def _pasos_bolsillo_vivo(pattern: CortePattern) -> list[str]:
+    """Bolsillo de vivo: abrir la boca, coser el vivo, cerrar la bolsa."""
+    if "vivo" not in {p.key for p in pattern.pieces}:
+        return []
+    from engine.corte.bolsillos import VIVO_ANCHO_CM, VIVO_BOCA_CM
+
+    boca = pattern.meta.get("bolsillo_vivo_boca_cm", VIVO_BOCA_CM)
+    ancho = pattern.meta.get("bolsillo_vivo_ancho_cm", VIVO_ANCHO_CM)
+    desde = pattern.meta.get("bolsillo_vivo_desde_costado_cm", 6.0)
+    altura = pattern.meta.get("bolsillo_vivo_bajo_cintura_cm", 4.0)
+    return [
+        f"Bolsillo de vivo: marcá la boca de {boca:g} cm sobre el delantero, a {desde:g} cm del "
+        f"costado y a {altura:g} cm bajo la cintura.",
+        f"Vivo: doblá la tira al medio a lo largo, derecho con derecho, y cosé las dos puntas. "
+        f"Coselo por el revés sobre la línea de la boca, centrado, con la costura a "
+        f"{ancho / 2.0:g} cm de la marca.",
+        "Abrí la tela por el medio de la boca y en diagonal hacia las puntas, sin cortar la "
+        "costura; dá vuelta el vivo hacia el revés, planchá y pespunteá las puntas.",
+        "Bolsa: cosé las dos piezas de la bolsa por el borde de abajo y los costados, derecho con "
+        "derecho, y unila a las costuras del vivo por arriba. Terminá los bordes con overlock.",
+    ]
 
 
 def _pasos_bolsillos(pattern: CortePattern) -> list[str]:

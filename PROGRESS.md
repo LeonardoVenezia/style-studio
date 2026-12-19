@@ -1064,5 +1064,9 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 - [x] Marca de ubicacion dibujada sobre la pieza del cuerpo (`Piece.marks`), en los dos ejes, en la
   vista previa y en el PDF. Test numerico: mide la marca contra el tramo "costado" a la altura del
   bolsillo y exige 6 cm adelante y 8 atras en las cuatro piezas.
-- [ ] Despues: bolsillo de vivo, y mas adelante boca reforzada y trabilla (lo que pide un cinco
-  bolsillos).
+- [x] Bolsillo de vivo, motor: pieza del vivo (13 cm de boca + 3 cm por punta), bolsa de 14 cm de
+  profundidad y la boca marcada sobre el cuerpo como una LINEA (no un rectangulo). Verifica en
+  pollera y pantalon. La hoja de armado explica los cuatro pasos: marcar la boca, coser el vivo,
+  abrir la tela y cerrar la bolsa.
+- [ ] Falta del vivo: API, chat y web, y la verificacion en la web y en el celular.
+- [ ] Mas adelante: boca reforzada y trabilla (lo que pide un cinco bolsillos).
