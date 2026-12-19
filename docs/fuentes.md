@@ -398,5 +398,23 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
   codo, que pide un trazado aparte.
 
 - **ASUNCION (manga larga):** la curva de codo adelanta los lados 1,5 cm en la linea del codo,
-  a 0,45 del tramo sobaco-puno. Es la holgura de codo de una manga de punto sin pinza; el bloque
-  con codo doblado y pinza no esta implementado.
+  a 0,45 del tramo sobaco-puno (unos 33 cm del hombro en un brazo de 58).
+
+## Pinza de codo de la manga larga (agregado el 19-dic-2026)
+
+- **Fuente:** el recurso de manga de BurdaStyle citado arriba pide, para manga larga de tejido
+  plano, una pinza en la linea del codo sobre el lado de la espalda. Es la misma pinza que usan
+  los bloques de sastreria: cierra el excedente para que la manga doble sin tirar.
+- **ASUNCION:** la boca mide 2,5 cm sobre el borde y el largo 8 cm desde el borde hasta la punta.
+  Es la medida clasica de pinza de codo (2 a 3 cm de boca, 7 a 9 cm de largo); el motor usa el
+  punto medio. La pinza se abre sobre el lado de la espalda (el izquierdo del trazo), a la altura
+  del codo que ya usa la curva (`FRACCION_CODO` = 0,45 del tramo sobaco-puno).
+- **Como se traza:** el lado se parte en la linea del codo con de Casteljau, asi el borde no se
+  mueve; las dos patas van del borde a la punta, que cae adentro de la manga en la perpendicular
+  al tramo entre las dos bocas. La pinza se declara como `Dart` de la pieza y sus dos patas se
+  cosen entre si (costura `pinza_manga`), que es lo que da la forma del codo.
+- **Margenes:** las patas se etiquetan como borde `pinza`, igual que las pinzas de cintura: el
+  contorno de corte pasa recto por encima de la boca y la pinza se cose antes de cortar el margen
+  (ver `margenes.py`).
+- **Cuando se abre:** solo con manga larga (largo hombro-puno de 40 cm o mas). La manga corta de
+  la remera y la del vestido no llevan pinza.

@@ -106,6 +106,25 @@ def seg_length(seg: Segment) -> float:
     return sum(p_dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
 
 
+def split_segment(seg: Segment, t: float) -> tuple[Segment, Segment]:
+    """Parte un segmento en dos en el parametro `t` sin cambiar la forma.
+
+    En una cubica es de Casteljau: los dos tramos juntos dibujan exactamente la
+    misma curva que el original, asi que partir un borde para meter una pinza no
+    mueve el borde.
+    """
+    if isinstance(seg, Line):
+        m = seg.point_at(t)
+        return Line(seg.a, m), Line(m, seg.b)
+    m1 = p_lerp(seg.a, seg.c1, t)
+    m2 = p_lerp(seg.c1, seg.c2, t)
+    m3 = p_lerp(seg.c2, seg.b, t)
+    n1 = p_lerp(m1, m2, t)
+    n2 = p_lerp(m2, m3, t)
+    medio = p_lerp(n1, n2, t)
+    return Cubic(seg.a, m1, n1, medio), Cubic(medio, n2, m3, seg.b)
+
+
 def curve_through(a: P, through: P, b: P) -> Cubic:
     """Bezier cubica de a a b que pasa (aprox.) por `through` en t=0.5.
 

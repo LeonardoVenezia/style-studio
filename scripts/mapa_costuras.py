@@ -227,13 +227,30 @@ def _uniones_no_verificadas(pat: CortePattern) -> list[dict[str, Any]]:
     return []
 
 
-def mapa(familia: str, medidas: MedidasCuerpo, talle: str) -> dict[str, Any]:
+def mapa(
+    familia: str,
+    medidas: MedidasCuerpo,
+    talle: str,
+    largo_manga: float | None = None,
+    vuelo: float = 0.0,
+) -> dict[str, Any]:
     if familia == "remera":
         patron = draft_remera(medidas, talle)
     elif familia == "pollera":
         patron = draft_pollera(medidas, talle)
     elif familia == "vestido":
-        patron = draft_vestido(medidas, talle)
+        # Sin `largo_manga` el vestido sale como lo traza el motor (manga corta).
+        # Con manga larga aparecen la curva de codo y la pinza, y sus costuras.
+        patron = (
+            draft_vestido(
+                medidas,
+                talle,
+                largo_manga=medidas.largo_manga if largo_manga is None else largo_manga,
+                vuelo=vuelo,
+            )
+            if largo_manga is not None or vuelo
+            else draft_vestido(medidas, talle)
+        )
     else:
         patron = draft_pantalon(medidas, talle)
     report = verificar(patron)
@@ -256,12 +273,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--busto", type=float, required=True)
     ap.add_argument("--cintura", type=float, required=True)
     ap.add_argument("--cadera", type=float, required=True)
+    ap.add_argument(
+        "--largo-manga",
+        type=float,
+        default=None,
+        help="vestido: largo de manga en cm (40 o mas = manga larga con codo y pinza)",
+    )
+    ap.add_argument("--vuelo", type=float, default=0.0, help="vestido: cm de vuelo por costado")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     medidas = MedidasCuerpo.desde_talle(args.talle).con_medidas(
         {"busto": args.busto, "cintura": args.cintura, "cadera": args.cadera}
     )
-    salida = mapa(args.familia, medidas, args.talle)
+    salida = mapa(args.familia, medidas, args.talle, args.largo_manga, args.vuelo)
     if args.json:
         print(json.dumps(salida, ensure_ascii=False, indent=1))
         return 0 if salida["verifica"] else 1

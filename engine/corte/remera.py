@@ -18,11 +18,28 @@ sobre el ancho de biceps. Nada sale de un LLM.
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 
-from engine.corte.geometry import Cubic, Line, Outline, P, curve_through, p_add, p_lerp
+from engine.corte.geometry import (
+    Cubic,
+    Line,
+    Outline,
+    P,
+    Segment,
+    curve_through,
+    p_add,
+    p_dist,
+    p_lerp,
+    p_perp,
+    p_scale,
+    p_sub,
+    p_unit,
+    split_segment,
+)
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
     CortePattern,
+    Dart,
     MedidaObjetivo,
     Piece,
     SeamPair,
@@ -32,6 +49,45 @@ TOLERANCIA_COPA = 0.4
 # El codo cae a esta fraccion del tramo sobaco-puno (ASUNCION: 0,45, el codo a
 # unos 33 cm del hombro en un brazo de 58).
 FRACCION_CODO = 0.45
+# Pinza de codo: boca de 2,5 cm y 8 cm de largo desde el borde de la espalda.
+# ASUNCION: es la medida clasica para que el codo doble sin tirar; ver
+# docs/fuentes.md.
+PINZA_CODO_ANCHO = 2.5
+PINZA_CODO_LARGO = 8.0
+
+
+@dataclass(frozen=True)
+class MangaTrazo:
+    """Trazo de la manga con las etiquetas de borde y el indice de cada tramo.
+
+    Las costuras se declaran con estos indices y no con numeros escritos a mano:
+    con pinza de codo el lado de la manga se parte en cuatro tramos y cualquier
+    indice fijo pasaria a apuntar a otra cosa.
+    """
+
+    outline: Outline
+    biceps: float
+    edges: tuple[str, ...]
+    pinza: Dart | None
+    copa: tuple[int, int]
+    lado_derecho: tuple[int, int]
+    boca: tuple[int, int]
+    lado_izquierdo: tuple[tuple[int, int], ...]
+    pinza_tramos: tuple[int, int] | None
+
+    @property
+    def pinza_intake(self) -> float:
+        """Boca de la pinza de codo (cm); 0 si la manga no lleva pinza."""
+        if self.pinza is None:
+            return 0.0
+        return p_dist(self.pinza.p1, self.pinza.p2)
+
+    @property
+    def pinza_largo(self) -> float:
+        """Largo de la pinza de codo (cm) desde el borde hasta la punta."""
+        if self.pinza is None:
+            return 0.0
+        return p_dist(p_lerp(self.pinza.p1, self.pinza.p2, 0.5), self.pinza.apex)
 
 
 def _armhole(shoulder: P, underarm: P, hueco: float) -> Cubic:
@@ -90,13 +146,72 @@ def _bodice_half(
     return [neck, shoulder, armhole, side, hem, center], i_pt, underarm, a
 
 
+def _t_por_altura(seg: Segment, y: float) -> float:
+    """Parametro donde el lado de la manga (que sube) corta la altura `y`."""
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2.0
+        if seg.point_at(mid)[1] > y:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+def _t_por_cuerda(seg: Segment, t0: float, objetivo: float, adelante: bool) -> float:
+    """Parametro t, a partir de `t0`, donde la distancia a P(t0) llega a `objetivo`.
+
+    Se mide sobre la cuerda y no sobre el arco: en un lado casi recto la
+    diferencia es de milesimas de cm.
+    """
+    extremo = 1.0 if adelante else 0.0
+    origen = seg.point_at(t0)
+    if p_dist(seg.point_at(extremo), origen) <= objetivo:
+        return extremo
+    lo, hi = t0, extremo
+    for _ in range(60):
+        mid = (lo + hi) / 2.0
+        if p_dist(seg.point_at(mid), origen) < objetivo:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+def _lado_con_pinza(
+    lado: Segment, y_codo: float, ancho: float, largo: float
+) -> tuple[list[Segment], Dart]:
+    """Parte el lado en la linea del codo y abre la pinza hacia adentro de la manga.
+
+    Devuelve los cuatro tramos del lado (bajo, pata, pata, alto) y la pinza. Al
+    coser se unen las dos patas: ahi la manga toma la forma del codo doblado.
+    """
+    t_codo = _t_por_altura(lado, y_codo)
+    t1 = _t_por_cuerda(lado, t_codo, ancho / 2.0, adelante=False)
+    t2 = _t_por_cuerda(lado, t_codo, ancho / 2.0, adelante=True)
+    bajo, resto = split_segment(lado, t1)
+    medio, alto = split_segment(resto, (t2 - t1) / (1.0 - t1))
+    p1 = bajo.b
+    p2 = medio.b
+    centro = p_lerp(p1, p2, 0.5)
+    normal = p_perp(p_unit(p_sub(p2, p1)))
+    if normal[0] < 0.0:
+        normal = p_scale(normal, -1.0)
+    apex = p_add(centro, p_scale(normal, largo))
+    if apex[0] >= -0.5:
+        raise ValueError(f"pinza de codo degenerada: la punta cae en x={apex[0]:.2f}")
+    return [bajo, Line(p1, apex), Line(apex, p2), alto], Dart(p1=p1, p2=p2, apex=apex)
+
+
 def _draft_sleeve(
     target_cap: float,
     sisa: float,
     largo_manga: float,
     boca: float | None = None,
     codo: float = 0.0,
-) -> tuple[Outline, float]:
+    pinza_codo: float = 0.0,
+    largo_pinza: float = PINZA_CODO_LARGO,
+) -> MangaTrazo:
     """Manga cuya copa mide `target_cap`. Resuelve el biceps por biseccion
     (determinista, 60 iteraciones ~ exactitud 1e-12).
 
@@ -107,6 +222,9 @@ def _draft_sleeve(
     `codo` adelanta el tramo de abajo del codo (cm): los dos lados pasan por un
     punto corrido hacia adelante en la linea del codo, asi la manga acompaña el
     brazo en vez de bajar como un tubo. 0 = manga recta.
+
+    `pinza_codo` abre una pinza de ese ancho (cm) en el lado de la espalda, con
+    la punta `largo_pinza` cm adentro de la manga. 0 = manga sin pinza.
     """
     altura = sisa * 0.58  # ASUNCION: copa de tejido de punto (algo mas baja que en tejido plano)
 
@@ -136,26 +254,52 @@ def _draft_sleeve(
     u2: P = (w, altura)
     c2: P = (-cuff, largo_manga)
     c1: P = (cuff, largo_manga)
-    # Curva del codo: a partir de la linea del codo el lado se adelanta `codo` cm.
-    # Los dos lados llevan el mismo corrimiento, asi el tubo sigue cerrando.
+    # Linea del codo: a esta altura el lado se adelanta `codo` cm.
+    y_codo = altura + (largo_manga - altura) * FRACCION_CODO
     if codo:
-        y_codo = altura + (largo_manga - altura) * FRACCION_CODO
         t = (y_codo - altura) / (largo_manga - altura)
         x_codo = w + (cuff - w) * t
-        lado_der: Line | Cubic = curve_through(u2, (x_codo + codo, y_codo), c1)
-        lado_izq: Line | Cubic = curve_through(c2, (-x_codo + codo, y_codo), u1)
+        lado_der: Segment = curve_through(u2, (x_codo + codo, y_codo), c1)
+        lado_izq: Segment = curve_through(c2, (-x_codo + codo, y_codo), u1)
     else:
         lado_der = Line(u2, c1)
         lado_izq = Line(c2, u1)
+    # La pinza va del lado de la espalda (izquierda): se parte ese lado en cuatro
+    # tramos y las dos patas se cosen entre si.
+    tramos_izq: list[Segment]
+    pinza: Dart | None = None
+    if pinza_codo > 0.0:
+        tramos_izq, pinza = _lado_con_pinza(lado_izq, y_codo, pinza_codo, largo_pinza)
+    else:
+        tramos_izq = [lado_izq]
     cap = cap_outline(w)
-    segs: list[Cubic | Line] = [
+    segs: list[Segment] = [
         cap.segments[0],
         cap.segments[1],
         lado_der,
         Line(c1, c2),
-        lado_izq,
+        *tramos_izq,
     ]
-    return Outline(segs).closed(), w
+    bordes = ["copa", "copa", "lado_manga", "dobladillo"]
+    if pinza is None:
+        bordes.append("lado_manga")
+        lado_izq_tramos: tuple[tuple[int, int], ...] = ((4, 5),)
+        pinza_tramos: tuple[int, int] | None = None
+    else:
+        bordes.extend(["lado_manga", "pinza", "pinza", "lado_manga"])
+        lado_izq_tramos = ((4, 5), (7, 8))
+        pinza_tramos = (5, 7)
+    return MangaTrazo(
+        outline=Outline(segs).closed(),
+        biceps=w,
+        edges=tuple(bordes),
+        pinza=pinza,
+        copa=(0, 2),
+        lado_derecho=(2, 3),
+        boca=(3, 4),
+        lado_izquierdo=lado_izq_tramos,
+        pinza_tramos=pinza_tramos,
+    )
 
 
 def draft_remera(
@@ -200,13 +344,14 @@ def draft_remera(
 
     armhole_e = Outline(segs_e[2:3]).length()
     armhole_d = Outline(segs_d[2:3]).length()
-    sleeve_outline, biceps = _draft_sleeve(armhole_e + armhole_d, medidas.sisa, largo_manga)
+    sleeve = _draft_sleeve(armhole_e + armhole_d, medidas.sisa, largo_manga)
     manga = Piece(
         key="manga",
-        outline=sleeve_outline,
+        outline=sleeve.outline,
         cut=2,
+        darts=(sleeve.pinza,) if sleeve.pinza is not None else (),
         grainline=((0.0, 2.0), (0.0, largo_manga - 2.0)),
-        edges=("copa", "copa", "lado_manga", "dobladillo", "lado_manga"),
+        edges=sleeve.edges,
     )
 
     escote = Outline(segs_e[0:1]).length() + Outline(segs_d[0:1]).length()
@@ -235,13 +380,18 @@ def draft_remera(
         # La copa (2 tramos) se cose contra la sisa completa (del. + esp.).
         SeamPair(
             "copa_sisa",
-            (("manga", (0, 2)),),
+            (("manga", sleeve.copa),),
             (("espalda", (2, 3)), ("delantera", (2, 3))),
             ease_cm=0.0,
         ),
         # Tubo de la manga: los dos bordes bajo la copa se cosen entre si (sobaco).
         # En la prenda real va en la misma pasada que el costado, desde la manga al bajo.
-        SeamPair("manga_tubo", (("manga", (2, 3)),), (("manga", (4, 5)),), ease_cm=0.0),
+        SeamPair(
+            "manga_tubo",
+            (("manga", sleeve.lado_derecho),),
+            tuple(("manga", r) for r in sleeve.lado_izquierdo),
+            ease_cm=0.0,
+        ),
         # El rib se cierra en anillo por sus dos extremos cortos.
         SeamPair("cuello_anillo", (("cuello", (1, 2)),), (("cuello", (3, 4)),), ease_cm=0.0),
         # El rib se cose al escote estirado: mide el 85 % del escote (ASUNCION), o sea
@@ -272,8 +422,8 @@ def draft_remera(
         meta={
             "sisa_espalda": armhole_e,
             "sisa_delantera": armhole_d,
-            "copa": sleeve_outline.sub_outline(0, 2).length(),
-            "biceps": biceps,
+            "copa": sleeve.outline.sub_outline(*sleeve.copa).length(),
+            "biceps": sleeve.biceps,
             "escote": escote,
         },
     )

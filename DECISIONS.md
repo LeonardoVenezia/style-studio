@@ -1300,3 +1300,31 @@ puro hoy, asi que no lo implemente.
 **Efecto medido (talle M).** Pollera de tres volados: los tres volados (55 x 22,1 / 81 x 25 /
 120 x 29,4 cm, dos cada uno) y la cinturilla (84 x 11) se marcan sin imprimir. Remera y vestido:
 la tira de cuello (20,9 x 5,5). Pollera recta y pantalon: la cinturilla.
+
+## D067 — Pinza de codo en la manga larga (19-dic-2026)
+
+**Contexto.** La manga larga del vestido tenia curva de codo (D065) pero no la pinza que pide el
+bloque de manga larga: sin ella el codo no tiene por donde doblar y la manga tira del lado de la
+espalda al flexionar. Leo pidio el bloque "con codo doblado y pinza".
+
+**Decision.** `_draft_sleeve(..., pinza_codo=PINZA_CODO_ANCHO, largo_pinza=PINZA_CODO_LARGO)`
+abre una pinza de 2,5 cm de boca y 8 cm de largo sobre el lado de la espalda, centrada en la
+linea del codo que ya usa la curva (0,45 del tramo sobaco-puno). El lado se parte con de
+Casteljau en las dos bocas: la curva original no se mueve, solo se intercala la pinza. La punta
+cae sobre la perpendicular al tramo entre las bocas, hacia adentro de la manga.
+
+**Como se representa.** La pinza es un hueco en V del contorno con las dos patas etiquetadas
+`pinza` (el mismo mecanismo que las pinzas de cintura de pollera y vestido: el contorno de corte
+pasa recto por encima de la boca). Se declara tambien como `Dart` de la pieza, asi el PDF la
+dibuja y el mapa de costuras la publica con ancho y largo.
+
+**Lo que cambio en el mapa de costuras.** Con la pinza el lado izquierdo de la manga pasa de un
+tramo a cuatro, asi que los indices escritos a mano en las costuras ya no servian. `_draft_sleeve`
+devuelve ahora un `MangaTrazo` con el indice de la copa, el lado derecho, la boca, los tramos del
+lado izquierdo y las patas de la pinza; remera y vestido declaran sus costuras con esos indices.
+Se agrega la costura `pinza_manga` (las dos patas, mismo largo) y `manga_tubo` declara como
+embebido la boca de la pinza, porque la pinza se cierra antes de coser el tubo.
+
+**Verificado.** Siete talles x dos cuerpos con manga larga: `verificar` en verde, la boca mide
+2,5 cm, la punta cae a 8 cm y a la altura del codo, las dos patas miden lo mismo (8,1 cm de
+curva) y la manga corta sigue sin pinza.

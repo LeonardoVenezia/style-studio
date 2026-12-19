@@ -810,3 +810,18 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
 - [x] API: `resumen_corte` devuelve `marcables` y `armado` devuelve `marcado`; el chat lo dice en
   una linea ("Sin imprimir podés marcar Volado 1 55 x 22,1 cm (x2)...").
 - Tests: tests/test_corte_marcado.py.
+
+## Hito M — pinza de codo en la manga larga (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `_draft_sleeve(..., pinza_codo=2.5)` abre la pinza de codo sobre el lado de la espalda:
+  boca 2,5 cm, largo 8 cm, a la altura del codo de la curva (0,45 del tramo sobaco-puno).
+- [x] `MangaTrazo` devuelve contorno, etiquetas de borde y el indice de cada tramo: las costuras
+  se declaran por indice y no por numero fijo, asi la pinza no rompe el mapa (D067).
+- [x] Nueva costura `pinza_manga` (las dos patas se cosen entre si) y `manga_tubo` con el
+  embebido de la boca de la pinza.
+- [x] `scripts/mapa_costuras.py`: `--largo-manga` y `--vuelo` para mapear el vestido de manga
+  larga (el carril 3D necesita el mapa con la pinza).
+- Tests: tests/test_corte_vestido.py (siete talles x dos cuerpos con manga larga, posicion y
+  medidas de la pinza, costura de la pinza, y manga corta sin pinza).

@@ -39,7 +39,7 @@ from engine.corte.pollera import (
     UMBRAL_CADERA_CINTURA,
     draft_pollera,
 )
-from engine.corte.remera import _bodice_half, _draft_sleeve
+from engine.corte.remera import PINZA_CODO_ANCHO, _bodice_half, _draft_sleeve
 from engine.corte.trazado import curve_side, curve_up
 
 DESVIO_COSTADO = 0.5
@@ -177,19 +177,21 @@ def draft_vestido(
     manga_larga = largo_manga >= MANGA_LARGA_MIN
     if boca is None and manga_larga:
         boca = medidas.muneca + HOLGURA_PUNO
-    sleeve_outline, biceps = _draft_sleeve(
+    sleeve = _draft_sleeve(
         armhole_e + armhole_d,
         medidas.sisa,
         largo_manga,
         boca,
         codo=CODO_CM if manga_larga else 0.0,
+        pinza_codo=PINZA_CODO_ANCHO if manga_larga else 0.0,
     )
     manga = Piece(
         key="manga",
-        outline=sleeve_outline,
+        outline=sleeve.outline,
         cut=2,
+        darts=(sleeve.pinza,) if sleeve.pinza is not None else (),
         grainline=((0.0, 2.0), (0.0, largo_manga - 2.0)),
-        edges=("copa", "copa", "lado_manga", "dobladillo", "lado_manga"),
+        edges=sleeve.edges,
     )
     escote = cuerpo_e.outline.sub_outline(0, 1).length() + cuerpo_d.outline.sub_outline(0, 1).length()
     rib_largo = escote * 0.85  # ASUNCION: rib al 85 % del escote, igual que la remera
@@ -237,10 +239,29 @@ def draft_vestido(
         SeamPair("costado_falda", (("falda_trasera", (7, 9)),), (("falda_delantera", (4, 6)),)),
         SeamPair(
             "copa_sisa",
-            (("manga", (0, 2)),),
+            (("manga", sleeve.copa),),
             (("cuerpo_espalda", (2, 3)), ("cuerpo_delantera", (2, 3))),
         ),
-        SeamPair("manga_tubo", (("manga", (2, 3)),), (("manga", (4, 5)),)),
+        # El tubo de la manga cose el lado derecho con el izquierdo. Cuando hay pinza
+        # de codo el lado izquierdo viene partido: sus dos tramos se cosen y la pinza
+        # se cierra antes, por eso el largo que falta es exactamente la boca de la pinza.
+        SeamPair(
+            "manga_tubo",
+            (("manga", sleeve.lado_derecho),),
+            tuple(("manga", r) for r in sleeve.lado_izquierdo),
+            ease_cm=sleeve.pinza_intake,
+        ),
+        *(
+            (
+                SeamPair(
+                    "pinza_manga",
+                    (("manga", (sleeve.pinza_tramos[0], sleeve.pinza_tramos[0] + 1)),),
+                    (("manga", (sleeve.pinza_tramos[1] - 1, sleeve.pinza_tramos[1])),),
+                ),
+            )
+            if sleeve.pinza_tramos is not None
+            else ()
+        ),
         SeamPair("cuello_anillo", (("cuello", (1, 2)),), (("cuello", (3, 4)),)),
         SeamPair(
             "cuello_escote",
@@ -272,11 +293,13 @@ def draft_vestido(
             "largo_falda": largo,
             "sisa_espalda": armhole_e,
             "sisa_delantera": armhole_d,
-            "copa": sleeve_outline.sub_outline(0, 2).length(),
-            "biceps": biceps,
+            "copa": sleeve.outline.sub_outline(*sleeve.copa).length(),
+            "biceps": sleeve.biceps,
+            "pinza_codo": sleeve.pinza_intake,
+            "pinza_codo_largo": sleeve.pinza_largo,
             "escote": escote,
             "pinza_ancho": _pinzas_cintura(medidas)[0],
             "vuelo": vuelo,
-            "boca_manga": boca if boca is not None else 2.0 * biceps - 4.0,
+            "boca_manga": boca if boca is not None else 2.0 * sleeve.biceps - 4.0,
         },
     )
