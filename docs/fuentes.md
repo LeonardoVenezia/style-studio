@@ -396,3 +396,7 @@ por calculo: su largo iguala la suma de sisas (biseccion determinista).
 - **ASUNCION:** el puno de la manga larga mide la muneca del talle + 2 cm de holgura (tela de
   punto, para que pase la mano). Los lados bajan rectos del biceps al puno: sin curva de
   codo, que pide un trazado aparte.
+
+- **ASUNCION (manga larga):** la curva de codo adelanta los lados 1,5 cm en la linea del codo,
+  a 0,45 del tramo sobaco-puno. Es la holgura de codo de una manga de punto sin pinza; el bloque
+  con codo doblado y pinza no esta implementado.

@@ -792,3 +792,10 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   vestido; manga larga usa el largo de brazo del talle).
 - Tests: tests/test_corte_vestido.py, siete talles x dos cuerpos con vuelo, con manga larga y
   con los dos juntos (D064).
+
+## Hito J (3) — curva de codo en la manga larga (19-dic-2026)
+
+- [x] `_draft_sleeve(..., codo=...)`: los lados de la manga pasan por un punto adelantado en la
+  linea del codo; la manga corta no cambia.
+- [x] El vestido la usa cuando la manga es larga (`CODO_CM = 1,5`). Tests en
+  tests/test_corte_vestido.py (siete talles x dos cuerpos).

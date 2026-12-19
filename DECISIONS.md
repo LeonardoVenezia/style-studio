@@ -1261,3 +1261,18 @@ remera pegada a una falda; la manga propia es lo que cambia la silueta.
 los dos juntos. El vuelo se comprueba por medida (el bajo de cada pieza de falda se abre
 exactamente el valor pedido) y la manga por dos cosas: el alto de la pieza es el largo pedido y
 el puno es la muneca + 2.
+
+## D065 — Curva de codo en la manga larga (19-dic-2026)
+
+**Decision.** La manga larga del vestido no baja recta del biceps al puno: los dos lados pasan
+por un punto corrido `CODO_CM` (1,5 cm) hacia adelante en la linea del codo, que cae a 0,45 del
+tramo sobaco-puno (unos 33 cm del hombro en un brazo de 58). El corrimiento va en los dos lados
+con el mismo sentido, asi el tubo sigue cerrando: los largos de los dos lados se mantienen
+iguales y la costura `manga_tubo` sigue verificando.
+
+**Que da y que no.** Da holgura en el codo, que es lo que le faltaba a una manga larga recta.
+No es el bloque de manga con codo doblado de la sastreria: ese pide una pinza de codo y dos
+tramos con angulo, y no lo hice. La manga corta queda igual (codo 0).
+
+**Verificado.** Siete talles x dos cuerpos con manga larga y con manga larga + vuelo; el test
+comprueba el alto de la pieza, el puno y que la costura del tubo siga cerrando.

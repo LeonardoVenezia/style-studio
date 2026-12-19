@@ -29,6 +29,9 @@ from engine.corte.patron import (
 )
 
 TOLERANCIA_COPA = 0.4
+# El codo cae a esta fraccion del tramo sobaco-puno (ASUNCION: 0,45, el codo a
+# unos 33 cm del hombro en un brazo de 58).
+FRACCION_CODO = 0.45
 
 
 def _armhole(shoulder: P, underarm: P, hueco: float) -> Cubic:
@@ -92,6 +95,7 @@ def _draft_sleeve(
     sisa: float,
     largo_manga: float,
     boca: float | None = None,
+    codo: float = 0.0,
 ) -> tuple[Outline, float]:
     """Manga cuya copa mide `target_cap`. Resuelve el biceps por biseccion
     (determinista, 60 iteraciones ~ exactitud 1e-12).
@@ -99,6 +103,10 @@ def _draft_sleeve(
     `boca` es el ancho total del puno: si no viene, el clasico de manga corta
     (biceps - 4 cm, o sea 2 cm menos por lado). Para manga larga se pasa el
     puno real y los lados se angostan hacia abajo.
+
+    `codo` adelanta el tramo de abajo del codo (cm): los dos lados pasan por un
+    punto corrido hacia adelante en la linea del codo, asi la manga acompaña el
+    brazo en vez de bajar como un tubo. 0 = manga recta.
     """
     altura = sisa * 0.58  # ASUNCION: copa de tejido de punto (algo mas baja que en tejido plano)
 
@@ -128,13 +136,24 @@ def _draft_sleeve(
     u2: P = (w, altura)
     c2: P = (-cuff, largo_manga)
     c1: P = (cuff, largo_manga)
+    # Curva del codo: a partir de la linea del codo el lado se adelanta `codo` cm.
+    # Los dos lados llevan el mismo corrimiento, asi el tubo sigue cerrando.
+    if codo:
+        y_codo = altura + (largo_manga - altura) * FRACCION_CODO
+        t = (y_codo - altura) / (largo_manga - altura)
+        x_codo = w + (cuff - w) * t
+        lado_der: Line | Cubic = curve_through(u2, (x_codo + codo, y_codo), c1)
+        lado_izq: Line | Cubic = curve_through(c2, (-x_codo + codo, y_codo), u1)
+    else:
+        lado_der = Line(u2, c1)
+        lado_izq = Line(c2, u1)
     cap = cap_outline(w)
     segs: list[Cubic | Line] = [
         cap.segments[0],
         cap.segments[1],
-        Line(u2, c1),
+        lado_der,
         Line(c1, c2),
-        Line(c2, u1),
+        lado_izq,
     ]
     return Outline(segs).closed(), w
 

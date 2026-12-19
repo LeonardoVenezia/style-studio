@@ -48,6 +48,7 @@ ALTO_RIB = 3.5
 # hasta el puno en vez de bajar rectos como en la manga corta.
 MANGA_LARGA_MIN = 40.0
 HOLGURA_PUNO = 2.0  # ASUNCION: puno de punto 2 cm mas que la muneca
+CODO_CM = 1.5  # ASUNCION: cuanto se adelanta la manga en la linea del codo
 
 
 def _pinzas_cintura(medidas: MedidasCuerpo) -> tuple[float, list[tuple[float, float, float]]]:
@@ -173,9 +174,16 @@ def draft_vestido(
     armhole_e = cuerpo_e.outline.sub_outline(2, 3).length()
     armhole_d = cuerpo_d.outline.sub_outline(2, 3).length()
     boca = boca_manga
-    if boca is None and largo_manga >= MANGA_LARGA_MIN:
+    manga_larga = largo_manga >= MANGA_LARGA_MIN
+    if boca is None and manga_larga:
         boca = medidas.muneca + HOLGURA_PUNO
-    sleeve_outline, biceps = _draft_sleeve(armhole_e + armhole_d, medidas.sisa, largo_manga, boca)
+    sleeve_outline, biceps = _draft_sleeve(
+        armhole_e + armhole_d,
+        medidas.sisa,
+        largo_manga,
+        boca,
+        codo=CODO_CM if manga_larga else 0.0,
+    )
     manga = Piece(
         key="manga",
         outline=sleeve_outline,
