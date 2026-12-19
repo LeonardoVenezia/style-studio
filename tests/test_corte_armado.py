@@ -83,3 +83,31 @@ def test_pinza_de_codo_aparece_en_las_instrucciones() -> None:
     i_codo = next(i for i, p in enumerate(larga.pasos) if p.startswith("Pinza de codo"))
     i_cintura = next(i for i, p in enumerate(larga.pasos) if p.startswith("Pinzas del cuerpo"))
     assert i_cintura < i_codo
+
+
+def test_pantalon_rigido_usa_la_cinturilla_y_el_boton_que_lista() -> None:
+    """La pieza de cinturilla y el boton estaban en el molde y en los materiales, pero
+    ningun paso los usaba: la hoja pedia cortar una pieza que despues no ponia."""
+    from engine.corte import MedidasCuerpo, draft_pantalon
+    from engine.corte.armado import instrucciones
+
+    ins = instrucciones(draft_pantalon(MedidasCuerpo.desde_talle("M"), "M"))
+    pasos = " ".join(ins.pasos).lower()
+    materiales = " ".join(ins.materiales).lower()
+    assert "botón" in materiales
+    assert "cinturilla" in pasos
+    assert "botón" in pasos
+    assert "ojal" in pasos
+
+
+def test_pollera_de_volados_no_ofrece_elastico() -> None:
+    """La hoja ofrecia 'o elastico si preferis cintura elastica' y el molde de volados
+    no traza cintura elastica: prometia una prenda que no arma."""
+    from engine.corte import MedidasCuerpo
+    from engine.corte.armado import instrucciones
+    from engine.corte.volados import draft_pollera_volados
+
+    ins = instrucciones(draft_pollera_volados(MedidasCuerpo.desde_talle("M"), "M", niveles=3))
+    materiales = " ".join(ins.materiales).lower()
+    assert "elástico" not in materiales
+    assert "cierre" in materiales

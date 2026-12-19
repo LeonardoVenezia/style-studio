@@ -142,7 +142,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         materiales = [
             f"Tela liviana plana (algodón, viscosa, crepe) de {ANCHO_TELA_CM:g} cm de ancho: "
             f"{tela / 100:.1f} m aprox.",
-            f"1 cierre de {CIERRE_POLLERA_CM} cm (o elástico de 3 cm si preferís cintura elástica)",
+            f"1 cierre de {CIERRE_POLLERA_CM} cm",
             "1 gancho o botón y entretela para la cinturilla",
             "Hilo del color de la tela",
         ]
@@ -288,11 +288,14 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "tiro, desde la bragueta hasta el punto de entrepierna; después la espalda con su "
             f"espejo por el centro trasero, dos pasadas en la curva. Cierre de "
             f"{CIERRE_PANTALON_CM} cm en la bragueta.",
+            "Cinturilla: pegale la entretela, doblala al medio a lo largo y cosela al borde de "
+            "la cintura con la extensión del lado del cierre; doblá y pasá la costura por el "
+            "revés. Poné el botón y hacé el ojal.",
             f"Dobladillo: doblá {dob} cm hacia el revés en cada pierna, planchá y cosé.",
         ]
         notas.append(
-            "Este molde no incluye bolsillos: es una tarea de terminación aparte. El cierre y la "
-            "entretela son estimaciones habituales."
+            "Este molde no incluye bolsillos: es una tarea de terminación aparte. El cierre, la "
+            "entretela y el botón son estimaciones habituales."
         )
     elif fam == "vestido":
         materiales = [
