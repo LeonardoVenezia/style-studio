@@ -28,6 +28,12 @@ Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
 Vuelo = Literal["recta", "leve", "marcado", "campana"]
 Pierna = Literal["pitillo", "recto", "ancho"]
 Pinzas = Literal["cintura", "ninguna"]
+UbicacionPinzas = Literal["repartidas", "al_centro", "al_costado"]
+ETIQUETA_UBICACION = {
+    "repartidas": "repartidas como las de la fuente",
+    "al_centro": "corridas hacia el centro",
+    "al_costado": "corridas hacia el costado",
+}
 Escote = Literal["redondo", "en_v", "cuadrado", "barco"]
 ETIQUETA_ESCOTE = {
     "redondo": "redondo",
@@ -163,6 +169,7 @@ class Brief(BaseModel):
     margen_curva: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
     pinzas: Pinzas | None = None
+    pinzas_ubicacion: UbicacionPinzas | None = None
     escote: Escote | None = None
     escote_cm: float | None = Field(default=None, ge=1, le=40)
     elegido: str | None = Field(
@@ -189,6 +196,7 @@ class Diseno:
     margen_curva: float | None = None  # cm de margen en sisas, escotes y copas
     margen_dobladillo: float | None = None  # cm de margen en los dobladillos
     pinzas: str | None = None  # pollera: "cintura" o "ninguna"
+    pinzas_ubicacion: str | None = None  # pollera: donde van las pinzas
     escote: str | None = None  # remera/vestido: forma del escote
     escote_cm: float | None = None  # profundidad del escote delantero
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
@@ -395,6 +403,15 @@ def disenar(brief: Brief) -> Diseno:
             )
         else:
             avisos = (*avisos, f"La {prenda} todavía no elige tipo de pinza; la dejé como la fuente.")
+    ubicacion: str | None = None
+    if brief.pinzas_ubicacion is not None:
+        if prenda == "pollera" and (brief.pinzas is None or brief.pinzas == "cintura"):
+            ubicacion = brief.pinzas_ubicacion
+            ajustes.append(f"Pinzas de cintura {ETIQUETA_UBICACION[ubicacion]}.")
+        elif prenda == "pollera":
+            avisos = (*avisos, "Pediste pinzas corridas y sin pinzas a la vez; las saqué.")
+        else:
+            avisos = (*avisos, f"La {prenda} todavía no elige dónde van las pinzas.")
     escote: str | None = None
     escote_cm: float | None = None
     if brief.escote is not None or brief.escote_cm is not None:
@@ -422,6 +439,7 @@ def disenar(brief: Brief) -> Diseno:
         margen_curva=brief.margen_curva,
         margen_dobladillo=brief.margen_dobladillo,
         pinzas=pinzas,
+        pinzas_ubicacion=ubicacion,
         escote=escote,
         escote_cm=escote_cm,
         ajustes=tuple(ajustes),

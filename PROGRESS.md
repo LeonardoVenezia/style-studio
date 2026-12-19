@@ -951,3 +951,18 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   y que la costura toque la manga: no se puede apagar en silencio.
 - [x] La remera y el vestido verifican en los siete talles y en los cuatro escotes; 392 tests del
   corte en verde; 54/54 moldes buenos verifican y 54/54 rotos se detectan.
+
+## Hito T — ubicacion de las pinzas de cintura, ofrecida (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_pollera(pinzas_ubicacion=...)` acepta `repartidas` (la fuente), `al_centro` y
+  `al_costado`. Las tres verifican en los siete talles.
+- [x] El borde de cintura se compensa solo: el desvio de la curva se escala con el largo del tramo,
+  asi juntar las pinzas ya no alarga la cintura hasta 0,8 cm (residuo medido ~0,08 cm, tolerancia
+  0,75). No se toco ninguna tolerancia del verificador.
+- [x] El hilo se corre solo si cae dentro de una pinza: se va al medio del tramo libre mas ancho.
+- [x] Tests que fijan la forma: mismo ancho de cintura y mismo costado en las tres ubicaciones,
+  hilo fuera de las pinzas en los siete talles, y la cintura dibujada midiendo lo mismo.
+- [x] Se pide por API (`pinzas_ubicacion`) y por chat ("pinzas al costado", "pinzas cerca del
+  centro"). Sin pinzas no hay ubicacion; en otra prenda el chat avisa.

@@ -378,6 +378,13 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         datos["pinzas"] = "ninguna"
     elif _tiene(low, "con pinzas", "pinzas de cintura"):
         datos["pinzas"] = "cintura"
+    # --- donde van las pinzas
+    if _tiene(low, "pinzas al centro", "pinzas al medio", "pinzas cerca del centro"):
+        datos["pinzas_ubicacion"] = "al_centro"
+    elif _tiene(low, "pinzas al costado", "pinzas a los costados", "pinzas cerca del costado"):
+        datos["pinzas_ubicacion"] = "al_costado"
+    elif _tiene(low, "pinzas repartidas", "pinzas como la fuente"):
+        datos["pinzas_ubicacion"] = "repartidas"
 
     # --- escote (remera y vestido): forma y profundidad del delantero
     if _tiene(low, "escote en v", "escote en pico", "cuello en v", "escote v"):

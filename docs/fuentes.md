@@ -348,6 +348,24 @@ contorno de escote, sea cual sea la forma, y el escote se declara por borde
 (`Borde(pieza, "cuello", ocurrencia)`), asi que el cuadrado entra en la misma
 costura con sus dos tramos.
 
+## Ubicacion de las pinzas de cintura (pollera)
+
+- **Fuente:** gedwoods/BurdaStyle pone dos pinzas atras y una adelante en
+  posiciones fijas (a 1/3 y 2/3 de la cintura trasera, y a 1/3 de la delantera).
+  La fuente no plantea moverlas.
+- **ASUNCION:** se ofrecen tres ubicaciones: `repartidas` (la fuente),
+  `al_centro` (junto al centro de cada pieza) y `al_costado` (junto al costado).
+  Las fracciones de cada una estan en `FRACCIONES_PINZAS`.
+- **Compensacion del borde:** la cintura se dibuja con una curva que se arquea
+  `DESVIO_CINTURA` cm en el punto medio de cada tramo. Con un desvio fijo, juntar
+  las pinzas acorta los tramos y el mismo arqueo los alarga relativamente: la
+  cintura sumaba hasta 0,8 cm de mas y se pasaba de la tolerancia (0,75). Ahora
+  el desvio se escala con el largo del tramo (tope en `SPAN_DESVIO_CINTURA`), asi
+  la cintura mide lo mismo con las pinzas donde sea (residuo medido ~0,08 cm).
+- **Hilo:** la flecha va en el medio de la cintura, salvo que ese punto caiga
+  dentro de una pinza; ahi se corre al medio del tramo libre mas ancho. No se
+  mueve si no hace falta.
+
 ## Cinturilla (pollera y pantalon)
 
 - **ASUNCION:** la cinturilla es un rectangulo de 8 cm (4 cm terminada,

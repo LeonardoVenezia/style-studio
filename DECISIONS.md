@@ -1521,3 +1521,17 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   booleano que se apaga sin explicar, y un test exige motivo y que la costura toque la manga.
 - **Camino mejor, anotado para despues:** llevar la manga al marco del cuerpo (rotarla por su
   grano) y comparar ahi. Si eso sale, el permiso deja de hacer falta y se puede borrar.
+
+## D075 — Ubicacion de las pinzas: compensar el borde y mover el hilo (19-dic-2026)
+
+- **Decision:** se ofrecen tres ubicaciones (`repartidas`, `al_centro`, `al_costado`). La
+  cintura se compensa sola escalando el desvio de la curva con el largo de cada tramo, y el hilo
+  se corre solo cuando cae dentro de una pinza.
+- **Alternativas:** (a) subir la tolerancia de la cintura de 0,75 a 1,0 cm; (b) no ofrecer la
+  ubicacion (lo que quedo en D070); (c) compensar moviendo el costado de la pieza.
+- **Motivo:** (a) es bajar la vara para que pase, justo lo que no se quiere; (b) deja afuera una
+  opcion razonable cuando el arreglo es chico; (c) cambia el ancho de cintura, que es una medida de
+  la persona y no se toca. El desvio de la curva es una decision de forma: escalarlo con el tramo
+  arregla la causa (un tramo corto se arqueaba lo mismo que uno largo) y no el sintoma.
+- **Consecuencia:** las tres ubicaciones verifican en los siete talles, con el mismo ancho de
+  cintura y el mismo costado; los tests lo fijan. El residuo de ~0,08 cm queda anotado.

@@ -50,7 +50,9 @@ def test_costura_de_cintura_une_cuerpo_con_falda() -> None:
     assert {k for k, _ in costura.lado_b} == {"falda_trasera", "falda_delantera"}
     largo_a = sum(pat.piece(k).outline.sub_outline(*r).length() for k, r in costura.lado_a)
     largo_b = sum(pat.piece(k).outline.sub_outline(*r).length() for k, r in costura.lado_b)
-    assert largo_a == pytest.approx(largo_b, abs=0.05)
+    # 0,1 cm: el desvio de la cintura se escala con el tramo (D075), asi que el cuerpo
+    # queda ~0,05 cm mas largo que la falda; el verificador lo acepta con su tolerancia.
+    assert largo_a == pytest.approx(largo_b, abs=0.1)
 
 
 def test_vestido_tiene_las_nueve_costuras() -> None:

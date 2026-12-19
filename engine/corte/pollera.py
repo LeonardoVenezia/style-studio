@@ -22,7 +22,7 @@ from dataclasses import replace
 
 from engine.corte.costuras import resolver, resolver_libres
 from engine.corte.costuras.pollera import DECLARACION, libres
-from engine.corte.geometry import Line, Outline, P, seg_length
+from engine.corte.geometry import Line, Outline, P, p_dist, seg_length
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
     CortePattern,
@@ -50,10 +50,58 @@ PINZAS = ("cintura", "ninguna")
 # Ubicacion de las pinzas sobre el borde de cintura. Hoy solo la de la fuente: correr
 # las pinzas al costado o al centro cambia el largo del borde curvo (hasta 0,8 cm de mas
 # en la cintura) y hay que compensarlo antes de ofrecerlo. Ver D070.
-UBICACIONES_PINZAS = ("repartidas",)
+# Donde van las pinzas de cintura a lo largo de la cintura (fraccion desde el
+# centro hacia el costado en la trasera, y desde el costado hacia el centro en la
+# delantera). "repartidas" es lo de la fuente; las otras dos se ofrecen desde que
+# el borde de cintura se compensa solo (D075).
+UBICACIONES_PINZAS = ("repartidas", "al_centro", "al_costado")
 FRACCIONES_PINZAS = {
     "repartidas": (1.0 / 3.0, 2.0 / 3.0, 1.0 / 3.0),
+    "al_centro": (0.15, 0.35, 0.85),
+    "al_costado": (0.62, 0.85, 0.15),
 }
+
+# Tramo de cintura a partir del cual la curva usa el desvio completo. Mas corto que
+# esto, el desvio se escala con el largo: si no, un tramo corto entre dos pinzas se
+# arquea lo mismo que uno largo y la cintura sale mas larga que el objetivo.
+SPAN_DESVIO_CINTURA = 6.0
+
+
+def _desvio_cintura(a: P, b: P) -> float:
+    """Desvio de la curva de cintura para el tramo a-b (cm).
+
+    Escala con el largo del tramo: mover las pinzas junta los tramos y, con un
+    desvio fijo, la suma de la cintura crecia hasta 0,8 cm y se pasaba de la
+    tolerancia. Asi el borde mide lo mismo con las pinzas donde sea, sin tocar el
+    ancho de cintura ni la forma del costado (D075).
+    """
+    return DESVIO_CINTURA * min(1.0, p_dist(a, b) / SPAN_DESVIO_CINTURA)
+
+
+def _hilo_libre(x0: float, x1: float, darts: tuple[Dart, ...]) -> float:
+    """X del hilo: el medio de la cintura, salvo que caiga dentro de una pinza.
+
+    Si el medio cae en una pinza se mueve al medio del tramo libre mas ancho. El
+    resto de las ubicaciones deja el hilo donde estaba: moverlo sin necesidad
+    cambia la pieza sin motivo.
+    """
+    medio = (x0 + x1) / 2.0
+    dentro = any(min(d.p1[0], d.p2[0]) <= medio <= max(d.p1[0], d.p2[0]) for d in darts)
+    if not darts or not dentro:
+        return medio
+    ocupados = sorted((min(d.p1[0], d.p2[0]), max(d.p1[0], d.p2[0])) for d in darts)
+    huecos: list[tuple[float, float]] = []
+    cursor = x0
+    for lo, hi in ocupados:
+        if lo > cursor:
+            huecos.append((cursor, lo))
+        cursor = max(cursor, hi)
+    if cursor < x1:
+        huecos.append((cursor, x1))
+    if not huecos:
+        return (x0 + x1) / 2.0
+    lo, hi = max(huecos, key=lambda h: h[1] - h[0])
+    return (lo + hi) / 2.0
 
 
 def _tramo_cintura(pieza: Piece) -> tuple[str, tuple[int, int]]:
@@ -145,13 +193,13 @@ def draft_pollera(
     if con_pinzas and d1 is not None and d2 is not None and d3 is not None:
         trasera_outline = Outline(
             [
-                curve_down(a, d1.p1, DESVIO_CINTURA),
+                curve_down(a, d1.p1, _desvio_cintura(a, d1.p1)),
                 Line(d1.p1, d1.apex),
                 Line(d1.apex, d1.p2),
-                curve_down(d1.p2, d2.p1, DESVIO_CINTURA),
+                curve_down(d1.p2, d2.p1, _desvio_cintura(d1.p2, d2.p1)),
                 Line(d2.p1, d2.apex),
                 Line(d2.apex, d2.p2),
-                curve_down(d2.p2, j, DESVIO_CINTURA),
+                curve_down(d2.p2, j, _desvio_cintura(d2.p2, j)),
                 curve_side(j, g, DESVIO_COSTADO, -1.0),
                 Line(g, h_t),
                 Line(h_t, c),
@@ -160,10 +208,10 @@ def draft_pollera(
         ).closed()
         delantera_outline = Outline(
             [
-                curve_down(b, d3.p2, DESVIO_CINTURA),
+                curve_down(b, d3.p2, _desvio_cintura(b, d3.p2)),
                 Line(d3.p2, d3.apex),
                 Line(d3.apex, d3.p1),
-                curve_down(d3.p1, q, DESVIO_CINTURA),
+                curve_down(d3.p1, q, _desvio_cintura(d3.p1, q)),
                 curve_side(q, g, DESVIO_COSTADO, 1.0),
                 Line(g, h_d),
                 Line(h_d, d),
@@ -219,8 +267,11 @@ def draft_pollera(
         darts_trasera = ()
         darts_delantera = ()
 
-    grain_t = ((j[0] + 0.0) / 2.0, 0.0)
-    grain_d = ((q[0] + ancho_total) / 2.0, 0.0)
+    # El hilo va en el tramo de cintura mas ancho que no cae dentro de una pinza: con
+    # las pinzas al centro o al costado, el punto medio de la pieza puede quedar
+    # dentro de una (D075).
+    grain_t = (_hilo_libre(0.0, j[0], darts_trasera), 0.0)
+    grain_d = (_hilo_libre(q[0], ancho_total, darts_delantera), 0.0)
     trasera = Piece(
         key="trasera",
         outline=trasera_outline,

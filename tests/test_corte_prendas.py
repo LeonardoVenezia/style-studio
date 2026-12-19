@@ -242,3 +242,90 @@ def test_la_costura_del_cuello_cierra_en_todos_los_escotes() -> None:
         # El escote se declara por borde: el cuadrado (dos tramos) entra igual.
         assert cuello[0].ease_cm != 0.0
         assert patron.piece("delantera").edges.count("cuello") in (1, 2)
+
+
+# --- ubicacion de las pinzas: mismo ancho, misma forma, hilo afuera (D075) ---
+
+UBICACIONES = ("repartidas", "al_centro", "al_costado")
+
+
+@pytest.mark.parametrize("talle", TALLES)
+@pytest.mark.parametrize("ubicacion", UBICACIONES)
+def test_la_pollera_verifica_con_cada_ubicacion_de_pinzas(talle, ubicacion) -> None:
+    patron = draft_pollera(MedidasCuerpo.desde_talle(talle), talle, pinzas_ubicacion=ubicacion)
+    report = verificar(patron)
+    assert report.ok, report.issues
+
+
+@pytest.mark.parametrize("ubicacion", UBICACIONES)
+def test_la_ubicacion_no_cambia_el_ancho_de_cintura_ni_el_costado(ubicacion) -> None:
+    # La regla del padre: si al compensar el borde la pieza cambia de forma, el test
+    # la fija. Mismo ancho de cintura y misma forma de costado con las pinzas donde sea.
+    m = MedidasCuerpo.desde_talle("M")
+    base = draft_pollera(m, "M", pinzas_ubicacion="repartidas")
+    otra = draft_pollera(m, "M", pinzas_ubicacion=ubicacion)
+    for pieza in ("trasera", "delantera"):
+        pb, po = base.piece(pieza), otra.piece(pieza)
+        cb = [seg for seg, e in zip(pb.outline.closed().segments, pb.edges, strict=True) if e == "costado"]
+        co = [seg for seg, e in zip(po.outline.closed().segments, po.edges, strict=True) if e == "costado"]
+        assert len(cb) == len(co)
+        for sb, so in zip(cb, co, strict=True):
+            assert sb.a == pytest.approx(so.a, abs=1e-9)
+            assert sb.b == pytest.approx(so.b, abs=1e-9)
+        # Ancho de cintura: los extremos del borde de cintura, iguales.
+        cint_b = [seg for seg, e in zip(pb.outline.closed().segments, pb.edges, strict=True) if e == "cintura"]
+        cint_o = [seg for seg, e in zip(po.outline.closed().segments, po.edges, strict=True) if e == "cintura"]
+        assert cint_b[0].a == pytest.approx(cint_o[0].a, abs=1e-9)
+        assert cint_b[-1].b == pytest.approx(cint_o[-1].b, abs=1e-9)
+
+
+@pytest.mark.parametrize("talle", TALLES)
+@pytest.mark.parametrize("ubicacion", UBICACIONES)
+def test_el_hilo_no_cae_dentro_de_una_pinza(talle, ubicacion) -> None:
+    patron = draft_pollera(MedidasCuerpo.desde_talle(talle), talle, pinzas_ubicacion=ubicacion)
+    for pieza in ("trasera", "delantera"):
+        p = patron.piece(pieza)
+        assert p.grainline is not None
+        x = p.grainline[0][0]
+        for d in p.darts:
+            lo, hi = min(d.p1[0], d.p2[0]), max(d.p1[0], d.p2[0])
+            assert not lo <= x <= hi, f"{pieza}: el hilo cae dentro de una pinza"
+
+
+@pytest.mark.parametrize("talle", TALLES)
+def test_la_cintura_dibujada_mide_lo_mismo_con_las_pinzas_donde_sea(talle) -> None:
+    # El borde de cintura se compensa solo: la suma de los tramos de cintura no cambia
+    # con la ubicacion de las pinzas (antes crecia hasta 0,8 cm al juntarlas).
+    from engine.corte.costuras import largo_borde
+
+    m = MedidasCuerpo.desde_talle(talle)
+    largos = [
+        sum(largo_borde(draft_pollera(m, talle, pinzas_ubicacion=u), pieza, "cintura")
+            for pieza in ("trasera", "delantera"))
+        for u in UBICACIONES
+    ]
+    # Queda un residuo de ~0,08 cm (el desvio se escala con el tramo, no es exacto):
+    # muy por debajo de la tolerancia de 0,75 y diez veces menos que el 0,8 de antes.
+    assert max(largos) - min(largos) < 0.15, largos
+
+
+def test_ubicacion_de_pinza_desconocida_no_pasa() -> None:
+    with pytest.raises(ValueError, match="ubicacion de pinza desconocida"):
+        draft_pollera(MedidasCuerpo.desde_talle("M"), "M", pinzas_ubicacion="al_hombro")
+
+
+def test_el_chat_entiende_donde_van_las_pinzas() -> None:
+    from api.corte import ChatRequest, chat_turno
+
+    out = chat_turno(ChatRequest(mensaje="una pollera con pinzas al costado"))
+    assert out["listo"]
+    assert out["pedido"]["pinzas_ubicacion"] == "al_costado"  # type: ignore[index]
+    assert "costado" in out["mensaje"]  # type: ignore[operator]
+    centro = chat_turno(ChatRequest(mensaje="pollera con pinzas cerca del centro"))
+    assert centro["pedido"]["pinzas_ubicacion"] == "al_centro"  # type: ignore[index]
+    # Sin pinzas no hay ubicacion, y en otra prenda se avisa.
+    sin = chat_turno(ChatRequest(mensaje="pollera sin pinzas al centro"))
+    assert sin["pedido"].get("pinzas_ubicacion") is None  # type: ignore[union-attr]
+    assert any("sin pinzas a la vez" in a for a in sin["no_soportado"])  # type: ignore[attr-defined]
+    otra = chat_turno(ChatRequest(mensaje="una remera con pinzas al costado"))
+    assert any("dónde van las pinzas" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
