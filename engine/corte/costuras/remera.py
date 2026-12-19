@@ -37,3 +37,13 @@ DECLARACION = (
         ease_cm=_ease_rib,
     ),
 )
+
+# Bordes que no se cosen: bajos, centro al doblez y el borde alto del rib.
+LIBRES = (
+    Borde("espalda", "dobladillo"),
+    Borde("espalda", "centro_doblado"),
+    Borde("delantera", "dobladillo"),
+    Borde("delantera", "centro_doblado"),
+    Borde("manga", "dobladillo"),
+    Borde("cuello", "rib", 2),
+)

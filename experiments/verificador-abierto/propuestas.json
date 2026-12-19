@@ -1,758 +1,398 @@
 {
   "resumen": {
     "casos": 54,
-    "por_tipo": {
-      "sustitucion": {
-        "propuestas": 156,
-        "aceptadas": 78,
-        "tasa": 0.5
+    "por_config": {
+      "original": {
+        "aceptadas": 0,
+        "propuestas": 0
       },
-      "falta": {
-        "propuestas": 225,
-        "aceptadas": 225,
-        "tasa": 1.0
+      "cobertura": {
+        "aceptadas": 0,
+        "propuestas": 0
+      },
+      "forma": {
+        "aceptadas": 0,
+        "propuestas": 0
       }
     },
-    "segmentos": 1434,
-    "cosidos": 690,
-    "libres": 744
+    "por_tipo": {
+      "falta": {
+        "original": {
+          "propuestas": 225,
+          "aceptadas": 225,
+          "tasa": 1.0
+        },
+        "cobertura": {
+          "propuestas": 225,
+          "aceptadas": 0,
+          "tasa": 0.0
+        },
+        "forma": {
+          "propuestas": 225,
+          "aceptadas": 0,
+          "tasa": 0.0
+        }
+      },
+      "sustitucion": {
+        "original": {
+          "propuestas": 38,
+          "aceptadas": 28,
+          "tasa": 0.737
+        },
+        "cobertura": {
+          "propuestas": 38,
+          "aceptadas": 0,
+          "tasa": 0.0
+        },
+        "forma": {
+          "propuestas": 38,
+          "aceptadas": 0,
+          "tasa": 0.0
+        }
+      },
+      "sustitucion_libre": {
+        "original": {
+          "propuestas": 38,
+          "aceptadas": 28,
+          "tasa": 0.737
+        },
+        "cobertura": {
+          "propuestas": 38,
+          "aceptadas": 28,
+          "tasa": 0.737
+        },
+        "forma": {
+          "propuestas": 38,
+          "aceptadas": 0,
+          "tasa": 0.0
+        }
+      }
+    }
   },
   "filas": [
     {
       "caso": "remera/S/manga=20.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 6,
-          "aceptadas": 2
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/S/manga=30.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 8,
-          "aceptadas": 4
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/S/manga=42.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 6,
-          "aceptadas": 2
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/S/manga=None",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 6,
-          "aceptadas": 2
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "pollera/S/vuelo=None",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/S/vuelo=0.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/S/vuelo=6.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/S/vuelo=14.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/S/vuelo=22.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera-volados/S/niveles=2",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 3,
-          "aceptadas": 3
-        }
-      },
+      "mutaciones": {},
       "segmentos": 12,
-      "cosidos": 6,
-      "libres": 6
+      "cosidos_o_libres": 12
     },
     {
       "caso": "pollera-volados/S/niveles=3",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 5,
-          "aceptadas": 5
-        }
-      },
+      "mutaciones": {},
       "segmentos": 16,
-      "cosidos": 10,
-      "libres": 6
+      "cosidos_o_libres": 16
     },
     {
       "caso": "pollera-volados/S/niveles=4",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 7,
-          "aceptadas": 7
-        }
-      },
+      "mutaciones": {},
       "segmentos": 20,
-      "cosidos": 14,
-      "libres": 6
+      "cosidos_o_libres": 20
     },
     {
       "caso": "pantalon/S/boca=-3.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "pantalon/S/boca=0.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "pantalon/S/boca=8.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "vestido/S/manga=20.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 8,
-          "aceptadas": 3
-        },
-        "falta": {
-          "propuestas": 8,
-          "aceptadas": 8
-        }
-      },
+      "mutaciones": {},
       "segmentos": 49,
-      "cosidos": 29,
-      "libres": 20
+      "cosidos_o_libres": 49
     },
     {
       "caso": "vestido/S/manga=42.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 11,
-          "aceptadas": 3
-        },
-        "falta": {
-          "propuestas": 9,
-          "aceptadas": 9
-        }
-      },
+      "mutaciones": {},
       "segmentos": 52,
-      "cosidos": 32,
-      "libres": 20
+      "cosidos_o_libres": 52
     },
     {
       "caso": "vestido/S/manga=None",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 8,
-          "aceptadas": 3
-        },
-        "falta": {
-          "propuestas": 8,
-          "aceptadas": 8
-        }
-      },
+      "mutaciones": {},
       "segmentos": 49,
-      "cosidos": 29,
-      "libres": 20
+      "cosidos_o_libres": 49
     },
     {
       "caso": "remera/M/manga=20.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 5,
-          "aceptadas": 2
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/M/manga=30.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 4,
-          "aceptadas": 1
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/M/manga=42.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 3,
-          "aceptadas": 0
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/M/manga=None",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 5,
-          "aceptadas": 2
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "pollera/M/vuelo=None",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/M/vuelo=0.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/M/vuelo=6.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/M/vuelo=14.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/M/vuelo=22.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera-volados/M/niveles=2",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 3,
-          "aceptadas": 3
-        }
-      },
+      "mutaciones": {},
       "segmentos": 12,
-      "cosidos": 6,
-      "libres": 6
+      "cosidos_o_libres": 12
     },
     {
       "caso": "pollera-volados/M/niveles=3",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 5,
-          "aceptadas": 5
-        }
-      },
+      "mutaciones": {},
       "segmentos": 16,
-      "cosidos": 10,
-      "libres": 6
+      "cosidos_o_libres": 16
     },
     {
       "caso": "pollera-volados/M/niveles=4",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 7,
-          "aceptadas": 7
-        }
-      },
+      "mutaciones": {},
       "segmentos": 20,
-      "cosidos": 14,
-      "libres": 6
+      "cosidos_o_libres": 20
     },
     {
       "caso": "pantalon/M/boca=-3.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "pantalon/M/boca=0.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "pantalon/M/boca=8.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "vestido/M/manga=20.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 10,
-          "aceptadas": 7
-        },
-        "falta": {
-          "propuestas": 8,
-          "aceptadas": 8
-        }
-      },
+      "mutaciones": {},
       "segmentos": 49,
-      "cosidos": 29,
-      "libres": 20
+      "cosidos_o_libres": 49
     },
     {
       "caso": "vestido/M/manga=42.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 13,
-          "aceptadas": 7
-        },
-        "falta": {
-          "propuestas": 9,
-          "aceptadas": 9
-        }
-      },
+      "mutaciones": {},
       "segmentos": 52,
-      "cosidos": 32,
-      "libres": 20
+      "cosidos_o_libres": 52
     },
     {
       "caso": "vestido/M/manga=None",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 10,
-          "aceptadas": 7
-        },
-        "falta": {
-          "propuestas": 8,
-          "aceptadas": 8
-        }
-      },
+      "mutaciones": {},
       "segmentos": 49,
-      "cosidos": 29,
-      "libres": 20
+      "cosidos_o_libres": 49
     },
     {
       "caso": "remera/XL/manga=20.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 2,
-          "aceptadas": 0
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/XL/manga=30.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 5,
-          "aceptadas": 3
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/XL/manga=42.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 3,
-          "aceptadas": 1
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "remera/XL/manga=None",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 2,
-          "aceptadas": 0
-        },
-        "falta": {
-          "propuestas": 6,
-          "aceptadas": 6
-        }
-      },
+      "mutaciones": {},
       "segmentos": 21,
-      "cosidos": 15,
-      "libres": 6
+      "cosidos_o_libres": 21
     },
     {
       "caso": "pollera/XL/vuelo=None",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/XL/vuelo=0.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/XL/vuelo=6.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/XL/vuelo=14.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera/XL/vuelo=22.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 1,
-          "aceptadas": 1
-        }
-      },
+      "mutaciones": {},
       "segmentos": 23,
-      "cosidos": 4,
-      "libres": 19
+      "cosidos_o_libres": 23
     },
     {
       "caso": "pollera-volados/XL/niveles=2",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 3,
-          "aceptadas": 3
-        }
-      },
+      "mutaciones": {},
       "segmentos": 12,
-      "cosidos": 6,
-      "libres": 6
+      "cosidos_o_libres": 12
     },
     {
       "caso": "pollera-volados/XL/niveles=3",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 5,
-          "aceptadas": 5
-        }
-      },
+      "mutaciones": {},
       "segmentos": 16,
-      "cosidos": 10,
-      "libres": 6
+      "cosidos_o_libres": 16
     },
     {
       "caso": "pollera-volados/XL/niveles=4",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 7,
-          "aceptadas": 7
-        }
-      },
+      "mutaciones": {},
       "segmentos": 20,
-      "cosidos": 14,
-      "libres": 6
+      "cosidos_o_libres": 20
     },
     {
       "caso": "pantalon/XL/boca=-3.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "pantalon/XL/boca=0.0",
-      "mutaciones": {
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "pantalon/XL/boca=8.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 2,
-          "aceptadas": 2
-        },
-        "falta": {
-          "propuestas": 2,
-          "aceptadas": 2
-        }
-      },
+      "mutaciones": {},
       "segmentos": 27,
-      "cosidos": 10,
-      "libres": 17
+      "cosidos_o_libres": 27
     },
     {
       "caso": "vestido/XL/manga=20.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 12,
-          "aceptadas": 8
-        },
-        "falta": {
-          "propuestas": 8,
-          "aceptadas": 8
-        }
-      },
+      "mutaciones": {},
       "segmentos": 49,
-      "cosidos": 29,
-      "libres": 20
+      "cosidos_o_libres": 49
     },
     {
       "caso": "vestido/XL/manga=42.0",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 15,
-          "aceptadas": 11
-        },
-        "falta": {
-          "propuestas": 9,
-          "aceptadas": 9
-        }
-      },
+      "mutaciones": {},
       "segmentos": 52,
-      "cosidos": 32,
-      "libres": 20
+      "cosidos_o_libres": 52
     },
     {
       "caso": "vestido/XL/manga=None",
-      "mutaciones": {
-        "sustitucion": {
-          "propuestas": 12,
-          "aceptadas": 8
-        },
-        "falta": {
-          "propuestas": 8,
-          "aceptadas": 8
-        }
-      },
+      "mutaciones": {},
       "segmentos": 49,
-      "cosidos": 29,
-      "libres": 20
+      "cosidos_o_libres": 49
     }
   ]
 }

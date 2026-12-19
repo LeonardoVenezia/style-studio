@@ -25,8 +25,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from engine.corte.costuras import resolver
-from engine.corte.costuras.vestido import declaraciones
+from engine.corte.costuras import resolver, resolver_libres
+from engine.corte.costuras.vestido import LIBRES, declaraciones
 from engine.corte.geometry import Cubic, Line, Outline, P, p_add, p_lerp, p_scale, p_unit
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, Dart, MedidaObjetivo, Piece, SeamPair
@@ -249,4 +249,8 @@ def draft_vestido(
             "boca_manga": boca if boca is not None else 2.0 * sleeve.biceps - 4.0,
         },
     )
-    return replace(patron, seams=resolver(declaraciones(patron), patron))
+    return replace(
+        patron,
+        seams=resolver(declaraciones(patron), patron),
+        libres=resolver_libres(LIBRES, patron),
+    )

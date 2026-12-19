@@ -108,6 +108,19 @@ def _lado(patron: CortePattern, lado: Lado) -> tuple[tuple[str, tuple[int, int]]
     return tuple(out)
 
 
+def resolver_libres(
+    declaraciones: Sequence[Borde | Tramo], patron: CortePattern
+) -> tuple[tuple[str, tuple[int, int]], ...]:
+    """Bordes que no se cosen: dobladillo, centro al doblez, cintura abierta...
+
+    Es la otra mitad de la declaracion de una prenda. Sin ella, una costura que
+    falta no se nota: el verificador solo controla lo que esta declarado, y
+    "menos costuras" son menos controles. Con la lista de libres, el control de
+    cobertura puede exigir que cada borde este cosido o declarado libre.
+    """
+    return _lado(patron, tuple(declaraciones))
+
+
 def resolver(
     declaraciones: Sequence[DeclaracionCostura], patron: CortePattern
 ) -> tuple[SeamPair, ...]:
@@ -129,4 +142,5 @@ __all__ = [
     "ancho_pinza",
     "largo_borde",
     "resolver",
+    "resolver_libres",
 ]

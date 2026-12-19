@@ -1,11 +1,16 @@
 """Diagnostico: compara el mapa declarado con el recuperado, tramo por tramo."""
 from __future__ import annotations
-import pathlib, sys
+
+import pathlib
+import sys
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
-from corpus import ciego, casos
+from corpus import casos, ciego
 from recuperar import recuperar
+
 from engine.corte.geometry import seg_length
+
 
 def largo_rango(p, pieza, i, j):
     pc = p.piece(pieza)
@@ -16,7 +21,8 @@ def main(cuales):
         if caso.patron is None or caso.id not in cuales:
             continue
         p = caso.patron
-        print("="*78); print(caso.id)
+        print("=" * 78)
+        print(caso.id)
         for pc in p.pieces:
             segs = pc.outline.closed().segments
             print(f"  {pc.key} cut={pc.cut} fold={pc.fold}: " + " ".join(

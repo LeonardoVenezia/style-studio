@@ -20,8 +20,8 @@ from dataclasses import dataclass, replace
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from api.corte import CorteRequest, armar_corte  # noqa: E402
-from engine.corte.patron import CortePattern  # noqa: E402
+from api.corte import CorteRequest, armar_corte
+from engine.corte.patron import CortePattern
 
 TALLES = ("S", "M", "XL")
 
@@ -97,4 +97,4 @@ def ciego(patron: CortePattern) -> CortePattern:
     Queda solo la geometria: piezas, contornos, pinzas, piques e hilo.
     """
     piezas = tuple(replace(p, edges=()) for p in patron.pieces)
-    return replace(patron, pieces=piezas, seams=(), objetivos=())
+    return replace(patron, pieces=piezas, seams=(), objetivos=(), libres=())

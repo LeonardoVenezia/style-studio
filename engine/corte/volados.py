@@ -19,8 +19,8 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
-from engine.corte.costuras import resolver
-from engine.corte.costuras.volados import declaraciones
+from engine.corte.costuras import resolver, resolver_libres
+from engine.corte.costuras.volados import declaraciones, libres
 from engine.corte.geometry import Line, Outline
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, MedidaObjetivo, Piece, SeamPair
@@ -120,4 +120,8 @@ def draft_pollera_volados(
             "vuelo_bajo": math.ceil(anchos[-1]),
         },
     )
-    return replace(patron, seams=resolver(declaraciones(niveles, anchos, cortes), patron))
+    return replace(
+        patron,
+        seams=resolver(declaraciones(niveles, anchos, cortes), patron),
+        libres=resolver_libres(libres(niveles), patron),
+    )

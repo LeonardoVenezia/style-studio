@@ -2,21 +2,29 @@
 
 El mapa de costuras es conocimiento de prenda: que borde va con cual. Una IA
 puede proponerlo (por prenda nueva, una vez) y el nucleo geometrico decide si
-la propuesta se sostiene. Este modulo mide dos cosas:
+la propuesta se sostiene. Este modulo mide cuanto filtra de verdad el
+verificador: se le dan propuestas *equivocadas pero plausibles* y se cuenta
+cuantas deja pasar.
 
-1. Cuanto confirma de verdad el verificador. Se le dan propuestas *malas
-   pero plausibles* (un borde parecido en lugar del correcto, dos costuras
-   intercambiadas) y se cuenta cuantas deja pasar. Si una propuesta
-   equivocada pasa, el verificador no esta confirmando el mapa: solo mide
-   largos.
-2. Que pasa con una propuesta incompleta (una costura menos). El verificador
-   no tiene forma de notarlo: menos costuras son menos controles.
+Tipos de propuesta equivocada:
 
-La propuesta de la IA en si no se corre aca: no hay clave ni gasto
-permitido en este carril. Queda escrito el pedido (`PROMPT`) y el validador
-(`cargar_propuesta`) para que otro agente lo corra con clave, y se mide el
-porton con propuestas generadas por mutacion del mapa declarado (que es lo
-que produce una IA cuando se equivoca: un borde parecido, un intercambio).
+- `sustitucion`: un borde de largo parecido en lugar del correcto. Rompe la
+  cobertura (el borde original queda sin coser), asi que la atrapa el control
+  de cobertura.
+- `sustitucion_libre`: lo mismo, pero declarando libre el borde que se saco.
+  La cobertura queda intacta y los largos coinciden: solo lo puede atajar el
+  control de forma.
+- `intercambio`: dos costuras se quedan con el lado equivocado (hace falta
+  que los dos lados midan lo mismo; en el catalogo de hoy no hay pares).
+- `falta`: una costura menos. No rompe largos ni formas: solo lo atrapa la
+  cobertura.
+
+Se mide en tres configuraciones del verificador: el original (sin cobertura ni
+forma), con cobertura, y con cobertura y forma.
+
+La propuesta de la IA en si no se corre aca: no hay clave ni gasto permitido en
+este carril. Queda escrito el pedido (`PROMPT`) y el validador
+(`cargar_propuesta`) para que otro agente lo corra con clave.
 
 Uso:
     python proponer.py     # escribe propuestas.json
@@ -34,11 +42,18 @@ from dataclasses import replace
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from api.corte import armar_corte  # noqa: E402
-from corpus import casos as casos_corpus  # noqa: E402
-from engine.corte.patron import CortePattern, SeamPair  # noqa: E402
-from engine.corte.verificar import verificar  # noqa: E402
-from recuperar import TOL, tramos  # noqa: E402
+from corpus import casos as casos_corpus
+from recuperar import TOL, tramos
+
+from api.corte import armar_corte
+from engine.corte.patron import CortePattern, SeamPair
+from engine.corte.verificar import verificar
+
+CONFIGS: dict[str, dict[str, bool]] = {
+    "original": {"cobertura": False, "forma": False},
+    "cobertura": {"cobertura": True, "forma": False},
+    "forma": {"cobertura": True, "forma": True},
+}
 
 PROMPT = """\
 Sos el que declara las costuras de un molde de corte. Recibis las piezas con
@@ -97,8 +112,8 @@ def describir(patron: CortePattern) -> dict[str, object]:
     return {"piezas": piezas}
 
 
-def cargar_propuesta(crudo: dict[str, object]) -> tuple[SeamPair, ...]:
-    """Convierte la respuesta de la IA en costuras verificables."""
+def cargar_propuesta(crudo: dict[str, object]) -> tuple[tuple[SeamPair, ...], tuple[tuple[str, tuple[int, int]], ...]]:
+    """Convierte la respuesta de la IA en costuras y bordes libres verificables."""
     costuras = []
     for k, c in enumerate(crudo.get("costuras", [])):  # type: ignore[union-attr]
         lado_a = tuple((str(p), (int(i), int(j))) for p, i, j in c["lado_a"])  # type: ignore[index]
@@ -111,35 +126,86 @@ def cargar_propuesta(crudo: dict[str, object]) -> tuple[SeamPair, ...]:
                 ease_cm=float(c.get("ease_cm") or 0.0),  # type: ignore[union-attr]
             )
         )
-    return tuple(costuras)
+    libres = tuple((str(p), (int(i), int(j))) for p, i, j in crudo.get("libres", []))  # type: ignore[union-attr]
+    return tuple(costuras), libres
 
 
 def _largo(patron: CortePattern, lado: tuple[tuple[str, tuple[int, int]], ...]) -> float:
     return sum(patron.piece(p).outline.closed().sub_outline(i, j).length() for p, (i, j) in lado)
 
 
-def mutaciones(patron: CortePattern) -> dict[str, list[tuple[SeamPair, ...]]]:
+def _sacar_de_libres(
+    libres: tuple[tuple[str, tuple[int, int]], ...], pieza: str, i: int, j: int
+) -> tuple[tuple[str, tuple[int, int]], ...]:
+    """Quita los segmentos i..j-1 de la lista de libres, partiendo el rango."""
+    out: list[tuple[str, tuple[int, int]]] = []
+    for p, (a, b) in libres:
+        if p != pieza or b <= i or a >= j:
+            out.append((p, (a, b)))
+            continue
+        if a < i:
+            out.append((p, (a, i)))
+        if j < b:
+            out.append((p, (j, b)))
+    return tuple(out)
+
+
+def _en_libres(libres: tuple[tuple[str, tuple[int, int]], ...], pieza: str, i: int, j: int) -> bool:
+    return all(
+        any(p == pieza and a <= s < b for p, (a, b) in libres) for s in range(i, j)
+    )
+
+
+def _cubierto(patron: CortePattern) -> set[tuple[str, int]]:
+    out: set[tuple[str, int]] = set()
+    for c in patron.seams:
+        for lado in (c.lado_a, c.lado_b):
+            for p, (i, j) in lado:
+                out |= {(p, s) for s in range(i, j)}
+    for p, (i, j) in patron.libres:
+        out |= {(p, s) for s in range(i, j)}
+    return out
+
+
+def mutaciones(patron: CortePattern) -> dict[str, list[CortePattern]]:
     """Propuestas equivocadas pero plausibles, a partir del mapa declarado."""
     declaradas = patron.seams
-    salida: dict[str, list[tuple[SeamPair, ...]]] = defaultdict(list)
-    tramos_todos = tramos(patron)
+    salida: dict[str, list[CortePattern]] = defaultdict(list)
+    todos = tramos(patron)
+    cosidos = {
+        (p, s)
+        for c in declaradas
+        for lado in (c.lado_a, c.lado_b)
+        for p, (i, j) in lado
+        for s in range(i, j)
+    }
 
-    # 1. Sustitucion: cambiar un lado por otro borde de largo parecido.
     for k, c in enumerate(declaradas):
         objetivo = _largo(patron, c.lado_b)
-        usados = {(p, s) for p, (i, j) in c.lado_a + c.lado_b for s in range(i, j)}
-        for t in tramos_todos:
+        otras = tuple(x for idx, x in enumerate(declaradas) if idx != k)
+        for t in todos:
             if abs(t.largo - objetivo) > TOL:
                 continue
-            if any((t.pieza, s) in usados for s in t.segmentos):
+            if any((t.pieza, s) in cosidos for s in t.segmentos):
                 continue
-            nuevo = replace(
-                c, name=f"{c.name}_sust", lado_b=((t.pieza, (t.i, t.j)),), ease_cm=0.0
+            # 1. sustitucion: rompe la cobertura (el borde original queda suelto
+            #    y el nuevo no estaba declarado libre).
+            nueva = replace(c, name=f"{c.name}_sust", lado_b=((t.pieza, (t.i, t.j)),), ease_cm=0.0)
+            salida["sustitucion"].append(replace(patron, seams=(*otras, nueva)))
+            # 2. sustitucion_libre: saca el borde nuevo de la lista de libres y
+            #    mete el original. Cobertura completa y largos iguales: lo unico
+            #    que puede atajarla es el control de forma.
+            if not _en_libres(patron.libres, t.pieza, t.i, t.j):
+                continue
+            libres = (
+                *_sacar_de_libres(patron.libres, t.pieza, t.i, t.j),
+                *c.lado_b,
             )
-            otras = tuple(x for idx, x in enumerate(declaradas) if idx != k)
-            salida["sustitucion"].append((*otras, nuevo))
+            salida["sustitucion_libre"].append(
+                replace(patron, seams=(*otras, nueva), libres=libres)
+            )
 
-    # 2. Intercambio: dos costuras se quedan con el lado equivocado.
+    # 3. intercambio: dos costuras se quedan con el lado equivocado.
     for (i, a), (j, b) in itertools.combinations(list(enumerate(declaradas)), 2):
         if abs(_largo(patron, a.lado_b) - _largo(patron, b.lado_b)) > TOL:
             continue
@@ -148,16 +214,19 @@ def mutaciones(patron: CortePattern) -> dict[str, list[tuple[SeamPair, ...]]]:
         nuevas = list(declaradas)
         nuevas[i] = replace(a, lado_b=b.lado_b)
         nuevas[j] = replace(b, lado_b=a.lado_b)
-        salida["intercambio"].append(tuple(nuevas))
+        salida["intercambio"].append(replace(patron, seams=tuple(nuevas)))
 
-    # 3. Falta: una costura menos.
+    # 4. falta: una costura menos.
     for k in range(len(declaradas)):
-        salida["falta"].append(tuple(x for idx, x in enumerate(declaradas) if idx != k))
+        salida["falta"].append(
+            replace(patron, seams=tuple(x for idx, x in enumerate(declaradas) if idx != k))
+        )
     return dict(salida)
 
 
 def main() -> None:
-    por_tipo: dict[str, Counter[str]] = defaultdict(Counter)
+    resumen: dict[str, object] = {"casos": 0, "por_config": {}, "por_tipo": {}}
+    totales: dict[str, Counter[str]] = defaultdict(Counter)
     filas = []
     for caso in casos_corpus():
         if caso.patron is None:
@@ -166,41 +235,34 @@ def main() -> None:
         _, params = armar_corte(_pedido(caso.id))
         fila: dict[str, object] = {"caso": caso.id, "mutaciones": {}}
         for tipo, propuestas in mutaciones(patron).items():
-            aceptadas = 0
-            for prop in propuestas:
-                reporte = verificar(replace(patron, seams=prop), params=params)
-                if reporte.ok:
-                    aceptadas += 1
-            fila["mutaciones"][tipo] = {"propuestas": len(propuestas), "aceptadas": aceptadas}  # type: ignore[index]
-            por_tipo[tipo]["propuestas"] += len(propuestas)
-            por_tipo[tipo]["aceptadas"] += aceptadas
-        # bordes que el mapa deja libres (ni cosidos ni declarados)
-        cosidos = {
-            (p, s)
-            for c in patron.seams
-            for lado in (c.lado_a, c.lado_b)
-            for p, (i, j) in lado
-            for s in range(i, j)
-        }
+            for nombre, cfg in CONFIGS.items():
+                aceptadas = sum(
+                    1 for prop in propuestas if verificar(prop, params=params, **cfg).ok
+                )
+                totales[f"{tipo}|{nombre}"]["propuestas"] += len(propuestas)
+                totales[f"{tipo}|{nombre}"]["aceptadas"] += aceptadas
+        cosidos = _cubierto(patron)
         total = sum(len(p.outline.closed().segments) for p in patron.pieces)
         fila["segmentos"] = total
-        fila["cosidos"] = len(cosidos)
-        fila["libres"] = total - len(cosidos)
+        fila["cosidos_o_libres"] = len(cosidos)
         filas.append(fila)
+        resumen["casos"] = int(resumen["casos"]) + 1  # type: ignore[arg-type]
 
-    resumen = {
-        "casos": len(filas),
-        "por_tipo": {
-            k: {
-                "propuestas": v["propuestas"],
-                "aceptadas": v["aceptadas"],
-                "tasa": round(v["aceptadas"] / v["propuestas"], 3) if v["propuestas"] else None,
-            }
-            for k, v in por_tipo.items()
-        },
-        "segmentos": sum(f["segmentos"] for f in filas),  # type: ignore[misc]
-        "cosidos": sum(f["cosidos"] for f in filas),  # type: ignore[misc]
-        "libres": sum(f["libres"] for f in filas),  # type: ignore[misc]
+    por_tipo: dict[str, dict[str, object]] = defaultdict(dict)
+    for clave, cuenta in totales.items():
+        tipo, config = clave.split("|")
+        por_tipo[tipo][config] = {
+            "propuestas": cuenta["propuestas"],
+            "aceptadas": cuenta["aceptadas"],
+            "tasa": round(cuenta["aceptadas"] / cuenta["propuestas"], 3) if cuenta["propuestas"] else None,
+        }
+    resumen["por_tipo"] = dict(por_tipo)
+    resumen["por_config"] = {
+        nombre: {
+            "aceptadas": sum(t[1][nombre]["aceptadas"] for t in totales.items() if nombre in t[1]),
+            "propuestas": sum(t[1][nombre]["propuestas"] for t in totales.items() if nombre in t[1]),
+        }
+        for nombre in CONFIGS
     }
     salida = pathlib.Path(__file__).resolve().parent / "propuestas.json"
     salida.write_text(

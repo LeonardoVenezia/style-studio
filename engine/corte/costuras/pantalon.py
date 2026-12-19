@@ -12,3 +12,18 @@ DECLARACION = (
     # Costado: la espalda queda mas larga por la cadera trasera.
     DeclaracionCostura("costado", (Borde("delantera", "costado"),), (Borde("espalda", "costado"),)),
 )
+
+# No se cosen: cintura con sus pinzas, bajos, y el tiro (con bragueta delantera
+# y centro trasero).
+LIBRES = (
+    Borde("delantera", "cintura"),
+    Borde("delantera", "pinza"),
+    Borde("delantera", "dobladillo"),
+    Borde("delantera", "tiro"),
+    Borde("delantera", "bragueta"),
+    Borde("espalda", "cintura"),
+    Borde("espalda", "pinza"),
+    Borde("espalda", "dobladillo"),
+    Borde("espalda", "tiro"),
+    Borde("espalda", "centro"),
+)

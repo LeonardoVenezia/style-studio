@@ -19,8 +19,8 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
-from engine.corte.costuras import resolver
-from engine.corte.costuras.pantalon import DECLARACION
+from engine.corte.costuras import resolver, resolver_libres
+from engine.corte.costuras.pantalon import DECLARACION, LIBRES
 from engine.corte.geometry import (
     Line,
     Outline,
@@ -244,4 +244,8 @@ def draft_pantalon(
             "boca": boca,
         },
     )
-    return replace(patron, seams=resolver(DECLARACION, patron))
+    return replace(
+        patron,
+        seams=resolver(DECLARACION, patron),
+        libres=resolver_libres(LIBRES, patron),
+    )

@@ -26,7 +26,7 @@ from __future__ import annotations
 import itertools
 from dataclasses import dataclass
 
-from engine.corte.geometry import P, seg_length, seg_points
+from engine.corte.geometry import P
 from engine.corte.patron import CortePattern, SeamPair
 
 TOL = 0.5  # la misma tolerancia que usa `verificar`

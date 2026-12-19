@@ -20,8 +20,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from engine.corte.costuras import resolver
-from engine.corte.costuras.pollera import DECLARACION
+from engine.corte.costuras import resolver, resolver_libres
+from engine.corte.costuras.pollera import DECLARACION, LIBRES
 from engine.corte.geometry import Line, Outline, P
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
@@ -205,4 +205,8 @@ def draft_pollera(
             "objetivo_cadera": cadera + holgura_cadera,
         },
     )
-    return replace(patron, seams=resolver(DECLARACION, patron))
+    return replace(
+        patron,
+        seams=resolver(DECLARACION, patron),
+        libres=resolver_libres(LIBRES, patron),
+    )

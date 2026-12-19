@@ -1238,9 +1238,9 @@
         "costado_falda",
         "copa_sisa",
         "manga_tubo",
-        "pinza_manga",
         "cuello_anillo",
-        "cuello_escote"
+        "cuello_escote",
+        "pinza_manga"
       ],
       "componentes_declaradas": 9,
       "configs": {
@@ -2475,9 +2475,9 @@
         "costado_falda",
         "copa_sisa",
         "manga_tubo",
-        "pinza_manga",
         "cuello_anillo",
-        "cuello_escote"
+        "cuello_escote",
+        "pinza_manga"
       ],
       "componentes_declaradas": 9,
       "configs": {
@@ -3712,9 +3712,9 @@
         "costado_falda",
         "copa_sisa",
         "manga_tubo",
-        "pinza_manga",
         "cuello_anillo",
-        "cuello_escote"
+        "cuello_escote",
+        "pinza_manga"
       ],
       "componentes_declaradas": 9,
       "configs": {

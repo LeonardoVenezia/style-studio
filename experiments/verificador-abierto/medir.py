@@ -35,13 +35,14 @@ from dataclasses import replace
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from api.corte import armar_corte  # noqa: E402
-from corpus import Caso, ciego  # noqa: E402
-from corpus import casos as casos_corpus  # noqa: E402
-from engine.corte.geometry import Cubic, Line, Outline  # noqa: E402
-from engine.corte.patron import CortePattern, SeamPair  # noqa: E402
-from engine.corte.verificar import verificar  # noqa: E402
-from recuperar import recuperar  # noqa: E402
+from corpus import Caso, ciego
+from corpus import casos as casos_corpus
+from recuperar import recuperar
+
+from api.corte import armar_corte
+from engine.corte.geometry import Cubic, Line, Outline
+from engine.corte.patron import CortePattern, SeamPair
+from engine.corte.verificar import verificar
 
 CONFIGS: dict[str, tuple[str, ...]] = {
     "estricto": ("igual",),
@@ -143,8 +144,15 @@ def evaluar(caso: Caso, params: object) -> dict[str, object]:
         fusiones = [g for g in comp_rec if len({nodos_decl[n] for n in g if n in nodos_decl}) > 1]
         extras = [g for g in comp_rec if not any(n in nodos_decl for n in g)]
         recall = len(cubiertas) / len(comp_decl) if comp_decl else 1.0
-        verif = verificar(replace(oculto, seams=rec), params=params)  # type: ignore[arg-type]
-        det_rec = not verificar(replace(roto, seams=rec), params=params).ok  # type: ignore[arg-type]
+        # El mapa recuperado no declara bordes libres ni pasa el control de
+        # forma: se mide solo con los controles que existian antes de este
+        # carril, para comparar contra el mapa declarado.
+        verif = verificar(
+            replace(oculto, seams=rec), params=params, cobertura=False, forma=False  # type: ignore[arg-type]
+        )
+        det_rec = not verificar(
+            replace(roto, seams=rec), params=params, cobertura=False, forma=False  # type: ignore[arg-type]
+        ).ok
         if fusiones or not verif.ok:
             clase = "falla"
         elif recall == 1.0 and not extras:
