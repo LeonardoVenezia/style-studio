@@ -1080,11 +1080,15 @@ def generate_balaclava(spec: GarmentSpec, params: PatternParams) -> Pattern:
             (("f", str(face)),),
         )
     else:
+        # El tunecino cierra cada hilera con su pasada de vuelta: los puntos que se
+        # montan al final van ANTES de esa vuelta, no despues, o la hilera queda
+        # abierta (el simulador lo marca como tunisian_return).
+        stitch_close = get_stitch(craft.stitch_id)
+        vuelta = expand_row(stitch_close, rest, 1, in_the_round=True)
+        cierre = stitch_close.row_end
+        cuerpo = vuelta[: len(vuelta) - len(cierre)] if cierre else vuelta
         close = Row(
-            (
-                *expand_row(get_stitch(craft.stitch_id), rest, 1, in_the_round=True),
-                Op(StitchKind.CAST_ON, times=face),
-            ),
+            (*cuerpo, Op(StitchKind.CAST_ON, times=face), *cierre),
             "acc.note.face_close",
             (("f", str(face)),),
         )

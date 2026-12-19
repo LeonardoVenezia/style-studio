@@ -153,3 +153,21 @@ def test_too_thick_yarn_is_an_honest_error() -> None:
             GarmentSpec(categoria=Category.BOOTIES),
             PatternParams(talla="0-3", peso_hilo=YarnWeight.SUPER_BULKY),
         )
+
+
+def test_balaclava_tunecino_cierra_la_hilera_de_la_cara() -> None:
+    """La hilera que cierra la abertura de la cara monta puntos al final.
+
+    Con tunecino esos puntos van antes de la pasada de vuelta: si van despues, la
+    hilera queda abierta y el simulador lo marca como `tunisian_return`.
+    """
+    for talle in ("XS", "M", "3XL"):
+        for peso in (YarnWeight.FINGERING, YarnWeight.WORSTED):
+            spec = GarmentSpec(
+                categoria=Category.BALACLAVA,
+                tecnica=Technique.NEEDLES,
+                punto_base=StitchPatternName.TUNISIAN,
+            )
+            pattern = generate(spec, PatternParams(talla=talle, peso_hilo=peso))
+            report = simulate(pattern)
+            assert report.ok, (talle, peso, [i.message for i in report.errors])
