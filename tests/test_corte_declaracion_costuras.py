@@ -51,8 +51,14 @@ def test_toda_pieza_y_borde_declarado_existe(declaraciones, patron) -> None:
 
 
 def test_las_costuras_resueltas_son_las_de_siempre() -> None:
-    assert _nombres(draft_pollera(M, "M")) == ["costado"]
-    assert _nombres(draft_pantalon(M, "M")) == ["entrepierna", "costado"]
+    assert _nombres(draft_pollera(M, "M")) == ["costado", "cintura_cinturilla"]
+    assert _nombres(draft_pantalon(M, "M")) == [
+        "entrepierna",
+        "costado",
+        "tiro_delantero",
+        "tiro_espalda",
+        "cintura_cinturilla",
+    ]
     assert _nombres(draft_remera(M, "M")) == [
         "hombro",
         "costado",

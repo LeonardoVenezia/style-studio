@@ -1427,3 +1427,58 @@ en vez de cambiar algo. Tests en tests/test_corte_prendas.py.
 - **Consecuencia:** el contrato de costuras no cambio: el cuello se sigue declarando con
   `Borde(pieza, "cuello", ocurrencia)`, y el cuadrado, que tiene dos tramos, entra en la misma
   costura sin formato nuevo.
+
+## D072 — Cobertura y forma: dos invariantes nuevas del verificador (19-dic-2026)
+
+**Contexto.** El experimento del verificador abierto (rama `verificador-abierto`) midió el portón
+antes de tocar nada: de 225 propuestas con una costura menos, el verificador aceptaba las 225; de
+38 sustituciones de un borde por otro del mismo largo, aceptaba 28. O sea: no confirmaba el mapa,
+solo medía largos. El mapa declarado tampoco dice qué bordes no se cosen, así que "falta una
+costura" era indistinguible de "esa costura no existe".
+
+**Decisión.**
+
+1. **Cobertura.** Cada prenda declara sus bordes libres con el mismo vocabulario del contrato:
+   `LIBRES = (Borde("espalda", "dobladillo"), ...)` en `engine/corte/costuras/<prenda>.py`, y
+   `resolver_libres()` los traduce a rangos (reusa `_lado`/`_rangos`). `CortePattern.libres` lleva
+   la lista resuelta. `verificar()` exige que cada segmento esté cosido una vez o declarado libre:
+   `borde_sin_declarar` y `borde_dos_veces`.
+2. **Forma.** Para costuras simples (un tramo de cada lado) y sin embebido declarado mayor a 0,5
+   cm, los dos bordes tienen que parecerse (perfil de curvatura, coseno ≥ 0,50, comparado en valor
+   absoluto y en las dos orientaciones porque las piezas espejadas invierten el signo) e ir en la
+   misma dirección (|cos| de las cuerdas ≥ 0,50). Códigos: `costura_forma` y `costura_direccion`.
+3. **Controles por prenda fuera del núcleo.** `metricas_remera`, `RANGOS_REMERA` y el control de
+   fruncido de los volados se mudan a `engine/corte/prendas/`, un módulo por prenda con
+   `aplica(patron)` y `controlar(patron, report)`; `controles.py` despacha por registro y no sabe
+   qué prendas existen.
+
+**Alcance del control de forma (no es un pendiente).** Con un lado compuesto (sisa de dos piezas,
+cintura de cinco tramos, fruncido de dos) el control de forma no se aplica: la cuerda y el perfil
+del conjunto no describen el borde, y aplicarlo rechazaría costuras buenas. Son 72 de las 225
+costuras declaradas. Cubrirlas pide comparar tramo contra tramo.
+
+**Verificado.** Los 54 moldes del catálogo (4 familias, todas las opciones, talles S/M/XL)
+verifican con cobertura y forma prendidas; una pieza escalada 3 % se sigue detectando en los 54.
+Las 225 propuestas con una costura menos pasan de 225 aceptadas a 0; las 38 sustituciones que
+preservan cobertura y largo pasan de 28 a 0. Margen del umbral medido sobre las costuras reales:
+la peor da forma 0,61 y dirección 0,70. Tests en tests/test_corte_verificador_abierto.py; la
+medición completa y los números en `experiments/verificador-abierto/README.md`.
+
+## D073 — Cinturilla del pantalon y el tiro como copia espejada (19-dic-2026)
+
+- **Decision:** el pantalon trae pieza `cinturilla` (como la pollera) y su cintura se declara
+  cosida a ella con `factor=2` y el cruce del cierre como embebido (-3 cm). El `tiro` de cada
+  pieza se declara contra su propia copia espejada, con dos costuras (`tiro_delantero`,
+  `tiro_espalda`).
+- **Alternativas:** (a) dejar la cintura del pantalon sin declarar y que la cobertura la
+  nombrara en cada molde; (b) declarar el tiro delantero contra el de la espalda con una
+  holgura; (c) dejar el tiro como borde libre.
+- **Motivo:** (a) deja el molde incompleto para quien corta (sin cinturilla no hay que coser a
+  la cintura) y el pantalon no verifica; (b) seria declarar una costura que no existe: medido en
+  el talle M, el tiro delantero mide 11,35 cm y el de la espalda 22,20 cm porque son tramos
+  distintos (el delantero va del punto de entrepierna al vertice de la bragueta; la espalda es
+  la curva del asiento), y la diferencia por diseno entre los dos tiros es 7,3 cm: una holgura
+  que los una no verifica nada; (c) blanquea un borde que si se cose.
+- **Consecuencia:** la cintura y el tiro dejan de ser agujeros. La hoja de armado se ajusto para
+  describir la misma costura que declara el verificador. El campo `factor` de la declaracion
+  (2 = el lado va dibujado como media prenda) es el mismo concepto que `MedidaObjetivo.factor`.

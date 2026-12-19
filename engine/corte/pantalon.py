@@ -19,8 +19,8 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
-from engine.corte.costuras import resolver
-from engine.corte.costuras.pantalon import DECLARACION
+from engine.corte.costuras import resolver, resolver_libres
+from engine.corte.costuras.pantalon import DECLARACION, LIBRES
 from engine.corte.geometry import (
     Line,
     Outline,
@@ -28,6 +28,7 @@ from engine.corte.geometry import (
     curve_through,
     p_add,
     p_lerp,
+    seg_length,
 )
 from engine.corte.medidas import MedidasCuerpo, boca_pierna_desde_cintura
 from engine.corte.patron import (
@@ -218,6 +219,31 @@ def draft_pantalon(
         ),
     )
 
+    # Cinturilla: la pieza que el molde no tenia. Rectangulo (4 cm terminada, doblada)
+    # con 3 cm de cruce para el cierre; el largo sale de la cintura DIBUJADA de los dos
+    # paneles (van a la mitad), igual que en la pollera (D072).
+    cintura_dibujada = sum(
+        seg_length(seg)
+        for pieza in (delantera, espalda)
+        for seg, etiqueta in zip(pieza.outline.closed().segments, pieza.edges, strict=True)
+        if etiqueta == "cintura"
+    )
+    cin_largo = 2.0 * cintura_dibujada + 3.0
+    cinturilla = Piece(
+        key="cinturilla",
+        outline=Outline(
+            [
+                Line((0.0, 0.0), (cin_largo, 0.0)),
+                Line((cin_largo, 0.0), (cin_largo, 8.0)),
+                Line((cin_largo, 8.0), (0.0, 8.0)),
+                Line((0.0, 8.0), (0.0, 0.0)),
+            ]
+        ),
+        cut=1,
+        grainline=((0.0, 4.0), (cin_largo, 4.0)),
+        edges=("costura", "costura", "costura", "costura"),
+    )
+
     seams: tuple[SeamPair, ...] = ()
 
     objetivos = (
@@ -233,7 +259,7 @@ def draft_pantalon(
     patron = CortePattern(
         familia="pantalon",
         talle=talle,
-        pieces=(delantera, espalda),
+        pieces=(delantera, espalda, cinturilla),
         seams=seams,
         objetivos=objetivos,
         meta={
@@ -244,4 +270,8 @@ def draft_pantalon(
             "boca": boca,
         },
     )
-    return replace(patron, seams=resolver(DECLARACION, patron))
+    return replace(
+        patron,
+        seams=resolver(DECLARACION, patron),
+        libres=resolver_libres(LIBRES, patron),
+    )

@@ -57,7 +57,14 @@ def test_pollera_golden_m() -> None:
     assert trasera.outline.start == pytest.approx((0.0, 0.0))
     # Cinturilla: cintura + holgura + extension 3.
     cinturilla = pat.piece("cinturilla")
-    assert cinturilla.outline.length() == pytest.approx(2 * (76 + 1 + 3) + 16)
+    # La cinturilla da la vuelta entera sobre la cintura DIBUJADA (los paneles van a
+    # la mitad) mas 3 cm de cruce del cierre; el perimetro suma los 2 lados de 8 cm.
+    from engine.corte.costuras import largo_borde
+
+    cintura_dibujada = largo_borde(pat, "trasera", "cintura") + largo_borde(
+        pat, "delantera", "cintura"
+    )
+    assert cinturilla.outline.length() == pytest.approx(2 * (2 * cintura_dibujada + 3) + 16)
 
 
 def test_pantalon_golden_m() -> None:

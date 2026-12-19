@@ -328,6 +328,21 @@ contorno de escote, sea cual sea la forma, y el escote se declara por borde
 (`Borde(pieza, "cuello", ocurrencia)`), asi que el cuadrado entra en la misma
 costura con sus dos tramos.
 
+## Cinturilla (pollera y pantalon)
+
+- **ASUNCION:** la cinturilla es un rectangulo de 8 cm (4 cm terminada,
+  doblada al medio) con 3 cm de extension para el cruce del cierre. El largo
+  sale de la cintura DIBUJADA de los paneles (que van a la mitad), no de la
+  formula de la cintura: la cintura dibujada es curva y queda ~0,5 cm mas
+  larga que el recto de la formula, y si la pieza se corta con la formula la
+  union no cierra (D072). La pollera la traia desde el principio; el pantalon
+  no la tenia y se agrego como pieza propia.
+- La union se declara y se verifica (`cintura_cinturilla`): la cintura de los
+  dos paneles contra el lado largo de la cinturilla, con `factor=2` (los
+  paneles van a la mitad) y el cruce del cierre declarado como embebido
+  (-3 cm). El borde alto de la cinturilla va al doblez y sus dos puntas son
+  libres: el cierre se cruza con boton, no se cose borde contra borde.
+
 ## Aproximaciones de curva (corte)
 
 - **ASUNCION:** donde la fuente dice "curvar levemente" o "desviar como

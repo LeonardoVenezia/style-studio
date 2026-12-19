@@ -195,13 +195,6 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "El largo del cierre y la entretela son estimaciones habituales, no salen del molde."
         )
     elif fam == "pantalon":
-        cin = _cintura_cm(pattern)
-        cin_txt = (
-            f" Si no usás cinturilla, cortá una tira de {cin + 3:.0f} x 8 cm (cintura + 3 cm para "
-            "el cierre) y colocala como cinturilla."
-            if cin
-            else ""
-        )
         materiales = [
             f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "
             f"{tela / 100:.1f} m aprox.",
@@ -215,14 +208,18 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "Entrepierna: cosé la costura interna de cada pierna (delantera y espalda, por "
             "separado) con los piques coincidiendo. Planchá abierta.",
             "Costados: unilos derecho con derecho; planchá abiertos.",
-            "Tiro: cosé el tiro de una pierna con la otra desde el centro de la bragueta hasta el "
-            f"centro trasero, dos pasadas en la curva. Cierre de {CIERRE_PANTALON_CM} cm en la "
-            "bragueta." + cin_txt,
+            # El texto sigue lo que declara el verificador: cada tiro se cose contra su copia
+            # espejada (centro delantero y centro de la espalda), no el delantero contra la
+            # espalda. Dos verdades distintas para la misma costura confunden al que cose.
+            "Tiro: cerrá el centro delantero cosiendo la delantera con su par espejado por el "
+            "tiro, desde la bragueta hasta el punto de entrepierna; después la espalda con su "
+            f"espejo por el centro trasero, dos pasadas en la curva. Cierre de "
+            f"{CIERRE_PANTALON_CM} cm en la bragueta.",
             f"Dobladillo: doblá {dob} cm hacia el revés en cada pierna, planchá y cosé.",
         ]
         notas.append(
-            "Este molde no incluye bolsillos ni cinturilla: son tareas de terminación aparte. "
-            "El cierre y la entretela son estimaciones habituales."
+            "Este molde no incluye bolsillos: es una tarea de terminación aparte. El cierre y la "
+            "entretela son estimaciones habituales."
         )
     elif fam == "vestido":
         materiales = [

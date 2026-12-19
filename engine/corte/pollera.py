@@ -20,9 +20,9 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from engine.corte.costuras import resolver
-from engine.corte.costuras.pollera import DECLARACION
-from engine.corte.geometry import Line, Outline, P
+from engine.corte.costuras import resolver, resolver_libres
+from engine.corte.costuras.pollera import DECLARACION, libres
+from engine.corte.geometry import Line, Outline, P, seg_length
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
     CortePattern,
@@ -241,7 +241,16 @@ def draft_pollera(
     )
     # Cinturilla: rectangulo (ancho terminado 4 cm doblada). ASUNCION:
     # extension de 3 cm para el cierre; ver docs/fuentes.md.
-    cin_largo = cintura + holgura_cintura + 3.0
+    # El largo sale de la cintura DIBUJADA (dos paneles, sin los huecos de las
+    # pinzas), no de la formula: la cintura curva queda ~0,5 cm mas larga y si
+    # la cinturilla se corta con la formula, la union no cierra (D072).
+    cintura_dibujada = sum(
+        seg_length(seg)
+        for pieza in (trasera, delantera)
+        for seg, etiqueta in zip(pieza.outline.closed().segments, pieza.edges, strict=True)
+        if etiqueta == "cintura"
+    )
+    cin_largo = 2.0 * cintura_dibujada + 3.0  # vuelta entera + cruce del cierre
     cinturilla = Piece(
         key="cinturilla",
         outline=Outline(
@@ -284,4 +293,8 @@ def draft_pollera(
             "objetivo_cadera": cadera + holgura_cadera,
         },
     )
-    return replace(patron, seams=resolver(DECLARACION, patron))
+    return replace(
+        patron,
+        seams=resolver(DECLARACION, patron),
+        libres=resolver_libres(libres(patron), patron),
+    )

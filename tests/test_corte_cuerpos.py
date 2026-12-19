@@ -94,8 +94,13 @@ def test_molde_remera_sobre_el_cuerpo_fbal() -> None:
 def test_molde_pollera_sobre_el_cuerpo_fbal() -> None:
     m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
     patron = draft_pollera(m, "M")
+    # La cinturilla da la vuelta entera sobre la cintura dibujada (los paneles van a
+    # la mitad) mas 3 cm de cruce; el perimetro suma los dos lados de 8 cm (D073).
+    from engine.corte.costuras import largo_borde
+
+    dibujada = largo_borde(patron, "trasera", "cintura") + largo_borde(patron, "delantera", "cintura")
     assert patron.piece("cinturilla").outline.closed().length() == pytest.approx(
-        2 * (65.2 + 8.0), abs=0.05
+        2 * (2 * dibujada + 3.0 + 8.0), abs=0.05
     )
     assert patron.meta["objetivo_cadera"] == pytest.approx(96.2, abs=0.01)
 

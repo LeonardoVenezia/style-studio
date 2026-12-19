@@ -80,6 +80,9 @@ class SeamPair:
     lado_a: tuple[tuple[str, tuple[int, int]], ...]
     lado_b: tuple[tuple[str, tuple[int, int]], ...]
     ease_cm: float = 0.0
+    # 2 cuando el lado A esta dibujado como media prenda (un panel de dos): su largo
+    # se cuenta dos veces para compararlo con una pieza que da la vuelta entera.
+    factor: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -101,13 +104,21 @@ class MedidaObjetivo:
 
 @dataclass(frozen=True)
 class CortePattern:
-    """Patron de corte completo, listo para verificar y dibujar."""
+    """Patron de corte completo, listo para verificar y dibujar.
+
+    `libres` es parte de la declaracion de la prenda: los tramos que no se
+    cosen (dobladillo, centro al doblez, cintura abierta, patas de pinza).
+    El verificador exige que cada segmento este cosido o declarado libre:
+    sin eso, una costura que falta no se nota (hay menos controles y nada
+    avisa).
+    """
 
     familia: str
     talle: str
     pieces: tuple[Piece, ...]
     seams: tuple[SeamPair, ...] = ()
     objetivos: tuple[MedidaObjetivo, ...] = ()
+    libres: tuple[tuple[str, tuple[int, int]], ...] = ()
     warnings: tuple[str, ...] = ()
     meta: dict[str, float] = field(default_factory=dict)
 

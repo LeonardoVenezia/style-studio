@@ -5,7 +5,8 @@ from dataclasses import replace
 import pytest
 
 from engine.corte import MedidasCuerpo, draft_pantalon, draft_pollera, draft_remera
-from engine.corte.controles import autointersecciones, metricas_remera
+from engine.corte.controles import autointersecciones
+from engine.corte.prendas.remera import metricas_remera
 from engine.corte.verificar import verificar
 
 TALLES = ("XS", "S", "M", "L", "XL", "2XL", "3XL")

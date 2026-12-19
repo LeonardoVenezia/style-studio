@@ -55,7 +55,7 @@ def test_cuello_entra_estirado_al_escote() -> None:
 def test_pollera_costado_une_trasera_y_delantera() -> None:
     m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
     pat = draft_pollera(m, "M")
-    assert [s.name for s in pat.seams] == ["costado"]
+    assert [s.name for s in pat.seams] == ["costado", "cintura_cinturilla"]
     costado = pat.seams[0]
     assert costado.lado_a[0][0] == "trasera"
     assert costado.lado_b[0][0] == "delantera"

@@ -907,3 +907,28 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
 - Tests: siete talles × cuatro escotes en la remera, cuatro en el vestido, la cantidad de
   tramos de cuello por forma, el rib atado al escote elegido, la profundidad pedida en cm, la
   costura del cuello resolviendose en las cuatro formas, el chat y el escote desconocido.
+
+## Hito R — verificador abierto mergeado, y la cintura cosida (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] Merge de `verificador-abierto` conservando las dos cosas: la cobertura de bordes y el
+  control de forma del carril, y el escote por borde y las pinzas de este lado. Las metricas de
+  la remera pasaron al nuevo `engine/corte/prendas/remera.py` buscando los bordes por nombre
+  (el escote cuadrado tiene dos tramos de cuello y los indices fijos apuntaban a otro segmento).
+- [x] La cintura de la pollera y del pantalon se declara cosida a la cinturilla y se verifica.
+  El arreglo fue del lado del molde: la cinturilla se cortaba con la formula (`cintura + 3`) y
+  la cintura dibujada es curva, asi que la union no cerraba por 2,5 cm. Ahora el largo sale de
+  la cintura dibujada (`2 x dibujada + 3`, vuelta entera mas cruce) y cierra exacta en los siete
+  talles, con pinzas y sin pinzas.
+- [x] El pantalon gano su pieza `cinturilla` (rectangulo, 4 cm terminada, 3 cm de cruce): el
+  molde queda completo para cortar y la union entra al verificador.
+- [x] El tiro se declara como copia espejada (`tiro_delantero`, `tiro_espalda`): el molde se
+  dibuja a la mitad y cada tiro se cose contra su espejo, que es la construccion real. Los dos
+  `tiro` no son los dos lados de una misma costura: el delantero y la espalda de un pantalon
+  tienen tiros distintos por diseno (7,3 cm de diferencia en el talle M) y no se tocan.
+- [x] La hoja de armado dice lo mismo que declara el verificador: el paso del tiro describe el
+  cierre del centro delantero y del centro trasero contra su espejo, no el delantero contra la
+  espalda. Y el pantalon ya no avisa que no trae cinturilla, porque la trae.
+- Tests: la cobertura del carril corre sobre las tres prendas; los siete talles del pantalon y
+  de la pollera verifican; el golden de la cinturilla se calcula desde la cintura dibujada.

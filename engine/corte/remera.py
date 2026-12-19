@@ -20,8 +20,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from engine.corte.costuras import rangos_borde, resolver
-from engine.corte.costuras.remera import DECLARACION
+from engine.corte.costuras import rangos_borde, resolver, resolver_libres
+from engine.corte.costuras.remera import DECLARACION, LIBRES
 from engine.corte.geometry import (
     Cubic,
     Line,
@@ -482,4 +482,8 @@ def draft_remera(
             "escote": escote_largo,
         },
     )
-    return replace(patron, seams=resolver(DECLARACION, patron))
+    return replace(
+        patron,
+        seams=resolver(DECLARACION, patron),
+        libres=resolver_libres(LIBRES, patron),
+    )

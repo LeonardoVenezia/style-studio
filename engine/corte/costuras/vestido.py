@@ -87,3 +87,21 @@ def declaraciones(patron: CortePattern | None = None) -> tuple[DeclaracionCostur
     if patron is not None and "pinza" in patron.piece("manga").edges:
         return (*_BASE, PINZA_MANGA)
     return _BASE
+
+
+# Bordes que no se cosen: pinzas de cuerpo y falda, centros al doblez, bajos de
+# falda y manga, y el borde alto del rib.
+LIBRES = (
+    Borde("cuerpo_espalda", "pinza"),
+    Borde("cuerpo_espalda", "centro_doblado"),
+    Borde("cuerpo_delantera", "pinza"),
+    Borde("cuerpo_delantera", "centro_doblado"),
+    Borde("falda_trasera", "pinza"),
+    Borde("falda_trasera", "dobladillo"),
+    Borde("falda_trasera", "centro"),
+    Borde("falda_delantera", "pinza"),
+    Borde("falda_delantera", "dobladillo"),
+    Borde("falda_delantera", "centro"),
+    Borde("manga", "dobladillo"),
+    Borde("cuello", "rib", 2),
+)

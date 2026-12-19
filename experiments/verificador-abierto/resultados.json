@@ -1,0 +1,3872 @@
+{
+  "resumen": {
+    "casos": 54,
+    "errores": [],
+    "por_config": {
+      "estricto": {
+        "clases": {
+          "parcial": 16,
+          "completo_con_ruido": 20,
+          "falla": 18
+        },
+        "por_familia": {
+          "remera": {
+            "parcial": 12
+          },
+          "pollera": {
+            "completo_con_ruido": 15
+          },
+          "pollera-volados": {
+            "parcial": 3,
+            "falla": 6
+          },
+          "pantalon": {
+            "completo_con_ruido": 5,
+            "falla": 3,
+            "parcial": 1
+          },
+          "vestido": {
+            "falla": 9
+          }
+        },
+        "componentes_declaradas": 225,
+        "cubiertas": 154,
+        "extras": 156,
+        "fusiones": 30,
+        "verifican": 52,
+        "detectan_roto": 54,
+        "faltan_por_nombre": {
+          "cuello_escote": 21,
+          "fruncido_1_2": 9,
+          "cintura": 9,
+          "costado_cuerpo": 7,
+          "fruncido_2_3": 6,
+          "costado": 4,
+          "fruncido_3_4": 3,
+          "entrepierna": 3,
+          "manga_tubo": 3,
+          "pinza_manga": 3,
+          "hombro": 3
+        }
+      },
+      "embebido": {
+        "clases": {
+          "parcial": 16,
+          "completo_con_ruido": 20,
+          "falla": 18
+        },
+        "por_familia": {
+          "remera": {
+            "parcial": 12
+          },
+          "pollera": {
+            "completo_con_ruido": 15
+          },
+          "pollera-volados": {
+            "parcial": 3,
+            "falla": 6
+          },
+          "pantalon": {
+            "completo_con_ruido": 5,
+            "falla": 3,
+            "parcial": 1
+          },
+          "vestido": {
+            "falla": 9
+          }
+        },
+        "componentes_declaradas": 225,
+        "cubiertas": 154,
+        "extras": 182,
+        "fusiones": 32,
+        "verifican": 52,
+        "detectan_roto": 54,
+        "faltan_por_nombre": {
+          "cuello_escote": 21,
+          "fruncido_1_2": 9,
+          "cintura": 9,
+          "costado_cuerpo": 7,
+          "fruncido_2_3": 6,
+          "costado": 4,
+          "fruncido_3_4": 3,
+          "entrepierna": 3,
+          "manga_tubo": 3,
+          "pinza_manga": 3,
+          "hombro": 3
+        }
+      },
+      "fruncido": {
+        "clases": {
+          "parcial": 16,
+          "completo_con_ruido": 20,
+          "falla": 18
+        },
+        "por_familia": {
+          "remera": {
+            "parcial": 12
+          },
+          "pollera": {
+            "completo_con_ruido": 15
+          },
+          "pollera-volados": {
+            "parcial": 3,
+            "falla": 6
+          },
+          "pantalon": {
+            "completo_con_ruido": 5,
+            "falla": 3,
+            "parcial": 1
+          },
+          "vestido": {
+            "falla": 9
+          }
+        },
+        "componentes_declaradas": 225,
+        "cubiertas": 154,
+        "extras": 186,
+        "fusiones": 32,
+        "verifican": 52,
+        "detectan_roto": 54,
+        "faltan_por_nombre": {
+          "cuello_escote": 21,
+          "fruncido_1_2": 9,
+          "cintura": 9,
+          "costado_cuerpo": 7,
+          "fruncido_2_3": 6,
+          "costado": 4,
+          "fruncido_3_4": 3,
+          "entrepierna": 3,
+          "manga_tubo": 3,
+          "pinza_manga": 3,
+          "hombro": 3
+        }
+      }
+    },
+    "detecta_declarado": 54
+  },
+  "filas": [
+    {
+      "caso": "remera/S/manga=20.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/S/manga=30.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/S/manga=42.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/S/manga=None",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/S/vuelo=None",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/S/vuelo=0.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/S/vuelo=6.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/S/vuelo=14.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 7,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 7,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/S/vuelo=22.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/S/niveles=2",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "cinturilla"
+      ],
+      "segmentos": 12,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "fruncido_1_2"
+      ],
+      "componentes_declaradas": 3,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/S/niveles=3",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "volado_3",
+        "cinturilla"
+      ],
+      "segmentos": 16,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "costado_volado_3",
+        "fruncido_1_2",
+        "fruncido_2_3"
+      ],
+      "componentes_declaradas": 5,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/S/niveles=4",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "volado_3",
+        "volado_4",
+        "cinturilla"
+      ],
+      "segmentos": 20,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "costado_volado_3",
+        "costado_volado_4",
+        "fruncido_1_2",
+        "fruncido_2_3",
+        "fruncido_3_4"
+      ],
+      "componentes_declaradas": 7,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/S/boca=-3.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 4,
+          "componentes_recuperadas": 4,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/S/boca=0.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 3,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 3,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/S/boca=8.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/S/manga=20.0",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 49,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 8,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 5,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 5,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 20,
+          "componentes_recuperadas": 20,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 6,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/S/manga=42.0",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 52,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote",
+        "pinza_manga"
+      ],
+      "componentes_declaradas": 9,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 19,
+          "componentes_recuperadas": 19,
+          "cubiertas": 4,
+          "faltan": 5,
+          "extras": 5,
+          "fusiones": 2,
+          "recall": 0.444,
+          "clase": "falla",
+          "verifica": false,
+          "issues": [
+            "linea_cruzada"
+          ],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 20,
+          "componentes_recuperadas": 20,
+          "cubiertas": 4,
+          "faltan": 5,
+          "extras": 5,
+          "fusiones": 3,
+          "recall": 0.444,
+          "clase": "falla",
+          "verifica": false,
+          "issues": [
+            "linea_cruzada"
+          ],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 20,
+          "componentes_recuperadas": 20,
+          "cubiertas": 4,
+          "faltan": 5,
+          "extras": 5,
+          "fusiones": 3,
+          "recall": 0.444,
+          "clase": "falla",
+          "verifica": false,
+          "issues": [
+            "linea_cruzada"
+          ],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/S/manga=None",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 49,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 8,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 5,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 5,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 20,
+          "componentes_recuperadas": 20,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 6,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/M/manga=20.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/M/manga=30.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/M/manga=42.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/M/manga=None",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/M/vuelo=None",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/M/vuelo=0.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/M/vuelo=6.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/M/vuelo=14.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/M/vuelo=22.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 6,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/M/niveles=2",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "cinturilla"
+      ],
+      "segmentos": 12,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "fruncido_1_2"
+      ],
+      "componentes_declaradas": 3,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/M/niveles=3",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "volado_3",
+        "cinturilla"
+      ],
+      "segmentos": 16,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "costado_volado_3",
+        "fruncido_1_2",
+        "fruncido_2_3"
+      ],
+      "componentes_declaradas": 5,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/M/niveles=4",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "volado_3",
+        "volado_4",
+        "cinturilla"
+      ],
+      "segmentos": 20,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "costado_volado_3",
+        "costado_volado_4",
+        "fruncido_1_2",
+        "fruncido_2_3",
+        "fruncido_3_4"
+      ],
+      "componentes_declaradas": 7,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/M/boca=-3.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 5,
+          "componentes_recuperadas": 5,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 5,
+          "componentes_recuperadas": 5,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/M/boca=0.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 5,
+          "componentes_recuperadas": 5,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 5,
+          "componentes_recuperadas": 5,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 5,
+          "componentes_recuperadas": 5,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/M/boca=8.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 1,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 0.5,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 1,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 0.5,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 1,
+          "faltan": 1,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 0.5,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/M/manga=20.0",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 49,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 8,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 4,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "cuello_escote",
+            "hombro"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 4,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "cuello_escote",
+            "hombro"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 4,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "cuello_escote",
+            "hombro"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/M/manga=42.0",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 52,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote",
+        "pinza_manga"
+      ],
+      "componentes_declaradas": 9,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 17,
+          "componentes_recuperadas": 17,
+          "cubiertas": 3,
+          "faltan": 6,
+          "extras": 5,
+          "fusiones": 2,
+          "recall": 0.333,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "hombro",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 17,
+          "componentes_recuperadas": 17,
+          "cubiertas": 3,
+          "faltan": 6,
+          "extras": 5,
+          "fusiones": 2,
+          "recall": 0.333,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "hombro",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 17,
+          "componentes_recuperadas": 17,
+          "cubiertas": 3,
+          "faltan": 6,
+          "extras": 5,
+          "fusiones": 2,
+          "recall": 0.333,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "hombro",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/M/manga=None",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 49,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 8,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 4,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "cuello_escote",
+            "hombro"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 4,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "cuello_escote",
+            "hombro"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 4,
+          "fusiones": 1,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "cuello_escote",
+            "hombro"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/XL/manga=20.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/XL/manga=30.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/XL/manga=42.0",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "remera/XL/manga=None",
+      "familia": "remera",
+      "piezas": [
+        "espalda",
+        "delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 21,
+      "costuras_declaradas": [
+        "hombro",
+        "costado",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 6,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 1,
+          "extras": 1,
+          "fusiones": 0,
+          "recall": 0.833,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/XL/vuelo=None",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/XL/vuelo=0.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/XL/vuelo=6.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/XL/vuelo=14.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera/XL/vuelo=22.0",
+      "familia": "pollera",
+      "piezas": [
+        "trasera",
+        "delantera",
+        "cinturilla"
+      ],
+      "segmentos": 23,
+      "costuras_declaradas": [
+        "costado"
+      ],
+      "componentes_declaradas": 1,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 1,
+          "faltan": 0,
+          "extras": 5,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/XL/niveles=2",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "cinturilla"
+      ],
+      "segmentos": 12,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "fruncido_1_2"
+      ],
+      "componentes_declaradas": 3,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 1,
+          "extras": 2,
+          "fusiones": 0,
+          "recall": 0.667,
+          "clase": "parcial",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/XL/niveles=3",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "volado_3",
+        "cinturilla"
+      ],
+      "segmentos": 16,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "costado_volado_3",
+        "fruncido_1_2",
+        "fruncido_2_3"
+      ],
+      "componentes_declaradas": 5,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.6,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pollera-volados/XL/niveles=4",
+      "familia": "pollera-volados",
+      "piezas": [
+        "volado_1",
+        "volado_2",
+        "volado_3",
+        "volado_4",
+        "cinturilla"
+      ],
+      "segmentos": 20,
+      "costuras_declaradas": [
+        "costado_volado_1",
+        "costado_volado_2",
+        "costado_volado_3",
+        "costado_volado_4",
+        "fruncido_1_2",
+        "fruncido_2_3",
+        "fruncido_3_4"
+      ],
+      "componentes_declaradas": 7,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 10,
+          "componentes_recuperadas": 10,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.571,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "fruncido_1_2",
+            "fruncido_2_3",
+            "fruncido_3_4"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/XL/boca=-3.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 5,
+          "componentes_recuperadas": 5,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/XL/boca=0.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 5,
+          "componentes_recuperadas": 5,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 3,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "embebido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        },
+        "fruncido": {
+          "costuras_recuperadas": 6,
+          "componentes_recuperadas": 6,
+          "cubiertas": 2,
+          "faltan": 0,
+          "extras": 4,
+          "fusiones": 0,
+          "recall": 1.0,
+          "clase": "completo_con_ruido",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": []
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "pantalon/XL/boca=8.0",
+      "familia": "pantalon",
+      "piezas": [
+        "delantera",
+        "espalda"
+      ],
+      "segmentos": 27,
+      "costuras_declaradas": [
+        "entrepierna",
+        "costado"
+      ],
+      "componentes_declaradas": 2,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 2,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 3,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 9,
+          "componentes_recuperadas": 9,
+          "cubiertas": 0,
+          "faltan": 2,
+          "extras": 3,
+          "fusiones": 2,
+          "recall": 0.0,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "costado",
+            "entrepierna"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/XL/manga=20.0",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 49,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 8,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 13,
+          "componentes_recuperadas": 13,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 14,
+          "componentes_recuperadas": 14,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 14,
+          "componentes_recuperadas": 14,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/XL/manga=42.0",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 52,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote",
+        "pinza_manga"
+      ],
+      "componentes_declaradas": 9,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 17,
+          "componentes_recuperadas": 17,
+          "cubiertas": 4,
+          "faltan": 5,
+          "extras": 2,
+          "fusiones": 3,
+          "recall": 0.444,
+          "clase": "falla",
+          "verifica": false,
+          "issues": [
+            "linea_cruzada"
+          ],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 4,
+          "faltan": 5,
+          "extras": 2,
+          "fusiones": 4,
+          "recall": 0.444,
+          "clase": "falla",
+          "verifica": false,
+          "issues": [
+            "linea_cruzada"
+          ],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 4,
+          "faltan": 5,
+          "extras": 2,
+          "fusiones": 4,
+          "recall": 0.444,
+          "clase": "falla",
+          "verifica": false,
+          "issues": [
+            "linea_cruzada"
+          ],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote",
+            "manga_tubo",
+            "pinza_manga"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    },
+    {
+      "caso": "vestido/XL/manga=None",
+      "familia": "vestido",
+      "piezas": [
+        "cuerpo_espalda",
+        "cuerpo_delantera",
+        "falda_trasera",
+        "falda_delantera",
+        "manga",
+        "cuello"
+      ],
+      "segmentos": 49,
+      "costuras_declaradas": [
+        "hombro",
+        "costado_cuerpo",
+        "cintura",
+        "costado_falda",
+        "copa_sisa",
+        "manga_tubo",
+        "cuello_anillo",
+        "cuello_escote"
+      ],
+      "componentes_declaradas": 8,
+      "configs": {
+        "estricto": {
+          "costuras_recuperadas": 13,
+          "componentes_recuperadas": 13,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "embebido": {
+          "costuras_recuperadas": 14,
+          "componentes_recuperadas": 14,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        },
+        "fruncido": {
+          "costuras_recuperadas": 14,
+          "componentes_recuperadas": 14,
+          "cubiertas": 5,
+          "faltan": 3,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.625,
+          "clase": "falla",
+          "verifica": true,
+          "issues": [],
+          "detecta_roto": true,
+          "faltan_nombres": [
+            "cintura",
+            "costado_cuerpo",
+            "cuello_escote"
+          ]
+        }
+      },
+      "detecta_declarado": true
+    }
+  ]
+}

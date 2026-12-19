@@ -38,3 +38,13 @@ def declaraciones(
             )
         )
     return tuple(out)
+
+
+def libres(niveles: int) -> tuple[Borde, ...]:
+    """Bordes que no se cosen: el de arriba del primer volado (va a la cinturilla),
+    el bajo del ultimo y la cinturilla entera."""
+    return (
+        Borde("volado_1", "costura", 0),
+        Borde(f"volado_{niveles}", "dobladillo"),
+        Borde("cinturilla", "costura"),
+    )
