@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ESCOTES,
   PRENDAS,
@@ -13,9 +13,9 @@ import {
   type Familia,
 } from "@/lib/corte";
 
-type Campo = [string, string];
+type Par = [string, string];
 
-const MEDIDAS: Record<Familia, Campo[]> = {
+const MEDIDAS: Record<Familia, Par[]> = {
   pollera: [["cintura", "Cintura"], ["cadera", "Cadera"], ["cintura_a_cadera", "De cintura a cadera"]],
   pantalon: [
     ["cintura", "Cintura"],
@@ -49,6 +49,29 @@ const HOLGURAS: Record<Familia, [string, string, string][]> = {
   remera: [["holgura_busto", "Holgura en busto", "8"]],
   vestido: [["holgura_busto", "Holgura en busto", "8"], ["holgura_cadera", "Holgura en cadera", "3"]],
 };
+
+// Fila de campo: la etiqueta ocupa siempre el alto de dos lineas y la ayuda va
+// debajo, en un renglon reservado. Asi dos campos de la misma fila arrancan a la
+// misma altura aunque una etiqueta entre en una linea y la otra necesite dos.
+// Todo campo del formulario pasa por aca: el que agregue uno nuevo no puede
+// desalinear la fila.
+function Campo({
+  label,
+  ayuda,
+  children,
+}: {
+  label: string;
+  ayuda?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex flex-col">
+      <span className="mb-1 flex h-10 items-end text-sm font-medium leading-tight">{label}</span>
+      {children}
+      <span className="mt-1 h-4 text-[11px] leading-tight opacity-70">{ayuda ?? ""}</span>
+    </label>
+  );
+}
 
 export default function Formulario() {
   const [familia, setFamilia] = useState<Familia>("pollera");
@@ -160,14 +183,13 @@ export default function Formulario() {
           ))}
         </fieldset>
 
-        <label className="block">
-          <span className="font-medium">2. Talle</span>
+        <Campo label="2. Talle">
           <select className={campo} value={talle} onChange={(e) => { setTalle(e.target.value); setRes(null); }}>
             {TALLES.map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>
-        </label>
+        </Campo>
 
         <div className="space-y-2">
           <label className="flex items-center gap-2">
@@ -177,63 +199,52 @@ export default function Formulario() {
           {propias && (
             <div className="grid grid-cols-2 gap-2">
               {MEDIDAS[familia].map(([k, n]) => (
-                <label key={k}>
-                  {n}
+                <Campo key={k} label={n} ayuda="vacío = del talle">
                   <input
                     inputMode="decimal"
                     className={campo}
-                    placeholder="del talle"
                     value={medidas[k] ?? ""}
                     onChange={(e) => setMedidas({ ...medidas, [k]: e.target.value })}
                   />
-                </label>
+                </Campo>
               ))}
             </div>
           )}
           <div className="grid grid-cols-2 gap-2">
             {HOLGURAS[familia].map(([k, n, d]) => (
-              <label key={k}>
-                {n} (cm)
+              <Campo key={k} label={`${n} (cm)`} ayuda={`vacío = ${d}`}>
                 <input
                   inputMode="decimal"
                   className={campo}
-                  placeholder={d}
                   value={holg[k] ?? ""}
                   onChange={(e) => setHolg({ ...holg, [k]: e.target.value })}
                 />
-              </label>
+              </Campo>
             ))}
           </div>
           <div className="grid grid-cols-3 items-start gap-2">
             {MARGENES.map(([k, n, d, ayuda]) => (
-              <div key={k} className="flex flex-col">
-                {/* Etiqueta de dos lineas como maximo y alto fijo de tres: los tres
-                    campos de la fila arrancan a la misma altura. */}
-                <span className="mb-1 flex h-10 items-end text-xs leading-tight">
-                  Margen en {n} (cm)
-                </span>
+              <Campo key={k} label={`Margen en ${n} (cm)`} ayuda={ayuda ? `${ayuda} · vacío = ${d}` : `vacío = ${d}`}>
                 <input
                   inputMode="decimal"
                   className={campo}
-                  placeholder={d}
-                  aria-label={`Margen en ${n} (cm)`}
                   value={marg[k] ?? ""}
                   onChange={(e) => setMarg({ ...marg, [k]: e.target.value })}
                 />
-                <span className="mt-1 h-4 text-[11px] leading-tight opacity-70">{ayuda}</span>
-              </div>
+              </Campo>
             ))}
           </div>
           {llevaManga && (
-            <label className="block">
-              {familia === "vestido" ? "Largo de la manga en cm (opcional, 58 = manga larga)" : "Largo de la manga en cm (opcional)"}
-              <input inputMode="decimal" className={campo} placeholder={familia === "vestido" ? "58" : "20"} value={manga} onChange={(e) => setManga(e.target.value)} />
-            </label>
+            <Campo
+              label="Largo de la manga (cm)"
+              ayuda={familia === "vestido" ? "vacío = corta; 58 = larga" : "vacío = corta"}
+            >
+              <input inputMode="decimal" className={campo} value={manga} onChange={(e) => setManga(e.target.value)} />
+            </Campo>
           )}
           {llevaEscote && (
-            <div className="grid grid-cols-2 gap-2">
-              <label>
-                Escote
+            <div className="grid grid-cols-2 items-start gap-2">
+              <Campo label="Escote">
                 <select
                   className={campo}
                   value={escote}
@@ -243,36 +254,31 @@ export default function Formulario() {
                     <option key={o.id} value={o.id}>{o.nombre}</option>
                   ))}
                 </select>
-              </label>
-              <label>
-                Profundidad del escote (cm, opcional)
+              </Campo>
+              <Campo label="Profundidad del escote (cm)" ayuda="vacío = según la prenda">
                 <input
                   inputMode="decimal"
                   className={campo}
-                  placeholder="de la fuente"
                   value={escoteCm}
                   onChange={(e) => { setEscoteCm(e.target.value); setRes(null); }}
                 />
-              </label>
+              </Campo>
             </div>
           )}
           {familia === "vestido" && (
-            <label className="block">
-              Vuelo de la falda en cm por costado (opcional, 0 = recta)
-              <input inputMode="decimal" className={campo} placeholder="14" value={vuelo} onChange={(e) => setVuelo(e.target.value)} />
-            </label>
+            <Campo label="Vuelo de la falda por costado (cm)" ayuda="vacío = recta">
+              <input inputMode="decimal" className={campo} value={vuelo} onChange={(e) => setVuelo(e.target.value)} />
+            </Campo>
           )}
           {prenda.largo && (
-            <label className="block">
-              Largo de la prenda en cm (opcional)
+            <Campo label="Largo de la prenda (cm)" ayuda="vacío = el largo de la fuente">
               <input
                 inputMode="decimal"
                 className={campo}
-                placeholder={familia === "pollera" ? "60" : "62"}
                 value={largo}
                 onChange={(e) => setLargo(e.target.value)}
               />
-            </label>
+            </Campo>
           )}
         </div>
 
