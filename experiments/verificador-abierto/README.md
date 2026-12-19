@@ -1,3 +1,42 @@
+## Cierre del carril (19-dic-2026)
+
+**Estado:** mergeado en `main` (`2cdc436` es ancestro de `origin/main`). El carril queda cerrado en
+lo que era suyo; no hay trabajo abierto acá.
+
+**Qué quedó cerrado, con el número al lado:**
+
+- **Cobertura** (cada borde cosido o declarado libre): una costura menos pasaba 225 de 225 veces;
+  ahora 0 de 225. 54/54 moldes buenos verifican.
+- **Forma en costuras simples**: una sustitución de igual largo que preserva la cobertura pasaba 28
+  de 38 veces; ahora 0 de 38. Margen medido: la peor costura buena da forma 0,61 y dirección 0,70
+  contra umbral 0,50.
+- **Forma en costuras compuestas** (asignación tramo contra tramo): las 6 comparables se atajan
+  todas; la peor costura buena da 0,70 contra umbral 0,50.
+- **Controles por prenda fuera del núcleo**: `metricas_remera` y el control de fruncido viven en
+  `engine/corte/prendas/`; `controles.py` despacha por registro.
+- **La premisa del carril se probó sola**: el buzo entró como prenda nueva declarando sus costuras
+  y sus bordes libres (`engine/corte/costuras/buzo.py`), y verifica con la cobertura prendida sin
+  tocar el núcleo.
+
+**Dónde está el porqué:**
+
+- `DECISIONS.md` D070: las dos invariantes, el alcance del control de forma y la asignación.
+- Docstrings de `engine/corte/verificar.py`: `_cobertura`, `_forma`, `_asignar`,
+  `_forma_por_tramo`, `orden_de_costura`.
+- Este README: método, mediciones y los casos que fallan.
+
+**Qué falta probar (no es de este carril):**
+
+1. Que el carril de simulación consuma `orden_de_costura` y diga si le sirve tal cual o necesita
+   además la orientación de cada tramo. Hasta que eso pase, no se construye la segunda mitad de la
+   interfaz.
+2. **Límite conocido:** las costuras con embebido declarado mayor a 0,5 cm (42 de 225) se aceptan
+   con largo y cobertura, sin comparar forma, porque la forma cambia a propósito.
+3. El orden de los tramos dentro de una sisa no se puede atajar por geometría (las mitades son casi
+   iguales): lo tiene que atrapar la declaración.
+
+---
+
 # Verificador abierto: núcleo geométrico + mapa de costuras por prenda
 
 Carril abierto el 2026-12-19 (pedido de Leo por Telegram, 13:23: "cerrado para
