@@ -59,6 +59,6 @@ def draft_short(
         pieces=piezas,
         warnings=(
             *patron.warnings,
-            "Short: tiro 2 cm mas bajo que el pantalon y boca sobre el muslo.",
+            "Short: tiro 2 cm más bajo que el pantalón y boca sobre el muslo.",
         ),
     )
