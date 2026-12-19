@@ -1024,3 +1024,26 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   "bermuda", "pantalon corto") y formulario web.
 - [x] El buzo vuelve al formulario web: se habia quedado sin entrada en la lista de prendas (Hito U
   lo dejo en la API y el chat).
+
+## Pasada de verificacion de punta a punta (19-dic-2026)
+
+Pedida por el padre: probar las seis prendas como lo haria alguien que no sabe nada del motor,
+antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
+
+- [x] Tramo molde + hoja de armado, por API y PDF: 28 casos (las seis prendas y sus variantes de
+  escote, manga, cintura, pinzas, margenes, volados, vuelo, pierna, talles). El script compara la
+  hoja de armado contra el molde: piezas de mas o de menos, materiales que ningun paso usa, pasos
+  que piden algo que no esta en los materiales. Queda en `experiments/`-style: /home/sandbox/
+  verificacion/barrido.py (fuera del repo, se puede volver a correr).
+- [x] Tramo chat: 8 frases sueltas y 6 conversaciones de varios turnos (cambio de largo, de
+  ajuste, de cintura, de pinzas, de escote, de talle, y cambio de prenda a mitad de camino).
+  Todos los cambios llegan al pedido y la prenda se mantiene.
+- [x] Tramo web: las seis prendas con captura del pedido real que manda la pagina (interceptor de
+  fetch), mas cintura elastica en pollera y pantalon, escote, manga, vuelo, margenes, medidas
+  propias y talle.
+- [x] Arreglado en la pasada: la hoja del pantalon rigido listaba boton y entretela y ninguna paso
+  cosia la cinturilla; la pollera de volados ofrecia elastico sin trazarlo; el chat decia
+  "La pantalon"; la pieza del puno salia "puno"; el saludo del chat no nombraba short ni buzo.
+- [x] Selector de pinzas en el formulario de la pollera (de cintura / sin pinzas, y ubicacion
+  repartidas / al centro / al costado). Con cintura elastica la fila no aparece: ahi no hay pinzas.
+- [x] El chat avisa una sola vez cuando pide pinzas en una prenda que no las elige.
