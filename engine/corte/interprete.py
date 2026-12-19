@@ -373,6 +373,12 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         motivo = "para el calor" if fresco else "una opción cómoda de usar"
         datos["elegido"] = f"Elegí yo por vos: {', '.join(elegido)} ({motivo})."
 
+    # --- tipo de pinza (hoy solo la pollera elige)
+    if _tiene(low, "sin pinzas", "sin pinza"):
+        datos["pinzas"] = "ninguna"
+    elif _tiene(low, "con pinzas", "pinzas de cintura"):
+        datos["pinzas"] = "cintura"
+
     # --- margenes de corte (no son medidas del cuerpo: van al parametro de corte)
     datos.update(_margenes(low))
     return Brief.model_validate(datos)

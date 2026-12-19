@@ -105,3 +105,51 @@ def test_remera_medidas_personalizadas() -> None:
     delantera = pat.piece("delantera")
     hem = delantera.outline.segments[4]
     assert abs(hem.b[0] - hem.a[0]) == pytest.approx((110 + 8) / 4)
+
+
+# --- tipo de pinza: cintura (fuente) o ninguna ---
+
+
+@pytest.mark.parametrize("talle", ["XS", "S", "M", "L", "XL", "2XL", "3XL"])
+@pytest.mark.parametrize("cuerpo", [None, {"busto": 87.5, "cintura": 61.2, "cadera": 93.2}])
+def test_pollera_sin_pinzas_verifica(talle, cuerpo) -> None:
+    m = MedidasCuerpo.desde_talle(talle)
+    if cuerpo:
+        m = m.con_medidas(cuerpo)
+    patron = draft_pollera(m, talle, pinzas="ninguna")
+    report = verificar(patron)
+    assert report.ok, report.issues
+    # Sin pinzas: ni piezas con pinzas ni tramos etiquetados como tales.
+    assert all(not p.darts for p in patron.pieces)
+    assert all("pinza" not in p.edges for p in patron.pieces)
+
+
+def test_la_pollera_sin_pinzas_toma_la_diferencia_en_el_costado() -> None:
+    m = MedidasCuerpo.desde_talle("M").con_medidas({"busto": 87.5, "cintura": 61.2, "cadera": 93.2})
+    con = draft_pollera(m, "M")
+    sin = draft_pollera(m, "M", pinzas="ninguna")
+    # La cintura queda en un solo tramo (sin huecos de pinza); con pinzas son tres.
+    assert sin.piece("trasera").edges.count("cintura") == 1
+    assert con.piece("trasera").edges.count("cintura") == 3
+    # El costado sin pinzas es mas largo: absorbe la diferencia cadera-cintura.
+    assert sin.piece("trasera").outline.sub_outline(1, 2).length() > (
+        con.piece("trasera").outline.sub_outline(7, 8).length()
+    )
+
+
+def test_tipo_de_pinza_desconocido_no_pasa() -> None:
+    with pytest.raises(ValueError, match="tipo de pinza"):
+        draft_pollera(MedidasCuerpo.desde_talle("M"), "M", pinzas="francesa")
+
+
+def test_el_chat_entiende_sin_pinzas() -> None:
+    from api.corte import ChatRequest, chat_turno
+
+    out = chat_turno(ChatRequest(mensaje="una pollera recta sin pinzas"))
+    assert out["listo"]
+    assert out["pedido"]["pinzas"] == "ninguna"  # type: ignore[index]
+    assert "Sin pinzas" in out["mensaje"]  # type: ignore[operator]
+    # En una prenda que no elige tipo de pinza se avisa en vez de cambiar nada.
+    otra = chat_turno(ChatRequest(mensaje="una remera sin pinzas"))
+    assert otra["pedido"].get("pinzas") is None  # type: ignore[union-attr]
+    assert any("tipo de pinza" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]

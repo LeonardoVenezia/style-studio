@@ -1382,3 +1382,30 @@ costura por nivel y una por fruncido, según cuántos niveles se pidan.
 **Verificado.** Las costuras resueltas son las mismas de antes en las cuatro prendas y en los
 volados de 2, 3 y 4 niveles; todas las prendas siguen verificando. Tests en
 tests/test_corte_declaracion_costuras.py.
+
+## D070 — Tipo de pinza en la pollera, y por qué la ubicación todavía no (19-dic-2026)
+
+**Contexto.** La pollera salía siempre con las pinzas de la fuente: dos atrás y una adelante. Leo
+pidió poder elegir tipo y ubicación de pinza.
+
+**Decisión (tipo).** `draft_pollera(pinzas=...)` acepta "cintura" (lo de siempre) o "ninguna".
+Sin pinzas, la cintura de cada pieza es solo su cuarto más la holgura y la diferencia con la
+cadera la toma la curva del costado: es la pollera que se resuelve con elástico o fruncido. En
+ese caso la holgura de cadera se reparte por igual entre espalda y delantera; con pinzas va toda
+atrás como dice la fuente. El motivo es concreto: sin pinzas, la asimetría de la fuente dejaba el
+costado trasero 0,56 cm más largo que el delantero y la costura no cerraba (el verificador la
+marcaba, y no hay que tapar eso con un embebido declarado).
+
+**Por qué la ubicación no se ofrece todavía.** Está implementada y probada internamente
+(`FRACCIONES_PINZAS`), pero correr las pinzas sobre el borde de cintura cambia el largo del borde
+curvo: con las pinzas al centro la cintura mide 0,82 cm de más (la tolerancia es 0,75) porque la
+curva se reparte en tramos más largos, y con las pinzas al costado la flecha del hilo cae dentro
+de una pinza y el verificador la marca fuera de la pieza. Las dos cosas tienen arreglo, pero
+piden compensar el largo del borde y mover el hilo; se hace cuando se abra esa opción, no antes.
+Hoy la única ubicación aceptada es "repartidas" (la de la fuente) y cualquier otra tira un error
+claro.
+
+**Verificado.** Siete talles × dos cuerpos con y sin pinzas: todas las polleras verifican, la
+cintura sigue cerrando contra el objetivo y la costura del costado cierra. El chat entiende "sin
+pinzas" y "con pinzas", lo dice en la respuesta, y en una prenda que no elige tipo de pinza avisa
+en vez de cambiar algo. Tests en tests/test_corte_prendas.py.

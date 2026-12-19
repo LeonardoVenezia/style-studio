@@ -17,7 +17,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from engine.corte.geometry import p_dist
-from engine.corte.patron import CortePattern, SeamPair
+from engine.corte.patron import CortePattern, Piece, SeamPair
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,12 @@ def largo_borde(patron: CortePattern, pieza: str, borde: str) -> float:
         if etiqueta == borde:
             total += p.outline.sub_outline(i, i + 1).length()
     return total
+
+
+def rangos_borde(pieza: Piece, borde: str) -> tuple[tuple[str, tuple[int, int]], ...]:
+    """Rangos de segmentos contiguos de un borde de la pieza (por nombre)."""
+    indices = [i for i, etiqueta in enumerate(pieza.edges) if etiqueta == borde]
+    return _rangos(pieza.key, indices) if indices else ()
 
 
 def ancho_pinza(patron: CortePattern, pieza: str, indice: int = 0) -> float:
@@ -128,5 +134,6 @@ __all__ = [
     "Tramo",
     "ancho_pinza",
     "largo_borde",
+    "rangos_borde",
     "resolver",
 ]

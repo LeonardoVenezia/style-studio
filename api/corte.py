@@ -50,6 +50,7 @@ class CorteRequest(BaseModel):
     vuelo: float | None = Field(default=None, ge=0, le=40)  # pollera: cm por costado
     volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles fruncidos
     boca_extra: float | None = Field(default=None, ge=-8, le=8)  # pantalon: cm sobre la formula
+    pinzas: Literal["cintura", "ninguna"] | None = None  # pollera: tipo de pinza
     margen_costura: float | None = Field(default=None, ge=0, le=5)
     margen_curva: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
@@ -96,6 +97,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
                 vuelo=req.vuelo,
+                pinzas=req.pinzas or "cintura",
             ),
         )
     elif req.familia == "pantalon":
@@ -225,6 +227,7 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         margen_costura=d.margen_costura,
         margen_curva=d.margen_curva,
         margen_dobladillo=d.margen_dobladillo,
+        pinzas=d.pinzas,  # type: ignore[arg-type]
     )
 
 

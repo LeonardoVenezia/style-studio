@@ -26,6 +26,7 @@ from engine.corte.geometry import Line, Outline, P
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
     CortePattern,
+    Dart,
     MedidaObjetivo,
     Piece,
     SeamPair,
@@ -42,6 +43,28 @@ PINZA_TRASERA_1_LARGO = 14.0
 PINZA_TRASERA_2_LARGO = 12.5
 PINZA_DELANTERA_LARGO = 10.0
 UMBRAL_CADERA_CINTURA = 30.0
+# Tipo de pinza: en la cintura (las de la fuente) o ninguna (la diferencia cadera-cintura
+# la absorbe la curva del costado). Ubicacion: donde caen las pinzas de cintura sobre el
+# borde, como fraccion del tramo centro-costado de cada pieza (trasera 1 y 2, delantera).
+PINZAS = ("cintura", "ninguna")
+# Ubicacion de las pinzas sobre el borde de cintura. Hoy solo la de la fuente: correr
+# las pinzas al costado o al centro cambia el largo del borde curvo (hasta 0,8 cm de mas
+# en la cintura) y hay que compensarlo antes de ofrecerlo. Ver D070.
+UBICACIONES_PINZAS = ("repartidas",)
+FRACCIONES_PINZAS = {
+    "repartidas": (1.0 / 3.0, 2.0 / 3.0, 1.0 / 3.0),
+}
+
+
+def _tramo_cintura(pieza: Piece) -> tuple[str, tuple[int, int]]:
+    """Tramo del primer al ultimo segmento de cintura, con las pinzas adentro.
+
+    El verificador descuenta el ancho de las pinzas, asi que el tramo las tiene que
+    incluir: si se sumaran solo los segmentos etiquetados `cintura` se descontarian
+    dos veces.
+    """
+    indices = [i for i, etiqueta in enumerate(pieza.edges) if etiqueta == "cintura"]
+    return (pieza.key, (indices[0], indices[-1] + 1))
 
 
 def draft_pollera(
@@ -51,8 +74,23 @@ def draft_pollera(
     holgura_cadera: float = 3.0,
     holgura_cintura: float = 1.0,
     vuelo: float = 0.0,
+    pinzas: str = "cintura",
+    pinzas_ubicacion: str = "repartidas",
 ) -> CortePattern:
-    """Traza la pollera recta. Devuelve piezas cerradas listas para verificar."""
+    """Traza la pollera recta. Devuelve piezas cerradas listas para verificar.
+
+    `pinzas` elige el tipo: "cintura" (dos pinzas atras y una adelante, lo de la
+    fuente) o "ninguna" (la diferencia cadera-cintura se absorbe en la curva del
+    costado). `pinzas_ubicacion` corre las pinzas de cintura sobre el borde:
+    "repartidas" (1/3 y 2/3 atras, 1/3 adelante), "al_costado" o "al_centro".
+    """
+    if pinzas not in PINZAS:
+        raise ValueError(f"tipo de pinza desconocido: {pinzas} (opciones: {', '.join(PINZAS)})")
+    if pinzas_ubicacion not in UBICACIONES_PINZAS:
+        raise ValueError(
+            f"ubicacion de pinza desconocida: {pinzas_ubicacion} "
+            f"(opciones: {', '.join(UBICACIONES_PINZAS)})"
+        )
     cadera = medidas.cadera
     cintura = medidas.cintura
     h2 = medidas.cintura_a_cadera
@@ -62,8 +100,10 @@ def draft_pollera(
     b: P = (ancho_total, 0.0)
     c: P = (0.0, largo)
     d: P = (ancho_total, largo)
-    # Costado: toda la holgura al trasero (fuente, paso 6).
-    gx = cadera / 4.0 + holgura_cadera / 2.0
+    # Costado: toda la holgura al trasero (fuente, paso 6). Sin pinzas la pollera es
+    # simetrica (no hay pinzas que compensen), asi que la holgura se reparte por igual:
+    # si no, el costado trasero queda mas largo que el delantero y la costura no cierra.
+    gx = cadera / 4.0 + holgura_cadera / 2.0 if pinzas == "cintura" else ancho_total / 2.0
     g: P = (gx, h2)
     # Vuelo (pollera trapecio): el bajo se abre `vuelo` cm en cada costado de
     # cada pieza; 0 = recta. ASUNCION: bajo recto (sin curva de dobladillo).
@@ -79,45 +119,105 @@ def draft_pollera(
     # mas anchas las que absorben la diferencia cadera-cintura: sumarle
     # centimetros al borde lo dejaba mas largo que el objetivo (medido 65,76
     # contra 62,20 en un cuerpo 93,2 de cadera y 61,2 de cintura).
-    add_trasera = 2 * pinza_ancho + holgura_cintura / 4.0
-    add_delantera = pinza_ancho + holgura_cintura / 4.0
+    if pinzas == "cintura":
+        add_trasera = 2 * pinza_ancho + holgura_cintura / 4.0
+        add_delantera = pinza_ancho + holgura_cintura / 4.0
+    else:
+        # Sin pinzas la cintura de cada pieza es solo su cuarto mas la holgura: la
+        # diferencia con la cadera la toma la curva del costado.
+        add_trasera = holgura_cintura / 4.0
+        add_delantera = holgura_cintura / 4.0
 
     j: P = (cintura / 4.0 + add_trasera, -SUBIDA_CINTURA)
     q: P = (ancho_total - (cintura / 4.0 + add_delantera), -SUBIDA_CINTURA)
 
-    # Pinzas del trasero: centradas en 1/3 y 2/3 de A->J.
-    d1 = dart_on_line(a, j, 1.0 / 3.0, pinza_ancho, PINZA_TRASERA_1_LARGO)
-    d2 = dart_on_line(a, j, 2.0 / 3.0, pinza_ancho, PINZA_TRASERA_2_LARGO)
-    # Pinza delantera: 1/3 desde Q hacia B (fuente, paso 17).
-    d3 = dart_on_line(q, b, 1.0 / 3.0, pinza_ancho, PINZA_DELANTERA_LARGO)
+    # Pinzas de cintura: dos atras y una adelante, en las fracciones elegidas.
+    f1, f2, f3 = FRACCIONES_PINZAS[pinzas_ubicacion]
+    con_pinzas = pinzas == "cintura"
+    d1 = dart_on_line(a, j, f1, pinza_ancho, PINZA_TRASERA_1_LARGO) if con_pinzas else None
+    d2 = dart_on_line(a, j, f2, pinza_ancho, PINZA_TRASERA_2_LARGO) if con_pinzas else None
+    d3 = dart_on_line(q, b, f3, pinza_ancho, PINZA_DELANTERA_LARGO) if con_pinzas else None
 
-    trasera_outline = Outline(
-        [
-            curve_down(a, d1.p1, DESVIO_CINTURA),
-            Line(d1.p1, d1.apex),
-            Line(d1.apex, d1.p2),
-            curve_down(d1.p2, d2.p1, DESVIO_CINTURA),
-            Line(d2.p1, d2.apex),
-            Line(d2.apex, d2.p2),
-            curve_down(d2.p2, j, DESVIO_CINTURA),
-            curve_side(j, g, DESVIO_COSTADO, -1.0),
-            Line(g, h_t),
-            Line(h_t, c),
-            Line(c, a),
-        ]
-    ).closed()
-    delantera_outline = Outline(
-        [
-            curve_down(b, d3.p2, DESVIO_CINTURA),
-            Line(d3.p2, d3.apex),
-            Line(d3.apex, d3.p1),
-            curve_down(d3.p1, q, DESVIO_CINTURA),
-            curve_side(q, g, DESVIO_COSTADO, 1.0),
-            Line(g, h_d),
-            Line(h_d, d),
-            Line(d, b),
-        ]
-    ).closed()
+    edges_trasera: tuple[str, ...]
+    edges_delantera: tuple[str, ...]
+    darts_trasera: tuple[Dart, ...]
+    darts_delantera: tuple[Dart, ...]
+    if con_pinzas and d1 is not None and d2 is not None and d3 is not None:
+        trasera_outline = Outline(
+            [
+                curve_down(a, d1.p1, DESVIO_CINTURA),
+                Line(d1.p1, d1.apex),
+                Line(d1.apex, d1.p2),
+                curve_down(d1.p2, d2.p1, DESVIO_CINTURA),
+                Line(d2.p1, d2.apex),
+                Line(d2.apex, d2.p2),
+                curve_down(d2.p2, j, DESVIO_CINTURA),
+                curve_side(j, g, DESVIO_COSTADO, -1.0),
+                Line(g, h_t),
+                Line(h_t, c),
+                Line(c, a),
+            ]
+        ).closed()
+        delantera_outline = Outline(
+            [
+                curve_down(b, d3.p2, DESVIO_CINTURA),
+                Line(d3.p2, d3.apex),
+                Line(d3.apex, d3.p1),
+                curve_down(d3.p1, q, DESVIO_CINTURA),
+                curve_side(q, g, DESVIO_COSTADO, 1.0),
+                Line(g, h_d),
+                Line(h_d, d),
+                Line(d, b),
+            ]
+        ).closed()
+        edges_trasera = (
+            "cintura",
+            "pinza",
+            "pinza",
+            "cintura",
+            "pinza",
+            "pinza",
+            "cintura",
+            "costado",
+            "costado",
+            "dobladillo",
+            "centro",
+        )
+        edges_delantera = (
+            "cintura",
+            "pinza",
+            "pinza",
+            "cintura",
+            "costado",
+            "costado",
+            "dobladillo",
+            "centro",
+        )
+        darts_trasera = (d1, d2)
+        darts_delantera = (d3,)
+    else:
+        trasera_outline = Outline(
+            [
+                curve_down(a, j, DESVIO_CINTURA),
+                curve_side(j, g, DESVIO_COSTADO, -1.0),
+                Line(g, h_t),
+                Line(h_t, c),
+                Line(c, a),
+            ]
+        ).closed()
+        delantera_outline = Outline(
+            [
+                curve_down(b, q, DESVIO_CINTURA),
+                curve_side(q, g, DESVIO_COSTADO, 1.0),
+                Line(g, h_d),
+                Line(h_d, d),
+                Line(d, b),
+            ]
+        ).closed()
+        edges_trasera = ("cintura", "costado", "costado", "dobladillo", "centro")
+        edges_delantera = ("cintura", "costado", "costado", "dobladillo", "centro")
+        darts_trasera = ()
+        darts_delantera = ()
 
     grain_t = ((j[0] + 0.0) / 2.0, 0.0)
     grain_d = ((q[0] + ancho_total) / 2.0, 0.0)
@@ -125,40 +225,19 @@ def draft_pollera(
         key="trasera",
         outline=trasera_outline,
         cut=2,
-        darts=(d1, d2),
+        darts=darts_trasera,
         notches=(g,),
         grainline=(grain_t, (grain_t[0], largo)),
-        edges=(
-            "cintura",
-            "pinza",
-            "pinza",
-            "cintura",
-            "pinza",
-            "pinza",
-            "cintura",
-            "costado",
-            "costado",
-            "dobladillo",
-            "centro",
-        ),
+        edges=edges_trasera,
     )
     delantera = Piece(
         key="delantera",
         outline=delantera_outline,
         cut=2,
-        darts=(d3,),
+        darts=darts_delantera,
         notches=(g,),
         grainline=(grain_d, (grain_d[0], largo)),
-        edges=(
-            "cintura",
-            "pinza",
-            "pinza",
-            "cintura",
-            "costado",
-            "costado",
-            "dobladillo",
-            "centro",
-        ),
+        edges=edges_delantera,
     )
     # Cinturilla: rectangulo (ancho terminado 4 cm doblada). ASUNCION:
     # extension de 3 cm para el cierre; ver docs/fuentes.md.
@@ -184,8 +263,8 @@ def draft_pollera(
         MedidaObjetivo(
             name="cintura",
             objetivo_cm=cintura + holgura_cintura,
-            tramos=(("trasera", (0, 7)), ("delantera", (0, 4))),
-            pinzas=(("trasera", 0), ("trasera", 1), ("delantera", 0)),
+            tramos=(_tramo_cintura(trasera), _tramo_cintura(delantera)),
+            pinzas=(("trasera", 0), ("trasera", 1), ("delantera", 0)) if con_pinzas else (),
             factor=2.0,
             # La cintura curva queda ~0,5 cm mas larga que el recto de la
             # formula; se ajusta al coser (tolerancia de costura habitual).

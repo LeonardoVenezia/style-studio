@@ -27,6 +27,7 @@ Ajuste = Literal["ajustado", "regular", "suelto", "muy_suelto"]
 Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
 Vuelo = Literal["recta", "leve", "marcado", "campana"]
 Pierna = Literal["pitillo", "recto", "ancho"]
+Pinzas = Literal["cintura", "ninguna"]
 
 # Vuelo de la pollera: cm que se abre el bajo en CADA costado (probado en 7 talles).
 VUELOS: dict[str, float] = {"recta": 0.0, "leve": 6.0, "marcado": 14.0, "campana": 22.0}
@@ -154,6 +155,7 @@ class Brief(BaseModel):
     margen_costura: float | None = Field(default=None, ge=0, le=5)
     margen_curva: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
+    pinzas: Pinzas | None = None
     elegido: str | None = Field(
         default=None, max_length=200
     )  # lo que eligio el chat por la persona
@@ -177,6 +179,7 @@ class Diseno:
     margen_costura: float | None = None  # cm de margen en las costuras
     margen_curva: float | None = None  # cm de margen en sisas, escotes y copas
     margen_dobladillo: float | None = None  # cm de margen en los dobladillos
+    pinzas: str | None = None  # pollera: "cintura" o "ninguna"
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
     no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
     pregunta: str | None = None  # falta algo: la prenda
@@ -370,6 +373,17 @@ def disenar(brief: Brief) -> Diseno:
     ]
     if pedidos:
         ajustes.append("Márgenes: " + ", ".join(f"{n} {_fmt(v)} cm" for n, v in pedidos) + ".")
+    pinzas: str | None = None
+    if brief.pinzas is not None:
+        if prenda == "pollera":
+            pinzas = brief.pinzas
+            ajustes.append(
+                "Sin pinzas: la diferencia cadera-cintura la toma el costado."
+                if pinzas == "ninguna"
+                else "Pinzas de cintura como las de la fuente."
+            )
+        else:
+            avisos = (*avisos, f"La {prenda} todavía no elige tipo de pinza; la dejé como la fuente.")
     return Diseno(
         prenda=prenda,
         talle=talle,
@@ -384,6 +398,7 @@ def disenar(brief: Brief) -> Diseno:
         margen_costura=brief.margen_costura,
         margen_curva=brief.margen_curva,
         margen_dobladillo=brief.margen_dobladillo,
+        pinzas=pinzas,
         ajustes=tuple(ajustes),
         no_soportado=avisos,
     )

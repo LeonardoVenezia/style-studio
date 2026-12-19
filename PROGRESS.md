@@ -867,3 +867,20 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
 - [x] El contrato queda probado: tests/test_corte_declaracion_costuras.py verifica que todo
   borde declarado exista, que los nombres de costura sean los mismos de antes, que la pinza de
   codo agregue su costura solo con manga larga y que hoy no haya tramos por índice.
+
+## Hito P — tipo de pinza en la pollera (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_pollera(pinzas="cintura" | "ninguna")`: "ninguna" saca las pinzas y la diferencia
+  cadera-cintura la absorbe la curva del costado (D070). En ese caso la holgura se reparte por
+  igual entre espalda y delantera: sin pinzas que compensen, el costado trasero quedaba 0,56 cm
+  mas largo y la costura no cerraba.
+- [x] Se pide por API (`pinzas`), por chat ("sin pinzas", "con pinzas") y la respuesta lo dice.
+  En una prenda que todavía no elige tipo de pinza, el chat avisa en vez de cambiar nada.
+- [x] La ubicación de las pinzas quedó declarada pero **no ofrecida**: correrlas al costado o al
+  centro estira el borde curvo de cintura hasta 0,8 cm (se pasa de la tolerancia de 0,75) y
+  además la flecha del hilo puede caer dentro de una pinza. Falta compensar el largo del borde
+  antes de abrirlo al público (anotado en D070).
+- Tests: tests/test_corte_prendas.py (siete talles × dos cuerpos sin pinzas, la diferencia va al
+  costado, tipo desconocido rechazado, y el chat).
