@@ -14,6 +14,7 @@ from engine.corte import (
     draft_pantalon,
     draft_pollera,
     draft_remera,
+    draft_vestido,
     verificar,
 )
 from engine.corte.svg import pattern_svg
@@ -153,3 +154,84 @@ def test_el_chat_entiende_sin_pinzas() -> None:
     otra = chat_turno(ChatRequest(mensaje="una remera sin pinzas"))
     assert otra["pedido"].get("pinzas") is None  # type: ignore[union-attr]
     assert any("tipo de pinza" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
+
+
+# --- escote: redondo (fuente), en V, cuadrado y barco ---
+
+
+@pytest.mark.parametrize("talle", ["XS", "S", "M", "L", "XL", "2XL", "3XL"])
+@pytest.mark.parametrize("escote", ["redondo", "en_v", "cuadrado", "barco"])
+def test_remera_con_cada_escote_verifica(talle, escote) -> None:
+    patron = draft_remera(MedidasCuerpo.desde_talle(talle), talle, escote=escote)
+    report = verificar(patron)
+    assert report.ok, report.issues
+
+
+@pytest.mark.parametrize("escote", ["redondo", "en_v", "cuadrado", "barco"])
+def test_vestido_con_cada_escote_verifica(escote) -> None:
+    m = MedidasCuerpo.desde_talle("M").con_medidas({"busto": 87.5, "cintura": 61.2, "cadera": 93.2})
+    report = verificar(draft_vestido(m, "M", escote=escote))
+    assert report.ok, report.issues
+
+
+def test_el_escote_cuadrado_tiene_dos_tramos_y_el_resto_uno() -> None:
+    m = MedidasCuerpo.desde_talle("M")
+    for escote, tramos in (("redondo", 1), ("en_v", 1), ("barco", 1), ("cuadrado", 2)):
+        patron = draft_remera(m, "M", escote=escote)
+        assert patron.piece("delantera").edges.count("cuello") == tramos
+        # La espalda no cambia: siempre redonda y de un tramo.
+        assert patron.piece("espalda").edges.count("cuello") == 1
+
+
+def test_el_rib_sigue_al_escote_elegido() -> None:
+    m = MedidasCuerpo.desde_talle("M")
+    redondo = draft_remera(m, "M", escote="redondo")
+    v = draft_remera(m, "M", escote="en_v")
+    # El rib mide el 85 % del escote: si el escote cambia, el rib cambia con el.
+    assert abs(v.meta["escote"] - redondo.meta["escote"]) > 0.1
+    # El rib es un rectangulo: 2 * largo + 2 * 3,5 de alto.
+    assert v.piece("cuello").outline.length() - 7.0 == pytest.approx(
+        2 * v.meta["escote"] * 0.85, abs=0.6
+    )
+    assert v.piece("cuello").outline.length() < redondo.piece("cuello").outline.length()
+
+
+def test_la_profundidad_del_escote_se_puede_pedir_en_cm() -> None:
+    m = MedidasCuerpo.desde_talle("M")
+    hondo = draft_remera(m, "M", escote="en_v", escote_cm=20.0)
+    assert hondo.meta["escote"] > draft_remera(m, "M", escote="en_v").meta["escote"]
+
+
+def test_escote_desconocido_no_pasa() -> None:
+    with pytest.raises(ValueError, match="escote desconocido"):
+        draft_remera(MedidasCuerpo.desde_talle("M"), "M", escote="italiano")
+
+
+def test_el_chat_entiende_el_escote_y_lo_declara() -> None:
+    from api.corte import ChatRequest, chat_turno
+
+    out = chat_turno(ChatRequest(mensaje="una remera con escote en v de 12 cm"))
+    assert out["listo"]
+    pedido = out["pedido"]
+    assert pedido["escote"] == "en_v"  # type: ignore[index]
+    assert pedido["escote_cm"] == 12.0  # type: ignore[index]
+    assert "escote" in out["mensaje"].lower()  # type: ignore[union-attr]
+    # En una prenda sin escote se avisa en vez de cambiarlo.
+    otra = chat_turno(ChatRequest(mensaje="una pollera con escote barco"))
+    assert otra["pedido"].get("escote") is None  # type: ignore[union-attr]
+    assert any("no lleva escote" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
+
+
+def test_la_costura_del_cuello_cierra_en_todos_los_escotes() -> None:
+    from engine.corte.costuras import remera as costuras_remera
+    from engine.corte.costuras import resolver
+
+    m = MedidasCuerpo.desde_talle("M")
+    for escote in ("redondo", "en_v", "cuadrado", "barco"):
+        patron = draft_remera(m, "M", escote=escote)
+        pares = resolver(costuras_remera.DECLARACION, patron)
+        cuello = [p for p in pares if p.name == "cuello_escote"]
+        assert cuello, escote
+        # El escote se declara por borde: el cuadrado (dos tramos) entra igual.
+        assert cuello[0].ease_cm != 0.0
+        assert patron.piece("delantera").edges.count("cuello") in (1, 2)

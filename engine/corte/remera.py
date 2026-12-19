@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from engine.corte.costuras import resolver
+from engine.corte.costuras import rangos_borde, resolver
 from engine.corte.costuras.remera import DECLARACION
 from engine.corte.geometry import (
     Cubic,
@@ -55,6 +55,43 @@ FRACCION_CODO = 0.45
 # docs/fuentes.md.
 PINZA_CODO_ANCHO = 2.5
 PINZA_CODO_LARGO = 8.0
+# Forma del escote delantero. La espalda queda redonda y baja como en la fuente: lo que
+# se elige es el delantero, que es lo que se ve.
+ESCOTES = ("redondo", "en_v", "cuadrado", "barco")
+
+
+@dataclass(frozen=True)
+class BodiceHalf:
+    """Media pieza de cuerpo trazada, con el escote ya resuelto.
+
+    `neck_count` dice cuantos segmentos ocupa el escote (1 en redondo, en V y barco; 2 en
+    cuadrado), asi el que arma la pieza sabe donde empieza el hombro sin contar a mano.
+    """
+
+    segs: list[Segment]
+    neck_count: int
+    hombro: P
+    axila: P
+    centro: P
+
+    @property
+    def escote(self) -> Outline:
+        return Outline(self.segs[: self.neck_count])
+
+    @property
+    def sisa(self) -> Outline:
+        i = self.neck_count + 1
+        return Outline(self.segs[i : i + 1])
+
+    @property
+    def edges(self) -> tuple[str, ...]:
+        return ("cuello",) * self.neck_count + (
+            "hombro",
+            "sisa",
+            "costado",
+            "dobladillo",
+            "centro_doblado",
+        )
 
 
 @dataclass(frozen=True)
@@ -98,12 +135,33 @@ def _armhole(shoulder: P, underarm: P, hueco: float) -> Cubic:
     return curve_through(shoulder, through, underarm)
 
 
+def _escote_redondo(a: P, g: P, caida: float, ang: float) -> Segment:
+    """Escote redondo: sale horizontal del centro y llega al hombro a 90 grados."""
+    k = caida * 0.4
+    return Cubic(a, (g[0] * 0.6, caida), (g[0] - k * math.sin(ang), k * math.cos(ang)), g)
+
+
+def _escote_delantero(a: P, g: P, caida: float, ang: float, tipo: str) -> list[Segment]:
+    """Segmentos del escote delantero, de la punta del hombro (g) al centro (a)."""
+    if tipo == "en_v":
+        return [Line(a, g)]
+    if tipo == "cuadrado":
+        # Cruza recto desde el centro y sube recto hasta el hombro: dos tramos.
+        return [Line(a, (g[0], caida)), Line((g[0], caida), g)]
+    if tipo == "barco":
+        # Ancho y casi sin caida: la curva se apoya apenas abajo de la linea del hombro.
+        return [curve_through(a, (g[0] * 0.55, caida * 0.35), g)]
+    return [_escote_redondo(a, g, caida, ang)]
+
+
 def _bodice_half(
     medidas: MedidasCuerpo,
     ancho: float,
     largo: float,
     delantera: bool,
-) -> tuple[list[Cubic | Line], P, P, P]:
+    escote: str = "redondo",
+    escote_cm: float | None = None,
+) -> BodiceHalf:
     """Media pieza de cuerpo (se corta al hilo, centro en x=0).
 
     Devuelve (segmentos, punta_hombro, axila, cuello_puntos) con el
@@ -114,23 +172,44 @@ def _bodice_half(
     hombro = medidas.hombro
     drop_hombro = sisa / 5.0 - 0.7  # fuente, paso 10 del corpiño
 
+    if escote not in ESCOTES:
+        raise ValueError(f"escote desconocido: {escote} (opciones: {', '.join(ESCOTES)})")
     if delantera:
         caida = cuello / 5.0 + 3.0  # ASUNCION
         ancho_cuello = cuello / 5.0 + 0.5  # ASUNCION
         hueco = 3.0  # ASUNCION
+        if escote == "barco":
+            # Barco: bien ancho y casi sin caida.
+            # ASUNCION: el barco ensancha 2 cm por mitad, con tope en 10,5
+            # para que en los talles grandes no se escape del ancho de
+            # escote que el verificador acepta (hasta 11 cm).
+            ancho_cuello = min(cuello / 5.0 + 2.0, 10.5)
+            caida = 2.0
+        if escote_cm is not None:
+            caida = escote_cm
     else:
         caida = 1.5  # fuente, paso 2
         ancho_cuello = cuello / 5.0 - 0.2  # fuente, paso 8
         hueco = 2.0  # ASUNCION
+        if escote == "barco":
+            # El barco es igual adelante y atras: mismo ancho y misma caida.
+            # ASUNCION: el barco ensancha 2 cm por mitad, con tope en 10,5
+            # para que en los talles grandes no se escape del ancho de
+            # escote que el verificador acepta (hasta 11 cm).
+            ancho_cuello = min(cuello / 5.0 + 2.0, 10.5)
+            caida = 2.0
 
     a: P = (0.0, caida)
     g: P = (ancho_cuello, 0.0)
     # Escote redondo: sale horizontal del centro (queda liso al abrir el doblez) y sube
     # vertical al hombro, como en un molde de remera estandar.
     # Llega al hombro a 90 grados (perpendicular a la linea del hombro): esquina limpia.
-    k = caida * 0.4
     ang = math.atan2(drop_hombro, max((hombro**2 - drop_hombro**2) ** 0.5, 1.0))
-    neck = Cubic(a, (g[0] * 0.6, caida), (g[0] - k * math.sin(ang), k * math.cos(ang)), g)
+    neck: list[Segment] = (
+        _escote_delantero(a, g, caida, ang, escote)
+        if delantera
+        else [_escote_redondo(a, g, caida, ang)]
+    )
     # Hombro: largo `hombro` con caida `drop_hombro` (fuente, pasos 10-11,
     # sin el cm de pinza por ser tejido de punto).
     run = max((hombro**2 - drop_hombro**2) ** 0.5, 1.0)
@@ -144,7 +223,8 @@ def _bodice_half(
     side = Line(underarm, (ancho, hem_y))
     hem = Line((ancho, hem_y), (0.0, hem_y))
     center = Line((0.0, hem_y), a)
-    return [neck, shoulder, armhole, side, hem, center], i_pt, underarm, a
+    segs: list[Segment] = [*neck, shoulder, armhole, side, hem, center]
+    return BodiceHalf(segs=segs, neck_count=len(neck), hombro=i_pt, axila=underarm, centro=a)
 
 
 def _t_por_altura(seg: Segment, y: float) -> float:
@@ -309,6 +389,8 @@ def draft_remera(
     largo: float = 62.0,
     largo_manga: float = 20.0,
     holgura_busto: float = 8.0,
+    escote: str = "redondo",
+    escote_cm: float | None = None,
 ) -> CortePattern:
     """Traza la remera: espalda y delantera al hilo, manga y cuello."""
     ancho = (medidas.busto + holgura_busto) / 4.0
@@ -322,29 +404,28 @@ def draft_remera(
             f"(pediste {largo_manga:.0f}); la dejé en {manga_min:.0f} cm.",
         )
         largo_manga = manga_min
-    segs_e, hombro_e, axila_e, a_e = _bodice_half(medidas, ancho, largo, False)
-    segs_d, hombro_d, axila_d, a_d = _bodice_half(medidas, ancho, largo, True)
-    _ = (hombro_e, axila_e, hombro_d, axila_d, a_e, a_d)
+    espalda_half = _bodice_half(medidas, ancho, largo, False, escote=escote)
+    delantera_half = _bodice_half(medidas, ancho, largo, True, escote=escote, escote_cm=escote_cm)
 
     espalda = Piece(
         key="espalda",
-        outline=Outline(segs_e).closed(),
+        outline=Outline(espalda_half.segs).closed(),
         cut=1,
         fold=True,
         grainline=((2.0, 5.0), (2.0, largo - 5.0)),
-        edges=("cuello", "hombro", "sisa", "costado", "dobladillo", "centro_doblado"),
+        edges=espalda_half.edges,
     )
     delantera = Piece(
         key="delantera",
-        outline=Outline(segs_d).closed(),
+        outline=Outline(delantera_half.segs).closed(),
         cut=1,
         fold=True,
-        grainline=((2.0, medidas.cuello / 5.0 + 3.0 + 4.0), (2.0, largo - 5.0)),
-        edges=("cuello", "hombro", "sisa", "costado", "dobladillo", "centro_doblado"),
+        grainline=((2.0, delantera_half.centro[1] + 4.0), (2.0, largo - 5.0)),
+        edges=delantera_half.edges,
     )
 
-    armhole_e = Outline(segs_e[2:3]).length()
-    armhole_d = Outline(segs_d[2:3]).length()
+    armhole_e = espalda_half.sisa.length()
+    armhole_d = delantera_half.sisa.length()
     sleeve = _draft_sleeve(armhole_e + armhole_d, medidas.sisa, largo_manga)
     manga = Piece(
         key="manga",
@@ -355,8 +436,8 @@ def draft_remera(
         edges=sleeve.edges,
     )
 
-    escote = Outline(segs_e[0:1]).length() + Outline(segs_d[0:1]).length()
-    rib_largo = escote * 0.85  # ASUNCION: rib al 85 %
+    escote_largo = espalda_half.escote.length() + delantera_half.escote.length()
+    rib_largo = escote_largo * 0.85  # ASUNCION: rib al 85 %
     cuello = Piece(
         key="cuello",
         outline=Outline(
@@ -378,7 +459,10 @@ def draft_remera(
         MedidaObjetivo(
             name="busto",
             objetivo_cm=medidas.busto + holgura_busto,
-            tramos=(("espalda", (4, 5)), ("delantera", (4, 5))),
+            tramos=(
+                *rangos_borde(espalda, "dobladillo"),
+                *rangos_borde(delantera, "dobladillo"),
+            ),
             factor=2.0,
             tolerancia_cm=0.3,
         ),
@@ -395,7 +479,7 @@ def draft_remera(
             "sisa_delantera": armhole_d,
             "copa": sleeve.outline.sub_outline(*sleeve.copa).length(),
             "biceps": sleeve.biceps,
-            "escote": escote,
+            "escote": escote_largo,
         },
     )
     return replace(patron, seams=resolver(DECLARACION, patron))

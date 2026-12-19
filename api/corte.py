@@ -51,6 +51,8 @@ class CorteRequest(BaseModel):
     volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles fruncidos
     boca_extra: float | None = Field(default=None, ge=-8, le=8)  # pantalon: cm sobre la formula
     pinzas: Literal["cintura", "ninguna"] | None = None  # pollera: tipo de pinza
+    escote: Literal["redondo", "en_v", "cuadrado", "barco"] | None = None
+    escote_cm: float | None = Field(default=None, ge=1, le=40)
     margen_costura: float | None = Field(default=None, ge=0, le=5)
     margen_curva: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
@@ -123,6 +125,8 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
                 vuelo=req.vuelo,
+                escote=req.escote or "redondo",
+                escote_cm=req.escote_cm,
             ),
         )
     else:
@@ -133,6 +137,8 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 largo=req.largo,
                 largo_manga=req.largo_manga,
                 holgura_busto=req.holgura_busto,
+                escote=req.escote or "redondo",
+                escote_cm=req.escote_cm,
             ),
         )
     verificar(patron, params=params).raise_if_failed()
@@ -228,6 +234,8 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         margen_curva=d.margen_curva,
         margen_dobladillo=d.margen_dobladillo,
         pinzas=d.pinzas,  # type: ignore[arg-type]
+        escote=d.escote,  # type: ignore[arg-type]
+        escote_cm=d.escote_cm,
     )
 
 

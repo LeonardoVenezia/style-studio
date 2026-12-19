@@ -302,6 +302,32 @@ delantero (cuello/5 + 3), ancho extra de escote (+0,5), huecos de sisa
 corta = biceps - 2, cuello de rib al 85 % del escote. La copa se ajusta
 por calculo: su largo iguala la suma de sisas (biseccion determinista).
 
+## Formas de escote (remera y vestido)
+
+La fuente (Aldrich, paso 8; gedwoods) traza **un solo** escote: redondo, con
+caida cuello/5 + 3 en el delantero y cuello/5 + 0,5 de ancho extra. Las otras
+tres formas son convenciones propias, marcadas ASUNCION en
+`engine/corte/remera.py`:
+
+- **en V:** el delantero baja en recta desde el punto de hombro hasta el
+  centro, a la profundidad pedida (por defecto, la misma caida del redondo).
+  Es un unico tramo recto entre los dos puntos de hombro.
+- **cuadrado:** el delantero baja recto por el costado del escote hasta la
+  profundidad y cruza recto hasta el centro: dos tramos (vertical y
+  horizontal) y un vertice vivo. El ancho no cambia respecto del redondo.
+- **barco:** se ensancha 2 cm por mitad sobre el ancho del redondo y la caida
+  se reduce a 2 cm, en la espalda **y** en el delantero (si solo cambiara el
+  delantero, la costura de hombro no cerraria). El ensanche tiene tope en
+  10,5 cm de medio ancho para que en los talles grandes no se escape del
+  rango de escote que acepta el verificador (5,5 a 11 cm).
+- **redondo:** el de la fuente, sin cambios.
+
+La profundidad se puede pedir en cm (`escote_cm`); si no se pide, cada forma
+usa su valor por defecto. El rib del cuello sigue midiendo el 85 % del
+contorno de escote, sea cual sea la forma, y el escote se declara por borde
+(`Borde(pieza, "cuello", ocurrencia)`), asi que el cuadrado entra en la misma
+costura con sus dos tramos.
+
 ## Aproximaciones de curva (corte)
 
 - **ASUNCION:** donde la fuente dice "curvar levemente" o "desviar como

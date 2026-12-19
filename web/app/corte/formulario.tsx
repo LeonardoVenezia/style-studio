@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import {
+  ESCOTES,
   PRENDAS,
   TALLES,
   armarCorte,
   bajarPdf,
   type CorteRequest,
   type CorteResumen,
+  type Escote,
   type Familia,
 } from "@/lib/corte";
 
@@ -56,6 +58,8 @@ export default function Formulario() {
   const [largo, setLargo] = useState("");
   const [manga, setManga] = useState("");
   const [vuelo, setVuelo] = useState("");
+  const [escote, setEscote] = useState<Escote>("redondo");
+  const [escoteCm, setEscoteCm] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [marg, setMarg] = useState<Record<string, string>>({});
   const [res, setRes] = useState<CorteResumen | null>(null);
@@ -66,6 +70,8 @@ export default function Formulario() {
   // La remera y el vestido llevan manga propia. En el vestido, de 40 cm para arriba el
   // motor la traza larga, con curva de codo y pinza de codo.
   const llevaManga = familia === "remera" || familia === "vestido";
+  // El escote es de la remera y del vestido; la pollera y el pantalón no llevan.
+  const llevaEscote = llevaManga;
 
   function pedido(): CorteRequest {
     const m: Record<string, number> = {};
@@ -79,6 +85,11 @@ export default function Formulario() {
     if (prenda.largo && largo.trim() && num(largo) > 0) extra.largo = num(largo);
     if (llevaManga && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
     if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
+    const escotePedido: { escote?: Escote; escote_cm?: number } = {};
+    if (llevaEscote) {
+      if (escote !== "redondo") escotePedido.escote = escote;
+      if (escoteCm.trim() && num(escoteCm) > 0) escotePedido.escote_cm = num(escoteCm);
+    }
     for (const [k] of HOLGURAS[familia]) {
       const v = holg[k];
       if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
@@ -87,7 +98,7 @@ export default function Formulario() {
       const v = marg[k];
       if (v && v.trim() && Number.isFinite(num(v))) extra[k] = num(v);
     }
-    return { familia, talle, medidas: m, ...extra };
+    return { familia, talle, medidas: m, ...extra, ...escotePedido };
   }
 
   async function run(job: () => Promise<void>) {
@@ -135,6 +146,8 @@ export default function Formulario() {
                   setLargo("");
                   setManga("");
                   setVuelo("");
+                  setEscote("redondo");
+                  setEscoteCm("");
                   setHolg({});
                   setMarg({});
                   setRes(null);
@@ -216,6 +229,32 @@ export default function Formulario() {
               {familia === "vestido" ? "Largo de la manga en cm (opcional, 58 = manga larga)" : "Largo de la manga en cm (opcional)"}
               <input inputMode="decimal" className={campo} placeholder={familia === "vestido" ? "58" : "20"} value={manga} onChange={(e) => setManga(e.target.value)} />
             </label>
+          )}
+          {llevaEscote && (
+            <div className="grid grid-cols-2 gap-2">
+              <label>
+                Escote
+                <select
+                  className={campo}
+                  value={escote}
+                  onChange={(e) => { setEscote(e.target.value as Escote); setRes(null); }}
+                >
+                  {ESCOTES.map((o) => (
+                    <option key={o.id} value={o.id}>{o.nombre}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Profundidad del escote (cm, opcional)
+                <input
+                  inputMode="decimal"
+                  className={campo}
+                  placeholder="de la fuente"
+                  value={escoteCm}
+                  onChange={(e) => { setEscoteCm(e.target.value); setRes(null); }}
+                />
+              </label>
+            </div>
           )}
           {familia === "vestido" && (
             <label className="block">

@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from engine.corte.costuras import resolver
+from engine.corte.costuras import rangos_borde, resolver
 from engine.corte.costuras.vestido import declaraciones
 from engine.corte.geometry import Cubic, Line, Outline, P, p_add, p_lerp, p_scale, p_unit
 from engine.corte.medidas import MedidasCuerpo
@@ -102,23 +102,27 @@ def _cuerpo(
     ancho_busto: float,
     y_cintura: float,
     delantera: bool,
+    escote: str = "redondo",
+    escote_cm: float | None = None,
 ) -> tuple[Piece, float, float]:
     """Media pieza de cuerpo: escote, hombro, sisa, costado a la cintura y cintura."""
-    base, _, _, a = _bodice_half(medidas, ancho_busto, y_cintura, delantera)
+    half = _bodice_half(
+        medidas, ancho_busto, y_cintura, delantera, escote=escote, escote_cm=escote_cm
+    )
+    a = half.centro
     cintura_segs, darts, x_lado = _cintura(medidas, delantera, y_cintura)
-    segs = list(base[:3])  # escote, hombro, sisa
-    sobaco = segs[2].b
+    segs = list(half.segs[: half.neck_count + 2])  # escote, hombro, sisa
+    sobaco = half.axila
     segs.append(curve_side(sobaco, (x_lado, y_cintura - SUBIDA_CINTURA), DESVIO_COSTADO, 1.0))
     segs.extend(cintura_segs)
     segs.append(Line((0.0, y_cintura), a))  # centro, al hilo doblado
-    etiquetas: tuple[str, ...] = ("cuello", "hombro", "sisa", "costado")
+    etiquetas: tuple[str, ...] = ("cuello",) * half.neck_count + ("hombro", "sisa", "costado")
     etiquetas += tuple(
         "pinza" if isinstance(s, Line) and s.b[1] != s.a[1] else "cintura" for s in cintura_segs
     )
     etiquetas += ("centro_doblado",)
     key = "cuerpo_delantera" if delantera else "cuerpo_espalda"
-    caida = medidas.cuello / 5.0 + 3.0 if delantera else 1.5
-    hilo_desde = caida + 4.0
+    hilo_desde = a[1] + 4.0
     pieza = Piece(
         key=key,
         outline=Outline(segs).closed(),
@@ -140,6 +144,8 @@ def draft_vestido(
     holgura_cadera: float = 3.0,
     holgura_cintura: float = 1.0,
     vuelo: float = 0.0,
+    escote: str = "redondo",
+    escote_cm: float | None = None,
     boca_manga: float | None = None,
 ) -> CortePattern:
     """Traza el vestido: cuerpo, falda, manga y rib.
@@ -160,8 +166,8 @@ def draft_vestido(
         )
         largo_manga = manga_min
 
-    cuerpo_e, _, _ = _cuerpo(medidas, ancho_busto, y_cintura, False)
-    cuerpo_d, _, _ = _cuerpo(medidas, ancho_busto, y_cintura, True)
+    cuerpo_e, _, _ = _cuerpo(medidas, ancho_busto, y_cintura, False, escote, escote_cm)
+    cuerpo_d, _, _ = _cuerpo(medidas, ancho_busto, y_cintura, True, escote, escote_cm)
     falda = draft_pollera(
         medidas,
         talle,
@@ -173,8 +179,13 @@ def draft_vestido(
     falda_t = replace(falda.piece("trasera"), key="falda_trasera")
     falda_d = replace(falda.piece("delantera"), key="falda_delantera")
 
-    armhole_e = cuerpo_e.outline.sub_outline(2, 3).length()
-    armhole_d = cuerpo_d.outline.sub_outline(2, 3).length()
+    # Sisa y escote se buscan por borde: con escote cuadrado la pieza tiene un tramo mas.
+    armhole_e = sum(
+        cuerpo_e.outline.sub_outline(i, j).length() for _, (i, j) in rangos_borde(cuerpo_e, "sisa")
+    )
+    armhole_d = sum(
+        cuerpo_d.outline.sub_outline(i, j).length() for _, (i, j) in rangos_borde(cuerpo_d, "sisa")
+    )
     boca = boca_manga
     manga_larga = largo_manga >= MANGA_LARGA_MIN
     if boca is None and manga_larga:
@@ -195,8 +206,12 @@ def draft_vestido(
         grainline=((0.0, 2.0), (0.0, largo_manga - 2.0)),
         edges=sleeve.edges,
     )
-    escote = cuerpo_e.outline.sub_outline(0, 1).length() + cuerpo_d.outline.sub_outline(0, 1).length()
-    rib_largo = escote * 0.85  # ASUNCION: rib al 85 % del escote, igual que la remera
+    escote_largo = sum(
+        cuerpo_e.outline.sub_outline(i, j).length() for _, (i, j) in rangos_borde(cuerpo_e, "cuello")
+    ) + sum(
+        cuerpo_d.outline.sub_outline(i, j).length() for _, (i, j) in rangos_borde(cuerpo_d, "cuello")
+    )
+    rib_largo = escote_largo * 0.85  # ASUNCION: rib al 85 % del escote, igual que la remera
     cuello = Piece(
         key="cuello",
         outline=Outline(
@@ -214,13 +229,15 @@ def draft_vestido(
 
     seams: tuple[SeamPair, ...] = ()
 
-    n_e = len(cuerpo_e.outline.closed().segments)
-    n_d = len(cuerpo_d.outline.closed().segments)
+    def _tramo_cintura(pieza: Piece) -> tuple[str, tuple[int, int]]:
+        """Del primer al ultimo segmento de cintura, con las pinzas adentro."""
+        idx = [i for i, e in enumerate(pieza.edges) if e == "cintura"]
+        return (pieza.key, (idx[0], idx[-1] + 1))
     objetivos = (
         MedidaObjetivo(
             name="cintura",
             objetivo_cm=medidas.cintura + holgura_cintura,
-            tramos=(("cuerpo_espalda", (4, n_e - 1)), ("cuerpo_delantera", (4, n_d - 1))),
+            tramos=(_tramo_cintura(cuerpo_e), _tramo_cintura(cuerpo_d)),
             pinzas=(("cuerpo_espalda", 0), ("cuerpo_espalda", 1), ("cuerpo_delantera", 0)),
             factor=2.0,
             tolerancia_cm=0.75,
@@ -243,7 +260,7 @@ def draft_vestido(
             "biceps": sleeve.biceps,
             "pinza_codo": sleeve.pinza_intake,
             "pinza_codo_largo": sleeve.pinza_largo,
-            "escote": escote,
+            "escote": escote_largo,
             "pinza_ancho": _pinzas_cintura(medidas)[0],
             "vuelo": vuelo,
             "boca_manga": boca if boca is not None else 2.0 * sleeve.biceps - 4.0,

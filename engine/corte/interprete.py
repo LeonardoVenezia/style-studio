@@ -379,6 +379,23 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     elif _tiene(low, "con pinzas", "pinzas de cintura"):
         datos["pinzas"] = "cintura"
 
+    # --- escote (remera y vestido): forma y profundidad del delantero
+    if _tiene(low, "escote en v", "escote en pico", "cuello en v", "escote v"):
+        datos["escote"] = "en_v"
+    elif _tiene(low, "escote cuadrado", "cuello cuadrado"):
+        datos["escote"] = "cuadrado"
+    elif _tiene(low, "escote barco", "cuello barco", "escote a la base"):
+        datos["escote"] = "barco"
+    elif _tiene(low, "escote redondo", "cuello redondo"):
+        datos["escote"] = "redondo"
+    m = re.search(
+        r"escote (?:redondo |en v |cuadrado |barco )?(?:de |con )?(?:una )?"
+        r"(?:caida |profundidad )?(?:de )?(\d+(?:[.,]\d+)?)\s*cm",
+        low,
+    )
+    if m:
+        datos["escote_cm"] = float(m.group(1).replace(",", "."))
+
     # --- margenes de corte (no son medidas del cuerpo: van al parametro de corte)
     datos.update(_margenes(low))
     return Brief.model_validate(datos)

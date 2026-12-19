@@ -2,6 +2,15 @@ import { API_URL } from "@/lib/api";
 
 export type Familia = "pollera" | "pantalon" | "remera" | "vestido";
 
+export type Escote = "redondo" | "en_v" | "cuadrado" | "barco";
+
+export const ESCOTES: { id: Escote; nombre: string }[] = [
+  { id: "redondo", nombre: "Redondo" },
+  { id: "en_v", nombre: "En V" },
+  { id: "cuadrado", nombre: "Cuadrado" },
+  { id: "barco", nombre: "Barco" },
+];
+
 export type CorteRequest = {
   familia: Familia;
   talle: string;
@@ -16,6 +25,8 @@ export type CorteRequest = {
   margen_costura?: number;
   margen_curva?: number;
   margen_dobladillo?: number;
+  escote?: Escote;
+  escote_cm?: number;
 };
 
 export type Armado = {

@@ -28,6 +28,13 @@ Manga = Literal["corta", "codo", "tres_cuartos", "larga"]
 Vuelo = Literal["recta", "leve", "marcado", "campana"]
 Pierna = Literal["pitillo", "recto", "ancho"]
 Pinzas = Literal["cintura", "ninguna"]
+Escote = Literal["redondo", "en_v", "cuadrado", "barco"]
+ETIQUETA_ESCOTE = {
+    "redondo": "redondo",
+    "en_v": "en V",
+    "cuadrado": "cuadrado",
+    "barco": "barco",
+}
 
 # Vuelo de la pollera: cm que se abre el bajo en CADA costado (probado en 7 talles).
 VUELOS: dict[str, float] = {"recta": 0.0, "leve": 6.0, "marcado": 14.0, "campana": 22.0}
@@ -156,6 +163,8 @@ class Brief(BaseModel):
     margen_curva: float | None = Field(default=None, ge=0, le=5)
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
     pinzas: Pinzas | None = None
+    escote: Escote | None = None
+    escote_cm: float | None = Field(default=None, ge=1, le=40)
     elegido: str | None = Field(
         default=None, max_length=200
     )  # lo que eligio el chat por la persona
@@ -180,6 +189,8 @@ class Diseno:
     margen_curva: float | None = None  # cm de margen en sisas, escotes y copas
     margen_dobladillo: float | None = None  # cm de margen en los dobladillos
     pinzas: str | None = None  # pollera: "cintura" o "ninguna"
+    escote: str | None = None  # remera/vestido: forma del escote
+    escote_cm: float | None = None  # profundidad del escote delantero
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
     no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
     pregunta: str | None = None  # falta algo: la prenda
@@ -384,6 +395,18 @@ def disenar(brief: Brief) -> Diseno:
             )
         else:
             avisos = (*avisos, f"La {prenda} todavía no elige tipo de pinza; la dejé como la fuente.")
+    escote: str | None = None
+    escote_cm: float | None = None
+    if brief.escote is not None or brief.escote_cm is not None:
+        if prenda in ("remera", "vestido"):
+            escote = brief.escote or "redondo"
+            escote_cm = brief.escote_cm
+            detalle = f"Escote {ETIQUETA_ESCOTE[escote]}"
+            if escote_cm is not None:
+                detalle += f", {_fmt(escote_cm)} cm de profundidad en el delantero"
+            ajustes.append(detalle + ".")
+        else:
+            avisos = (*avisos, f"La {prenda} no lleva escote; ignoré ese pedido.")
     return Diseno(
         prenda=prenda,
         talle=talle,
@@ -399,6 +422,8 @@ def disenar(brief: Brief) -> Diseno:
         margen_curva=brief.margen_curva,
         margen_dobladillo=brief.margen_dobladillo,
         pinzas=pinzas,
+        escote=escote,
+        escote_cm=escote_cm,
         ajustes=tuple(ajustes),
         no_soportado=avisos,
     )

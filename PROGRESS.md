@@ -884,3 +884,26 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   antes de abrirlo al público (anotado en D070).
 - Tests: tests/test_corte_prendas.py (siete talles × dos cuerpos sin pinzas, la diferencia va al
   costado, tipo desconocido rechazado, y el chat).
+
+## Hito Q — formas de escote en la remera y el vestido (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_remera(escote="redondo" | "en_v" | "cuadrado" | "barco", escote_cm=None)` y lo
+  mismo en `draft_vestido`. El escote redondo de la fuente queda igual; las otras tres formas
+  se documentan como ASUNCION en `docs/fuentes.md`.
+- [x] El cuerpo se arma sobre una media pieza (`BodiceHalf`) que sabe cuantos tramos tiene el
+  cuello y donde empieza cada borde. El cuadrado tiene dos tramos de cuello; el resto, uno.
+- [x] Nada depende del indice del segmento: la sisa, el escote, el dobladillo y la cintura se
+  buscan por nombre (`rangos_borde`), asi que agregar un tramo al escote no corre nada de lugar.
+  Era el riesgo que el otro carril encontro roto en la recuperacion (un borde contra dos tramos).
+- [x] El verificador deduce la forma por la geometria (curvo o recto, cantidad de tramos y
+  caida) y ajusta los rangos que dependen de ella: angulo del hombro, caida del delantero y
+  angulo del doblez. No se relajo ninguna tolerancia; el unico limite nuevo es el tope de
+  10,5 cm de medio ancho del barco, que es una decision de molde.
+- [x] Se pide por API (`escote`, `escote_cm`), por chat ("escote en v", "escote cuadrado",
+  "escote barco", "escote de 12 cm") y por la pantalla web (selector de escote y profundidad
+  en cm para remera y vestido). En pollera y pantalon el chat avisa en vez de cambiar nada.
+- Tests: siete talles × cuatro escotes en la remera, cuatro en el vestido, la cantidad de
+  tramos de cuello por forma, el rib atado al escote elegido, la profundidad pedida en cm, la
+  costura del cuello resolviendose en las cuatro formas, el chat y el escote desconocido.

@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
-from engine.corte.geometry import Cubic, P, p_dist, seg_points
+from engine.corte.geometry import Cubic, P, Segment, p_dist, seg_points
 from engine.corte.margenes import distancia_minima, outline_corte
 from engine.corte.medidas import ParametrosCorte
 from engine.corte.patron import CortePattern, Piece
@@ -138,32 +138,58 @@ def _angulo(u: P, v: P) -> float:
     return math.degrees(math.acos(max(-1.0, min(1.0, c))))
 
 
+def _tramos_de(pieza: Piece, borde: str) -> list[int]:
+    """Indices de los segmentos de un borde, por nombre (no por posicion)."""
+    return [i for i, etiqueta in enumerate(pieza.edges) if etiqueta == borde]
+
+
+def _tangente_final(seg: Segment) -> tuple[float, float]:
+    if isinstance(seg, Cubic):
+        return (seg.b[0] - seg.c2[0], seg.b[1] - seg.c2[1])
+    return (seg.b[0] - seg.a[0], seg.b[1] - seg.a[1])
+
+
+def _tangente_inicial(seg: Segment) -> tuple[float, float]:
+    if isinstance(seg, Cubic):
+        return (seg.c1[0] - seg.a[0], seg.c1[1] - seg.a[1])
+    return (seg.b[0] - seg.a[0], seg.b[1] - seg.a[1])
+
+
 def metricas_remera(pattern: CortePattern) -> dict[str, float]:
-    """Medidas de forma de la remera, para controlar y para mostrar."""
-    esp = pattern.piece("espalda").outline.closed().segments
-    del_ = pattern.piece("delantera").outline.closed().segments
+    """Medidas de forma de la remera, para controlar y para mostrar.
+
+    Los bordes se buscan por nombre: el escote puede tener uno o dos tramos (redondo,
+    en V, barco o cuadrado) y los indices fijos dejaban de apuntar a lo mismo.
+    """
+    pieza_esp = pattern.piece("espalda")
+    pieza_del = pattern.piece("delantera")
+    esp = pieza_esp.outline.closed().segments
+    del_ = pieza_del.outline.closed().segments
     manga = pattern.piece("manga").outline.closed().segments
     m: dict[str, float] = {}
-    # Escote: profundidad y ancho (a = centro, g = hombro).
-    m["escote_caida_espalda"] = esp[0].a[1] - esp[0].b[1]
-    m["escote_caida_delantera"] = del_[0].a[1] - del_[0].b[1]
-    m["escote_ancho"] = del_[0].b[0]
-    m["escote_ancho_dif"] = abs(del_[0].b[0] - esp[0].b[0])
+    # Escote: profundidad y ancho (arranca en el centro y termina en el hombro).
+    cuello_esp = _tramos_de(pieza_esp, "cuello")
+    cuello_del = _tramos_de(pieza_del, "cuello")
+    m["escote_caida_espalda"] = esp[cuello_esp[0]].a[1] - esp[cuello_esp[-1]].b[1]
+    m["escote_caida_delantera"] = del_[cuello_del[0]].a[1] - del_[cuello_del[-1]].b[1]
+    m["escote_ancho"] = del_[cuello_del[-1]].b[0]
+    m["escote_ancho_dif"] = abs(del_[cuello_del[-1]].b[0] - esp[cuello_esp[-1]].b[0])
+    m["escote_tramos"] = float(len(cuello_del))
+    m["escote_curvo"] = 1.0 if isinstance(del_[cuello_del[-1]], Cubic) else 0.0
     # Hombro: pendiente en grados.
-    h = del_[1]
+    h = del_[_tramos_de(pieza_del, "hombro")[0]]
     m["hombro_pendiente"] = math.degrees(math.atan2(h.b[1] - h.a[1], h.b[0] - h.a[0]))
     m["hombro_largo"] = p_dist(h.a, h.b)
     # Angulo del escote con el hombro (180 = continuo, 90 = esquina limpia).
-    neck = del_[0]
-    assert isinstance(neck, Cubic)
-    tan_n = (neck.b[0] - neck.c2[0], neck.b[1] - neck.c2[1])
+    neck = del_[cuello_del[-1]]
+    tan_n = _tangente_final(neck)
     tan_h = (h.b[0] - h.a[0], h.b[1] - h.a[1])
     m["escote_hombro_angulo"] = _angulo(tan_n, tan_h)
     # Escote horizontal al salir del doblez.
-    t0 = (neck.c1[0] - neck.a[0], neck.c1[1] - neck.a[1])
+    t0 = _tangente_inicial(del_[cuello_del[0]])
     m["escote_angulo_doblez"] = _angulo(t0, (1.0, 0.0))
     # Sisa: profundidad (hombro a axila), curvatura (flecha) y monotonia.
-    ar = del_[2]
+    ar = del_[_tramos_de(pieza_del, "sisa")[0]]
     m["sisa_profundidad"] = ar.b[1] - ar.a[1]
     puntos = seg_points(ar, 64)
     chord_len = p_dist(ar.a, ar.b)
@@ -174,10 +200,18 @@ def metricas_remera(pattern: CortePattern) -> dict[str, float]:
     )
     m["sisa_flecha"] = dev
     m["sisa_monotona"] = float(all(puntos[i + 1][1] >= puntos[i][1] - 1e-9 for i in range(63)))
-    m["sisa_dif_espalda_delantera"] = abs(esp[2].b[1] - del_[2].b[1])
+    m["sisa_dif_espalda_delantera"] = abs(
+        esp[_tramos_de(pieza_esp, "sisa")[0]].b[1] - del_[_tramos_de(pieza_del, "sisa")[0]].b[1]
+    )
     # Simetria espalda/delantera: mismo ancho, largo y axila.
-    m["ancho_dif"] = abs(esp[3].a[0] - del_[3].a[0])
-    m["largo_dif"] = abs(esp[4].a[1] - del_[4].a[1])
+    m["ancho_dif"] = abs(
+        esp[_tramos_de(pieza_esp, "costado")[0]].a[0]
+        - del_[_tramos_de(pieza_del, "costado")[0]].a[0]
+    )
+    m["largo_dif"] = abs(
+        esp[_tramos_de(pieza_esp, "dobladillo")[0]].a[1]
+        - del_[_tramos_de(pieza_del, "dobladillo")[0]].a[1]
+    )
     # Manga: altura de copa, relacion con la sisa, simetria.
     cap = manga[0:2]
     top = manga[0].b
@@ -215,7 +249,29 @@ RANGOS_REMERA: dict[str, tuple[float, float]] = {
 
 def _controles_remera(pattern: CortePattern, report: CorteReport) -> None:
     m = metricas_remera(pattern)
-    for nombre, (lo, hi) in RANGOS_REMERA.items():
+    rangos = dict(RANGOS_REMERA)
+    # La forma del escote sale de la geometria: recto de un tramo es V, recto de dos es
+    # cuadrado, curvo y poco profundo es barco, y el resto es el redondo de la fuente.
+    tipo = "redondo"
+    if not m["escote_curvo"]:
+        tipo = "cuadrado" if m["escote_tramos"] >= 2 else "en_v"
+    elif m["escote_caida_delantera"] <= 4.0:
+        tipo = "barco"
+    if tipo in ("en_v", "cuadrado", "barco"):
+        # La esquina del hombro es mas aguda que en el redondo y la caida del delantero
+        # puede ser chica (barco) o muy grande (V).
+        rangos["escote_hombro_angulo"] = (40.0, 135.0)
+    if tipo == "en_v":
+        rangos["escote_caida_delantera"] = (1.5, 26.0)
+        # La V sale en diagonal desde el centro: el angulo con la horizontal es grande.
+        rangos["escote_angulo_doblez"] = (20.0, 85.0)
+    elif tipo == "cuadrado":
+        rangos["escote_caida_delantera"] = (1.5, 26.0)
+    elif tipo == "barco":
+        rangos["escote_caida_delantera"] = (1.0, 5.0)
+        # En el barco el escote cruza casi paralelo al hombro: el angulo es chico a proposito.
+        rangos["escote_hombro_angulo"] = (15.0, 135.0)
+    for nombre, (lo, hi) in rangos.items():
         v = m[nombre]
         if not lo <= v <= hi:
             report.add("forma_remera", f"{nombre} = {v:.2f} fuera de {lo:g} a {hi:g}")
@@ -223,7 +279,8 @@ def _controles_remera(pattern: CortePattern, report: CorteReport) -> None:
         report.add("forma_remera", "la sisa vuelve hacia arriba (curva con lazo)")
     if not m["copa_sube_y_baja"]:
         report.add("forma_remera", "la copa de la manga se hunde por debajo de su punta")
-    if m["escote_caida_delantera"] <= m["escote_caida_espalda"] + 2.0:
+    if tipo == "redondo" and m["escote_caida_delantera"] <= m["escote_caida_espalda"] + 2.0:
+        # En el barco el delantero y la espalda quedan casi iguales a proposito.
         report.add("forma_remera", "el escote delantero no es mas profundo que el trasero")
     # La sisa de la remera debe tener profundidad cercana al dato "sisa" de medidas
     # (se controla con la altura de copa relativa arriba).

@@ -1409,3 +1409,21 @@ claro.
 cintura sigue cerrando contra el objetivo y la costura del costado cierra. El chat entiende "sin
 pinzas" y "con pinzas", lo dice en la respuesta, y en una prenda que no elige tipo de pinza avisa
 en vez de cambiar algo. Tests en tests/test_corte_prendas.py.
+
+## D071 — Cuatro formas de escote, declaradas por borde (19-dic-2026)
+
+- **Decision:** `escote` acepta `redondo` (la fuente), `en_v`, `cuadrado` y `barco`, con
+  profundidad opcional en cm. La espalda solo cambia en el barco, y ahi cambia junto con el
+  delantero para que la costura de hombro siga cerrando.
+- **Alternativas:** (a) dejar solo el redondo hasta tener fuente para las otras formas; (b)
+  ofrecer el escote como "mas profundo / menos profundo" sin forma; (c) relajar los rangos del
+  verificador para que entren todas las formas.
+- **Motivo:** (a) deja afuera un pedido muy comun y barato de resolver; (b) no dice lo que la
+  persona quiere (un V y un cuadrado no son la misma prenda); (c) es exactamente lo que no se
+  quiere: la vara se mueve del lado del molde, no del verificador. El verificador deduce la
+  forma y ajusta los rangos que dependen de ella; el unico limite nuevo (medio ancho de barco
+  con tope en 10,5 cm) es una decision de molde para que en 2XL y 3XL el escote no se escape
+  del rango que el propio verificador considera razonable.
+- **Consecuencia:** el contrato de costuras no cambio: el cuello se sigue declarando con
+  `Borde(pieza, "cuello", ocurrencia)`, y el cuadrado, que tiene dos tramos, entra en la misma
+  costura sin formato nuevo.
