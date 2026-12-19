@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from engine.corte.costuras import resolver, resolver_libres
-from engine.corte.costuras.pollera import DECLARACION, libres
+from engine.corte.costuras.pollera import declaraciones, libres
 from engine.corte.geometry import Line, Outline, P, p_dist, seg_length
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import (
@@ -54,6 +54,10 @@ PINZAS = ("cintura", "ninguna")
 # centro hacia el costado en la trasera, y desde el costado hacia el centro en la
 # delantera). "repartidas" es lo de la fuente; las otras dos se ofrecen desde que
 # el borde de cintura se compensa solo (D075).
+CINTURAS = ("rigida", "elastica")
+# ASUNCION: el cuerpo se corta 12 cm mas ancho que la banda y se frunce sobre ella
+# (fruncido 1,2). La banda lleva el elastico adentro y mide la cintura.
+FRUNCIDO_ELASTICO = 12.0
 UBICACIONES_PINZAS = ("repartidas", "al_centro", "al_costado")
 FRACCIONES_PINZAS = {
     "repartidas": (1.0 / 3.0, 2.0 / 3.0, 1.0 / 3.0),
@@ -124,6 +128,7 @@ def draft_pollera(
     vuelo: float = 0.0,
     pinzas: str = "cintura",
     pinzas_ubicacion: str = "repartidas",
+    cintura_tipo: str = "rigida",
 ) -> CortePattern:
     """Traza la pollera recta. Devuelve piezas cerradas listas para verificar.
 
@@ -132,6 +137,13 @@ def draft_pollera(
     costado). `pinzas_ubicacion` corre las pinzas de cintura sobre el borde:
     "repartidas" (1/3 y 2/3 atras, 1/3 adelante), "al_costado" o "al_centro".
     """
+    if cintura_tipo not in CINTURAS:
+        raise ValueError(
+            f"tipo de cintura desconocido: {cintura_tipo} (opciones: {', '.join(CINTURAS)})"
+        )
+    if cintura_tipo == "elastica":
+        # Con elastico el fruncido reemplaza a las pinzas: no se dibujan.
+        pinzas = "ninguna"
     if pinzas not in PINZAS:
         raise ValueError(f"tipo de pinza desconocido: {pinzas} (opciones: {', '.join(PINZAS)})")
     if pinzas_ubicacion not in UBICACIONES_PINZAS:
@@ -175,6 +187,10 @@ def draft_pollera(
         # diferencia con la cadera la toma la curva del costado.
         add_trasera = holgura_cintura / 4.0
         add_delantera = holgura_cintura / 4.0
+        if cintura_tipo == "elastica":
+            # El cuerpo se frunce sobre la banda: su cintura es mas ancha.
+            add_trasera += FRUNCIDO_ELASTICO / 4.0
+            add_delantera += FRUNCIDO_ELASTICO / 4.0
 
     j: P = (cintura / 4.0 + add_trasera, -SUBIDA_CINTURA)
     q: P = (ancho_total - (cintura / 4.0 + add_delantera), -SUBIDA_CINTURA)
@@ -301,7 +317,13 @@ def draft_pollera(
         for seg, etiqueta in zip(pieza.outline.closed().segments, pieza.edges, strict=True)
         if etiqueta == "cintura"
     )
-    cin_largo = 2.0 * cintura_dibujada + 3.0  # vuelta entera + cruce del cierre
+    # Con elastico no hay cruce de cierre: la banda mide la cintura (el elastico va
+    # adentro) y el cuerpo se frunce sobre ella.
+    cin_largo = (
+        cintura + holgura_cintura  # el elastico adentro: la banda mide la cintura
+        if cintura_tipo == "elastica"
+        else 2.0 * cintura_dibujada + 3.0  # vuelta entera + cruce del cierre
+    )
     cinturilla = Piece(
         key="cinturilla",
         outline=Outline(
@@ -323,9 +345,15 @@ def draft_pollera(
         MedidaObjetivo(
             name="cintura",
             objetivo_cm=cintura + holgura_cintura,
-            tramos=(_tramo_cintura(trasera), _tramo_cintura(delantera)),
+            # Con elastico la medida que manda es la banda (el elastico adentro); el
+            # cuerpo se verifica contra ella por la costura, con el fruncido declarado.
+            tramos=(
+                (("cinturilla", (0, 1)),)
+                if cintura_tipo == "elastica"
+                else (_tramo_cintura(trasera), _tramo_cintura(delantera))
+            ),
             pinzas=(("trasera", 0), ("trasera", 1), ("delantera", 0)) if con_pinzas else (),
-            factor=2.0,
+            factor=1.0 if cintura_tipo == "elastica" else 2.0,
             # La cintura curva queda ~0,5 cm mas larga que el recto de la
             # formula; se ajusta al coser (tolerancia de costura habitual).
             tolerancia_cm=0.75,
@@ -343,9 +371,10 @@ def draft_pollera(
             "ancho_cadera_delantera": ancho_total - gx,
             "objetivo_cadera": cadera + holgura_cadera,
         },
+        opciones={"cintura": cintura_tipo},
     )
     return replace(
         patron,
-        seams=resolver(DECLARACION, patron),
+        seams=resolver(declaraciones(patron), patron),
         libres=resolver_libres(libres(patron), patron),
     )

@@ -29,6 +29,7 @@ Vuelo = Literal["recta", "leve", "marcado", "campana"]
 Pierna = Literal["pitillo", "recto", "ancho"]
 Pinzas = Literal["cintura", "ninguna"]
 UbicacionPinzas = Literal["repartidas", "al_centro", "al_costado"]
+Cintura = Literal["rigida", "elastica"]
 ETIQUETA_UBICACION = {
     "repartidas": "repartidas como las de la fuente",
     "al_centro": "corridas hacia el centro",
@@ -136,7 +137,6 @@ ALTERNATIVAS: dict[str, str] = {
     "campana": "Una campana completa (círculo) todavía no la hago; te armo la pollera con el mayor vuelo que sé hacer.",
     "pierna ancha": "Ensanché la boca del pantalón; el muslo queda clásico (todavía no hago palazzo de tiro amplio).",
     "cintura alta": "Todavía no cambio la altura de la cintura. Te armo la cintura clásica.",
-    "elastico": "Todavía no hago cinturas con elastico. Te armo la cintura clásica con cinturilla.",
 }
 
 
@@ -171,6 +171,7 @@ class Brief(BaseModel):
     margen_dobladillo: float | None = Field(default=None, ge=0, le=10)
     pinzas: Pinzas | None = None
     pinzas_ubicacion: UbicacionPinzas | None = None
+    cintura: Cintura | None = None
     escote: Escote | None = None
     escote_cm: float | None = Field(default=None, ge=1, le=40)
     elegido: str | None = Field(
@@ -198,6 +199,7 @@ class Diseno:
     margen_dobladillo: float | None = None  # cm de margen en los dobladillos
     pinzas: str | None = None  # pollera: "cintura" o "ninguna"
     pinzas_ubicacion: str | None = None  # pollera: donde van las pinzas
+    cintura_tipo: str | None = None  # pollera: "rigida" o "elastica"
     escote: str | None = None  # remera/vestido: forma del escote
     escote_cm: float | None = None  # profundidad del escote delantero
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
@@ -427,6 +429,14 @@ def disenar(brief: Brief) -> Diseno:
             ajustes.append(detalle + ".")
         else:
             avisos = (*avisos, f"La {prenda} no lleva escote; ignoré ese pedido.")
+    cintura_tipo: str | None = None
+    if brief.cintura is not None:
+        if prenda == "pollera":
+            cintura_tipo = brief.cintura
+            if cintura_tipo == "elastica":
+                ajustes.append("Cintura elástica: el fruncido toma la diferencia y va sin pinzas.")
+        else:
+            avisos = (*avisos, f"La {prenda} todavía no ofrece cintura elástica; la dejé rígida.")
     return Diseno(
         prenda=prenda,
         talle=talle,
@@ -443,6 +453,7 @@ def disenar(brief: Brief) -> Diseno:
         margen_dobladillo=brief.margen_dobladillo,
         pinzas=pinzas,
         pinzas_ubicacion=ubicacion,
+        cintura_tipo=cintura_tipo,
         escote=escote,
         escote_cm=escote_cm,
         ajustes=tuple(ajustes),

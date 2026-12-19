@@ -126,6 +126,9 @@ class CortePattern:
     libres: tuple[tuple[str, tuple[int, int]], ...] = ()
     warnings: tuple[str, ...] = ()
     meta: dict[str, float] = field(default_factory=dict)
+    # Opciones de construccion que no son numeros (tipo de cintura, por ejemplo):
+    # las consumen las declaraciones de costura para armar el mapa que corresponde.
+    opciones: dict[str, str] = field(default_factory=dict)
 
     def piece(self, key: str) -> Piece:
         for p in self.pieces:

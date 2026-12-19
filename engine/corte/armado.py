@@ -167,6 +167,30 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
             "El fruncido es 1,5 veces entre niveles; el largo del cierre y la entretela son "
             "estimaciones habituales."
         )
+    elif fam == "pollera" and pattern.opciones.get("cintura") == "elastica":
+        materiales = [
+            f"Tela tejida plana (gabardina, sarga, lino) de {ANCHO_TELA_CM:g} cm de ancho: "
+            f"{tela / 100:.1f} m aprox.",
+            "1 elástico de 3 cm de ancho, del largo de tu cintura",
+            "Hilo del color de la tela",
+        ]
+        pasos = [
+            corte,
+            "Centro trasero: unilo derecho con derecho y cosé de punta a punta. Planchá la "
+            "costura abierta.",
+            "Centro delantero: unilo derecho con derecho y planchá la costura abierta.",
+            "Costados: unilos derecho con derecho haciendo coincidir los piques de la cadera. "
+            "Planchá las costuras abiertas.",
+            "Cinturilla: cerrá la banda en un anillo, doblala al medio a lo largo con el elástico "
+            "adentro (el elástico mide la cintura) y cosela al borde de la cintura frunciendo el "
+            "cuerpo hasta que coincida con la banda.",
+            f"Dobladillo: doblá {dob} cm hacia el revés, planchá y cosé con puntada invisible o "
+            "pespunte.",
+        ]
+        notas.append(
+            "La cintura va sin pinzas: el fruncido sobre el elástico toma la diferencia entre "
+            "cadera y cintura."
+        )
     elif fam == "pollera":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, lino) de {ANCHO_TELA_CM:g} cm de ancho: "

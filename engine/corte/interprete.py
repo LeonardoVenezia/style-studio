@@ -54,7 +54,6 @@ _NO_SOPORTADO = {
     "campana": "campana",
     "tiro alto": "cintura alta",
     "cintura alta": "cintura alta",
-    "elastico": "elastico",
 }
 # De "short" cae al pantalon muy corto; el resto no tiene prenda cercana segura.
 _PRENDA_CERCANA = {
@@ -375,6 +374,12 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         datos["pinzas"] = "ninguna"
     elif _tiene(low, "con pinzas", "pinzas de cintura"):
         datos["pinzas"] = "cintura"
+    # --- tipo de cintura (pollera)
+    if _tiene(low, "cintura elastica", "cintura con elastico", "con elastico", "elastizada"):
+        datos["cintura"] = "elastica"
+    elif _tiene(low, "cintura rigida", "con cierre", "con cinturilla"):
+        datos["cintura"] = "rigida"
+
     # --- donde van las pinzas
     if _tiene(low, "pinzas al centro", "pinzas al medio", "pinzas cerca del centro"):
         datos["pinzas_ubicacion"] = "al_centro"

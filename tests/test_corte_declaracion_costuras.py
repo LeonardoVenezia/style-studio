@@ -34,7 +34,11 @@ def _nombres(patron) -> list[str]:
 @pytest.mark.parametrize(
     ("declaraciones", "patron"),
     [
-        (costuras_pollera.DECLARACION, draft_pollera(M, "M")),
+        (costuras_pollera.declaraciones(draft_pollera(M, "M")), draft_pollera(M, "M")),
+        (
+            costuras_pollera.declaraciones(draft_pollera(M, "M", cintura_tipo="elastica")),
+            draft_pollera(M, "M", cintura_tipo="elastica"),
+        ),
         (costuras_pantalon.DECLARACION, draft_pantalon(M, "M")),
         (costuras_remera.DECLARACION, draft_remera(M, "M")),
         (costuras_vestido.declaraciones(), draft_vestido(M, "M")),
@@ -100,7 +104,7 @@ def test_los_volados_declaran_una_costura_por_nivel_y_por_fruncido() -> None:
 def test_la_declaracion_se_escribe_por_borde_y_no_por_indice() -> None:
     """El contrato es (pieza, borde); los indices quedan solo como escape."""
     declaraciones = (
-        *costuras_pollera.DECLARACION,
+        *costuras_pollera.declaraciones(draft_pollera(M, "M")),
         *costuras_pantalon.DECLARACION,
         *costuras_remera.DECLARACION,
         *costuras_vestido.declaraciones(),
@@ -128,7 +132,7 @@ def test_el_permiso_de_direccion_lleva_motivo_y_solo_para_la_manga() -> None:
     casos = [
         *costuras_remera.DECLARACION,
         *costuras_vestido.declaraciones(draft_vestido(M, "M")),
-        *costuras_pollera.DECLARACION,
+        *costuras_pollera.declaraciones(draft_pollera(M, "M")),
         *costuras_pantalon.DECLARACION,
     ]
     for declaracion in casos:

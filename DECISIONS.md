@@ -1551,3 +1551,18 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** un molde guardado antes de este cambio (o del arreglo de la copa) esta viejo:
   hay que regenerarlo con el motor actual. El orden es `None` en las costuras con embebido
   declarado, y eso tambien se informa.
+
+## D077 — Cintura elastica: el fruncido va declarado (19-dic-2026)
+
+- **Decision:** la pollera acepta cintura rigida (la de siempre, con cinturilla y cierre) o
+  elastica (banda con elastico adentro, cuerpo fruncido). Con elastica no se dibujan pinzas y la
+  medida objetivo de cintura pasa a ser la banda.
+- **Alternativas:** (a) dejar la cintura elastica como "cinturilla mas ancha"; (b) hacerla sin
+  verificar la union; (c) subir la tolerancia de la cintura para que el cuerpo fruncido pase.
+- **Motivo:** (a) no es la construccion real (la banda no da la vuelta entera: mide la cintura y
+  el cuerpo se frunce sobre ella); (b) deja la union mas importante de una pollera elastica sin
+  control; (c) es bajar la vara. El fruncido se declara como embebido de la costura (12 cm) y la
+  costura verifica largo, igual que el punto del buzo: la diferencia es una decision, no un
+  parecido.
+- **Consecuencia:** el objetivo de cintura mide la banda; el cuerpo se controla por la costura.
+  Falta llevar la misma regla al pantalon y al short.

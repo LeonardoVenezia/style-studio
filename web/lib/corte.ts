@@ -25,6 +25,7 @@ export type CorteRequest = {
   margen_costura?: number;
   margen_curva?: number;
   margen_dobladillo?: number;
+  cintura?: "rigida" | "elastica";
   escote?: Escote;
   escote_cm?: number;
 };

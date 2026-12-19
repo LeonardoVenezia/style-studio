@@ -90,6 +90,7 @@ export default function Formulario() {
   const [manga, setManga] = useState("");
   const [vuelo, setVuelo] = useState("");
   const [escote, setEscote] = useState<Escote>("redondo");
+  const [cintura, setCintura] = useState<"rigida" | "elastica">("rigida");
   const [escoteCm, setEscoteCm] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [marg, setMarg] = useState<Record<string, string>>({});
@@ -116,7 +117,9 @@ export default function Formulario() {
     if (prenda.largo && largo.trim() && num(largo) > 0) extra.largo = num(largo);
     if (llevaManga && manga.trim() && num(manga) > 0) extra.largo_manga = num(manga);
     if (familia === "vestido" && vuelo.trim() && num(vuelo) >= 0) extra.vuelo = num(vuelo);
-    const escotePedido: { escote?: Escote; escote_cm?: number } = {};
+    const escotePedido: { escote?: Escote; escote_cm?: number; cintura?: "rigida" | "elastica" } = {};
+    if (familia === "pollera" && cintura === "elastica") escotePedido.cintura = "elastica";
+
     if (llevaEscote) {
       if (escote !== "redondo") escotePedido.escote = escote;
       if (escoteCm.trim() && num(escoteCm) > 0) escotePedido.escote_cm = num(escoteCm);
@@ -178,6 +181,7 @@ export default function Formulario() {
                   setManga("");
                   setVuelo("");
                   setEscote("redondo");
+                  setCintura("rigida");
                   setEscoteCm("");
                   setHolg({});
                   setMarg({});
@@ -248,6 +252,18 @@ export default function Formulario() {
               ayuda={familia === "vestido" ? "vacío = corta; 58 = larga" : "vacío = corta"}
             >
               <input inputMode="decimal" className={campo} value={manga} onChange={(e) => setManga(e.target.value)} />
+            </Campo>
+          )}
+          {familia === "pollera" && (
+            <Campo label="Cintura" ayuda="elástica = sin pinzas, fruncida">
+              <select
+                className={campo}
+                value={cintura}
+                onChange={(e) => { setCintura(e.target.value as "rigida" | "elastica"); setRes(null); }}
+              >
+                <option value="rigida">Con cinturilla y cierre</option>
+                <option value="elastica">Elástica</option>
+              </select>
             </Campo>
           )}
           {llevaEscote && (

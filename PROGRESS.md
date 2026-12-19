@@ -984,3 +984,18 @@ Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
   de frisa talle L"), web y ya no aparece como alternativa de la remera.
 - [x] El mapa de costuras ahora trae el orden tramo-contra-tramo (`orden_de_costura`) por costura,
   tambien en la respuesta del molde de la API: el carril 3D lo lee y no copia logica.
+
+## Hito V — cintura elastica en la pollera (19-dic-2026)
+
+Completado y verificado con `pytest`, `ruff` y `mypy` en verde.
+
+- [x] `draft_pollera(cintura_tipo="rigida" | "elastica")`. Con elastica el cuerpo se corta 12 cm
+  mas ancho y se frunce sobre la banda; la banda mide la cintura, se cierra en anillo y no lleva
+  cruce. Verifica en los siete talles.
+- [x] Sin pinzas cuando hay elastico (el fruncido toma la diferencia), y la medida objetivo pasa a
+  ser la banda: el elastico es lo que define el calce.
+- [x] El fruncido va declarado como embebido de la costura `cintura_cinturilla` (12 cm), asi que la
+  union verifica largo de verdad. Nada de tolerancias tocadas.
+- [x] Hoja de armado propia (sin cierre, con elastico), API (`cintura`), chat ("cintura elástica",
+  "con elástico") y formulario web (selector de cintura en la pollera).
+- [x] Falta el pantalon y el short: la misma pieza y la misma regla, proximo paso.

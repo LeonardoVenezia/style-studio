@@ -329,3 +329,52 @@ def test_el_chat_entiende_donde_van_las_pinzas() -> None:
     assert any("sin pinzas a la vez" in a for a in sin["no_soportado"])  # type: ignore[attr-defined]
     otra = chat_turno(ChatRequest(mensaje="una remera con pinzas al costado"))
     assert any("dónde van las pinzas" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
+
+
+# --- cintura elastica (D077) ---
+
+
+@pytest.mark.parametrize("talle", TALLES)
+def test_la_pollera_con_cintura_elastica_verifica(talle) -> None:
+    patron = draft_pollera(MedidasCuerpo.desde_talle(talle), talle, cintura_tipo="elastica")
+    report = verificar(patron)
+    assert report.ok, report.issues
+
+
+def test_la_cintura_elastica_va_sin_pinzas_y_frunce_el_cuerpo() -> None:
+    m = MedidasCuerpo.desde_talle("M")
+    elastica = draft_pollera(m, "M", cintura_tipo="elastica")
+    rigida = draft_pollera(m, "M", cintura_tipo="rigida")
+    # Sin pinzas: el fruncido toma la diferencia cadera-cintura.
+    assert not elastica.piece("trasera").darts
+    assert not elastica.piece("delantera").darts
+    # El cuerpo es mas ancho que la banda: eso es el fruncido, y va declarado.
+    cint = next(s for s in elastica.seams if s.name == "cintura_cinturilla")
+    assert cint.ease_cm > 5.0
+    # La banda mide la cintura (el elastico adentro), no el cuerpo.
+    banda = elastica.piece("cinturilla")
+    largo_banda = banda.outline.sub_outline(0, 1).length()
+    assert largo_banda == pytest.approx(m.cintura + 1.0, abs=0.01)
+    # Con cintura rigida la banda da la vuelta entera y hay cruce de cierre.
+    assert rigida.piece("cinturilla").outline.sub_outline(0, 1).length() > largo_banda
+
+
+def test_la_banda_elastica_se_cierra_en_anillo() -> None:
+    patron = draft_pollera(MedidasCuerpo.desde_talle("M"), "M", cintura_tipo="elastica")
+    assert any(s.name == "cinturilla_anillo" for s in patron.seams)
+
+
+def test_cintura_desconocida_no_pasa() -> None:
+    with pytest.raises(ValueError, match="tipo de cintura desconocido"):
+        draft_pollera(MedidasCuerpo.desde_talle("M"), "M", cintura_tipo="con_tiradores")
+
+
+def test_el_chat_entiende_la_cintura_elastica() -> None:
+    from api.corte import ChatRequest, chat_turno
+
+    out = chat_turno(ChatRequest(mensaje="una pollera recta con cintura elastica"))
+    assert out["listo"]
+    assert out["pedido"]["cintura"] == "elastica"  # type: ignore[index]
+    assert "elástica" in out["mensaje"]  # type: ignore[operator]
+    otra = chat_turno(ChatRequest(mensaje="un pantalon con cintura elastica"))
+    assert any("todavía no ofrece cintura elástica" in a for a in otra["no_soportado"])  # type: ignore[attr-defined]
