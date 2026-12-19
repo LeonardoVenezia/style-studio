@@ -52,7 +52,8 @@ from engine.corte.verificar import verificar
 CONFIGS: dict[str, dict[str, bool]] = {
     "original": {"cobertura": False, "forma": False},
     "cobertura": {"cobertura": True, "forma": False},
-    "forma": {"cobertura": True, "forma": True},
+    "forma": {"cobertura": True, "forma": True, "forma_compuesta": False},
+    "forma_compuesta": {"cobertura": True, "forma": True, "forma_compuesta": True},
 }
 
 PROMPT = """\
@@ -215,6 +216,43 @@ def mutaciones(patron: CortePattern) -> dict[str, list[CortePattern]]:
         nuevas[i] = replace(a, lado_b=b.lado_b)
         nuevas[j] = replace(b, lado_b=a.lado_b)
         salida["intercambio"].append(replace(patron, seams=tuple(nuevas)))
+
+    # 5. compuesto_reorden: dar vuelta el orden de los tramos de un lado
+    #    compuesto (la mitad delantera de la copa contra la sisa trasera). No
+    #    cambia largos ni cobertura: solo cambia que tramo va con cual.
+    for k, c in enumerate(declaradas):
+        if len(c.lado_b) < 2 or len(set(c.lado_b)) < 2:
+            continue
+        otras = tuple(x for idx, x in enumerate(declaradas) if idx != k)
+        nueva = replace(c, name=f"{c.name}_orden", lado_b=tuple(reversed(c.lado_b)))
+        salida["compuesto_reorden"].append(replace(patron, seams=(*otras, nueva)))
+
+    # 6. compuesto_sustitucion: cambiar un tramo de un lado compuesto por un
+    #    borde libre del mismo largo, declarando libre el tramo que se saco
+    #    (cobertura completa y largos iguales).
+    for k, c in enumerate(declaradas):
+        if len(c.lado_b) < 2:
+            continue
+        otras = tuple(x for idx, x in enumerate(declaradas) if idx != k)
+        for pos, (pieza, (i, j)) in enumerate(c.lado_b):
+            objetivo = patron.piece(pieza).outline.closed().sub_outline(i, j).length()
+            for t in todos:
+                if abs(t.largo - objetivo) > TOL:
+                    continue
+                if any((t.pieza, s) in cosidos for s in t.segmentos):
+                    continue
+                if not _en_libres(patron.libres, t.pieza, t.i, t.j):
+                    continue
+                resto = tuple(x for idx, x in enumerate(c.lado_b) if idx != pos)
+                nuevo = replace(
+                    c,
+                    name=f"{c.name}_comp",
+                    lado_b=(*resto, (t.pieza, (t.i, t.j))),
+                )
+                libres = (*_sacar_de_libres(patron.libres, t.pieza, t.i, t.j), (pieza, (i, j)))
+                salida["compuesto_sustitucion"].append(
+                    replace(patron, seams=(*otras, nuevo), libres=libres)
+                )
 
     # 4. falta: una costura menos.
     for k in range(len(declaradas)):

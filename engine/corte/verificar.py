@@ -13,6 +13,7 @@ Comprueba:
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field
 
 from engine.corte.controles import controles_geometricos
@@ -27,6 +28,7 @@ UMBRAL_FORMA = 0.5  # coseno minimo entre los perfiles de curvatura
 UMBRAL_ORIENTACION = 0.5  # las tangentes de los extremos van en sentidos contrarios
 TOL_EASE_FORMA = 0.5  # con embebido declarado mas grande, la forma cambia a proposito
 MUESTRAS_FORMA = 9
+MUESTRAS_COMPUESTA = 24  # muestras por largo de arco cuando un lado tiene varios tramos
 
 
 @dataclass(frozen=True)
@@ -153,6 +155,90 @@ def _forma(
     return forma, alineacion
 
 
+def _tangentes_lado(
+    patron: CortePattern,
+    lado: tuple[tuple[str, tuple[int, int]], ...],
+    n: int = MUESTRAS_COMPUESTA,
+) -> list[P]:
+    """Tangentes muestreadas por largo de arco a lo largo de un lado.
+
+    Se recorre tramo por tramo: entre dos tramos de piezas distintas el borde
+    salta (las piezas se dibujan superpuestas), asi que ahi no hay tangente que
+    valga y no se inventa.
+    """
+    tramos: list[tuple[list[P], float]] = []
+    for piece_key, (i, j) in lado:
+        contorno = patron.piece(piece_key).outline.closed()
+        pts: list[P] = []
+        for k in range(i, j):
+            tramo = seg_points(contorno.segments[k], 8)
+            pts.extend(tramo if not pts else tramo[1:])
+        largo = 0.0
+        for a, b in itertools.pairwise(pts):
+            largo += ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+        tramos.append((pts, largo))
+    total = sum(largo for _, largo in tramos) or 1.0
+    salida: list[P] = []
+    for pts, largo in tramos:
+        cuantas = max(2, round(n * largo / total))
+        for m in range(cuantas):
+            idx = (m / (cuantas - 1)) * (len(pts) - 1)
+            i0 = min(int(idx), len(pts) - 2)
+            i1 = i0 + 1
+            dx = pts[i1][0] - pts[i0][0]
+            dy = pts[i1][1] - pts[i0][1]
+            norma = (dx * dx + dy * dy) ** 0.5 or 1.0
+            salida.append((dx / norma, dy / norma))
+    return salida
+
+
+def _remuestrear(t: list[P], n: int) -> list[P]:
+    return [t[round(i * (len(t) - 1) / (n - 1))] for i in range(n)]
+
+
+def _forma_compuesta(
+    patron: CortePattern,
+    lado_a: tuple[tuple[str, tuple[int, int]], ...],
+    lado_b: tuple[tuple[str, tuple[int, int]], ...],
+) -> tuple[float, float]:
+    """(parecido 0..1, alineacion 0..1) comparando los dos lados punto a punto.
+
+    MEDIDO Y NO DISCRIMINA (19-dic-2026, experiments/verificador-abierto): con
+    esta comparacion, 0 de 42 sustituciones de igual largo en un lado compuesto
+    se atajan, y dar vuelta el orden de los tramos de la sisa no se nota (54/54
+    pasan). Una variante por tramo (minimo en vez de promedio) ataja 24 de 42,
+    pero las costuras buenas llegan a 0,48 y el umbral tendria que ser 0,45:
+    margen 0,03, no sirve para producir. Por eso queda apagada por defecto: una
+    costura compuesta se acepta con largo y cobertura, sin comparar forma. Ese
+    es el limite conocido; cubrirlo pide resolver que tramo va con cual (una
+    asignacion), no un umbral.
+
+    Con un lado de varios tramos la cuerda y el perfil del conjunto no describen
+    el borde; se compara el campo de tangentes muestreado por largo de arco: al
+    coser, el punto al mismo largo de un lado cae sobre el punto al mismo largo
+    del otro, y ahi las tangentes tienen que ser paralelas. Se prueban las dos
+    orientaciones y se toma la mejor, porque el orden en que se declaro cada
+    lado no cambia el cosido.
+    """
+    ta = _tangentes_lado(patron, lado_a)
+    tb = _tangentes_lado(patron, lado_b)
+    if len(ta) < 2 or len(tb) < 2:
+        return 1.0, 1.0
+    n = min(len(ta), len(tb))
+    a = _remuestrear(ta, n)
+    b = _remuestrear(tb, n)
+
+    def parecido(x: list[P], y: list[P]) -> float:
+        return sum(abs(x[i][0] * y[i][0] + x[i][1] * y[i][1]) for i in range(len(x))) / len(x)
+
+    forma = max(parecido(a, b), parecido(a, list(reversed(b))))
+    alineacion = max(
+        abs(a[0][0] * b[0][0] + a[0][1] * b[0][1]),
+        abs(a[0][0] * b[-1][0] + a[0][1] * b[-1][1]),
+    )
+    return forma, alineacion
+
+
 def _tramos_cubiertos(
     pattern: CortePattern,
 ) -> tuple[dict[tuple[str, int], str], dict[tuple[str, int], str]]:
@@ -202,6 +288,7 @@ def verificar(
     geometria: bool = True,
     cobertura: bool = True,
     forma: bool = True,
+    forma_compuesta: bool = False,
 ) -> CorteReport:
     report = CorteReport()
 
@@ -241,8 +328,11 @@ def verificar(
         # No es un pendiente ni un atajo: es el alcance del control. Para
         # cubrirlas habria que comparar tramo contra tramo, que es otro trabajo.
         simple = len(seam.lado_a) == 1 and len(seam.lado_b) == 1
-        if forma and simple and abs(seam.ease_cm) <= TOL_EASE_FORMA:
-            parecido, orientacion = _forma(pattern, seam.lado_a, seam.lado_b)
+        medir = _forma if simple else _forma_compuesta
+        if not simple and not forma_compuesta:
+            medir = None
+        if forma and medir is not None and abs(seam.ease_cm) <= TOL_EASE_FORMA:
+            parecido, orientacion = medir(pattern, seam.lado_a, seam.lado_b)
             if parecido < UMBRAL_FORMA:
                 report.add(
                     "costura_forma",

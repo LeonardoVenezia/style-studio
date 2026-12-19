@@ -25,6 +25,7 @@ propia, cada sesión documentada acá.
 | 1. Cobertura: todo borde cosido o declarado libre | hecho | 225/225 propuestas con una costura menos pasaban | **0/225** |
 | 2. Forma: perfil de curvatura + dirección | hecho | 28/38 sustituciones de igual largo pasaban | **0/38** |
 | 3. Sacar los controles por prenda del núcleo | hecho | `controles.py` decidía por `familia` y pedía piezas por nombre | núcleo genérico + `engine/corte/prendas/` por registro |
+| 4. Forma en costuras compuestas (tramo contra tramo) | **medido: no discrimina con este enfoque** | 42/60 sustituciones compuestas pasaban | 42/60: el control no ataja ninguna |
 
 Los moldes buenos siguen verificando: **54/54** con cobertura y forma prendidas
 (eran 54/54 antes). Los rotos se siguen detectando: **54/54** (una pieza
@@ -70,13 +71,28 @@ Además del largo, cada costura simple (un tramo de cada lado) tiene que cumplir
 Calibrado contra las 225 costuras declaradas: la peor da forma 0,61 y dirección
 0,70, así que el umbral 0,50 deja margen y no rechaza nada bueno.
 
-**Decisión escrita en el código:** con un lado compuesto (la sisa son dos tramos
-de dos piezas, la cintura cinco, el fruncido dos) el control de forma **no se
-aplica**. El motivo: la cuerda y el perfil de un borde compuesto no describen
-nada (la cuerda de "espalda + delantera" atraviesa el cuerpo, no sigue el borde),
-así que aplicarlo rechazaría costuras buenas. Es el alcance del control, no un
-pendiente: cubrirlas pide comparar tramo contra tramo, que es otro trabajo. Hoy
-son 72 de las 225 costuras.
+**Límite conocido (explícito, no "cubierto"):** con un lado compuesto (la sisa
+son dos tramos de dos piezas, la cintura cinco, el fruncido dos) el verificador
+**acepta la costura sin comparar forma**. Solo mira largo y cobertura. Son 72 de
+las 225 costuras: 30 compuestas sin embebido declarado y 42 que además tienen
+embebido (rib, fruncidos, pinza de codo), donde la forma cambia a propósito.
+
+Se intentó cubrirlas comparando el campo de tangentes punto a punto (muestreado
+por largo de arco, en las dos orientaciones, con `_forma_compuesta`). **Medido y
+no discrimina:**
+
+- 60 sustituciones de igual largo en un lado compuesto: con cobertura pasan 42;
+  con el control de forma compuesta siguen pasando **42 de 42**. Ataja 0.
+- Dar vuelta el orden de los tramos de la sisa (la mitad delantera de la copa
+  contra la sisa trasera): pasan **54 de 54**, en todas las configuraciones.
+- Una variante por tramo (mínimo en vez de promedio) ataja 24 de 42, pero las
+  costuras buenas bajan hasta 0,48 y el umbral tendría que ser 0,45: margen
+  0,03. No sirve para producción.
+
+Por eso `_forma_compuesta` queda implementada pero **apagada por defecto**
+(`forma_compuesta=False`), con el resultado medido escrito en su docstring para
+que nadie la prenda creyendo que cubre algo. Cubrirlo de verdad pide resolver qué
+tramo va con cuál (una asignación entre tramos), no un umbral.
 
 Medición del portón, con las tres configuraciones del verificador:
 
@@ -177,10 +193,12 @@ propuestas equivocadas pasan.
    cortan dos veces se declaran una sola vez (el mapa vale en espejo). Cuando
    entre una prenda con piezas que no son simétricas, la cobertura va a tener que
    distinguir copias.
-2. **Forma en costuras compuestas**: comparar tramo contra tramo permitiría
-   cubrir las 72 costuras que hoy quedan afuera (sisa, cintura, fruncidos).
 3. **Declaración de libres en la web**: el formulario no muestra los bordes
    libres; si se quiere que el usuario los vea, sale de la misma declaración.
+4. **Forma en costuras compuestas**: el único hueco que queda del portón (72 de
+   225 costuras). El enfoque posicional no alcanza; el camino es una asignación
+   tramo contra tramo (qué tramo de un lado va con cuál del otro), que además
+   permite comparar la forma de cada par por separado.
 
 ## Cómo correrlo
 

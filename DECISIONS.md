@@ -1418,3 +1418,14 @@ Las 225 propuestas con una costura menos pasan de 225 aceptadas a 0; las 38 sust
 preservan cobertura y largo pasan de 28 a 0. Margen del umbral medido sobre las costuras reales:
 la peor da forma 0,61 y dirección 0,70. Tests en tests/test_corte_verificador_abierto.py; la
 medición completa y los números en `experiments/verificador-abierto/README.md`.
+
+**Forma en costuras compuestas: medido y no viable con este enfoque (mismo día).** Se probó comparar
+el campo de tangentes punto a punto (muestreado por largo de arco, en las dos orientaciones) para
+cubrir las 72 costuras con un lado compuesto (sisa, cintura, fruncidos). Resultado: 0 de 42
+sustituciones de igual largo se atajan y dar vuelta el orden de los tramos de la sisa no se nota
+(54/54 pasan); una variante por tramo ataja 24 de 42 pero las costuras buenas llegan a 0,48 contra
+un umbral de 0,45 (margen 0,03). Por eso `_forma_compuesta` queda implementada y **apagada por
+defecto** (`forma_compuesta=False`), con el resultado medido en su docstring: una costura compuesta,
+o con embebido declarado mayor a 0,5 cm, se acepta con largo y cobertura, sin comparar forma. Es un
+límite conocido del verificador, no algo cubierto. Cubrirlo pide una asignación tramo contra tramo,
+no un umbral.
