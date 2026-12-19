@@ -256,3 +256,18 @@ def test_las_piezas_del_vivo_llevan_nombre() -> None:
     for pieza in patron.pieces:
         if pieza.key in ("vivo", "bolsa"):
             assert NOMBRES["es"][pieza.key][0].isupper()
+
+
+def test_el_tipo_de_bolsillo_se_cambia_en_un_turno_siguiente() -> None:
+    """"mejor de parche" se ignoraba: el brief seguia en vivo."""
+    from api.corte import ChatRequest, chat_turno
+
+    primero = chat_turno(ChatRequest(mensaje="un pantalon con bolsillo de vivo"))
+    assert primero["brief"]["bolsillo_tipo"] == "vivo"
+    segundo = chat_turno(ChatRequest(mensaje="mejor de parche", brief=primero["brief"]))
+    assert segundo["brief"]["bolsillo_tipo"] == "parche"
+    tercero = chat_turno(ChatRequest(mensaje="y la boca de 14", brief=segundo["brief"]))
+    assert tercero["brief"]["bolsillo_tipo"] == "parche"
+    cuarto = chat_turno(ChatRequest(mensaje="volve al de vivo, boca de 15", brief=tercero["brief"]))
+    assert cuarto["brief"]["bolsillo_tipo"] == "vivo"
+    assert cuarto["brief"]["bolsillo_boca"] == 15

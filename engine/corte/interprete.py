@@ -211,6 +211,16 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         if m_c:
             datos["bolsillo_bajo_cintura"] = _num(m_c.group(1))
 
+    # El tipo de bolsillo se puede cambiar en un turno siguiente, sin repetir
+    # la palabra "bolsillo": "mejor de parche".
+    if _tiene(low, "de parche", "parche"):
+        datos["bolsillo_tipo"] = "parche"
+    elif _tiene(low, "de vivo", "ribete"):
+        datos["bolsillo_tipo"] = "vivo"
+    m_boca_suelta = re.search(rf"boca de {_CM}(?: ?cm)?", low)
+    if m_boca_suelta:
+        datos["bolsillo_boca"] = _num(m_boca_suelta.group(1))
+
     # --- pedidos que no hacemos (en la prenda actual o sin prenda)
     avisos = list(datos["no_soportado"])
     # Volados: solo en pollera (o sin prenda, si no pidio un vestido).
