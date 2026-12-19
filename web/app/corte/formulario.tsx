@@ -330,7 +330,7 @@ export default function Formulario() {
           )}
           {(familia === "pollera" || familia === "pantalon") && (
             <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Bolsillos" ayuda="parche, se aplican y se pespuntean">
+              <Campo label="Bolsillos" ayuda="parche, se pespuntea">
                 <select
                   className={campo}
                   value={bolsillos}
@@ -339,7 +339,7 @@ export default function Formulario() {
                   <option value="ninguno">Sin bolsillos</option>
                   <option value="delantero">Adelante</option>
                   <option value="trasero">Atrás</option>
-                  <option value="ambos">Adelante y atrás</option>
+                  <option value="ambos">Los dos</option>
                 </select>
               </Campo>
               {bolsillos !== "ninguno" && (
