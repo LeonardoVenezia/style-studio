@@ -126,6 +126,11 @@ def _piece_svg(piece: Piece, off: P, lang: str, params: ParametrosCorte) -> str:
     # Contorno de costura: trazo principal.
     d = _path_d(piece.outline, off)
     out.append(f'<path d="{d}" fill="none" stroke="#2b2b2b" stroke-width="0.15"/>')
+    for marca in piece.marks:
+        out.append(
+            f'<path d="{_path_d(marca, off)}" fill="none" stroke="#1f6f4a" '
+            f'stroke-width="0.12" stroke-dasharray="0.8 0.4"/>'
+        )
     for dart in piece.darts:
         p1 = (dart.p1[0] + off[0], dart.p1[1] + off[1])
         p2 = (dart.p2[0] + off[0], dart.p2[1] + off[1])

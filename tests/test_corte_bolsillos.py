@@ -90,3 +90,60 @@ def test_la_vista_previa_nombra_los_bolsillos() -> None:
     svg = pattern_svg(patron, params=ParametrosCorte())
     assert "Bolsillo (delantero)" in svg and "Bolsillo (trasero)" in svg
     assert "bolsillo_delantero" not in svg
+
+
+def _costado(pieza: object, y: float) -> float:
+    from engine.corte.bolsillos import costado_x
+
+    valor = costado_x(pieza, y)  # type: ignore[arg-type]
+    assert valor is not None
+    return valor
+
+
+@pytest.mark.parametrize(
+    ("familia", "cuerpo_delantero", "cuerpo_trasero"),
+    [("pollera", "delantera", "trasera"), ("pantalon", "delantera", "espalda")],
+)
+def test_la_marca_queda_a_la_distancia_que_dice_la_hoja(
+    familia: str, cuerpo_delantero: str, cuerpo_trasero: str
+) -> None:
+    """El pedido del padre: medir la marca contra el costado, no mirarla.
+
+    Si el signo "hacia adentro" se invierte, la marca cae afuera de la pieza y
+    este test falla en vez de dibujar un bolsillo donde no va.
+    """
+    from engine.corte.bolsillos import UBICACION
+
+    patron = (
+        draft_pollera(MedidasCuerpo.desde_talle("M"), "M", bolsillos="ambos")
+        if familia == "pollera"
+        else draft_pantalon(MedidasCuerpo.desde_talle("M"), "M", bolsillos="ambos")
+    )
+    assert verificar(patron).ok
+    for cuerpo, ubic in ((cuerpo_delantero, "delantero"), (cuerpo_trasero, "trasero")):
+        pieza = next(p for p in patron.pieces if p.key == cuerpo)
+        assert len(pieza.marks) == 1, f"{familia}/{cuerpo}: falta la marca del bolsillo"
+        marca = pieza.marks[0]
+        xs = [pt[0] for seg in marca.segments for pt in (seg.a, seg.b)]
+        ys = [pt[1] for seg in marca.segments for pt in (seg.a, seg.b)]
+        # eje vertical: el borde de arriba esta a la altura pedida y el alto es el del bolsillo
+        assert min(ys) == pytest.approx(UBICACION[ubic]["bajo_cintura_cm"])
+        assert max(ys) - min(ys) == pytest.approx(ALTO_CM)
+        # eje horizontal: el lado mas cercano al costado queda a la distancia de la hoja
+        costado = _costado(pieza, min(ys))
+        lado = min(xs, key=lambda x: abs(x - costado))
+        assert abs(abs(lado - costado) - UBICACION[ubic]["desde_costado_cm"]) < 0.05
+        # y la marca entera adentro de la pieza
+        cuerpo_xs = [pt[0] for seg in pieza.outline.segments for pt in (seg.a, seg.b)]
+        assert min(xs) > min(cuerpo_xs) and max(xs) < max(cuerpo_xs)
+        assert max(ys) < max(pt[1] for seg in pieza.outline.segments for pt in (seg.a, seg.b))
+
+
+def test_la_marca_respeta_la_altura_elegida() -> None:
+    patron = draft_pollera(
+        MedidasCuerpo.desde_talle("M"), "M", bolsillos="trasero", bolsillo_bajo_cintura=9
+    )
+    pieza = next(p for p in patron.pieces if p.key == "trasera")
+    marca = pieza.marks[0]
+    ys = [pt[1] for seg in marca.segments for pt in (seg.a, seg.b)]
+    assert min(ys) == pytest.approx(9.0)

@@ -56,6 +56,9 @@ class Piece:
     notches: tuple[P, ...] = ()
     grainline: tuple[P, P] | None = None
     edges: tuple[str, ...] = ()
+    # Marcas que no se cortan: la ubicacion de un bolsillo, por ejemplo. Van
+    # punteadas sobre la pieza y no son contorno ni pique.
+    marks: tuple[Outline, ...] = ()
 
     def __post_init__(self) -> None:
         if self.edges:

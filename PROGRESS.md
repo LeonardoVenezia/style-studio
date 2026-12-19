@@ -1059,6 +1059,10 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   bolsillo sin explicar donde va no esta terminado.
 - [x] Tests: las cuatro opciones en pollera y tres en pantalon verifican, la pieza mide lo que dice,
   la hoja nombra el bolsillo y su ubicacion.
-- [ ] Falta: API (`bolsillos` en el pedido), chat ("con bolsillos adelante y atrás"), selector en la
-  web, y la verificacion en la web y en el celular antes de darlo por terminado.
-- [ ] Despues: bolsillo de vivo, si el de parche cierra limpio.
+- [x] API (`bolsillos`, tamano y altura), chat ("con bolsillos adelante y atrás", "de 16 x 18",
+  "traseros a 9 cm bajo la cintura") y selector en la web, verificado en escritorio y en celular.
+- [x] Marca de ubicacion dibujada sobre la pieza del cuerpo (`Piece.marks`), en los dos ejes, en la
+  vista previa y en el PDF. Test numerico: mide la marca contra el tramo "costado" a la altura del
+  bolsillo y exige 6 cm adelante y 8 atras en las cuatro piezas.
+- [ ] Despues: bolsillo de vivo, y mas adelante boca reforzada y trabilla (lo que pide un cinco
+  bolsillos).

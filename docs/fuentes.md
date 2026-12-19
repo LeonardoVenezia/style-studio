@@ -549,3 +549,20 @@ costura con sus dos tramos.
   (`largo`), de 32 a 58 cm en las etiquetas de catalogo.
 - **Sin cierre:** con cintura elastica el short no lleva cierre; el borde delantero se declara como
   borde `centro` y no `bragueta`.
+
+## Bolsillo de parche (agregado el 19-dic-2026)
+
+- **Fuente:** construccion clasica de bolsillo de parche aplicado (Aldrich, *Metric Pattern Cutting
+  for Women's Wear*, y el bloque de pantalon de BurdaStyle ya citado). El bolsillo no lleva costura
+  de union: se aplica sobre la prenda y se pespuntea por tres lados, asi que el molde lo traza como
+  pieza aparte y el verificador lo declara libre en vez de contarlo como costura.
+- **ASUNCION (tamano):** 14 x 16 cm terminado. Es el bolsillo de parche habitual de pantalon y
+  pollera; se puede pedir otro tamano por API, chat o web.
+- **ASUNCION (borde de arriba):** se dobla 3 cm hacia el reves y se pespuntaa; los otros tres lados
+  llevan el margen de costura comun.
+- **ASUNCION (ubicacion):** delantero a 6 cm del costado y con el borde de arriba a 4 cm bajo la
+  cintura; trasero a 8 cm del costado y 7 cm bajo la cintura. La distancia al costado se mide sobre
+  el borde etiquetado "costado" a la altura del bolsillo (el costado es una curva: a la altura del
+  bolsillo, no en el promedio de la pieza).
+- **Marca en la pieza:** el rectangulo de ubicacion se dibuja punteado sobre la pieza del cuerpo
+  (`Piece.marks`), con la misma medida que dice la hoja de armado, para no tener que medir a mano.

@@ -1601,3 +1601,21 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   armado no menciona cierre. La boca no se elige por tipo de pierna: sale del muslo y el chat lo
   dice. Si alguna vez se pide un short de tiro alto o una bermuda larga, son parametros nuevos
   (`largo` ya lo es; el tiro necesitaria su propio campo).
+
+## D080 — Bolsillo de parche: pieza aparte, bordes libres y marca dibujada (19-dic-2026)
+
+- **Decision:** el bolsillo de parche es una pieza propia (14 x 16 por defecto, elegible) que se
+  aplica sobre la prenda. Sus cuatro bordes se declaran libres: no hay costura de union que el
+  verificador pueda medir. La ubicacion va en dos ejes (altura bajo la cintura y distancia al
+  costado) y se dibuja como rectangulo punteado sobre la pieza del cuerpo.
+- **Alternativas:** (a) meter el bolsillo como una costura contra el cuerpo, para que el verificador
+  lo cuente; (b) dejarlo solo como texto en la hoja de armado; (c) usar los piques del molde para
+  marcar la ubicacion.
+- **Motivo:** (a) obliga a inventar una costura que no existe en la prenda; (b) deja la pieza
+  cortada y sin referencia, y quien corta mide a mano; (c) no sirve: `margenes.piques_corte`
+  proyecta cada pique al borde mas cercano, asi que un punto interior se dibuja en otro lado. La
+  marca propia se mide igual que todo lo demas y el test la compara contra el costado.
+- **Consecuencia:** el test mide la marca contra el tramo "costado" a la altura del bolsillo y
+  exige la distancia que dice la hoja (6 cm adelante, 8 atras), en la trasera y la delantera de la
+  pollera y en la delantera y la espalda del pantalon. Si el signo "hacia adentro" se invierte, el
+  test falla. Falta el bolsillo de vivo, y mas adelante la boca reforzada y la trabilla.

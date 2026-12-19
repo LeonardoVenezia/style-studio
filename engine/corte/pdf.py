@@ -284,6 +284,9 @@ def _pieza_cmds(pp: PiezaPlano, params: ParametrosCorte, col: int, fila: int, la
     out.append(_path_outline(corte, off, col, fila) + " S")
     out.append("0.45 w 0 0 0 RG [3 2] 0 d")
     out.append(_path_outline(piece.outline.closed(), off, col, fila) + " S")
+    out.append("0.5 w 0.12 0.44 0.29 RG [2 1] 0 d")
+    for marca in piece.marks:
+        out.append(_path_outline(marca, off, col, fila) + " S")
     out.append("0.35 w 0.25 0.1 0.05 RG [2 2] 0 d")
     for dart in piece.darts:
         out.append(_linea(dart.p1, dart.apex, col, fila, off) + " S")

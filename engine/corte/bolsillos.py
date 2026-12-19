@@ -42,6 +42,58 @@ def pieza_bolsillo(ancho: float = ANCHO_CM, alto: float = ALTO_CM, cut: int = 2)
     )
 
 
+def _punto_en_tramo(seg: object, t: float) -> tuple[float, float]:
+    punto = getattr(seg, "point_at", None)
+    if callable(punto):
+        x, y = punto(t)
+        return float(x), float(y)
+    a = seg.a  # type: ignore[attr-defined]
+    b = seg.b  # type: ignore[attr-defined]
+    return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+
+
+def costado_x(pieza: Piece, y: float, muestras: int = 2000) -> float | None:
+    """x del borde etiquetado "costado" a la altura `y`.
+
+    El costado es una curva: se muestrea y se toma el punto mas cercano a esa
+    altura. El promedio de los extremos da corrido (0,8 cm en la pollera M).
+    """
+    mejor: tuple[float, float] | None = None
+    for seg, borde in zip(pieza.outline.segments, pieza.edges, strict=False):
+        if borde != "costado":
+            continue
+        for k in range(muestras + 1):
+            x, py = _punto_en_tramo(seg, k / muestras)
+            d = abs(py - y)
+            if mejor is None or d < mejor[0]:
+                mejor = (d, x)
+    return None if mejor is None else mejor[1]
+
+
+def marca_bolsillo(
+    pieza: Piece, desde_costado: float, bajo_cintura: float, ancho: float, alto: float
+) -> Outline | None:
+    """Rectangulo de ubicacion sobre la pieza del cuerpo, en los dos ejes."""
+    costado = costado_x(pieza, bajo_cintura)
+    if costado is None:
+        return None
+    xs = [pt[0] for seg in pieza.outline.segments for pt in (seg.a, seg.b)]
+    centro = (min(xs) + max(xs)) / 2.0
+    hacia_adentro = 1.0 if centro > costado else -1.0
+    x1 = costado + hacia_adentro * desde_costado
+    x2 = x1 + hacia_adentro * ancho
+    y1 = bajo_cintura
+    y2 = bajo_cintura + alto
+    return Outline(
+        [
+            Line((x1, y1), (x2, y1)),
+            Line((x2, y1), (x2, y2)),
+            Line((x2, y2), (x1, y2)),
+            Line((x1, y2), (x1, y1)),
+        ]
+    ).closed()
+
+
 def con_bolsillos(
     patron: CortePattern,
     donde: str,
@@ -72,12 +124,32 @@ def con_bolsillos(
         for ubic in ubicaciones
     }
     piezas = list(patron.pieces)
+    claves = {p.key for p in piezas}
+    cuerpo = {
+        # el bolsillo trasero cae en la trasera de la pollera o en la espalda del pantalon
+        "trasero": next((k for k in ("trasera", "espalda") if k in claves), None),
+        "delantero": "delantera" if "delantera" in claves else None,
+    }
     libres = list(patron.libres)
     for ubic in ubicaciones:
         pieza = pieza_bolsillo(ancho, alto)
         pieza = replace(pieza, key=f"bolsillo_{ubic}")
         piezas.append(pieza)
         libres.append((pieza.key, (0, len(pieza.outline.segments))))
+        clave = cuerpo[ubic]
+        if clave is not None:
+            for i, cuerpo_pieza in enumerate(piezas):
+                if cuerpo_pieza.key != clave:
+                    continue
+                marca = marca_bolsillo(
+                    cuerpo_pieza,
+                    medida[ubic]["desde_costado_cm"],
+                    medida[ubic]["bajo_cintura_cm"],
+                    ancho,
+                    alto,
+                )
+                if marca is not None:
+                    piezas[i] = replace(cuerpo_pieza, marks=(*cuerpo_pieza.marks, marca))
     # `meta` es dict[str, float]: la ubicacion va como numeros planos, uno por borde.
     meta = dict(patron.meta)
     meta["bolsillo_ancho_cm"] = ancho
