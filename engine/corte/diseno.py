@@ -37,6 +37,7 @@ ETIQUETA_UBICACION = {
     "al_costado": "corridas hacia el costado",
 }
 Escote = Literal["redondo", "en_v", "cuadrado", "barco"]
+Bolsillos = Literal["delantero", "trasero", "ambos"]
 ETIQUETA_ESCOTE = {
     "redondo": "redondo",
     "en_v": "en V",
@@ -202,6 +203,10 @@ class Brief(BaseModel):
     cintura: Cintura | None = None
     escote: Escote | None = None
     escote_cm: float | None = Field(default=None, ge=1, le=40)
+    bolsillos: Bolsillos | None = None
+    bolsillo_ancho: float | None = Field(default=None, ge=8, le=24)
+    bolsillo_alto: float | None = Field(default=None, ge=8, le=26)
+    bolsillo_bajo_cintura: float | None = Field(default=None, ge=1, le=20)
     elegido: str | None = Field(
         default=None, max_length=200
     )  # lo que eligio el chat por la persona
@@ -230,6 +235,10 @@ class Diseno:
     cintura_tipo: str | None = None  # pollera: "rigida" o "elastica"
     escote: str | None = None  # remera/vestido: forma del escote
     escote_cm: float | None = None  # profundidad del escote delantero
+    bolsillos: str | None = None  # pollera/pantalon: "delantero", "trasero" o "ambos"
+    bolsillo_ancho: float | None = None
+    bolsillo_alto: float | None = None
+    bolsillo_bajo_cintura: float | None = None
     ajustes: tuple[str, ...] = ()  # cada decision de criterio, en castellano
     no_soportado: tuple[str, ...] = ()  # avisos con la alternativa mas cercana
     pregunta: str | None = None  # falta algo: la prenda
@@ -401,6 +410,24 @@ def disenar(brief: Brief) -> Diseno:
             f"Boca de {_fmt(round(boca, 1))} cm sobre el muslo y tiro de "
             f"{_fmt(round(tiro, 1))} cm ({_fmt(TIRO_MAS_BAJO)} cm más bajo que el pantalón)."
         )
+    bolsillos: str | None = None
+    if brief.bolsillos is not None:
+        if prenda in ("pollera", "pantalon"):
+            bolsillos = brief.bolsillos
+            donde = {
+                "delantero": "adelante",
+                "trasero": "atrás",
+                "ambos": "adelante y atrás",
+            }[bolsillos]
+            medida = (
+                f"{_fmt(brief.bolsillo_ancho or 14)} x {_fmt(brief.bolsillo_alto or 16)} cm"
+            )
+            detalle = f"Bolsillos de parche {donde}, de {medida}"
+            if brief.bolsillo_bajo_cintura is not None:
+                detalle += f", a {_fmt(brief.bolsillo_bajo_cintura)} cm bajo la cintura"
+            ajustes.append(detalle + ".")
+        else:
+            avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} todavía no lleva bolsillos.")
     holg = HOLGURAS[prenda]
     h_cadera = h_busto = None
     if brief.ajuste is not None:
@@ -525,6 +552,10 @@ def disenar(brief: Brief) -> Diseno:
         cintura_tipo=cintura_tipo,
         escote=escote,
         escote_cm=escote_cm,
+        bolsillos=bolsillos,
+        bolsillo_ancho=brief.bolsillo_ancho,
+        bolsillo_alto=brief.bolsillo_alto,
+        bolsillo_bajo_cintura=brief.bolsillo_bajo_cintura,
         ajustes=tuple(ajustes),
         no_soportado=avisos,
     )

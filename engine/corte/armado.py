@@ -411,7 +411,14 @@ def _pasos_bolsillos(pattern: CortePattern) -> list[str]:
         if not pieza.key.startswith("bolsillo"):
             continue
         ubic = "trasero" if pieza.key.endswith("trasero") else "delantero"
-        datos = UBICACION[ubic]
+        datos = {
+            "desde_costado_cm": pattern.meta.get(
+                f"bolsillo_{ubic}_desde_costado_cm", UBICACION[ubic]["desde_costado_cm"]
+            ),
+            "bajo_cintura_cm": pattern.meta.get(
+                f"bolsillo_{ubic}_bajo_cintura_cm", UBICACION[ubic]["bajo_cintura_cm"]
+            ),
+        }
         salida.append(
             f"Bolsillo {ubic}: doblá {DOBLADILLO_BOLSILLO:g} cm del borde de arriba hacia el "
             "revés y pespuntealo. Apoyalo sobre el "

@@ -59,3 +59,23 @@ def test_la_hoja_dice_donde_va_y_como_se_cose() -> None:
 def test_bolsillo_desconocido_falla() -> None:
     with pytest.raises(ValueError):
         draft_pollera(MedidasCuerpo.desde_talle("M"), "M", bolsillos="cargo")
+
+
+def test_el_tamano_y_la_altura_se_eligen() -> None:
+    """14 x 16 y 4/7 cm son los valores por defecto, no lo unico que hay."""
+    patron = draft_pollera(
+        MedidasCuerpo.desde_talle("M"),
+        "M",
+        bolsillos="trasero",
+        bolsillo_ancho=16,
+        bolsillo_alto=18,
+        bolsillo_bajo_cintura=9,
+    )
+    assert verificar(patron).ok
+    pieza = next(p for p in patron.pieces if p.key == "bolsillo_trasero")
+    xs = [pt[0] for seg in pieza.outline.segments for pt in (seg.a, seg.b)]
+    ys = [pt[1] for seg in pieza.outline.segments for pt in (seg.a, seg.b)]
+    assert max(xs) - min(xs) == pytest.approx(16.0)
+    assert max(ys) - min(ys) == pytest.approx(18.0)
+    # la hoja de armado usa la altura elegida, no el valor de la fuente
+    assert "9 cm bajo la cintura" in " ".join(instrucciones(patron).pasos)

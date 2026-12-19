@@ -40,8 +40,7 @@ _NO_SOPORTADO = {
     "sin manga": "musculosa",
     "volado": "volado",
     "volados": "volado",
-    "bolsillo": "bolsillo",
-    "bolsillos": "bolsillo",
+
     "floreada": "estampa",
     "floreado": "estampa",
     "estampada": "estampa",
@@ -49,7 +48,7 @@ _NO_SOPORTADO = {
     "flores": "estampa",
     "lunares": "estampa",
     "rayada": "estampa",
-    "cargo": "bolsillo",
+
     "campana": "campana",
     "tiro alto": "cintura alta",
     "cintura alta": "cintura alta",
@@ -183,6 +182,29 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                 no_soportado=[],
             )
             break
+
+    # --- bolsillos de parche (pollera y pantalon)
+    if _tiene(low, "bolsillo", "bolsillos", "cargo"):
+        adelante = _tiene(low, "adelante", "delantero", "delantera", "delante")
+        atras = _tiene(low, "atras", "atrás", "trasero", "traseros", "trasera")
+        if adelante and atras:
+            datos["bolsillos"] = "ambos"
+        elif adelante:
+            datos["bolsillos"] = "delantero"
+        elif atras:
+            datos["bolsillos"] = "trasero"
+        else:
+            # sin decir donde: el bolsillo tipico de cada prenda
+            datos["bolsillos"] = "trasero" if datos["prenda"] == "pantalon" else "delantero"
+        m_b = re.search(
+            rf"bolsillos? de {_CM} ?(?:x|por) ?{_CM}", low
+        )
+        if m_b:
+            datos["bolsillo_ancho"] = _num(m_b.group(1))
+            datos["bolsillo_alto"] = _num(m_b.group(2))
+        m_c = re.search(rf"(?:a|con el borde de arriba a) {_CM} ?cm bajo la cintura", low)
+        if m_c:
+            datos["bolsillo_bajo_cintura"] = _num(m_c.group(1))
 
     # --- pedidos que no hacemos (en la prenda actual o sin prenda)
     avisos = list(datos["no_soportado"])

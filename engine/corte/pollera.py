@@ -131,6 +131,10 @@ def draft_pollera(
     pinzas_ubicacion: str = "repartidas",
     cintura_tipo: str = "rigida",
     bolsillos: str = "ninguno",
+    bolsillo_ancho: float | None = None,
+    bolsillo_alto: float | None = None,
+    bolsillo_desde_costado: float | None = None,
+    bolsillo_bajo_cintura: float | None = None,
 ) -> CortePattern:
     """Traza la pollera recta. Devuelve piezas cerradas listas para verificar.
 
@@ -380,4 +384,15 @@ def draft_pollera(
         seams=resolver(declaraciones(patron), patron),
         libres=resolver_libres(libres(patron), patron),
     )
-    return con_bolsillos(patron, bolsillos)
+    if bolsillos == "ninguno":
+        return patron
+    from engine.corte.bolsillos import ALTO_CM, ANCHO_CM
+
+    return con_bolsillos(
+        patron,
+        bolsillos,
+        ancho=bolsillo_ancho if bolsillo_ancho is not None else ANCHO_CM,
+        alto=bolsillo_alto if bolsillo_alto is not None else ALTO_CM,
+        desde_costado=bolsillo_desde_costado,
+        bajo_cintura=bolsillo_bajo_cintura,
+    )

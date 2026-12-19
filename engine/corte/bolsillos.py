@@ -43,7 +43,12 @@ def pieza_bolsillo(ancho: float = ANCHO_CM, alto: float = ALTO_CM, cut: int = 2)
 
 
 def con_bolsillos(
-    patron: CortePattern, donde: str, ancho: float = ANCHO_CM, alto: float = ALTO_CM
+    patron: CortePattern,
+    donde: str,
+    ancho: float = ANCHO_CM,
+    alto: float = ALTO_CM,
+    desde_costado: float | None = None,
+    bajo_cintura: float | None = None,
 ) -> CortePattern:
     """Agrega la pieza del bolsillo y declara sus bordes libres.
 
@@ -55,6 +60,17 @@ def con_bolsillos(
     if donde not in BOLSILLOS:
         raise ValueError(f"bolsillo desconocido: {donde} (opciones: {', '.join(BOLSILLOS)})")
     ubicaciones = ("delantero", "trasero") if donde == "ambos" else (donde,)
+    medida = {
+        ubic: {
+            "desde_costado_cm": UBICACION[ubic]["desde_costado_cm"]
+            if desde_costado is None
+            else desde_costado,
+            "bajo_cintura_cm": UBICACION[ubic]["bajo_cintura_cm"]
+            if bajo_cintura is None
+            else bajo_cintura,
+        }
+        for ubic in ubicaciones
+    }
     piezas = list(patron.pieces)
     libres = list(patron.libres)
     for ubic in ubicaciones:
@@ -62,4 +78,11 @@ def con_bolsillos(
         pieza = replace(pieza, key=f"bolsillo_{ubic}")
         piezas.append(pieza)
         libres.append((pieza.key, (0, len(pieza.outline.segments))))
-    return replace(patron, pieces=tuple(piezas), libres=tuple(libres))
+    # `meta` es dict[str, float]: la ubicacion va como numeros planos, uno por borde.
+    meta = dict(patron.meta)
+    meta["bolsillo_ancho_cm"] = ancho
+    meta["bolsillo_alto_cm"] = alto
+    for ubic, valores in medida.items():
+        meta[f"bolsillo_{ubic}_desde_costado_cm"] = valores["desde_costado_cm"]
+        meta[f"bolsillo_{ubic}_bajo_cintura_cm"] = valores["bajo_cintura_cm"]
+    return replace(patron, pieces=tuple(piezas), libres=tuple(libres), meta=meta)
