@@ -79,3 +79,14 @@ def test_el_tamano_y_la_altura_se_eligen() -> None:
     assert max(ys) - min(ys) == pytest.approx(18.0)
     # la hoja de armado usa la altura elegida, no el valor de la fuente
     assert "9 cm bajo la cintura" in " ".join(instrucciones(patron).pasos)
+
+
+def test_la_vista_previa_nombra_los_bolsillos() -> None:
+    """Salian como "bolsillo_delantero" crudo en la vista previa del molde."""
+    from engine.corte.medidas import ParametrosCorte
+    from engine.corte.svg import pattern_svg
+
+    patron = draft_pollera(MedidasCuerpo.desde_talle("M"), "M", bolsillos="ambos")
+    svg = pattern_svg(patron, params=ParametrosCorte())
+    assert "Bolsillo (delantero)" in svg and "Bolsillo (trasero)" in svg
+    assert "bolsillo_delantero" not in svg
