@@ -68,6 +68,28 @@ _NO_SOPORTADO = {
     "cierre al costado": "cierre al costado",
     "cierre en el costado": "cierre al costado",
     "cierre lateral": "cierre al costado",
+
+    # Segunda tanda de la auditoria (20-dic).
+    "cinturilla ancha": "cinturilla ancha",
+    "cintura ancha": "cinturilla ancha",
+    "sin cinturilla": "sin cinturilla",
+    "sin pretina": "sin cinturilla",
+    "dobladillo ancho": "dobladillo ancho",
+    "dobladillo amplio": "dobladillo ancho",
+    "cierre invisible": "cierre invisible",
+    "cordon": "cordon",
+    "cordón": "cordon",
+    "trabilla": "trabilla",
+    "trabillas": "trabilla",
+    "pasadores": "trabilla",
+    "pliegues": "pliegues",
+    "con tabla": "pliegues",
+    "con tablas": "pliegues",
+    "fruncido": "fruncido",
+    "bolsillo interior": "bolsillo interior",
+    "bolsillo en la costura": "bolsillo interior",
+    "bolsillo de costura": "bolsillo interior",
+    "bolsillo de ojal": "bolsillo interior",
 }
 # El resto de lo no soportado no tiene prenda cercana segura.
 _PRENDA_CERCANA = {
@@ -252,6 +274,14 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         datos["vuelo"] = None
     for clave, alt in _NO_SOPORTADO.items():
         if alt == "volado" and datos["volados"]:
+            continue
+        # Con cintura elastica (o en el short, que siempre la lleva) el fruncido
+        # es lo que se pide, no lo que falta.
+        if alt == "fruncido" and (
+            datos["cintura"] == "elastica"
+            or datos["prenda"] == "short"
+            or _tiene(low, "elastica", "elástica", "elastico", "elástico", "goma")
+        ):
             continue
         if _tiene(low, clave):
             aviso = ALTERNATIVAS[alt]

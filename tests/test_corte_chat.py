@@ -162,3 +162,40 @@ def test_el_short_con_bolsillo_lo_hace() -> None:
     dicho = chat_turno(ChatRequest(mensaje="un short con bolsillo de parche adelante"))["mensaje"]
     assert "Bolsillos de parche adelante" in dicho
     assert "todavía no lleva bolsillos" not in dicho
+
+
+def test_segunda_tanda_de_pedidos_que_el_molde_no_hace() -> None:
+    """La auditoria siguio: otros ocho pedidos se aceptaban sin decir nada."""
+    from api.corte import ChatRequest, chat_turno
+
+    casos = [
+        ("una pollera con cinturilla ancha", "cinturilla va de 4 cm"),
+        ("una pollera sin cinturilla", "sin cinturilla todavía no"),
+        ("un pantalon con dobladillo ancho", "dobladillo va de 3 cm"),
+        ("una pollera con cierre invisible", "invisible todavía no"),
+        ("un pantalon con cordón en la cintura", "no lleva cordón"),
+        ("una pollera con trabilla", "trabillas"),
+        ("una pollera con pliegues", "pliegues y las tablas"),
+        ("una pollera con tabla", "pliegues y las tablas"),
+        ("un pantalon con bolsillo interior", "metido en la costura"),
+        ("un pantalon con bolsillo en la costura", "metido en la costura"),
+    ]
+    for frase, esperado in casos:
+        dicho = chat_turno(ChatRequest(mensaje=frase))["mensaje"]
+        assert esperado.lower() in dicho.lower(), (frase, dicho)
+
+
+def test_el_fruncido_solo_avisa_si_la_cintura_es_rigida() -> None:
+    """Con elastica el fruncido es lo que se pide; avisar ahi seria contradecirse."""
+    from api.corte import ChatRequest, chat_turno
+
+    con_elastica = chat_turno(
+        ChatRequest(mensaje="una pollera con cintura elastica y fruncido")
+    )["mensaje"]
+    assert "El fruncido lo hago solo con cintura elástica" not in con_elastica
+    corto = chat_turno(ChatRequest(mensaje="un short con fruncido"))["mensaje"]
+    assert "El fruncido lo hago solo con cintura elástica" not in corto
+    con_rigida = chat_turno(ChatRequest(mensaje="una pollera con cintura rigida y fruncido"))[
+        "mensaje"
+    ]
+    assert "El fruncido lo hago solo con cintura elástica" in con_rigida

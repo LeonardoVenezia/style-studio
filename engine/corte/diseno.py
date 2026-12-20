@@ -176,6 +176,32 @@ ALTERNATIVAS: dict[str, str] = {
         "El cierre va donde lo traza la prenda (adelante en el pantalón y en la pollera). "
         "Correrlo al costado todavía no lo hago."
     ),
+    "cinturilla ancha": (
+        "La cinturilla va de 4 cm terminada (8 cm de tela doblada al medio); "
+        "otro ancho todavía no lo hago."
+    ),
+    "sin cinturilla": "La prenda sale con cinturilla; sin cinturilla todavía no la hago.",
+    "dobladillo ancho": (
+        "El dobladillo va de 3 cm. Si lo querés más ancho, pedímelo con el número "
+        "(«dobladillo de 5 cm») y lo cambio."
+    ),
+    "cierre invisible": (
+        "El cierre va común, de 18 cm en la pollera; el invisible todavía no lo hago."
+    ),
+    "cordon": "El molde no lleva cordón ni jareta: la cintura va con cinturilla.",
+    "trabilla": (
+        "No lleva trabillas (pasadores) para el cinturón: la cinturilla va lisa."
+    ),
+    "pliegues": (
+        "Los pliegues y las tablas todavía no los hago: el vuelo sale por el costado."
+    ),
+    "fruncido": (
+        "El fruncido lo hago solo con cintura elástica; con cintura rígida la tela va lisa."
+    ),
+    "bolsillo interior": (
+        "El bolsillo metido en la costura todavía no lo hago: tengo el de parche "
+        "(aplicado) y el de vivo (ribete)."
+    ),
     "cintura rigida short": (
         "El short va con cintura elástica; con cintura rígida y cierre todavía no lo hago."
     ),

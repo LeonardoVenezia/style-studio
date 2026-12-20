@@ -1743,3 +1743,16 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** el carril de 3D tiene un numero del molde contra el que comparar su malla. Si la
   malla mide 612,5 + 80 = 692,5, esta contando la cinturilla entera (cortada) en vez de doblada al
   medio; el molde espera 652,5 en el costado.
+
+## D089 — Segunda tanda de pedidos silenciosos (20-dic-2026)
+
+- **Decision:** se agregaron avisos para cinturilla ancha, sin cinturilla, dobladillo ancho sin
+  numero, cierre invisible, cordon, trabillas o pasadores, pliegues y tablas, y bolsillo metido en
+  la costura. El aviso del fruncido solo sale con cintura rigida.
+- **Alternativas:** (a) implementar cada uno; (b) dejarlos pasar porque "no los pidio nadie".
+- **Motivo:** (b) es exactamente el problema que destapo el caso del cargo: el pedido entra, el molde
+  sale sin eso y la respuesta dice "listo". (a) son capacidades nuevas que no estan pedidas y varias
+  no tienen fuente (pliegues, jareta, cierre invisible).
+- **Consecuencia:** el fruncido se trata distinto segun la cintura: con elastica es lo que se pide
+  (no avisa), con rigida es lo que falta (avisa). El short, que siempre va elastico, tampoco avisa.
+  La tabla de tests/test_corte_chat.py es el registro de todo lo que el molde no hace.

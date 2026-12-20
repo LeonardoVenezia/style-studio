@@ -1108,6 +1108,11 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 
 ## Auditoria de pedidos que el chat aceptaba sin hacerlos (20-dic-2026)
 
+- [x] Segunda tanda (20-dic, 03:00): ocho pedidos mas que se aceptaban en silencio. Cinturilla
+  ancha, sin cinturilla, dobladillo ancho sin numero, cierre invisible, cordon, trabillas o
+  pasadores, pliegues y tablas, y bolsillo metido en la costura (interior o de ojal). Todos avisan
+  ahora, con el dato de lo que si se hace. El fruncido avisa solo si la cintura es rigida: con
+  elastica es lo que se pide, y avisarlo seria contradecir la respuesta.
 - [x] Barrido de veinte pedidos contra el chat para encontrar los que se aceptaban en silencio. Se
   arreglaron seis: short con cintura rigida (el short es elastico), cierre al costado, forro,
   abertura en el bajo, bolsillo cargo / plastron / con solapa (se hacia un parche sin decirlo) y el
