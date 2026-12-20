@@ -238,7 +238,7 @@ class Diseno:
     cintura_tipo: str | None = None  # pollera: "rigida" o "elastica"
     escote: str | None = None  # remera/vestido: forma del escote
     escote_cm: float | None = None  # profundidad del escote delantero
-    bolsillos: str | None = None  # pollera/pantalon: "delantero", "trasero" o "ambos"
+    bolsillos: str | None = None  # pollera/pantalon/short: "delantero", "trasero" o "ambos"
     bolsillo_tipo: str | None = None  # "parche" o "vivo"
     bolsillo_ancho: float | None = None
     bolsillo_alto: float | None = None
@@ -417,7 +417,7 @@ def disenar(brief: Brief) -> Diseno:
         )
     bolsillos: str | None = None
     if brief.bolsillos is not None:
-        if prenda in ("pollera", "pantalon"):
+        if prenda in ("pollera", "pantalon", "short"):
             bolsillos = brief.bolsillos
             donde = {
                 "delantero": "adelante",

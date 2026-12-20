@@ -154,6 +154,15 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 if req.boca_extra is None
                 else boca_short(medidas) + req.boca_extra,
             ),
+            bolsillos=req.bolsillos or "ninguno",
+            bolsillo_tipo=req.bolsillo_tipo or "parche",
+            **_sin_none(
+                bolsillo_ancho=req.bolsillo_ancho,
+                bolsillo_alto=req.bolsillo_alto,
+                bolsillo_desde_costado=req.bolsillo_desde_costado,
+                bolsillo_bajo_cintura=req.bolsillo_bajo_cintura,
+                bolsillo_boca=req.bolsillo_boca,
+            ),
         )
     elif req.familia == "buzo":
         patron = draft_buzo(

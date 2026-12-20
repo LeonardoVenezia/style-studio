@@ -286,3 +286,21 @@ def test_el_vivo_avisa_cuando_se_piden_los_dos() -> None:
             CorteRequest(familia=familia, talle="M", bolsillos="delantero", bolsillo_tipo="vivo")
         )
         assert not any("va de a uno" in w for w in uno.warnings)
+
+
+def test_el_short_tambien_lleva_bolsillo() -> None:
+    """El chat aceptaba "un short con bolsillo" y devolvia el short sin bolsillo,
+    sin decir nada."""
+    from api.corte import CorteRequest, armar_corte
+
+    parche, _ = armar_corte(
+        CorteRequest(familia="short", talle="M", bolsillos="delantero", bolsillo_tipo="parche")
+    )
+    assert "bolsillo_delantero" in {p.key for p in parche.pieces}
+    vivo, _ = armar_corte(
+        CorteRequest(familia="short", talle="M", bolsillos="trasero", bolsillo_tipo="vivo")
+    )
+    assert {"vivo", "bolsa"} <= {p.key for p in vivo.pieces}
+    pasos = " ".join(instrucciones(vivo).pasos)
+    assert "sobre el trasero" in pasos
+    assert verificar(vivo).ok

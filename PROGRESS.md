@@ -1077,6 +1077,9 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   hoja de armado. En el chat, "mejor de parche" cambia el tipo en un turno siguiente.
 - [x] El vivo avisa que va de a uno: con "Los dos" el molde traia un solo bolsillo y la hoja lo
   decia como si fueran dos. Ahora la API y el chat avisan y la web no ofrece "Los dos" con vivo.
+- [x] El short tambien lleva bolsillo, de parche y de vivo: antes el chat aceptaba "un short con
+  bolsillo" y devolvia el short sin bolsillo, sin decir nada. Ahora se traza sobre las piezas del
+  pantalon con las mismas alturas, el formulario lo ofrece y la hoja de armado lo explica.
 - [ ] Mas adelante: boca reforzada y trabilla (lo que pide un cinco bolsillos).
 
 ## Lane de 3D (19-dic-2026)

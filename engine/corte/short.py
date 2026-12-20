@@ -36,6 +36,13 @@ def draft_short(
     holgura_cintura: float = 1.0,
     holgura_cadera: float = 4.0,
     boca: float | None = None,
+    bolsillos: str = "ninguno",
+    bolsillo_tipo: str = "parche",
+    bolsillo_ancho: float | None = None,
+    bolsillo_alto: float | None = None,
+    bolsillo_desde_costado: float | None = None,
+    bolsillo_bajo_cintura: float | None = None,
+    bolsillo_boca: float | None = None,
 ) -> CortePattern:
     """Traza el short sobre el pantalon, con tiro y boca propios y cintura elastica."""
     tiro = medidas.tiro - TIRO_MAS_BAJO
@@ -47,6 +54,15 @@ def draft_short(
         holgura_cadera=holgura_cadera,
         boca=boca if boca is not None else boca_short(medidas),
         cintura_tipo="elastica",
+        # Los bolsillos son los mismos del pantalon: el short se traza sobre sus
+        # piezas (delantera y espalda), asi que la ubicacion bajo la cintura vale.
+        bolsillos=bolsillos,
+        bolsillo_tipo=bolsillo_tipo,
+        bolsillo_ancho=bolsillo_ancho,
+        bolsillo_alto=bolsillo_alto,
+        bolsillo_desde_costado=bolsillo_desde_costado,
+        bolsillo_bajo_cintura=bolsillo_bajo_cintura,
+        bolsillo_boca=bolsillo_boca,
     )
     # Sin cierre: el borde delantero es el centro, no una bragueta con cierre.
     piezas = tuple(

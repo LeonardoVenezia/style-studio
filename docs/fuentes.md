@@ -584,3 +584,7 @@ costura con sus dos tramos.
 - **Marca en la pieza:** la boca se dibuja como LINEA sobre la pieza del cuerpo (no como
   rectangulo): es el eje donde se cose el vivo, y el test la mide (largo, distancia al costado y
   altura bajo la cintura) contra lo que dice la hoja de armado.
+- **ASUNCION (short):** el short lleva los mismos bolsillos que el pantalon, en las mismas piezas
+  (delantera y espalda) y con las mismas alturas bajo la cintura. Se traza sobre las piezas del
+  pantalon, asi que la ubicacion no cambia; lo que cambia es el largo de la pierna, que queda por
+  debajo del bolsillo.

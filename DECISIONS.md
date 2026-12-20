@@ -1700,3 +1700,17 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** si el motor marca alrededor de -30 mm en la costura 13, es el cruce del cierre.
   La banda no lleva holgura propia: va igual a la cintura del molde, que ya trae 1 cm sobre el
   cuerpo.
+
+## D086 — El short lleva los mismos bolsillos que el pantalon (19-dic-2026)
+
+- **Decision:** el short acepta `bolsillos`, `bolsillo_tipo` y las medidas del bolsillo, y los pasa
+  al pantalon del que se traza. El chat lo dice en "lo que decidi", el formulario lo ofrece y la
+  hoja de armado lo explica con los mismos pasos.
+- **Alternativas:** (a) avisar que el short no lleva bolsillos; (b) hacer un bolsillo propio del
+  short, con otras alturas.
+- **Motivo:** (a) es lo que pasaba y miente: el pedido se aceptaba y el molde salia sin bolsillo, sin
+  decirlo. (b) no tiene fuente: un short se traza sobre el pantalon y el bolsillo no cambia de lugar
+  porque la pierna sea mas corta; el bolsillo queda muy por encima del bajo.
+- **Consecuencia:** el short declara sus bolsillos con las mismas alturas que el pantalon (6 u 8 cm
+  del costado, 4 o 7 cm bajo la cintura) y el test exige las piezas del parche y las del vivo. Lo que
+  el short no lleva sigue siendo el cierre: eso no cambio.
