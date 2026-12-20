@@ -1086,5 +1086,8 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   y despues invirtiendo, pero el resultado del intento se descartaba. En las seis prendas de hoy
   sale `False` en todas las costuras verificadas, o sea que los tramos ya emparejan en el orden
   declarado; `None` donde hay embebido declarado y no se resuelve orden.
-- [ ] El molde de pollera en talle S para el avatar: el mapa esta generado; falta el contenedor
-  `.ffbrc` que lee el motor de 3D (su formato no vive en este repo).
+- [x] El mapa de pollera S para el avatar, sobre las medidas del avatar (cintura 63,97 y cadera
+  92,87 cm) y no sobre las de la tabla (68 y 92). El archivo escribe `medidas_cuerpo_cm`,
+  `objetivos_molde_cm` y `holguras_cm` para que la medida del molde no se lea como la del cuerpo.
+- [ ] El contenedor `.ffbrc` que lee el motor de 3D: su formato no vive en este repo; se espera una
+  muestra del archivo de la M para escribirlo.

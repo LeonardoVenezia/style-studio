@@ -283,9 +283,27 @@ def mapa(
     else:
         patron = draft_pantalon(medidas, talle)
     report = verificar(patron)
+    # El molde se dibuja sobre el cuerpo mas la holgura. Va escrito en el archivo
+    # para que nadie lea la medida del molde como si fuera la del cuerpo.
+    objetivos = {o.name: round(o.objetivo_cm, 2) for o in patron.objetivos}
+    if "objetivo_cadera" in patron.meta:
+        objetivos["cadera"] = round(float(patron.meta["objetivo_cadera"]), 2)
+    # Solo las medidas del cuerpo sobre las que se apoya este molde: las demas
+    # (busto en una pollera, por ejemplo) no entran y confunden.
+    cuerpo = {
+        k: round(float(getattr(medidas, k)), 2)
+        for k in objetivos
+        if getattr(medidas, k, None) is not None
+    }
+    holguras = {
+        k: round(objetivos[k] - cuerpo[k], 2) for k in ("cintura", "cadera") if k in objetivos
+    }
     return {
         "familia": patron.familia,
         "talle": patron.talle,
+        "medidas_cuerpo_cm": cuerpo,
+        "objetivos_molde_cm": objetivos,
+        "holguras_cm": holguras,
         "piezas": _piezas(patron),
         "costuras": _costuras(patron),
         "uniones_no_verificadas": _uniones_no_verificadas(patron),
