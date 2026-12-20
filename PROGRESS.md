@@ -1108,6 +1108,11 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 
 ## Auditoria de pedidos que el chat aceptaba sin hacerlos (20-dic-2026)
 
+- [x] Tercera tanda (20-dic, 05:00): quince pedidos mas, entre ellos los dos que mas se piden de un
+  buzo (capucha y bolsillo canguro), cintura baja, puños en una prenda que no es el buzo, cuello
+  alto, manga ranglan, canesú, vista, doble tela, bajo deshilachado, plisado, jogger y jean. Tambien
+  se corrigio un error de interpretacion: "ribete" suelto marcaba el bolsillo como de vivo aunque no
+  se hubiera pedido un bolsillo; ahora solo lo marca "de ribete" o "de vivo".
 - [x] Segunda tanda (20-dic, 03:00): ocho pedidos mas que se aceptaban en silencio. Cinturilla
   ancha, sin cinturilla, dobladillo ancho sin numero, cierre invisible, cordon, trabillas o
   pasadores, pliegues y tablas, y bolsillo metido en la costura (interior o de ojal). Todos avisan

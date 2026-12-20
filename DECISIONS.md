@@ -1756,3 +1756,19 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** el fruncido se trata distinto segun la cintura: con elastica es lo que se pide
   (no avisa), con rigida es lo que falta (avisa). El short, que siempre va elastico, tampoco avisa.
   La tabla de tests/test_corte_chat.py es el registro de todo lo que el molde no hace.
+
+## D090 — Tercera tanda: prendas y piezas que el molde no tiene (20-dic-2026)
+
+- **Decision:** avisos nuevos para capucha, bolsillo canguro, cintura baja, puños fuera del buzo,
+  cuello alto, manga ranglan, canesú, vista, doble tela, bajo deshilachado, plisado, jogger y jean. Y
+  se corrige que "ribete" suelto marcaba el bolsillo como de vivo: ahora solo lo marca "de ribete" o
+  "de vivo".
+- **Alternativas:** (a) implementar capucha y canguro, que son lo que mas se pide de un buzo; (b)
+  dejar los avisos y esperar que Leo los pida.
+- **Motivo:** (a) son piezas nuevas (capucha con su curva y su vista, canguro con su boca) que no
+  estan pedidas ni tienen fuente cargada; (b) es lo honesto mientras tanto, y el aviso dice
+  exactamente que falta. El error del ribete era peor que un aviso faltante: metia un dato falso en
+  el pedido.
+- **Consecuencia:** el buzo se presenta como lo que es (cuello redondo de punto, sin capucha). Si Leo
+  quiere capucha o canguro, es una pieza nueva por cada uno y se define con el. Ojo con los acentos:
+  `plano()` los saca antes de comparar, asi que las claves de `_NO_SOPORTADO` van sin acento.

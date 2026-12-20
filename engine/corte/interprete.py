@@ -90,6 +90,27 @@ _NO_SOPORTADO = {
     "bolsillo en la costura": "bolsillo interior",
     "bolsillo de costura": "bolsillo interior",
     "bolsillo de ojal": "bolsillo interior",
+
+    # Tercera tanda (20-dic).
+    "capucha": "capucha",
+    "canguro": "canguro",
+    "cintura baja": "cintura baja",
+    "cuello alto": "cuello alto",
+    "canesu": "canesu",
+    "con vista": "vista",
+    "doble tela": "doble tela",
+    "deshilachado": "deshilachado",
+    "deshilachada": "deshilachado",
+    "plisada": "pliegues",
+    "plisado": "pliegues",
+    "jogger": "jogger",
+    "jean": "jean",
+    "ribete": "ribete",
+    # `plano()` saca los acentos: las claves van sin ellos.
+    "punos": "puños",
+    "puno": "puños",
+    "ranglan": "ranglan",
+    "raglan": "ranglan",
 }
 # El resto de lo no soportado no tiene prenda cercana segura.
 _PRENDA_CERCANA = {
@@ -253,7 +274,7 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     # la palabra "bolsillo": "mejor de parche".
     if _tiene(low, "de parche", "parche"):
         datos["bolsillo_tipo"] = "parche"
-    elif _tiene(low, "de vivo", "ribete"):
+    elif _tiene(low, "de vivo", "de ribete"):
         datos["bolsillo_tipo"] = "vivo"
     m_boca_suelta = re.search(rf"boca de {_CM}(?: ?cm)?", low)
     if m_boca_suelta:
@@ -277,6 +298,9 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             continue
         # Con cintura elastica (o en el short, que siempre la lleva) el fruncido
         # es lo que se pide, no lo que falta.
+        # El buzo ya lleva puños: ahi no falta nada.
+        if alt == "puños" and datos["prenda"] == "buzo":
+            continue
         if alt == "fruncido" and (
             datos["cintura"] == "elastica"
             or datos["prenda"] == "short"

@@ -199,3 +199,39 @@ def test_el_fruncido_solo_avisa_si_la_cintura_es_rigida() -> None:
         "mensaje"
     ]
     assert "El fruncido lo hago solo con cintura elástica" in con_rigida
+
+
+def test_tercera_tanda_de_pedidos_que_el_molde_no_hace() -> None:
+    """Tercera tanda: prendas y piezas que el molde no tiene y se callaban."""
+    from api.corte import ChatRequest, chat_turno
+
+    casos = [
+        ("un buzo con capucha", "sin capucha"),
+        ("una remera con capucha", "sin capucha"),
+        ("un buzo con canguro", "bolsillo canguro"),
+        ("una pollera con cintura baja", "altura de la cintura"),
+        ("una remera con puños", "puños los lleva el buzo"),
+        ("una remera con cuello alto", "cuello alto todavía no"),
+        ("una remera con manga ranglan", "manga ranglán"),
+        ("una remera con canesú", "canesú"),
+        ("un pantalon con vista", "vista"),
+        ("una pollera con doble tela", "doble tela"),
+        ("una pollera con el bajo deshilachado", "deshilachado"),
+        ("una pollera plisada", "pliegues y las tablas"),
+        ("un pantalon jogger", "jogger"),
+        ("un jean", "jean"),
+        ("una pollera con ribete en el bajo", "ribete en el borde"),
+    ]
+    for frase, esperado in casos:
+        dicho = chat_turno(ChatRequest(mensaje=frase))["mensaje"]
+        assert esperado.lower() in dicho.lower(), (frase, dicho)
+
+
+def test_el_ribete_no_convierte_el_bolsillo_en_vivo() -> None:
+    """"ribete" suelto marcaba el bolsillo como de vivo sin que se pidiera."""
+    from api.corte import ChatRequest, chat_turno
+
+    sin_bolsillo = chat_turno(ChatRequest(mensaje="una pollera con ribete en el bajo"))
+    assert sin_bolsillo["brief"]["bolsillo_tipo"] is None
+    con_vivo = chat_turno(ChatRequest(mensaje="una pollera con bolsillo de ribete"))
+    assert con_vivo["brief"]["bolsillo_tipo"] == "vivo"

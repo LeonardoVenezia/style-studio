@@ -202,6 +202,27 @@ ALTERNATIVAS: dict[str, str] = {
         "El bolsillo metido en la costura todavía no lo hago: tengo el de parche "
         "(aplicado) y el de vivo (ribete)."
     ),
+    "capucha": "La prenda sale sin capucha; capucha todavía no hago.",
+    "canguro": (
+        "El bolsillo canguro del buzo todavía no lo hago: el buzo sale sin bolsillo."
+    ),
+    "cintura baja": "Todavía no cambio la altura de la cintura. Te armo la cintura clásica.",
+    "cuello alto": "El cuello alto todavía no lo hago; el escote sale redondo.",
+    "canesu": "El canesú (la pieza de arriba en la espalda) todavía no lo hago.",
+    "vista": "La vista (la pieza de adentro del borde) todavía no la hago.",
+    "doble tela": "La prenda sale de una sola capa: doble tela todavía no hago.",
+    "deshilachado": "El bajo va doblado y cosido; deshilachado todavía no lo hago.",
+    "jogger": (
+        "El jogger (puño en el tobillo y elástico) todavía no lo hago: el pantalón sale "
+        "con cinturilla y el bajo recto."
+    ),
+    "jean": (
+        "El jean (cinco bolsillos y tela de denim) todavía no lo hago: el pantalón clásico sí, "
+        "con bolsillo de parche o de vivo."
+    ),
+    "ribete": "El ribete en el borde todavía no lo hago; el bolsillo de ribete sí, si lo pedís así.",
+    "puños": "Los puños los lleva el buzo; esta prenda sale con el bajo de la manga común.",
+    "ranglan": "La manga ranglán todavía no la hago: la manga va montada en la sisa.",
     "cintura rigida short": (
         "El short va con cintura elástica; con cintura rígida y cierre todavía no lo hago."
     ),
