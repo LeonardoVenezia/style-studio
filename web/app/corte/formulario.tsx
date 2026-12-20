@@ -345,7 +345,7 @@ export default function Formulario() {
                   <option value="ninguno">Sin bolsillos</option>
                   <option value="delantero">Adelante</option>
                   <option value="trasero">Atrás</option>
-                  <option value="ambos">Los dos</option>
+                  {bolsilloTipo === "parche" && <option value="ambos">Los dos</option>}
                 </select>
               </Campo>
               {bolsillos !== "ninguno" && (
