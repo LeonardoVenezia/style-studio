@@ -1096,7 +1096,9 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   cinturilla contra los diez tramos de cintura). La geometria sale del molde, no de numeros a mano.
 - [x] El motor de 3D abrio el `.ffbrc` sin rechazos y confirmo el `reversed` como estaba: `false` en
   los cuatro costados, `true` en pinzas, centros y cinturilla.
-- [x] La costura de la cinturilla se cose hasta donde llega la cintura: la banda se corta igual a la
-  cintura del molde (654,6 mm) mas 3 cm de cruce del cierre (684,6 mm), asi que la costura cubre
-  654,6 mm de la banda y deja el cruce libre debajo del boton. `cinturilla_mm`, `cintura_paneles_mm`
-  y `cruce_cierre_mm` van escritos en el `.ffbrc` y en el mapa.
+- [x] La costura de la cinturilla va 1 a 1, como en el archivo de la M: el motor mide el lado entero
+  de la banda (684,6 mm) y los 30 mm del cruce del cierre aparecen como desbalance declarado, no
+  como defecto. Se probo una fraccion parcial (`t1 = 0,9562`) y se descarto: el motor mide el lado
+  completo y el formato no tiene ningun caso probado con fraccion. `cinturilla_mm`,
+  `cintura_paneles_mm`, `cruce_cierre_mm` y la aclaracion de la costura van en el `.ffbrc` y en el
+  mapa.

@@ -334,14 +334,14 @@ def construir(patron: CortePattern) -> dict[str, Any]:
             b.append((indices[(key, "L")], s))
             b.append((indices[(key, "R")], mapa_espejo[(key, "R")][s]))
     # La cinturilla se corta igual a la cintura del molde mas el cruce del cierre
-    # (3 cm). Se cose solo lo que llega a la cintura: el resto queda debajo del
-    # boton, asi que la costura termina antes en el lado de la cinturilla.
+    # (3 cm). La costura va 1 a 1, como en el archivo de la M: el motor mide el
+    # lado entero de la banda, y los 3 cm del cruce quedan como desbalance
+    # declarado, no como un defecto.
     cinturilla_cm = patron.piece("cinturilla").outline.sub_outline(0, 1).length()
     cintura_cm = sum(patron.piece(k).outline.sub_outline(i, i + 1).length()
                      for k, _ in orden if patron.piece(k).cut == 2
                      for i, e in enumerate(patron.piece(k).edges) if e == "cintura") * 2.0
-    hasta = min(1.0, round(cintura_cm / cinturilla_cm, 4))
-    agregar([(indices[("cinturilla", "L")], 0)], b, True, a_hasta=hasta)
+    agregar([(indices[("cinturilla", "L")], 0)], b, True)
     garment_extra["cinturilla_mm"] = round(cinturilla_cm * 10.0, 1)
     garment_extra["cintura_paneles_mm"] = round(cintura_cm * 10.0, 1)
     garment_extra["cruce_cierre_mm"] = round((cinturilla_cm - cintura_cm) * 10.0, 1)

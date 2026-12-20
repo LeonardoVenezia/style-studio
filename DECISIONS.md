@@ -1686,14 +1686,17 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 ## D085 — La cinturilla se corta con el cruce del cierre y se cose hasta la cintura (19-dic-2026)
 
 - **Decision:** la cinturilla se corta igual a la cintura del molde mas 3 cm de cruce del cierre, y
-  la costura que la une a la prenda cubre solo los 654,6 mm de cintura: en el archivo de 3D el tramo
-  de la banda va con `t1 = cintura / cinturilla` (0,9562) y los diez tramos de cintura de los
-  paneles van completos.
-- **Alternativas:** (a) achicar la banda a la cintura y perder el cruce; (b) dejar la costura de
-  punta a punta y que el motor estire 3 cm la banda sobre la cintura.
-- **Motivo:** el cruce del cierre es real: el boton necesita 3 cm de tela encima. (a) deja la prenda
-  sin donde abrochar; (b) reparte en toda la cintura un sobrante que en la prenda esta en un solo
-  lado, y el motor lo resolveria como fruncido.
-- **Consecuencia:** la diferencia de 30 mm entre `cinturilla_mm` (684,6) y `cintura_paneles_mm`
-  (654,6) ya no es un desajuste: es el cruce, escrito en el archivo y en el mapa. La banda no lleva
-  holgura propia: va igual a la cintura del molde, que ya trae 1 cm sobre el cuerpo.
+  la costura que la une a la prenda va 1 a 1, con `t0 = 0` y `t1 = 1` en los dos lados, igual que en
+  el archivo de la M. Los 30 mm del cruce quedan como desbalance declarado: `cinturilla_mm` 684,6,
+  `cintura_paneles_mm` 654,6, `cruce_cierre_mm` 30,0, escritos en el `.ffbrc` y en el mapa con la
+  aclaracion de que la costura va 1 a 1.
+- **Alternativas:** (a) achicar la banda a la cintura y perder el cruce; (b) fraccion parcial en el
+  lado de la banda (`t1 = 0,9562`) para que la costura cubra solo la cintura.
+- **Motivo:** el cruce del cierre es real: el boton necesita 3 cm de tela encima, y (a) deja la
+  prenda sin donde abrochar. (b) se probo y el motor mide el lado completo de todos modos (680,7 mm
+  con la fraccion puesta, contra 684,6 del lado): el formato no tiene ningun caso probado con
+  fraccion parcial, asi que no se usa una funcion que nadie ejercito. El desbalance aparece igual en
+  el archivo de la M (-24,17 mm), o sea que es propio de la banda con cruce, no de este molde.
+- **Consecuencia:** si el motor marca alrededor de -30 mm en la costura 13, es el cruce del cierre.
+  La banda no lleva holgura propia: va igual a la cintura del molde, que ya trae 1 cm sobre el
+  cuerpo.

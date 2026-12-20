@@ -86,9 +86,9 @@ def test_el_zip_tiene_manifest_y_garment(tmp_path: Path, garment) -> None:
         assert json.loads(z.read("garment.json"))["units"] == "mm"
 
 
-def test_la_cinturilla_se_cose_hasta_donde_llega_la_cintura(garment) -> None:
-    """La banda se corta cintura + cruce del cierre: la costura cubre la cintura
-    y deja el cruce libre, no estira la banda ni la achica."""
+def test_la_cinturilla_declara_el_cruce_del_cierre(garment) -> None:
+    """La banda se corta cintura + cruce del cierre y la costura va 1 a 1: el
+    desbalance que mide el motor es el cruce, y esta escrito."""
     g, _ = garment
     cinturilla = g["cinturilla_mm"]
     paneles = g["cintura_paneles_mm"]
@@ -96,9 +96,9 @@ def test_la_cinturilla_se_cose_hasta_donde_llega_la_cintura(garment) -> None:
     assert round(cinturilla - paneles, 1) == 30.0  # 3 cm de cruce para el boton
     banda = next(s for s in g["seams"] if len(s["b"]) > 1)
     assert banda["a"][0]["panel"] == 5
+    # 1 a 1 como en el archivo de la M: el cruce queda como desbalance declarado
     assert banda["a"][0]["t0"] == 0.0
-    assert banda["a"][0]["t1"] == pytest.approx(round(paneles / cinturilla, 4))
-    assert banda["a"][0]["t1"] * cinturilla == pytest.approx(paneles, abs=0.1)
+    assert banda["a"][0]["t1"] == 1.0
     for tramo in banda["b"]:
         assert tramo["t0"] == 0.0 and tramo["t1"] == 1.0
 
@@ -111,3 +111,5 @@ def test_el_mapa_dice_las_dos_medidas_de_la_cinturilla() -> None:
     assert salida["cinturilla_mm"] == pytest.approx(684.6, abs=0.1)
     assert salida["cintura_paneles_mm"] == pytest.approx(654.6, abs=0.1)
     assert salida["cruce_cierre_mm"] == pytest.approx(30.0, abs=0.1)
+    assert "1 a 1" in salida["costura_cinturilla"]
+    assert "30.0 mm" in salida["costura_cinturilla"]

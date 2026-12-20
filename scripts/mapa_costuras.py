@@ -326,6 +326,15 @@ def mapa(
         "cruce_cierre_mm": (
             round(cinturilla_mm - cintura_mm, 1) if banda and cinturilla_mm is not None else None
         ),
+        # La costura de la cinturilla va 1 a 1, como en el archivo de la M: el
+        # motor mide el lado entero de la banda y el cruce aparece como
+        # desbalance. Se escribe para que nadie lo lea como un defecto.
+        "costura_cinturilla": (
+            "1 a 1: la banda incluye el cruce del cierre, asi que el motor marca "
+            f"{round(cinturilla_mm - cintura_mm, 1)} mm de desbalance y es el cruce, no un defecto"
+            if banda and cinturilla_mm is not None
+            else None
+        ),
         "costuras": _costuras(patron),
         "uniones_no_verificadas": _uniones_no_verificadas(patron),
         "orden_de_armado": list(instrucciones(patron).pasos),
