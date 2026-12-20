@@ -1075,4 +1075,6 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   pedido viaja con `bolsillo_tipo` y `bolsillo_boca`, la vista previa muestra las piezas Vivo y
   Bolsa, y el PDF trae la boca como linea verde punteada a la altura y a la distancia que dice la
   hoja de armado. En el chat, "mejor de parche" cambia el tipo en un turno siguiente.
+- [x] El vivo avisa que va de a uno: con "Los dos" el molde traia un solo bolsillo y la hoja lo
+  decia como si fueran dos. Ahora la API y el chat avisan y la web no ofrece "Los dos" con vivo.
 - [ ] Mas adelante: boca reforzada y trabilla (lo que pide un cinco bolsillos).

@@ -393,15 +393,22 @@ def draft_pollera(
 
         # el vivo va de a uno: adelante o atras, no en las dos
         donde = "delantero" if bolsillos in ("delantero", "ambos") else "trasero"
+        aviso_vivo: tuple[str, ...] = ()
+        if bolsillos == "ambos":
+            aviso_vivo = (
+                "Bolsillo de vivo: va de a uno por vez; el molde trae el delantero. "
+                "Para el de atrás, pedilo aparte.",
+            )
         from engine.corte.bolsillos import VIVO_BOCA_CM
 
-        return con_bolsillo_vivo(
+        con_vivo = con_bolsillo_vivo(
             patron,
             donde,
             boca=bolsillo_boca if bolsillo_boca is not None else VIVO_BOCA_CM,
             desde_costado=bolsillo_desde_costado,
             bajo_cintura=bolsillo_bajo_cintura,
         )
+        return replace(con_vivo, warnings=(*con_vivo.warnings, *aviso_vivo))
     from engine.corte.bolsillos import ALTO_CM, ANCHO_CM
 
     return con_bolsillos(

@@ -1637,3 +1637,16 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   altura bajo la cintura) y exige que caiga dentro de la pieza. La hoja de armado dice sobre que
   pieza va la marca ("sobre el trasero" o "sobre el delantero"), que antes decia siempre
   "delantero". Falta la boca reforzada y la trabilla del cinco bolsillos.
+
+## D082 — El bolsillo de vivo va de a uno, y lo dice (19-dic-2026)
+
+- **Decision:** el vivo se pide adelante o atras, no en las dos a la vez. Con "Los dos" la API
+  devuelve un aviso ("va de a uno por vez; el molde trae el delantero") y la web no ofrece esa
+  opcion cuando el tipo es vivo.
+- **Alternativas:** (a) hacer dos vivos en el mismo molde, con piezas `vivo_delantero` y
+  `vivo_trasero` y dos marcas; (b) dejar que el molde traiga uno sin decirlo.
+- **Motivo:** (b) es lo que pasaba y miente: el formulario ofrecia "Los dos" y la hoja de armado
+  hablaba de un bolsillo como si fueran dos. (a) es la solucion buena, pero agrega dos nombres de
+  pieza que consume la lane de 3D y duplica los pasos de la hoja; se hace cuando se pida de verdad.
+- **Consecuencia:** pedir "ambos" con vivo ya no es silencioso. El dia que se sume (a), el aviso y
+  la opcion oculta se sacan y el test que los exige cambia con ellos.

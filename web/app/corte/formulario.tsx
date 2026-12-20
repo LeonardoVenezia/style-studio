@@ -353,7 +353,13 @@ export default function Formulario() {
                   <select
                     className={campo}
                     value={bolsilloTipo}
-                    onChange={(e) => { setBolsilloTipo(e.target.value as "parche" | "vivo"); setRes(null); }}
+                    onChange={(e) => {
+                      const t = e.target.value as "parche" | "vivo";
+                      setBolsilloTipo(t);
+                      // el vivo va de a uno: si estaba en "Los dos", queda el delantero
+                      if (t === "vivo" && bolsillos === "ambos") setBolsillos("delantero");
+                      setRes(null);
+                    }}
                   >
                     <option value="parche">De parche</option>
                     <option value="vivo">De vivo</option>

@@ -271,3 +271,18 @@ def test_el_tipo_de_bolsillo_se_cambia_en_un_turno_siguiente() -> None:
     cuarto = chat_turno(ChatRequest(mensaje="volve al de vivo, boca de 15", brief=tercero["brief"]))
     assert cuarto["brief"]["bolsillo_tipo"] == "vivo"
     assert cuarto["brief"]["bolsillo_boca"] == 15
+
+
+def test_el_vivo_avisa_cuando_se_piden_los_dos() -> None:
+    """La web ofrecia "Los dos" y el molde traia uno solo, sin decir nada."""
+    from api.corte import CorteRequest, armar_corte
+
+    for familia in ("pollera", "pantalon"):
+        patron, _ = armar_corte(
+            CorteRequest(familia=familia, talle="M", bolsillos="ambos", bolsillo_tipo="vivo")
+        )
+        assert any("va de a uno" in w for w in patron.warnings)
+        uno, _ = armar_corte(
+            CorteRequest(familia=familia, talle="M", bolsillos="delantero", bolsillo_tipo="vivo")
+        )
+        assert not any("va de a uno" in w for w in uno.warnings)
