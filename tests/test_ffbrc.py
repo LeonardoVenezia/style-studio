@@ -1,0 +1,86 @@
+"""El `.ffbrc` que lee el motor de 3D sale del molde, no de numeros a mano."""
+
+from __future__ import annotations
+
+import json
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from engine.corte.medidas import MedidasCuerpo
+from engine.corte.pollera import draft_pollera
+from scripts.ffbrc import construir, escribir
+
+
+@pytest.fixture(scope="module")
+def garment():
+    medidas = MedidasCuerpo.desde_talle("S").con_medidas({"cintura": 63.97, "cadera": 92.87})
+    return construir(draft_pollera(medidas, "S")), medidas
+
+
+def test_el_archivo_trae_los_cinco_paneles(garment) -> None:
+    g, _ = garment
+    assert [p["name"] for p in g["panels"]] == [
+        "Trasera L",
+        "Trasera R",
+        "Delantera L",
+        "Delantera R",
+        "Cinturilla",
+    ]
+    assert [len(p["outline"]) for p in g["panels"]] == [11, 11, 8, 8, 4]
+
+
+def test_la_geometria_es_la_del_molde(garment) -> None:
+    """Los anchos son los del molde en mm, no un redondeo a mano."""
+    g, medidas = garment
+    patron = draft_pollera(medidas, "S")
+    for panel in g["panels"][:4]:
+        pieza = patron.piece("trasera" if panel["name"].startswith("Trasera") else "delantera")
+        xs = [q[0] for s in pieza.outline.closed().segments for q in (s.a, s.b)]
+        esperado = round((max(xs) - min(xs)) * 10.0, 1)
+        xs_panel = [q["p"][0] for q in panel["outline"]]
+        assert round(max(xs_panel) - min(xs_panel), 1) == esperado
+
+
+def test_la_pieza_espejada_mide_lo_mismo(garment) -> None:
+    g, _ = garment
+    for i in (0, 2):
+        izq, der = g["panels"][i], g["panels"][i + 1]
+
+        def perimetro(panel: dict) -> float:
+            pts = panel["outline"]
+            return sum(
+                ((pts[(k + 1) % len(pts)]["p"][0] - pts[k]["p"][0]) ** 2
+                 + (pts[(k + 1) % len(pts)]["p"][1] - pts[k]["p"][1]) ** 2) ** 0.5
+                for k in range(len(pts))
+            )
+
+        assert perimetro(izq) == pytest.approx(perimetro(der), abs=0.5)
+
+
+def test_las_costuras_apuntan_a_tramos_que_existen(garment) -> None:
+    g, _ = garment
+    paneles = {p["id"]: len(p["outline"]) for p in g["panels"]}
+    for seam in g["seams"]:
+        for lado in ("a", "b"):
+            for tramo in seam[lado]:
+                assert tramo["panel"] in paneles
+                assert 0 <= tramo["segment"] < paneles[tramo["panel"]]
+    # costados, pinzas, centros y cinturilla: las mismas trece del molde
+    assert len(g["seams"]) == 13
+    cinturilla = [s for s in g["seams"] if len(s["b"]) > 1]
+    assert len(cinturilla) == 1
+    assert len(cinturilla[0]["b"]) == 10
+
+
+def test_el_zip_tiene_manifest_y_garment(tmp_path: Path, garment) -> None:
+    g, _ = garment
+    ruta = tmp_path / "pollera.ffbrc"
+    escribir(g, str(ruta))
+    with zipfile.ZipFile(ruta) as z:
+        assert sorted(z.namelist()) == ["garment.json", "manifest.json"]
+        manifest = json.loads(z.read("manifest.json"))
+        assert manifest["format"] == "formfabric"
+        assert manifest["schema"] == 1
+        assert json.loads(z.read("garment.json"))["units"] == "mm"

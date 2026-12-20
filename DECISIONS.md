@@ -1666,3 +1666,19 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   `invertido` sale `False` en todas las costuras de las seis prendas, que quiere decir que los
   tramos ya vienen en el orden de costura. Si alguna prenda futura se dibuja al reves, el dato
   cambia solo.
+
+## D084 — El `.ffbrc` se escribe desde el molde (19-dic-2026)
+
+- **Decision:** `scripts/ffbrc.py` arma el archivo que lee el motor de 3D (ZIP con `manifest.json` y
+  `garment.json`, unidades en mm) a partir del molde: un panel por pieza (la pieza cortada dos veces
+  va como original y espejo), contorno punto a punto con los manejadores de las curvas y las
+  costuras resueltas por el mismo motor que verifica el molde.
+- **Alternativas:** (a) que el carril de 3D arme la geometria a mano desde el mapa de costuras; (b)
+  exportar solo los largos y dejar que el otro carril dibuje los contornos.
+- **Motivo:** (a) fue lo que paso con el archivo de la M: los contornos salieron redondeados (248 mm
+  donde el molde mide 247,2) y las piezas no coinciden con lo que se corta; (b) repite en el otro
+  carril una geometria que el motor ya tiene exacta.
+- **Consecuencia:** el `.ffbrc` de la S sale de la misma fuente que el PDF y el mapa, asi que los
+  tres dicen lo mismo. Queda por validar en el motor de 3D el campo `reversed` de los costados: el
+  molde dice que los tramos emparejan sin invertir y el archivo de la M lo trae en `true`; si el
+  motor espera el otro sentido, es una linea en `_costura` y se cambia ahi.

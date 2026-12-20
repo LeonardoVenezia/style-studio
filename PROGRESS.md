@@ -1089,5 +1089,11 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 - [x] El mapa de pollera S para el avatar, sobre las medidas del avatar (cintura 63,97 y cadera
   92,87 cm) y no sobre las de la tabla (68 y 92). El archivo escribe `medidas_cuerpo_cm`,
   `objetivos_molde_cm` y `holguras_cm` para que la medida del molde no se lea como la del cuerpo.
-- [ ] El contenedor `.ffbrc` que lee el motor de 3D: su formato no vive en este repo; se espera una
-  muestra del archivo de la M para escribirlo.
+- [x] El contenedor `.ffbrc` que lee el motor de 3D: `scripts/ffbrc.py` lo escribe desde el molde.
+  Es un ZIP con `manifest.json` (`format: formfabric`, `schema: 1`) y `garment.json` en milimetros:
+  cinco paneles (Trasera L/R, Delantera L/R, Cinturilla) con el contorno punto a punto y los
+  manejadores de las curvas, y trece costuras (cuatro de costado, seis de pinza, dos de centro y la
+  cinturilla contra los diez tramos de cintura). La geometria sale del molde, no de numeros a mano.
+- [ ] Pendiente de validar en el motor de 3D: el campo `reversed` de los costados. El motor dice que
+  no hay que invertir (los tramos emparejan en el orden declarado); el archivo de la M lo trae en
+  `true` en las trece costuras.
