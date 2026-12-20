@@ -261,11 +261,12 @@ def _costuras_dict(patron: CortePattern) -> list[dict[str, object]]:
     el carril de simulacion lo lee de aca y no hay dos verdades. `None` cuando la
     costura tiene embebido declarado (no se compara forma ni se resuelve orden).
     """
-    from engine.corte.verificar import orden_de_costura
+    from engine.corte.verificar import orden_de_costura_con_sentido
 
     out: list[dict[str, object]] = []
     for seam in patron.seams:
-        orden = orden_de_costura(patron, seam)
+        con_sentido = orden_de_costura_con_sentido(patron, seam)
+        orden = None if con_sentido is None else con_sentido[0]
         out.append(
             {
                 "nombre": seam.name,
@@ -273,6 +274,9 @@ def _costuras_dict(patron: CortePattern) -> list[dict[str, object]]:
                 "lado_b": [list(t) for t in seam.lado_b],
                 "ease_cm": round(seam.ease_cm, 2),
                 "factor": seam.factor,
+                # Si el lado B se recorre al reves que el A para emparejar los
+                # tramos por largo (None cuando hay embebido declarado).
+                "invertido": None if con_sentido is None else con_sentido[1],
                 "orden": (
                     None
                     if orden is None

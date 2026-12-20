@@ -293,15 +293,18 @@ def _forma_por_tramo(
     return mejor[0], 1.0
 
 
-def orden_de_costura(
-    patron: CortePattern, costura: SeamPair
-) -> list[tuple[tuple[str, tuple[int, int]], tuple[tuple[str, tuple[int, int]], ...]]] | None:
-    """Orden de costura: que tramo va con que tramo.
+Orden = list[tuple[tuple[str, tuple[int, int]], tuple[tuple[str, tuple[int, int]], ...]]]
 
-    Es la salida que necesita el carril de simulacion para ubicar las piezas
-    antes de vestir (que tramo de la copa se cose contra que tramo de la sisa y
-    en que orden). Se calcula con la misma asignacion que usa el verificador.
-    Devuelve None si la costura no admite una asignacion.
+
+def orden_de_costura_con_sentido(
+    patron: CortePattern, costura: SeamPair
+) -> tuple[Orden, bool] | None:
+    """Orden de costura y si el lado B corre al reves que el A.
+
+    `invertido` es lo que necesita quien cose o simula para emparejar por largo y
+    no por altura: el lado B se recorre desde su final hacia su principio. Se
+    prueba primero sin invertir y despues invirtiendo; la asignacion que cierra
+    es la que vale, y ahora se devuelve cual fue en vez de descartarla.
     """
     ta = _tramos_polilinea(patron, costura.lado_a)
     tb = _tramos_polilinea(patron, costura.lado_b)
@@ -311,11 +314,23 @@ def orden_de_costura(
         if r is None:
             continue
         _, _, camino = r
-        pares = []
+        pares: Orden = []
         for i, j0, j1 in camino:
             pares.append((costura.lado_a[i], tuple(costura.lado_b[j] for j in range(j0, j1))))
-        return pares
+        return pares, invertido
     return None
+
+
+def orden_de_costura(patron: CortePattern, costura: SeamPair) -> Orden | None:
+    """Orden de costura: que tramo va con que tramo.
+
+    Es la salida que necesita el carril de simulacion para ubicar las piezas
+    antes de vestir (que tramo de la copa se cose contra que tramo de la sisa y
+    en que orden). Se calcula con la misma asignacion que usa el verificador.
+    Devuelve None si la costura no admite una asignacion.
+    """
+    con_sentido = orden_de_costura_con_sentido(patron, costura)
+    return None if con_sentido is None else con_sentido[0]
 
 
 def _tramos_cubiertos(

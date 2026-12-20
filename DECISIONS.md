@@ -1650,3 +1650,19 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   pieza que consume la lane de 3D y duplica los pasos de la hoja; se hace cuando se pida de verdad.
 - **Consecuencia:** pedir "ambos" con vivo ya no es silencioso. El dia que se sume (a), el aviso y
   la opcion oculta se sacan y el test que los exige cambia con ellos.
+
+## D083 — El orden de costura viaja con su sentido (19-dic-2026)
+
+- **Decision:** `orden_de_costura_con_sentido(patron, costura)` devuelve los pares tramo-contra-tramo
+  y ademas `invertido`: si el lado B hay que recorrerlo desde su final hacia su principio para
+  emparejar los tramos. `orden_de_costura` queda igual (devuelve solo los pares) y se apoya en la
+  nueva. El mapa de costuras y la respuesta de la API exponen `invertido` por costura.
+- **Alternativas:** (a) que el carril de 3D dedujera el sentido comparando alturas; (b) devolver
+  solo los pares y que emparejara por posicion.
+- **Motivo:** (a) es justo lo que no funciona: el tramo de un costado no se puede emparejar por
+  altura cuando el molde y el cuerpo no coinciden en talle. (b) obliga a repetir en el otro carril
+  una cuenta que el motor ya hizo para verificar la costura.
+- **Consecuencia:** la funcion que verifica y la que informa son la misma; no hay dos verdades. Hoy
+  `invertido` sale `False` en todas las costuras de las seis prendas, que quiere decir que los
+  tramos ya vienen en el orden de costura. Si alguna prenda futura se dibuja al reves, el dato
+  cambia solo.

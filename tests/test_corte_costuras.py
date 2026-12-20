@@ -95,3 +95,40 @@ def test_mapa_de_costuras_del_vestido() -> None:
         "centro_delantero_falda",
         "dobladillos",
     ]
+
+
+def test_el_orden_de_costura_dice_si_hay_que_invertir() -> None:
+    """El carril de 3D necesita emparejar por largo, no por altura: para eso
+    tiene que saber si el lado B se recorre al reves que el A."""
+    from engine.corte.buzo import draft_buzo
+    from engine.corte.medidas import MedidasCuerpo
+    from engine.corte.pantalon import draft_pantalon
+    from engine.corte.pollera import draft_pollera
+    from engine.corte.remera import draft_remera
+    from engine.corte.short import draft_short
+    from engine.corte.verificar import orden_de_costura, orden_de_costura_con_sentido
+
+    medidas = MedidasCuerpo.desde_talle("S")
+    for familia, draft in (
+        ("pollera", draft_pollera),
+        ("pantalon", draft_pantalon),
+        ("short", draft_short),
+        ("remera", draft_remera),
+        ("buzo", draft_buzo),
+    ):
+        patron = draft(medidas, "S")
+        for seam in patron.seams:
+            con_sentido = orden_de_costura_con_sentido(patron, seam)
+            # `orden_de_costura` sigue devolviendo exactamente lo mismo
+            assert orden_de_costura(patron, seam) == (
+                None if con_sentido is None else con_sentido[0]
+            )
+            if con_sentido is None:
+                continue
+            pares, invertido = con_sentido
+            assert isinstance(invertido, bool), (familia, seam.name)
+            # la asignacion cubre todos los tramos de los dos lados
+            cubiertos_a = [a for a, _ in pares]
+            cubiertos_b = [b for _, bs in pares for b in bs]
+            assert len(cubiertos_a) == len(seam.lado_a), (familia, seam.name)
+            assert len(cubiertos_b) == len(seam.lado_b), (familia, seam.name)

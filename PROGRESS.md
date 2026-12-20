@@ -1078,3 +1078,13 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 - [x] El vivo avisa que va de a uno: con "Los dos" el molde traia un solo bolsillo y la hoja lo
   decia como si fueran dos. Ahora la API y el chat avisan y la web no ofrece "Los dos" con vivo.
 - [ ] Mas adelante: boca reforzada y trabilla (lo que pide un cinco bolsillos).
+
+## Lane de 3D (19-dic-2026)
+
+- [x] El mapa de costuras dice, por costura, si el lado B se recorre al reves que el A
+  (`invertido`). Sale de la misma asignacion que usa el verificador: antes se probaba sin invertir
+  y despues invirtiendo, pero el resultado del intento se descartaba. En las seis prendas de hoy
+  sale `False` en todas las costuras verificadas, o sea que los tramos ya emparejan en el orden
+  declarado; `None` donde hay embebido declarado y no se resuelve orden.
+- [ ] El molde de pollera en talle S para el avatar: el mapa esta generado; falta el contenedor
+  `.ffbrc` que lee el motor de 3D (su formato no vive en este repo).

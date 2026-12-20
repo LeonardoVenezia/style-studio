@@ -29,7 +29,7 @@ from engine.corte.patron import CortePattern
 from engine.corte.pollera import draft_pollera
 from engine.corte.remera import draft_remera
 from engine.corte.short import draft_short
-from engine.corte.verificar import orden_de_costura, verificar
+from engine.corte.verificar import orden_de_costura_con_sentido, verificar
 from engine.corte.vestido import draft_vestido
 
 
@@ -99,13 +99,20 @@ def _piezas(pat: CortePattern) -> list[dict[str, Any]]:
 
 
 def _orden(pat: CortePattern, seam: Any) -> list[Any] | None:
-    orden = orden_de_costura(pat, seam)
-    if orden is None:
+    con_sentido = orden_de_costura_con_sentido(pat, seam)
+    if con_sentido is None:
         return None
+    orden, _ = con_sentido
     return [
         {"tramo": list(a), "con": [list(b) for b in bs]}
         for a, bs in orden
     ]
+
+
+def _invertido(pat: CortePattern, seam: Any) -> bool | None:
+    """Si el lado B se recorre al reves que el A para emparejar los tramos."""
+    con_sentido = orden_de_costura_con_sentido(pat, seam)
+    return None if con_sentido is None else con_sentido[1]
 
 
 def _costuras(pat: CortePattern) -> list[dict[str, Any]]:
@@ -124,6 +131,9 @@ def _costuras(pat: CortePattern) -> list[dict[str, Any]]:
                 # Que tramo se cose contra que tramo, resuelto por la misma funcion que
                 # usa el verificador. None cuando hay embebido declarado.
                 "orden": _orden(pat, seam),
+                # Emparejar por largo, no por altura: si es True, el lado B se
+                # cose desde su final hacia su principio.
+                "invertido": _invertido(pat, seam),
             }
         )
     return out
