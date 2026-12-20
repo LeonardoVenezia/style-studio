@@ -201,17 +201,23 @@ def _panel(pid: int, nombre: str, puntos: list[dict[str, Any]], pos: list[float]
     }
 
 
-def _costura(sid: int, a: list[tuple[int, int]], b: list[tuple[int, int]], invertido: bool) -> dict[str, Any]:
-    def lado(tramos: list[tuple[int, int]]) -> list[dict[str, Any]]:
+def _costura(
+    sid: int,
+    a: list[tuple[int, int]],
+    b: list[tuple[int, int]],
+    invertido: bool,
+    a_hasta: float = 1.0,
+) -> dict[str, Any]:
+    def lado(tramos: list[tuple[int, int]], hasta: float) -> list[dict[str, Any]]:
         return [
-            {"panel": panel, "inner": None, "segment": seg, "t0": 0.0, "t1": 1.0}
+            {"panel": panel, "inner": None, "segment": seg, "t0": 0.0, "t1": hasta}
             for panel, seg in tramos
         ]
 
     return {
         "id": sid,
-        "a": lado(a),
-        "b": lado(b),
+        "a": lado(a, a_hasta),
+        "b": lado(b, 1.0),
         "reversed": invertido,
         "fold": "turned",
         "fold_angle": 180.0,
@@ -262,11 +268,14 @@ def construir(patron: CortePattern) -> dict[str, Any]:
             pid += 1
 
     costuras: list[dict[str, Any]] = []
+    garment_extra: dict[str, float] = {}
     sid = 1
 
-    def agregar(a: list[tuple[int, int]], b: list[tuple[int, int]], invertido: bool) -> None:
+    def agregar(
+        a: list[tuple[int, int]], b: list[tuple[int, int]], invertido: bool, a_hasta: float = 1.0
+    ) -> None:
         nonlocal sid
-        costuras.append(_costura(sid, a, b, invertido))
+        costuras.append(_costura(sid, a, b, invertido, a_hasta))
         sid += 1
 
     # costados: los pares que resuelve el motor, tramo contra tramo
@@ -324,7 +333,18 @@ def construir(patron: CortePattern) -> dict[str, Any]:
         for s in _segmentos_por_borde(pieza, "cintura"):
             b.append((indices[(key, "L")], s))
             b.append((indices[(key, "R")], mapa_espejo[(key, "R")][s]))
-    agregar([(indices[("cinturilla", "L")], 0)], b, True)
+    # La cinturilla se corta igual a la cintura del molde mas el cruce del cierre
+    # (3 cm). Se cose solo lo que llega a la cintura: el resto queda debajo del
+    # boton, asi que la costura termina antes en el lado de la cinturilla.
+    cinturilla_cm = patron.piece("cinturilla").outline.sub_outline(0, 1).length()
+    cintura_cm = sum(patron.piece(k).outline.sub_outline(i, i + 1).length()
+                     for k, _ in orden if patron.piece(k).cut == 2
+                     for i, e in enumerate(patron.piece(k).edges) if e == "cintura") * 2.0
+    hasta = min(1.0, round(cintura_cm / cinturilla_cm, 4))
+    agregar([(indices[("cinturilla", "L")], 0)], b, True, a_hasta=hasta)
+    garment_extra["cinturilla_mm"] = round(cinturilla_cm * 10.0, 1)
+    garment_extra["cintura_paneles_mm"] = round(cintura_cm * 10.0, 1)
+    garment_extra["cruce_cierre_mm"] = round((cinturilla_cm - cintura_cm) * 10.0, 1)
 
     return {
         "units": "mm",
@@ -350,6 +370,8 @@ def construir(patron: CortePattern) -> dict[str, Any]:
         "style_lines": [],
         "components": [],
         "joins": [],
+        # Cuentas de la cinturilla, para que el desajuste se lea sin abrir el ZIP.
+        **garment_extra,
     }
 
 

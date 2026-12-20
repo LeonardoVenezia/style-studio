@@ -1682,3 +1682,18 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   tres dicen lo mismo. Queda por validar en el motor de 3D el campo `reversed` de los costados: el
   molde dice que los tramos emparejan sin invertir y el archivo de la M lo trae en `true`; si el
   motor espera el otro sentido, es una linea en `_costura` y se cambia ahi.
+
+## D085 — La cinturilla se corta con el cruce del cierre y se cose hasta la cintura (19-dic-2026)
+
+- **Decision:** la cinturilla se corta igual a la cintura del molde mas 3 cm de cruce del cierre, y
+  la costura que la une a la prenda cubre solo los 654,6 mm de cintura: en el archivo de 3D el tramo
+  de la banda va con `t1 = cintura / cinturilla` (0,9562) y los diez tramos de cintura de los
+  paneles van completos.
+- **Alternativas:** (a) achicar la banda a la cintura y perder el cruce; (b) dejar la costura de
+  punta a punta y que el motor estire 3 cm la banda sobre la cintura.
+- **Motivo:** el cruce del cierre es real: el boton necesita 3 cm de tela encima. (a) deja la prenda
+  sin donde abrochar; (b) reparte en toda la cintura un sobrante que en la prenda esta en un solo
+  lado, y el motor lo resolveria como fruncido.
+- **Consecuencia:** la diferencia de 30 mm entre `cinturilla_mm` (684,6) y `cintura_paneles_mm`
+  (654,6) ya no es un desajuste: es el cruce, escrito en el archivo y en el mapa. La banda no lleva
+  holgura propia: va igual a la cintura del molde, que ya trae 1 cm sobre el cuerpo.

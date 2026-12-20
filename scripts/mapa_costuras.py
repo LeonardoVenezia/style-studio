@@ -282,6 +282,22 @@ def mapa(
         patron = draft_short(medidas, talle)
     else:
         patron = draft_pantalon(medidas, talle)
+    # Cuentas de la cinturilla: la banda se corta igual a la cintura del molde mas
+    # el cruce del cierre. Va escrito para que el desajuste se vea sin abrir nada.
+    banda = next((p for p in patron.pieces if p.key == "cinturilla"), None)
+    cinturilla_mm = round(banda.outline.sub_outline(0, 1).length() * 10.0, 1) if banda else None
+    cintura_mm = round(
+        sum(
+            p.outline.sub_outline(i, i + 1).length()
+            for p in patron.pieces
+            if p.cut == 2
+            for i, e in enumerate(p.edges)
+            if e == "cintura"
+        )
+        * 2.0
+        * 10.0,
+        1,
+    )
     report = verificar(patron)
     # El molde se dibuja sobre el cuerpo mas la holgura. Va escrito en el archivo
     # para que nadie lea la medida del molde como si fuera la del cuerpo.
@@ -305,6 +321,11 @@ def mapa(
         "objetivos_molde_cm": objetivos,
         "holguras_cm": holguras,
         "piezas": _piezas(patron),
+        "cinturilla_mm": cinturilla_mm,
+        "cintura_paneles_mm": cintura_mm if banda else None,
+        "cruce_cierre_mm": (
+            round(cinturilla_mm - cintura_mm, 1) if banda and cinturilla_mm is not None else None
+        ),
         "costuras": _costuras(patron),
         "uniones_no_verificadas": _uniones_no_verificadas(patron),
         "orden_de_armado": list(instrucciones(patron).pasos),

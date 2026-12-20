@@ -1094,6 +1094,9 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   cinco paneles (Trasera L/R, Delantera L/R, Cinturilla) con el contorno punto a punto y los
   manejadores de las curvas, y trece costuras (cuatro de costado, seis de pinza, dos de centro y la
   cinturilla contra los diez tramos de cintura). La geometria sale del molde, no de numeros a mano.
-- [ ] Pendiente de validar en el motor de 3D: el campo `reversed` de los costados. El motor dice que
-  no hay que invertir (los tramos emparejan en el orden declarado); el archivo de la M lo trae en
-  `true` en las trece costuras.
+- [x] El motor de 3D abrio el `.ffbrc` sin rechazos y confirmo el `reversed` como estaba: `false` en
+  los cuatro costados, `true` en pinzas, centros y cinturilla.
+- [x] La costura de la cinturilla se cose hasta donde llega la cintura: la banda se corta igual a la
+  cintura del molde (654,6 mm) mas 3 cm de cruce del cierre (684,6 mm), asi que la costura cubre
+  654,6 mm de la banda y deja el cruce libre debajo del boton. `cinturilla_mm`, `cintura_paneles_mm`
+  y `cruce_cierre_mm` van escritos en el `.ffbrc` y en el mapa.
