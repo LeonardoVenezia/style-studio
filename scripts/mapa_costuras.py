@@ -252,6 +252,59 @@ def _uniones_no_verificadas(pat: CortePattern) -> list[dict[str, Any]]:
     return []
 
 
+def _alto_armado(patron: CortePattern) -> dict[str, float] | None:
+    """Alto de la prenda ya armada, medido sobre el molde.
+
+    Es la expectativa geometrica: del borde de arriba de la cinturilla (que va
+    doblada al medio, asi que su alto terminado es la mitad del alto de la pieza)
+    al dobladillo. Se mide en el centro y en el costado porque la cintura sube
+    hacia el costado: en el centro la prenda es mas corta.
+    """
+    banda = next((p for p in patron.pieces if p.key == "cinturilla"), None)
+    if banda is None:
+        return None
+    cuerpo = next(
+        (p for p in patron.pieces if "dobladillo" in (p.edges or ()) and p.cut == 2), None
+    )
+    if cuerpo is None:
+        return None
+    segs = cuerpo.outline.closed().segments
+    etiquetas = cuerpo.edges
+    n = len(segs)
+    hem_y: float | None = None
+    y_centro: float | None = None
+    y_costado: float | None = None
+    for i, etiqueta in enumerate(etiquetas):
+        if etiqueta == "dobladillo":
+            hem_y = max(segs[i].a[1], segs[i].b[1])
+        if etiqueta != "cintura":
+            continue
+        vecinos = {etiquetas[(i - 1) % n], etiquetas[(i + 1) % n]}
+        # el extremo de la cintura que toca el centro y el que toca el costado
+        if "centro" in vecinos:
+            y_centro = segs[i].a[1] if etiquetas[(i - 1) % n] == "centro" else segs[i].b[1]
+        if "costado" in vecinos:
+            y_costado = segs[i].a[1] if etiquetas[(i - 1) % n] == "costado" else segs[i].b[1]
+    if hem_y is None or y_centro is None or y_costado is None:
+        return None
+    # alto de la banda: el lado corto del rectangulo
+    lados = [
+        banda.outline.sub_outline(k, k + 1).length()
+        for k in range(len(banda.outline.closed().segments))
+    ]
+    alto_banda = min(lados) if lados else 0.0
+    terminado = alto_banda / 2.0  # va doblada al medio
+    return {
+        "alto_centro_mm": round((hem_y - y_centro + terminado) * 10.0, 1),
+        "alto_costado_mm": round((hem_y - y_costado + terminado) * 10.0, 1),
+        "alto_panel_mm": round(
+            (hem_y - min(y_centro, y_costado)) * 10.0, 1
+        ),
+        "cinturilla_terminada_mm": round(terminado * 10.0, 1),
+        "cinturilla_cortada_mm": round(alto_banda * 10.0, 1),
+    }
+
+
 def mapa(
     familia: str,
     medidas: MedidasCuerpo,
@@ -322,6 +375,8 @@ def mapa(
         "holguras_cm": holguras,
         "piezas": _piezas(patron),
         "cinturilla_mm": cinturilla_mm,
+        # Alto de la prenda ya armada, medido sobre el molde y no sobre una malla.
+        "alto_armado_mm": _alto_armado(patron),
         "cintura_paneles_mm": cintura_mm if banda else None,
         "cruce_cierre_mm": (
             round(cinturilla_mm - cintura_mm, 1) if banda and cinturilla_mm is not None else None

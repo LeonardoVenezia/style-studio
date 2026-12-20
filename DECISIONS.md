@@ -1729,3 +1729,17 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** el chat ya no puede contestar "listo" sobre algo que no hizo. El caso que lo
   destapo fue el short con bolsillo: se aceptaba, se contestaba "listo" y el molde salia sin
   bolsillo. La tabla del test es el lugar donde se agrega el proximo pedido no soportado.
+
+## D088 — El alto de la prenda armada se mide sobre el molde (20-dic-2026)
+
+- **Decision:** el mapa de costuras escribe `alto_armado_mm` con el alto de la prenda ya armada
+  medido sobre el molde: alto del panel (del punto mas alto de la cintura al dobladillo), alto de la
+  cinturilla terminada (la mitad del alto de la pieza, porque va doblada) y el total en el centro y
+  en el costado.
+- **Alternativas:** (a) tomar el alto de la malla del simulador; (b) dar un solo numero.
+- **Motivo:** (a) mezcla dos cosas: si la malla esta mal armada, la expectativa se mueve con el
+  error. (b) la pollera no tiene un solo alto: la cintura sube 12,5 mm hacia el costado, asi que en
+  el centro mide 640 mm y en el costado 652,5 mm.
+- **Consecuencia:** el carril de 3D tiene un numero del molde contra el que comparar su malla. Si la
+  malla mide 612,5 + 80 = 692,5, esta contando la cinturilla entera (cortada) en vez de doblada al
+  medio; el molde espera 652,5 en el costado.

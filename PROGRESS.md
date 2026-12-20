@@ -1113,3 +1113,11 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   abertura en el bajo, bolsillo cargo / plastron / con solapa (se hacia un parche sin decirlo) y el
   caso que lo destapo, el short con bolsillo. Cada uno ahora sale como aviso en "Ojo:" con la
   alternativa que si se hace, y hay test con la tabla de frases.
+
+## Expectativa geometrica del molde para el carril de 3D (20-dic-2026)
+
+- [x] El mapa escribe `alto_armado_mm`, medido sobre el molde y no sobre una malla: panel 612,5 mm
+  (del punto mas alto de la cintura al dobladillo), cinturilla cortada 80 mm y terminada 40 mm (va
+  doblada al medio), alto armado 640,0 mm en el centro y 652,5 mm en el costado (la cintura sube
+  12,5 mm hacia el costado). Con eso el carril de 3D puede comparar su malla contra un numero del
+  molde: 612,5 + 80 = 692,5 es la banda contada entera; lo que corresponde es 652,5.

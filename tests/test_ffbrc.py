@@ -113,3 +113,24 @@ def test_el_mapa_dice_las_dos_medidas_de_la_cinturilla() -> None:
     assert salida["cruce_cierre_mm"] == pytest.approx(30.0, abs=0.1)
     assert "1 a 1" in salida["costura_cinturilla"]
     assert "30.0 mm" in salida["costura_cinturilla"]
+
+
+def test_el_alto_de_la_prenda_armada_sale_del_molde() -> None:
+    """Expectativa geometrica para el carril de 3D: alto del molde ya armado.
+
+    No es una medicion de malla: sale de los paneles, la cintura (doblada al
+    medio, asi que su alto terminado es la mitad) y el dobladillo.
+    """
+    from scripts.mapa_costuras import mapa
+
+    medidas = MedidasCuerpo.desde_talle("S").con_medidas({"cintura": 63.97, "cadera": 92.87})
+    salida = mapa("pollera", medidas, "S")
+    alto = salida["alto_armado_mm"]
+    assert alto is not None
+    assert alto["alto_panel_mm"] == pytest.approx(612.5, abs=0.1)
+    assert alto["cinturilla_cortada_mm"] == pytest.approx(80.0, abs=0.1)
+    assert alto["cinturilla_terminada_mm"] == pytest.approx(40.0, abs=0.1)
+    # en el centro la prenda es mas corta que en el costado: la cintura sube 12,5 mm
+    assert alto["alto_centro_mm"] == pytest.approx(640.0, abs=0.1)
+    assert alto["alto_costado_mm"] == pytest.approx(652.5, abs=0.1)
+    assert alto["alto_costado_mm"] - alto["alto_centro_mm"] == pytest.approx(12.5, abs=0.1)
