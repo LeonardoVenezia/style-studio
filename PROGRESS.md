@@ -1105,3 +1105,11 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   completo y el formato no tiene ningun caso probado con fraccion. `cinturilla_mm`,
   `cintura_paneles_mm`, `cruce_cierre_mm` y la aclaracion de la costura van en el `.ffbrc` y en el
   mapa.
+
+## Auditoria de pedidos que el chat aceptaba sin hacerlos (20-dic-2026)
+
+- [x] Barrido de veinte pedidos contra el chat para encontrar los que se aceptaban en silencio. Se
+  arreglaron seis: short con cintura rigida (el short es elastico), cierre al costado, forro,
+  abertura en el bajo, bolsillo cargo / plastron / con solapa (se hacia un parche sin decirlo) y el
+  caso que lo destapo, el short con bolsillo. Cada uno ahora sale como aviso en "Ojo:" con la
+  alternativa que si se hace, y hay test con la tabla de frases.

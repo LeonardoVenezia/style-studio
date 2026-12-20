@@ -1714,3 +1714,18 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** el short declara sus bolsillos con las mismas alturas que el pantalon (6 u 8 cm
   del costado, 4 o 7 cm bajo la cintura) y el test exige las piezas del parche y las del vivo. Lo que
   el short no lleva sigue siendo el cierre: eso no cambio.
+
+## D087 — Lo que el molde no hace, se dice (20-dic-2026)
+
+- **Decision:** todo pedido que el motor no puede cumplir sale como aviso en la respuesta del chat,
+  con la alternativa que si se hace. Se agregaron avisos para short con cintura rigida, cierre al
+  costado, forro, abertura en el bajo y bolsillo cargo / plastron / con solapa, y un test que recorre
+  once frases y exige el aviso.
+- **Alternativas:** (a) dejarlo como estaba, con el molde saliendo sin lo pedido y la respuesta
+  diciendo "listo"; (b) implementar cada pedido.
+- **Motivo:** (a) es lo que pasaba y es lo peor que puede hacer el motor: el usuario se entera al
+  cortar la tela. (b) son capacidades nuevas (forro, abertura, fuelle) que no estan pedidas ni tienen
+  fuente todavia.
+- **Consecuencia:** el chat ya no puede contestar "listo" sobre algo que no hizo. El caso que lo
+  destapo fue el short con bolsillo: se aceptaba, se contestaba "listo" y el molde salia sin
+  bolsillo. La tabla del test es el lugar donde se agrega el proximo pedido no soportado.

@@ -126,3 +126,39 @@ def test_pinzas_en_pantalon_avisa_una_sola_vez() -> None:
     de_pinzas = [linea for linea in avisos if "pinza" in linea]
     assert len(de_pinzas) == 1, de_pinzas
     assert "ni el tipo ni la ubicación" in de_pinzas[0]
+
+
+def test_lo_que_el_molde_no_hace_lo_dice() -> None:
+    """Cada pedido que el motor no puede cumplir tiene que salir como aviso.
+
+    Antes varios se aceptaban en silencio: se contestaba "listo" y el molde salia
+    sin eso. El caso que lo destapo fue "un short con bolsillo", que devolvia el
+    short sin bolsillo sin decir nada.
+    """
+    from api.corte import ChatRequest, chat_turno
+
+    casos = [
+        ("un short con cintura rigida", "cintura elástica"),
+        ("un pantalon con cierre en el costado", "Correrlo al costado"),
+        ("una pollera con forro", "forro todavía no hago"),
+        ("una pollera con abertura", "abertura en el bajo"),
+        ("un pantalon con bolsillo cargo", "bolsillo cargo"),
+        ("un pantalon con bolsillo de plastron", "bolsillo cargo"),
+        ("un pantalon con bolsillo con solapa", "bolsillo cargo"),
+        ("un vestido con bolsillo", "todavía no lleva bolsillos"),
+        ("una remera con bolsillo", "todavía no lleva bolsillos"),
+        ("un buzo con bolsillos", "todavía no lleva bolsillos"),
+        ("una pollera con cintura alta", "altura de la cintura"),
+    ]
+    for frase, esperado in casos:
+        dicho = chat_turno(ChatRequest(mensaje=frase))["mensaje"]
+        assert esperado.lower() in dicho.lower(), (frase, dicho)
+
+
+def test_el_short_con_bolsillo_lo_hace() -> None:
+    """El control del otro lado: lo que si se hace, se hace y se dice."""
+    from api.corte import ChatRequest, chat_turno
+
+    dicho = chat_turno(ChatRequest(mensaje="un short con bolsillo de parche adelante"))["mensaje"]
+    assert "Bolsillos de parche adelante" in dicho
+    assert "todavía no lleva bolsillos" not in dicho

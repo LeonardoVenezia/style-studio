@@ -167,6 +167,18 @@ ALTERNATIVAS: dict[str, str] = {
     "campana": "Una campana completa (círculo) todavía no la hago; te armo la pollera con el mayor vuelo que sé hacer.",
     "pierna ancha": "Ensanché la boca del pantalón; el muslo queda clásico (todavía no hago palazzo de tiro amplio).",
     "cintura alta": "Todavía no cambio la altura de la cintura. Te armo la cintura clásica.",
+    "bolsillo cargo": (
+        "El bolsillo cargo (con fuelle y solapa) todavía no lo hago: te armo el de parche."
+    ),
+    "forro": "El molde sale de una sola capa: forro todavía no hago.",
+    "abertura": "La abertura en el bajo todavía no la hago: el molde sale cerrado.",
+    "cierre al costado": (
+        "El cierre va donde lo traza la prenda (adelante en el pantalón y en la pollera). "
+        "Correrlo al costado todavía no lo hago."
+    ),
+    "cintura rigida short": (
+        "El short va con cintura elástica; con cintura rígida y cierre todavía no lo hago."
+    ),
 }
 
 
@@ -528,6 +540,10 @@ def disenar(brief: Brief) -> Diseno:
     cintura_tipo: str | None = None
     if prenda == "short":
         cintura_tipo = "elastica"
+        if brief.cintura == "rigida":
+            # El short no lleva cintura rigida con cierre: se dice en vez de
+            # contestar "listo" como si se hubiera hecho.
+            avisos = (*avisos, ALTERNATIVAS["cintura rigida short"])
         ajustes.append("Cintura elástica: el fruncido toma la diferencia y va sin pinzas.")
     elif brief.cintura is not None:
         if prenda in ("pollera", "pantalon"):

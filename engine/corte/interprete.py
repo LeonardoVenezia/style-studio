@@ -52,6 +52,22 @@ _NO_SOPORTADO = {
     "campana": "campana",
     "tiro alto": "cintura alta",
     "cintura alta": "cintura alta",
+
+    # Pedidos de bolsillo que no son el de parche ni el de vivo.
+    "cargo": "bolsillo cargo",
+    "plastron": "bolsillo cargo",
+    "con solapa": "bolsillo cargo",
+    "con fuelle": "bolsillo cargo",
+
+    # Cosas que el molde no hace y antes se aceptaban sin decir nada.
+    "forro": "forro",
+    "forrada": "forro",
+    "forrado": "forro",
+    "abertura": "abertura",
+    "raja": "abertura",
+    "cierre al costado": "cierre al costado",
+    "cierre en el costado": "cierre al costado",
+    "cierre lateral": "cierre al costado",
 }
 # El resto de lo no soportado no tiene prenda cercana segura.
 _PRENDA_CERCANA = {
