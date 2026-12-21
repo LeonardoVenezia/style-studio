@@ -728,14 +728,16 @@ def _spread(start: int, end: int, units: int, sectors: int) -> list[int]:
     return counts
 
 
-def _plan(piece: PieceTemplate, height: float, gauge: Gauge, craft: Craft) -> _Plan:
+def _plan(
+    piece: PieceTemplate, height: float, gauge: Gauge, craft: Craft, unit_bias: int = 0
+) -> _Plan:
     sectors = SECTORS[craft]
     unit_rows = 1 if craft == "crochet" else 2
     rows_per_unit_cm = gauge.rows_per_cm / unit_rows
     target_rows = piece.length * height * gauge.rows_per_cm
     if craft == "knit" and piece.closed:
         target_rows += 1  # la ultima hilera del reves no se teje: se frunce
-    total_units = max(1, round_half_up(target_rows / unit_rows))
+    total_units = max(1, round_half_up(target_rows / unit_rows) + unit_bias)
     start_units = 1 if craft == "crochet" else 0  # el anillo ocupa una vuelta
     targets = [_quantize(seg.circ * height, gauge, sectors) for seg in piece.segs]
     closing = (targets[-1] - sectors) // sectors if piece.closed else 0
@@ -846,10 +848,47 @@ def _stripe_rows(counts: tuple[int, ...], plan: _Plan, craft: Craft) -> set[int]
     return {start + band * k for k in range(1, span // band + 1) if start + band * k < end}
 
 
+def _rows_for(plan: _Plan, piece: PieceTemplate, craft: Craft) -> int:
+    """Vueltas o hileras que salen de un plan (sin armar los pasos)."""
+    if craft == "crochet":
+        return len(plan.counts)
+    return 2 * (len(plan.counts) - 1) - (1 if piece.closed else 0)
+
+
+def _closest_units(piece: PieceTemplate, height: float, gauge: Gauge, craft: Craft) -> int:
+    """Sesgo de unidades que deja el largo de la pieza mas cerca del pedido.
+
+    Las unidades se redondean y cada tramo se reparte en bloques de `sectors`
+    puntos, asi que el largo medido salta de a un par de unidades y no siempre
+    sube con el tamano pedido. Se prueban las cuentas vecinas y se queda la que
+    da el largo mas cercano a `piece.length * height`.
+    """
+    target = piece.length * height
+
+    def dif(bias: int) -> float:
+        plan = _plan(piece, height, gauge, craft, bias)
+        return abs(gauge.cm_for_rows(_rows_for(plan, piece, craft)) - target)
+
+    best = 0
+    best_diff = dif(0)
+    for bias in (-1, 1, -2, 2):
+        candidate = dif(bias)
+        if candidate < best_diff - 1e-9:
+            best, best_diff = bias, candidate
+    return best
+
+
 def _build_section(
-    piece: PieceTemplate, height: float, gauge: Gauge, craft: Craft, dome_back_loop: bool = False
+    piece: PieceTemplate,
+    height: float,
+    gauge: Gauge,
+    craft: Craft,
+    dome_back_loop: bool = False,
+    unit_bias: int | None = None,
 ) -> _Built:
-    plan = _plan(piece, height, gauge, craft)
+    if unit_bias is None:
+        unit_bias = _closest_units(piece, height, gauge, craft)
+    plan = _plan(piece, height, gauge, craft, unit_bias)
     counts = plan.counts
     steps: list[Step] = []
     # Rellenar las piezas cerradas de crochet antes de las dos ultimas
@@ -1310,6 +1349,33 @@ def toy_height(params: PatternParams, ball: bool = False, plan: PlanName | None 
 
 # Medida de tamano de cada forma: clave de la medida (su rotulo) y del texto
 # de la ficha tecnica.
+# Tolerancia del tamano del molde: la usan la medida y la busqueda de unidades.
+SIZE_TOLERANCE = 0.12
+SIZE_TOLERANCE_MIN_CM = 1.5
+
+
+def _size_target(plan: PlanName, size: float) -> float:
+    """Medida que el molde declara como tamano (la bola se mide por diametro)."""
+    return (PROPORTIONS["ball"]["ball"] if plan == "ball" else 1.0) * size
+
+
+def _size_in_tolerance(plan: PlanName, measured: float, size: float) -> bool:
+    target = _size_target(plan, size)
+    return abs(measured - target) <= max(SIZE_TOLERANCE_MIN_CM, SIZE_TOLERANCE * size)
+
+
+# Pieza (o piezas) de las que sale la medida de tamano del molde.
+_SIZE_PIECES: dict[PlanName, tuple[str, ...]] = {
+    "pieces": ("head", "body"),
+    "ball": ("ball",),
+    "seamless": ("head_body",),
+    "biped": ("head", "body", "leg"),
+    "quadruped": ("head", "body", "leg"),
+    "dachshund": ("long", "leg"),
+    "snake": ("long",),
+    "radial": ("dome",),
+}
+
 SIZE_KEYS: dict[PlanName, str] = {
     "pieces": "toy_height",
     "ball": "toy_height_ball",
@@ -1423,27 +1489,51 @@ def generate_amigurumi(spec: GarmentSpec, params: PatternParams) -> Pattern:
     assert gauge is not None
     size = toy_height(params, plan=plan)
     pieces = toy_pieces(figure, body_kind)
-    built: dict[str, _Built] = {}
-    for piece in pieces:
-        built[piece.id] = _build_section(
-            piece, size, gauge, craft, dome_back_loop=piece.id == "dome"
-        )
-    if plan == "radial":
-        built["skirt"] = _build_skirt(built["dome"], gauge, craft)
-    main = built[pieces[0].id]
     sectors = SECTORS[craft]
     too_small = ImpossibleProportionsError(
         "error.too_small_for_yarn", weight=params.peso_hilo.value, target=round(size, 1)
     )
-    if main.section.meta["max_stitches"] < 4 * sectors:
-        raise too_small
-    for item in built.values():
-        section = item.section
-        if section.target is None:
-            continue
-        actual = gauge.cm_for_rows(item.rows)
-        if abs(actual - section.target.target_cm) > section.target.tolerance_cm:
+
+    def armar(sesgos: dict[str, int]) -> dict[str, _Built]:
+        piezas: dict[str, _Built] = {
+            piece.id: _build_section(
+                piece,
+                size,
+                gauge,
+                craft,
+                dome_back_loop=piece.id == "dome",
+                unit_bias=sesgos.get(piece.id),
+            )
+            for piece in pieces
+        }
+        if plan == "radial":
+            piezas["skirt"] = _build_skirt(piezas["dome"], gauge, craft)
+        if piezas[pieces[0].id].section.meta["max_stitches"] < 4 * sectors:
             raise too_small
+        for item in piezas.values():
+            section = item.section
+            if section.target is None:
+                continue
+            actual = gauge.cm_for_rows(item.rows)
+            if abs(actual - section.target.target_cm) > section.target.tolerance_cm:
+                raise too_small
+        return piezas
+
+    built = armar({})
+    # El tamano que declara el molde sale del alto medido, que no sube parejo
+    # con el pedido: las unidades se redondean y cada tramo se reparte en
+    # bloques de `sectors` puntos. Se prueban las cuentas vecinas de la pieza
+    # que manda el tamano y se queda la que da el alto mas cercano al pedido.
+    medida = _size_cm(plan, built, gauge, craft)
+    for sesgo in (-1, 1, -2, 2) if not _size_in_tolerance(plan, medida, size) else ():
+        try:
+            prueba = armar({piece_id: sesgo for piece_id in _SIZE_PIECES[plan]})
+        except ImpossibleProportionsError:
+            continue
+        alta = _size_cm(plan, prueba, gauge, craft)
+        target = _size_target(plan, size)
+        if abs(alta - target) < abs(medida - target) - 1e-9:
+            built, medida = prueba, alta
     head_frame, body_frame = _frames(plan, built, craft)
     head_cm = gauge.cm_for_stitches(head_frame.count(head_frame.row(0.5))) / pi
     ctx = _Ctx(figure, kit, plan, craft, built, head_frame, body_frame, head_cm, params.unidades)
@@ -1468,8 +1558,8 @@ def _measurements(
         Measurement(
             key=SIZE_KEYS[plan],
             value_cm=_size_cm(plan, built, gauge, craft),
-            target_cm=(PROPORTIONS["ball"]["ball"] if plan == "ball" else 1.0) * size,
-            tolerance_cm=max(1.5, 0.12 * size),
+            target_cm=_size_target(plan, size),
+            tolerance_cm=max(SIZE_TOLERANCE_MIN_CM, SIZE_TOLERANCE * size),
             kind="length",
         )
     ]

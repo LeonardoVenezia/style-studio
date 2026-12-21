@@ -1319,3 +1319,12 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   afuera de la lista porque es tanto jersey como popelina.
 - [x] Tope de avisos: un pedido con siete cosas que el molde no hace da seis avisos distintos,
   sin pisarse ni repetirse.
+
+## Arreglo del test de juguetes (21-dic-2026)
+
+- [x] `test_any_reasonable_size_closes` era un bug de verdad, no una expectativa vieja: oso
+  sin costura, dos agujas, super bulky, 21,5625 cm pedía 21,56 y medía 24,35.
+- [x] El molde ahora prueba las cuentas vecinas de la pieza que manda el tamaño y se queda la
+  del alto medido más cercano. Barrido de 1 %: 83.628 casos, idénticos antes y después.
+  Barrido fino 15-25 cm: 7 fuera de tolerancia antes, 0 después, ninguno peor.
+- [x] El test no se tocó. Tolerancia del tamaño con una sola dueña (`SIZE_TOLERANCE`).

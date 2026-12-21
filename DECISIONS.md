@@ -1843,3 +1843,26 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   ancho se descuenta del alto de los niveles, asi que el largo total no cambia.
 - **Limite conocido:** el largo del cierre (18 y 15 cm) sigue siendo ASUNCION del armado
   y no se puede pedir todavia; el aviso dice cuando la banda lo deja corto.
+
+## D095 - Juguetes: las unidades vecinas se prueban y manda el alto medido (21-dic-2026)
+
+- **Contexto:** `tests/test_toy.py::test_any_reasonable_size_closes` fallaba en un caso
+  real (oso sin costura, dos agujas, super bulky, 21,5625 cm): el molde medía 24,35 cm.
+  El largo de la pieza estaba bien (28,26 contra 27,73 pedidos); lo que no subía parejo era
+  el alto medido: las unidades se redondean y cada tramo se reparte en bloques de `sectors`
+  puntos, así que el alto salta de a un par de unidades y no siempre sube con el tamaño
+  pedido (20,00→21,45, 21,00→22,90, 21,5625→24,35, 22,00→22,90). Dos tolerancias que no se
+  hablaban: la pieza se guarda con 20 % de su largo y el tamaño del molde se mide con 12 %.
+- **Decision:** cuando el alto medido queda fuera de su tolerancia, se prueban las cuentas
+  vecinas de unidades (n-1, n+1, n-2, n+2) de la pieza que manda el tamaño y se queda la que
+  da el alto medido más cercano. La tolerancia no se toca y el test queda como está.
+- **Alternativas:** (a) aflojar la tolerancia del test (prohibido: esconde el molde mal
+  medido); (b) ensanchar el 20 % de la pieza (no cambia el alto medido); (c) elegir la cuenta
+  por el largo de la pieza (no sirve: el largo ya estaba bien y el alto no).
+- **Consecuencia:** solo cambia el molde cuando el tamaño ya estaba fuera de tolerancia: en
+  el barrido de 1 % (83.628 casos) ningún caso se movió; en el barrido fino de 15 a 25 cm
+  (583 casos) 7 casos estaban fuera y quedan 0, ninguno empeoró. La tolerancia del tamaño
+  ahora tiene una sola dueña (`SIZE_TOLERANCE`, `_size_target`) y la usan la medida y la
+  búsqueda.
+- **Limite conocido:** la búsqueda corre sobre la pieza que manda el tamaño (`_SIZE_PIECES`);
+  si un molde sale mal por otra pieza, la búsqueda no lo ve.
