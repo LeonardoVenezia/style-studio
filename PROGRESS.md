@@ -1135,3 +1135,14 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   doblada al medio), alto armado 640,0 mm en el centro y 652,5 mm en el costado (la cintura sube
   12,5 mm hacia el costado). Con eso el carril de 3D puede comparar su malla contra un numero del
   molde: 612,5 + 80 = 692,5 es la banda contada entera; lo que corresponde es 652,5.
+
+## Boca de la pierna con numero (21-dic-2026)
+
+- [x] `boca_cm` viaja por el brief, el diseno, la API, el formulario y el chat: es la boca terminada
+  en cm. Pisa a `pierna` si vienen las dos. El chat entiende "boca de 20 cm" en pantalon y short.
+- [x] Si el numero no entra en el trazado, el aviso dice en cuanto quedo y por que ("Pediste 40 cm
+  de boca; la dejé en 30,5 cm porque queda fuera de lo que el trazado puede mover").
+- [x] El short no pasa por el control de cierre del pantalon (su trazado es propio): con boca 24 y
+  26 cm verifica, antes el control lo rechazaba y la dejaba en 29.
+- [ ] Limite conocido: en pantalon, "al tobillo" da el largo de la fuente (104 cm, cintura al piso),
+  no un largo de tobillo. Distinguirlo pide una medida de despeje del piso que no esta en la fuente.

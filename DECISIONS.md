@@ -1788,3 +1788,20 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** el test cubre los dos lados de "boca" (pierna y bolsillo) y los dos de "al
   tobillo" (pollera y pantalon). Queda pendiente la boca de la pierna con numero: la API la acepta
   (`boca_extra`), el chat todavia no la pide y por eso avisa.
+
+## D092 — La boca de la pierna se pide en cm (21-dic-2026)
+
+- **Decision:** la boca de la pierna es un parametro propio (`boca_cm`, boca terminada en cm) en el
+  brief, el diseno, la API, el formulario y el chat. Pisa a `pierna` cuando vienen las dos. El short
+  y el pantalon la aceptan; el resto de las prendas la ignora.
+- **Alternativas:** (a) dejar solo `pierna` (pitillo, recto, ancho) y avisar cuando piden un numero;
+  (b) exponer `boca_extra` (cm sobre la formula) en vez de la boca terminada.
+- **Motivo:** (a) era lo que habia y dejaba el numero tirado; la gente mide la boca, no la
+  diferencia con una formula. (b) obliga a saber cual es la boca de la formula para pedir 20 cm.
+- **Consecuencia:** si el numero no entra (fuera de +-8 cm de la formula, o el trazado no cierra), el
+  molde sale con la boca posible y el aviso dice el numero pedido, en cuanto quedo y por que. El
+  short no pasa por el control de cierre del pantalon: su trazado es propio y verifica con bocas
+  angostas (24 y 26 cm) que el control del pantalon rechazaba.
+- **Limite conocido:** en pantalon, "al tobillo" da el largo de la fuente (104 cm, cintura al piso),
+  no un largo de tobillo. Distinguirlos pide una medida de despeje del piso que no esta en la fuente;
+  se deja anotado en vez de inventarla.
