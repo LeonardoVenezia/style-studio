@@ -27,9 +27,14 @@ lo que era suyo; no hay trabajo abierto acá.
 
 **Qué falta probar (no es de este carril):**
 
-1. Que el carril de simulación consuma `orden_de_costura` y diga si le sirve tal cual o necesita
-   además la orientación de cada tramo. Hasta que eso pase, no se construye la segunda mitad de la
-   interfaz.
+1. ~~Que el carril de simulación consuma `orden_de_costura`.~~ **Cerrado (21-dic-2026): lo consume.**
+   `scripts/ffbrc.py`, el exportador al motor de 3D (`.ffbrc`), importa `orden_de_costura_con_sentido`
+   (línea 30) y lo usa para las costuras del costado (línea 285), escribiendo el sentido de cada
+   costura como `reversed` en el archivo (línea 221); entró en `9d62ef8` (el `.ffbrc` de la pollera
+   S). Lo consumen también `scripts/mapa_costuras.py` (líneas 102 y 114) y `api/corte.py` (línea
+   298). Alcance verificado: el exportador lo usa **solo para el costado**; pinzas, centros y
+   cinturilla los arma por su cuenta. Si el método analítico nuevo del 3D sigue leyendo ese archivo
+   es una pregunta del carril 3D, no de este.
 2. **Límite conocido:** las costuras con embebido declarado mayor a 0,5 cm (42 de 225) se aceptan
    con largo y cobertura, sin comparar forma, porque la forma cambia a propósito.
 3. El orden de los tramos dentro de una sisa no se puede atajar por geometría (las mitades son casi
