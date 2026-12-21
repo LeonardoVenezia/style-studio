@@ -106,6 +106,7 @@ export default function Formulario() {
   const [bolsilloAltura, setBolsilloAltura] = useState("");
   const [bolsilloTipo, setBolsilloTipo] = useState<"parche" | "vivo">("parche");
   const [bolsilloBoca, setBolsilloBoca] = useState("");
+  const [bocaPierna, setBocaPierna] = useState("");
   const [escoteCm, setEscoteCm] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [marg, setMarg] = useState<Record<string, string>>({});
@@ -144,8 +145,11 @@ export default function Formulario() {
       bolsillo_bajo_cintura?: number;
       bolsillo_tipo?: "parche" | "vivo";
       bolsillo_boca?: number;
+      boca_cm?: number;
     } = {};
     if (familia === "short") escotePedido.cintura = "elastica";
+    if ((familia === "pantalon" || familia === "short") && bocaPierna.trim() && Number.isFinite(num(bocaPierna)))
+      escotePedido.boca_cm = num(bocaPierna);
     else if ((familia === "pollera" || familia === "pantalon") && cintura === "elastica")
       escotePedido.cintura = "elastica";
 
@@ -366,6 +370,13 @@ export default function Formulario() {
                   </select>
                 </Campo>
               )}
+            </div>
+          )}
+          {(familia === "pantalon" || familia === "short") && (
+            <div className="grid grid-cols-2 items-start gap-2">
+              <Campo label="Boca de la pierna (cm)" ayuda="vacío = la de la fórmula">
+                <input inputMode="decimal" className={campo} value={bocaPierna} onChange={(e) => { setBocaPierna(e.target.value); setRes(null); }} />
+              </Campo>
             </div>
           )}
           {bolsillos !== "ninguno" && (familia === "pollera" || familia === "pantalon" || familia === "short") && (

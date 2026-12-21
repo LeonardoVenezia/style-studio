@@ -259,6 +259,8 @@ class Brief(BaseModel):
     vuelo: Vuelo | None = None
     volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles
     pierna: Pierna | None = None
+    # Boca de la pierna terminada, en cm. Pisa a `pierna` si vienen las dos.
+    boca_cm: float | None = Field(default=None, ge=10, le=60)
     # Margenes de corte en cm: los mismos que usan el trazado, el PDF y el armado.
     margen_costura: float | None = Field(default=None, ge=0, le=5)
     margen_curva: float | None = Field(default=None, ge=0, le=5)
@@ -293,6 +295,7 @@ class Diseno:
     holgura_busto: float | None = None
     vuelo: float | None = None  # pollera: cm de apertura por costado
     boca_extra: float | None = None  # pantalon: cm sobre la boca de la formula
+    boca_cm: float | None = None  # pantalon y short: boca terminada, en cm
     volados: int | None = None  # pollera: cantidad de niveles fruncidos
     margen_costura: float | None = None  # cm de margen en las costuras
     margen_curva: float | None = None  # cm de margen en sisas, escotes y copas
@@ -391,7 +394,39 @@ def disenar(brief: Brief) -> Diseno:
     largo: float | None = None
     medidas = dict(brief.medidas)
     boca_extra: float | None = None
-    if prenda == "pantalon" and brief.pierna is not None:
+    boca_cm: float | None = None
+    if prenda in ("pantalon", "short") and brief.boca_cm is not None:
+        base = (
+            boca_pantalon(talle, medidas, 0.0)
+            if prenda == "pantalon"
+            else boca_short_pedido(talle, medidas)
+        )
+        pedido_boca = round(brief.boca_cm - base, 1)
+        ref = medidas.get("cintura_al_suelo") or LARGOS[prenda][brief.largo or "largo"]
+        holg_p = HOLGURAS[prenda][brief.ajuste] if brief.ajuste else None
+        boca_extra = max(-8.0, min(8.0, pedido_boca))
+        # El short tiene su propio trazado: el cierre del pantalon no dice nada de el.
+        while (
+            prenda == "pantalon"
+            and boca_extra < 0
+            and not _pantalon_cierra(talle, medidas, ref, holg_p, boca_extra)
+        ):
+            boca_extra += 1.0
+        boca_cm = round(brief.boca_cm, 1)
+        real = round(base + boca_extra, 1)
+        ajustes.append(f"Boca de la pierna: {_fmt(real)} cm.")
+        if abs(real - boca_cm) > 0.05:
+            motivo = (
+                "no cierra en ese talle"
+                if boca_extra != pedido_boca and pedido_boca < -8.0
+                else "queda fuera de lo que el trazado puede mover"
+            )
+            avisos = (
+                *avisos,
+                f"Pediste {_fmt(boca_cm)} cm de boca; la dejé en {_fmt(real)} cm porque {motivo}.",
+            )
+            boca_cm = real
+    elif prenda == "pantalon" and brief.pierna is not None:
         pedido_boca = PIERNAS[brief.pierna]
         ref = medidas.get("cintura_al_suelo") or LARGOS["pantalon"][brief.largo or "largo"]
         holg_p = HOLGURAS["pantalon"][brief.ajuste] if brief.ajuste else None
@@ -619,6 +654,7 @@ def disenar(brief: Brief) -> Diseno:
         vuelo=vuelo,
         volados=volados,
         boca_extra=boca_extra,
+        boca_cm=boca_cm,
         margen_costura=brief.margen_costura,
         margen_curva=brief.margen_curva,
         margen_dobladillo=brief.margen_dobladillo,

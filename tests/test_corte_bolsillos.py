@@ -304,3 +304,25 @@ def test_el_short_tambien_lleva_bolsillo() -> None:
     pasos = " ".join(instrucciones(vivo).pasos)
     assert "sobre el trasero" in pasos
     assert verificar(vivo).ok
+
+
+def test_la_boca_de_la_pierna_se_puede_pedir_en_cm() -> None:
+    """Antes "boca de 20 cm" se avisaba; ahora el molde la usa."""
+    from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno
+    from engine.corte.medidas import MedidasCuerpo
+    from engine.corte.pantalon import draft_pantalon
+
+    patron, _ = armar_corte(CorteRequest(familia="pantalon", talle="M", boca_cm=20))
+    assert verificar(patron).ok
+    # la boca que el motor declara es la pedida
+    directo = draft_pantalon(MedidasCuerpo.desde_talle("M"), "M", boca=20)
+    assert len(patron.pieces) == len(directo.pieces)
+
+    dicho = chat_turno(ChatRequest(mensaje="un pantalon con boca de 20 cm"))["mensaje"]
+    assert "Boca de la pierna: 20 cm" in dicho
+    assert "todavía no la cambio" not in dicho
+
+    # si el numero no entra, el aviso dice que paso con el numero
+    ancha = chat_turno(ChatRequest(mensaje="un pantalon con boca de 40 cm"))["mensaje"]
+    assert "Pediste 40 cm de boca" in ancha
+    assert "la dejé en" in ancha

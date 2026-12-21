@@ -52,6 +52,8 @@ class CorteRequest(BaseModel):
     vuelo: float | None = Field(default=None, ge=0, le=40)  # pollera: cm por costado
     volados: int | None = Field(default=None, ge=2, le=4)  # pollera: niveles fruncidos
     boca_extra: float | None = Field(default=None, ge=-8, le=8)  # pantalon: cm sobre la formula
+    # Boca de la pierna terminada, en cm. Pisa a `boca_extra` si vienen las dos.
+    boca_cm: float | None = Field(default=None, ge=10, le=60)
     pinzas: Literal["cintura", "ninguna"] | None = None  # pollera: tipo de pinza
     pinzas_ubicacion: Literal["repartidas", "al_centro", "al_costado"] | None = None
     cintura: Literal["rigida", "elastica"] | None = None  # pollera: tipo de cintura
@@ -129,9 +131,15 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
             **_sin_none(
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
-                boca=None
-                if req.boca_extra is None
-                else boca_pierna_desde_cintura(medidas.cintura) + req.boca_extra,
+                boca=(
+                    req.boca_cm
+                    if req.boca_cm is not None
+                    else (
+                        None
+                        if req.boca_extra is None
+                        else boca_pierna_desde_cintura(medidas.cintura) + req.boca_extra
+                    )
+                ),
                 cintura_tipo=req.cintura or "rigida",
                 bolsillos=req.bolsillos or "ninguno",
                 bolsillo_tipo=req.bolsillo_tipo or "parche",
@@ -150,9 +158,11 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 largo=req.largo,
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
-                boca=None
-                if req.boca_extra is None
-                else boca_short(medidas) + req.boca_extra,
+                boca=(
+                    req.boca_cm
+                    if req.boca_cm is not None
+                    else (None if req.boca_extra is None else boca_short(medidas) + req.boca_extra)
+                ),
             ),
             bolsillos=req.bolsillos or "ninguno",
             bolsillo_tipo=req.bolsillo_tipo or "parche",
@@ -326,6 +336,7 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         vuelo=d.vuelo,
         volados=d.volados,
         boca_extra=d.boca_extra,
+        boca_cm=d.boca_cm,
         margen_costura=d.margen_costura,
         margen_curva=d.margen_curva,
         margen_dobladillo=d.margen_dobladillo,

@@ -294,9 +294,8 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     if m_boca_suelta and hay_bolsillo:
         datos["bolsillo_boca"] = _num(m_boca_suelta.group(1))
     elif m_boca_suelta and datos["prenda"] in ("pantalon", "short"):
-        aviso_boca = ALTERNATIVAS["boca de pierna"]
-        if aviso_boca not in datos["no_soportado"]:
-            datos["no_soportado"].append(aviso_boca)
+        # La boca de la pierna, en cm: el molde la acepta como medida terminada.
+        datos["boca_cm"] = _num(m_boca_suelta.group(1))
 
     # --- pedidos que no hacemos (en la prenda actual o sin prenda)
     avisos = list(datos["no_soportado"])

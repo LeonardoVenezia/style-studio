@@ -253,7 +253,7 @@ def test_cuarta_tanda_sinonimos_y_numeros_mal_leidos() -> None:
     # "boca de 20 cm" es la boca del pantalon, no la del bolsillo
     pantalon = chat_turno(ChatRequest(mensaje="un pantalon con boca de 20 cm"))
     assert pantalon["brief"]["bolsillo_boca"] is None
-    assert "boca de la pierna" in pantalon["mensaje"]
+    assert pantalon["brief"]["boca_cm"] == 20
     # ...pero con un bolsillo en el pedido, sigue siendo la boca del bolsillo
     vivo = chat_turno(ChatRequest(mensaje="una pollera con bolsillo de vivo de boca 15"))
     assert vivo["brief"]["bolsillo_boca"] == 15
