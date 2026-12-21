@@ -301,6 +301,10 @@ def _acotar_numeros(datos: dict[str, object]) -> None:
         if valor < bajo or valor > alto:
             acotado = min(max(float(valor), bajo), alto)
             datos[campo] = acotado
+            acotados = list(datos.get("acotados") or [])  # type: ignore[call-overload]
+            if campo not in acotados:
+                acotados.append(campo)
+            datos["acotados"] = acotados
             aviso = (
                 f"Pediste {valor:g} cm de {nombre}; lo que hago va de {bajo:g} a {alto:g} cm, "
                 f"así que lo dejé en {acotado:g} cm."

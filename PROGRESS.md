@@ -1211,3 +1211,6 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 - [x] Un numero fuera de rango tumbaba el pedido con un error de validacion (el chat no
   contestaba nada): "largo de 200 cm", "manga de 100", "cinturilla de 20", "boca de 80",
   "escote de 60". Ahora se acota al rango del molde y se avisa cuanto quedo.
+
+- [x] El numero acotado no se atribuye: con "largo de 200 cm" el ajuste dice "Largo: 150 cm."
+  y no "el que pediste" (el Brief lleva `acotados` para que el molde sepa que lo acoto el).

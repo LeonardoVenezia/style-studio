@@ -300,6 +300,9 @@ class Brief(BaseModel):
     elegido: str | None = Field(
         default=None, max_length=200
     )  # lo que eligio el chat por la persona
+    # Campos que el interprete tuvo que acotar al rango del molde: el molde lo dice
+    # y no se atribuye el numero pedido.
+    acotados: list[str] = Field(default_factory=list, max_length=6)
     no_soportado: list[str] = Field(default_factory=list, max_length=6)
 
 
@@ -501,6 +504,9 @@ def disenar(brief: Brief) -> Diseno:
             # El numero no lo escribio la persona: lo derivo el interprete (pantalon
             # "al tobillo", con el despeje del piso). No se lo atribuyo.
             ajustes.append(f"Largo al tobillo: {_fmt(brief.largo_cm)} cm de cintura al piso.")
+        elif "largo_cm" in brief.acotados:
+            # El numero no entraba en el rango: se acoto y el aviso dice en cuanto quedo.
+            ajustes.append(f"Largo: {_fmt(brief.largo_cm)} cm.")
         else:
             ajustes.append(f"Largo: {_fmt(brief.largo_cm)} cm, el que pediste.")
     elif brief.largo is not None:

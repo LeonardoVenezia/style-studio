@@ -396,6 +396,9 @@ def test_sexta_tanda_jean_dos_prendas_y_numeros_fuera_de_rango() -> None:
     largo = r("una pollera con largo de 200 cm")
     assert largo["brief"]["largo_cm"] == 150.0
     assert any("lo dejé en 150 cm" in a for a in largo["no_soportado"])
+    # el numero acotado no se atribuye: no dice "el que pediste"
+    assert "Largo: 150 cm." in largo["ajustes"]
+    assert not any("el que pediste" in a for a in largo["ajustes"])
     manga = r("una remera con manga de 100 cm")
     assert manga["brief"]["manga_cm"] == 80.0
     boca = r("un pantalon con boca de 80 cm")
