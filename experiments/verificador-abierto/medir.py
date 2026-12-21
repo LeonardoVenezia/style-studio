@@ -210,27 +210,57 @@ def main() -> None:
         _, params = armar_corte(_pedido(caso.id))
         filas.append(evaluar(caso, params))
 
-    resumen: dict[str, object] = {"casos": len(filas), "errores": errores, "por_config": {}}
+    resumen: dict[str, object] = {
+        "casos": len(filas),
+        "errores": errores,
+        "detecta_declarado": sum(1 for f in filas if f["detecta_declarado"]),
+        "por_config": {},
+    }
     for nombre in CONFIGS:
-        cuenta = Counter(f["configs"][nombre]["clase"] for f in filas)  # type: ignore[index]
+        declaradas = sum(f["componentes_declaradas"] for f in filas)  # type: ignore[misc]
+        cubiertas = sum(f["configs"][nombre]["cubiertas"] for f in filas)  # type: ignore[index]
+        clases = Counter(f["configs"][nombre]["clase"] for f in filas)  # type: ignore[index]
         por_familia: dict[str, Counter[str]] = defaultdict(Counter)
         for f in filas:
             por_familia[f["familia"]][f["configs"][nombre]["clase"]] += 1  # type: ignore[index]
-        faltan_nombres = Counter(
+        # Cobertura por componente: cuantas de las declaradas se reconstruyeron exactas
+        # y de que costura es cada una que falta (por el nombre declarado). No dice nada
+        # sobre si el molde entero quedo completo: eso va abajo, por molde.
+        faltan_por_nombre = Counter(
             n for f in filas for n in f["configs"][nombre]["faltan_nombres"]  # type: ignore[index]
         )
+        # Estado por molde con motivo: un molde al 65 % de sus componentes no es un
+        # molde roto, y "parcial" y "falla" no son lo mismo.
+        no_completos = [
+            {
+                "caso": f["caso"],
+                "clase": f["configs"][nombre]["clase"],  # type: ignore[index]
+                "cubiertas": f["configs"][nombre]["cubiertas"],  # type: ignore[index]
+                "declaradas": f["componentes_declaradas"],
+                "faltan": f["configs"][nombre]["faltan_nombres"],  # type: ignore[index]
+                "fusiones": f["configs"][nombre]["fusiones"],  # type: ignore[index]
+                "verifica": f["configs"][nombre]["verifica"],  # type: ignore[index]
+            }
+            for f in filas
+            if f["configs"][nombre]["clase"] != "completo"  # type: ignore[index]
+        ]
         resumen["por_config"][nombre] = {
-            "clases": dict(cuenta),
-            "por_familia": {k: dict(v) for k, v in por_familia.items()},
-            "componentes_declaradas": sum(f["componentes_declaradas"] for f in filas),
-            "cubiertas": sum(f["configs"][nombre]["cubiertas"] for f in filas),  # type: ignore[index]
+            "componentes": {
+                "declaradas": declaradas,
+                "cubiertas": cubiertas,
+                "recall": round(cubiertas / declaradas, 3) if declaradas else 1.0,
+                "faltan_por_nombre": dict(faltan_por_nombre.most_common()),
+            },
+            "por_molde": {
+                "clases": dict(clases),
+                "por_familia": {k: dict(v) for k, v in por_familia.items()},
+                "verifican": sum(1 for f in filas if f["configs"][nombre]["verifica"]),  # type: ignore[index]
+                "detectan_roto": sum(1 for f in filas if f["configs"][nombre]["detecta_roto"]),  # type: ignore[index]
+                "no_completos": no_completos,
+            },
             "extras": sum(f["configs"][nombre]["extras"] for f in filas),  # type: ignore[index]
             "fusiones": sum(f["configs"][nombre]["fusiones"] for f in filas),  # type: ignore[index]
-            "verifican": sum(1 for f in filas if f["configs"][nombre]["verifica"]),  # type: ignore[index]
-            "detectan_roto": sum(1 for f in filas if f["configs"][nombre]["detecta_roto"]),  # type: ignore[index]
-            "faltan_por_nombre": dict(faltan_nombres.most_common()),
         }
-    resumen["detecta_declarado"] = sum(1 for f in filas if f["detecta_declarado"])
 
     salida = pathlib.Path(__file__).resolve().parent / "resultados.json"
     salida.write_text(

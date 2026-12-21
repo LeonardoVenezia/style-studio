@@ -3,6 +3,11 @@
 **Estado:** mergeado en `main` (`2cdc436` es ancestro de `origin/main`). El carril queda cerrado en
 lo que era suyo; no hay trabajo abierto acá.
 
+**Reabierto el 21-dic-2026, solo para dos cosas puntuales:** el medidor no corría en main (el
+control de forma de la remera reventaba con el mapa oculto; arreglado en `1605c6e`, se declara no
+aplicable como límite conocido) y `resultados.json` no se reproducía en el head. Ver
+"Actualización 21-dic-2026" más abajo. Después de eso vuelve a estar cerrado.
+
 **Qué quedó cerrado, con el número al lado:**
 
 - **Cobertura** (cada borde cosido o declarado libre): una costura menos pasaba 225 de 225 veces;
@@ -201,6 +206,54 @@ detectan.
 
 Permitir embebido y fruncido no sube la cobertura (154/225 igual): las fallas son
 estructurales, no de largo.
+
+### Actualización 21-dic-2026: el mapa creció y la métrica se parte en dos
+
+La tabla de arriba se midió en `e3d5047` (antes del merge del carril). En el head
+`1605c6e` el mismo corpus declara **270** componentes en vez de 225: los hitos
+posteriores sumaron 45 costuras (escotes con tipo, copa de manga mitad por mitad,
+cinturas elásticas, centros contra el espejo). Con el mismo medidor, el número se
+lee en dos niveles, porque mezclarlos hacía parecer una regresión lo que fue un
+mapa más grande:
+
+**1. Cobertura por componente (comparable entre versiones).** 175 de 270
+recuperadas exactas = **65 %** (antes 154/225 = 68 %). Las 95 que faltan, por
+costura declarada:
+
+| costura | faltan |
+|---|---|
+| cintura_cinturilla | 24 |
+| cuello_escote | 21 |
+| fruncido_1_2 | 9 |
+| cintura | 9 |
+| costado_cuerpo | 7 |
+| fruncido_2_3 | 6 |
+| costado | 4 |
+| fruncido_3_4 / entrepierna / manga_tubo / pinza_manga / hombro | 3 cada una |
+
+**2. Estado por molde, con motivo.** 0 completos, 35 parciales, 19 fallan. Con el
+mapa recuperado **52/54** moldes buenos verifican y **54/54** rotos se detectan
+(igual que antes). Por familia: remera 12 parciales, pollera 15 parciales,
+pollera de volados 3 parciales + 6 fallan, pantalón 5 parciales + 4 fallan,
+vestido 9 fallan.
+
+Un molde parcial no es un molde roto: recupera parte de su mapa, verifica y
+detecta el roto, pero no está completo. El caso típico es la remera, 6 de 7
+componentes: le falta `cuello_escote` y nada más. El motivo de cada molde no
+completo está en `resultados.json` →
+`resumen.por_config.<config>.por_molde.no_completos` (componentes que le faltan,
+fusiones y si verifica).
+
+Por qué "0 completos" no es una regresión: la clasificación por molde es
+todo-o-nada, así que con 45 componentes más casi ningún molde puede quedar
+completo aunque el recuperador acierte lo mismo por componente. Lo que se compara
+entre versiones es el 65 % por componente; el estado por molde sirve para ver qué
+le falta a cada uno, no como serie histórica.
+
+El medidor no corría en main entre `a042bcd` y `1605c6e`: con el mapa oculto, el
+control de forma de la remera buscaba el escote por nombre y tiraba IndexError en
+12 de los 54 moldes. Ese commit lo declara no aplicable (límite conocido) y desde
+ahí el medidor vuelve a correr.
 
 ---
 
