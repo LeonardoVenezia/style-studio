@@ -384,7 +384,8 @@ def test_sexta_tanda_jean_dos_prendas_y_numeros_fuera_de_rango() -> None:
     assert any("jean" in a for a in r("un jean")["no_soportado"])
     # la campera no se hace: el molde que ofrece es el de la campera, no el del jean
     campera = r("una campera de jean")
-    assert campera["brief"]["prenda"] == "remera"
+    # la campera mas parecida es el buzo (manga larga, cuerpo cerrado), no la remera
+    assert campera["brief"]["prenda"] == "buzo"
     assert any("campera" in a.lower() for a in campera["no_soportado"])
     # dos prendas: no elige por orden de aparicion
     dos = r("una pollera y una remera")
@@ -403,3 +404,29 @@ def test_sexta_tanda_jean_dos_prendas_y_numeros_fuera_de_rango() -> None:
     assert manga["brief"]["manga_cm"] == 80.0
     boca = r("un pantalon con boca de 80 cm")
     assert boca["brief"]["boca_cm"] == 60.0
+
+
+def test_medidas_fuera_de_lo_razonable_se_acotan_y_se_dicen() -> None:
+    """Una cintura de 40 cm no puede salir como molde sin decir que se acoto."""
+    from api.corte import ChatRequest, chat_turno
+
+    cintura = chat_turno(ChatRequest(mensaje="una pollera con cintura de 40 cm"))
+    assert "usé 50 cm" in cintura["no_soportado"][0]
+    assert "cintura 40 cm" in cintura["no_soportado"][0]
+    tiro = chat_turno(ChatRequest(mensaje="un pantalon con tiro de 10 cm"))
+    assert "usé 15 cm" in tiro["no_soportado"][0]
+    # cintura mayor que cadera: se avisa y no se toca
+    rara = chat_turno(ChatRequest(mensaje="una pollera con cintura de 150 y cadera de 80"))
+    assert any("mayor que la cadera" in a for a in rara["no_soportado"])
+    # una medida normal no avisa nada
+    normal = chat_turno(ChatRequest(mensaje="una pollera con cintura de 70 cm"))
+    assert not any("fuera de lo razonable" in a for a in normal["no_soportado"])
+
+
+def test_la_campera_ofrece_el_buzo_y_no_la_remera() -> None:
+    """"una campera de jean" ofrecia remera: la campera se parece mas al buzo."""
+    from api.corte import ChatRequest, chat_turno
+
+    campera = chat_turno(ChatRequest(mensaje="una campera de jean"))
+    assert campera["brief"]["prenda"] == "buzo"
+    assert any("campera" in a.lower() for a in campera["no_soportado"])

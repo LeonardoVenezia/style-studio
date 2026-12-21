@@ -135,9 +135,11 @@ _NO_SOPORTADO = {
     "botones": "botones",
 }
 # El resto de lo no soportado no tiene prenda cercana segura.
+# La prenda que se ofrece cuando la pedida no se hace. La campera va al buzo y no a
+# la remera: manga larga, cuerpo cerrado, cinturilla abajo.
 _PRENDA_CERCANA = {
     "camisa": "remera",
-    "campera": "remera",
+    "campera": "buzo",
     "musculosa": "remera",
 }
 # Que se elige cuando la prenda pedida cae a la remera: (ajuste, manga).
@@ -146,6 +148,7 @@ _DEFECTO_CERCANA = {
     "campera": ("muy_suelto", "larga"),
     "musculosa": (None, "corta"),
 }
+# El buzo no tiene ajuste de calce ni manga corta: se deja como el de la fuente.
 # Prendas que el motor no hace. Se nombran antes de volver a preguntar cual, para
 # que el pedido no quede sin respuesta. Las claves van como las deja `plano()`.
 _PRENDAS_QUE_NO = {

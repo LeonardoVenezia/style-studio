@@ -1214,3 +1214,15 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 
 - [x] El numero acotado no se atribuye: con "largo de 200 cm" el ajuste dice "Largo: 150 cm."
   y no "el que pediste" (el Brief lleva `acotados` para que el molde sepa que lo acoto el).
+
+## Septima tanda: medidas fuera de lo razonable (21-dic-2026)
+
+- [x] Una cintura de 40 cm, un tiro de 10 o una cadera de 60 entraban al molde sin decir
+  nada. Ahora cada medida tiene su rango razonable (ASUNCION, en `MEDIDAS_RAZONABLES`): fuera
+  de rango se acota al borde y el aviso dice cual se uso ("La medida que pediste (cintura 40
+  cm) está fuera de lo razonable (50 a 150 cm): usé 50 cm. Si es a propósito, decímelo y la
+  dejo").
+- [x] Cintura mayor que cadera: se avisa y no se toca ("revisá las medidas antes de cortar").
+- [x] Un talle que no existe ya se decia ("No conozco el talle 60; uso el M").
+- [x] La campera (y el tapado, el abrigo) ahora ofrecen el buzo y no la remera: manga larga,
+  cuerpo cerrado, cinturilla abajo es lo mas parecido a una campera.

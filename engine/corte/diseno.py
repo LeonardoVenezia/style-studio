@@ -48,6 +48,21 @@ ETIQUETA_ESCOTE = {
     "barco": "barco",
 }
 
+# ASUNCION: rango razonable de las medidas que la persona escribe, en cm. Fuera de
+# esto el molde no lo traza a ciegas: acota al borde y lo dice. Ver docs/fuentes.md.
+MEDIDAS_RAZONABLES: dict[str, tuple[float, float, str]] = {
+    "cintura": (50.0, 150.0, "cintura"),
+    "cadera": (60.0, 160.0, "cadera"),
+    "busto": (60.0, 160.0, "busto"),
+    "tiro": (15.0, 45.0, "tiro"),
+    "sisa": (10.0, 40.0, "sisa"),
+    "hombro": (8.0, 25.0, "hombro"),
+    "cuello": (25.0, 55.0, "cuello"),
+    "largo_manga": (20.0, 75.0, "largo de manga"),
+    "cintura_al_suelo": (85.0, 125.0, "cintura al piso"),
+    "nuca_a_cintura": (30.0, 50.0, "nuca a cintura"),
+}
+
 # ASUNCION: con elastica adentro la banda necesita lugar para la elastica y las dos
 # costuras; menos de 3 cm terminada no alcanza.
 CINTURILLA_ELASTICA_MIN_CM = 3.0
@@ -418,6 +433,26 @@ def disenar(brief: Brief) -> Diseno:
         ajustes.append(brief.elegido)
     largo: float | None = None
     medidas = dict(brief.medidas)
+    # Medidas fuera de lo razonable: se acotan al borde y se dice cual se uso.
+    for campo, (bajo, alto, nombre) in MEDIDAS_RAZONABLES.items():
+        valor = medidas.get(campo)
+        if valor is None or bajo <= valor <= alto:
+            continue
+        acotado = min(max(valor, bajo), alto)
+        medidas[campo] = acotado
+        avisos = (
+            *avisos,
+            f"La medida que pediste ({nombre} {_fmt(valor)} cm) está fuera de lo razonable "
+            f"({_fmt(bajo)} a {_fmt(alto)} cm): usé {_fmt(acotado)} cm. Si es a propósito, "
+            "decímelo y la dejo.",
+        )
+    efectivas = MedidasCuerpo.desde_talle(talle).con_medidas(medidas)
+    if efectivas.cintura >= efectivas.cadera:
+        avisos = (
+            *avisos,
+            f"La cintura ({_fmt(round(efectivas.cintura, 1))} cm) queda mayor que la cadera "
+            f"({_fmt(round(efectivas.cadera, 1))} cm): revisá las medidas antes de cortar.",
+        )
     boca_extra: float | None = None
     boca_cm: float | None = None
     if prenda in ("pantalon", "short") and brief.boca_cm is not None:

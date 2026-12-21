@@ -616,3 +616,13 @@ costura con sus dos tramos.
   vuelve a fijar.
 - **Pollera y vestido:** el tobillo ahi es el largo maximo (90 y 80 cm), no lleva despeje: la
   pollera no toca el piso con esa medida.
+
+## Rangos razonables de las medidas (agregado el 21-dic-2026)
+
+- **ASUNCION:** cada medida que la persona escribe tiene un rango razonable, y fuera de el el
+  molde no la toma a ciegas: la acota al borde y lo dice. Cintura 50 a 150 cm, cadera y busto
+  60 a 160, tiro 15 a 45, sisa 10 a 40, hombro 8 a 25, cuello 25 a 55, largo de manga 20 a 75,
+  cintura al piso 85 a 125, nuca a cintura 30 a 50. Los numeros salen de la tabla de talles
+  del motor (gedwoods) con margen a los dos lados; no son una regla de la fuente.
+- **Cintura mayor que cadera:** se avisa y no se corrige sola. Un cuerpo asi existe, pero es
+  mas probable que sea un error de carga, y el molde no adivina cual de las dos esta mal.
