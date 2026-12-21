@@ -1802,6 +1802,24 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   molde sale con la boca posible y el aviso dice el numero pedido, en cuanto quedo y por que. El
   short no pasa por el control de cierre del pantalon: su trazado es propio y verifica con bocas
   angostas (24 y 26 cm) que el control del pantalon rechazaba.
-- **Limite conocido:** en pantalon, "al tobillo" da el largo de la fuente (104 cm, cintura al piso),
-  no un largo de tobillo. Distinguirlos pide una medida de despeje del piso que no esta en la fuente;
-  se deja anotado en vez de inventarla.
+- **Limite conocido (resuelto en D093):** en pantalon, "al tobillo" daba el largo de la fuente
+  (104 cm, cintura al piso), no un largo de tobillo, y lo daba en silencio.
+
+## D093 — "Al tobillo" en pantalon aplica un despeje y lo avisa (21-dic-2026)
+
+- **Decision:** en pantalon, "al tobillo" toma el largo base menos 4 cm
+  (`TOBILLO_DESPECE_CM = 4`, cintura al piso 104 - 4 = 100 cm) y el molde lo avisa siempre, como
+  estimacion propia, con la salida de pedirlo en cm. Pollera y vestido no cambian: ahi el tobillo es
+  el largo maximo (90 y 80 cm).
+- **Alternativas:** (a) dejar el largo al piso y solo avisar que "al tobillo" no se puede, sin
+  despeje; (b) ofrecer un largo de tobillo en cm a mano; (c) seguir como estaba, en silencio.
+- **Motivo:** (c) entregaba un pantalon al piso creyendo que era al tobillo. (a) avisa pero no
+  resuelve el pedido: la persona queda con el largo equivocado en la mano. (b) pide un dato que casi
+  nadie tiene medido. El despeje de 4 cm es lo que hace un pantalon de vestir comun y el aviso deja
+  claro que es una estimacion, no una medida de la fuente.
+- **Consecuencia:** el brief queda con `largo="largo"` y `largo_cm=100`; como el numero no lo
+  escribio la persona, el ajuste dice "Largo al tobillo: 100 cm de cintura al piso" y no "el que
+  pediste" (esa frase queda solo para los cm que si se pidieron). El despeje se aplica despues del
+  `update` que limpia `largo_cm`, y la referencia sale de `LARGOS["pantalon"]["largo"]`, no de un
+  104 duplicado. Test: `test_el_pantalon_al_tobillo_avisa_el_despeje` (pantalon con aviso, pollera
+  sin el).

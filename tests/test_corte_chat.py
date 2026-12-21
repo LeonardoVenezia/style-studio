@@ -270,3 +270,17 @@ def test_cuarta_tanda_sinonimos_y_numeros_mal_leidos() -> None:
         ("un vestido con tiras", "tiras finas"),
     ):
         assert esperado.lower() in chat_turno(ChatRequest(mensaje=frase))["mensaje"].lower(), frase
+
+
+def test_el_pantalon_al_tobillo_avisa_el_despeje() -> None:
+    """"al tobillo" en pantalon daba el largo al piso, en silencio."""
+    from api.corte import ChatRequest, chat_turno
+
+    dicho = chat_turno(ChatRequest(mensaje="un pantalon al tobillo"))["mensaje"]
+    assert "Largo al tobillo: 100 cm de cintura al piso" in dicho
+    assert "4 cm más corto" in dicho
+    assert "estimación" in dicho
+    assert "el que pediste" not in dicho
+    # la pollera no cambia: el tobillo ahi es el largo maximo
+    pollera = chat_turno(ChatRequest(mensaje="una pollera al tobillo"))["mensaje"]
+    assert "Largo maxi" in pollera

@@ -1144,5 +1144,8 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   de boca; la dejé en 30,5 cm porque queda fuera de lo que el trazado puede mover").
 - [x] El short no pasa por el control de cierre del pantalon (su trazado es propio): con boca 24 y
   26 cm verifica, antes el control lo rechazaba y la dejaba en 29.
-- [ ] Limite conocido: en pantalon, "al tobillo" da el largo de la fuente (104 cm, cintura al piso),
-  no un largo de tobillo. Distinguirlo pide una medida de despeje del piso que no esta en la fuente.
+- [x] "Al tobillo" en pantalon ya no sale en silencio con el largo al piso: el molde toma el largo
+  base menos 4 cm (`TOBILLO_DESPECE_CM`, 104 - 4 = 100 cm de cintura al piso) y lo avisa en "Ojo:"
+  como estimacion propia, ofreciendo pedirlo en cm. El mensaje dice "Largo al tobillo: 100 cm de
+  cintura al piso", no "el que pediste", porque el numero no lo escribio la persona. En pollera y
+  vestido el tobillo sigue siendo el largo maximo (90 y 80 cm), sin despeje.

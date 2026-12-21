@@ -588,3 +588,19 @@ costura con sus dos tramos.
   (delantera y espalda) y con las mismas alturas bajo la cintura. Se traza sobre las piezas del
   pantalon, asi que la ubicacion no cambia; lo que cambia es el largo de la pierna, que queda por
   debajo del bolsillo.
+
+## Largo al tobillo en pantalon (agregado el 21-dic-2026)
+
+- **Fuente:** el bloque de pantalon de gedwoods mide el largo de cintura al piso; el molde del
+  pantalon largo usa 104 cm (ver "Estimaciones de medidas"). La fuente no trae una medida de
+  despeje del piso, que es lo que distingue un largo al tobillo de un largo al piso.
+- **ASUNCION (despeje):** "al tobillo" en pantalon se toma 4 cm mas corto que el largo al piso
+  (`TOBILLO_DESPECE_CM = 4`, cintura al piso 104 - 4 = 100 cm). Es la practica habitual de un
+  pantalon de vestir comun, no sale de la fuente. El molde lo dice siempre en "Ojo:" y ofrece
+  pedirlo en cm si se quiere otro largo.
+- **Por que 4 y no otro numero:** con el talle M y la boca de la formula, 4 cm es lo que deja el
+  bajo sobre el tobillo sin arrastrar; mas despeje pide el largo "corto" (82 cm) y menos se acerca
+  al piso. Si se cambia, se cambia aca y en `engine/corte/interprete.py`, y el test del chat lo
+  vuelve a fijar.
+- **Pollera y vestido:** el tobillo ahi es el largo maximo (90 y 80 cm), no lleva despeje: la
+  pollera no toca el piso con esa medida.

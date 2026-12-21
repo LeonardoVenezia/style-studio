@@ -14,6 +14,7 @@ import unicodedata
 from engine.corte.diseno import (
     AJUSTES,
     ALTERNATIVAS,
+    LARGOS,
     LARGOS_ORDEN,
     Brief,
 )
@@ -179,6 +180,11 @@ _MARGENES = (
     ("margen_costura", ("costura", "costuras"), 5.0),
 )
 _CM = r"(\d+(?:[.,]\d+)?)"
+
+# ASUNCION: despeje del piso para un pantalon "al tobillo". El largo de la fuente
+# (cintura al piso, 104 cm) termina en el piso; un pantalon comun queda 4 cm mas
+# corto. No sale de la fuente, se documenta en docs/fuentes.md.
+TOBILLO_DESPECE_CM = 4.0
 
 
 def _margenes(low: str) -> dict[str, float]:
@@ -405,9 +411,14 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     elif _tiene(low, "rodilla"):
         nuevo = "medio"
     elif _tiene(low, "tobillo", "tobillero", "al tobillo"):
-        # en una pollera o un vestido el tobillo es el largo maximo; en un
-        # pantalon es el largo normal, no el piso.
-        nuevo = "largo" if datos["prenda"] in ("pantalon", "short") else "muy_largo"
+        # En una pollera o un vestido el tobillo es el largo maximo. En un
+        # pantalon el largo de la fuente llega al piso, asi que "al tobillo" se
+        # toma con un despeje (ASUNCION) y se avisa, en vez de entregar un
+        # pantalon al piso sin decir nada.
+        if datos["prenda"] == "pantalon":
+            nuevo = "largo"
+        else:
+            nuevo = "largo" if datos["prenda"] == "short" else "muy_largo"
     elif _tiene(low, "midi"):
         nuevo = "largo"
     elif _tiene(low, "maxi", "hasta el piso", "hasta los pies"):
@@ -422,6 +433,12 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         nuevo = "largo"
     if nuevo:
         datos.update(largo=nuevo, largo_cm=None)
+        # El despeje del tobillo se aplica despues del update, que limpia largo_cm.
+        if _tiene(low, "tobillo", "tobillero", "al tobillo") and datos["prenda"] == "pantalon":
+            datos["largo_cm"] = LARGOS["pantalon"]["largo"] - TOBILLO_DESPECE_CM
+            aviso_tobillo = ALTERNATIVAS["tobillo pantalon"]
+            if aviso_tobillo not in datos["no_soportado"]:
+                datos["no_soportado"].append(aviso_tobillo)
 
     # --- vuelo (pollera) y pierna (pantalon)
     if _tiene(low, "campana"):

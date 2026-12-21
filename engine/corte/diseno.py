@@ -221,6 +221,10 @@ ALTERNATIVAS: dict[str, str] = {
         "con bolsillo de parche o de vivo."
     ),
     "ribete": "El ribete en el borde todavía no lo hago; el bolsillo de ribete sí, si lo pedís así.",
+    "tobillo pantalon": (
+        "En el pantalón, «al tobillo» lo tomé 4 cm más corto que el largo al piso: ese despeje es "
+        "una estimación mía, no sale de la fuente. Si lo querés exacto, pedímelo en cm."
+    ),
     "boca de pierna": (
         "La boca de la pierna se elige por pierna (pitillo, recto o ancho); "
         "con un número todavía no la cambio."
@@ -475,7 +479,12 @@ def disenar(brief: Brief) -> Diseno:
             medidas["cintura_al_suelo"] = brief.largo_cm
         else:
             largo = brief.largo_cm
-        ajustes.append(f"Largo: {_fmt(brief.largo_cm)} cm, el que pediste.")
+        if brief.largo is not None:
+            # El numero no lo escribio la persona: lo derivo el interprete (pantalon
+            # "al tobillo", con el despeje del piso). No se lo atribuyo.
+            ajustes.append(f"Largo al tobillo: {_fmt(brief.largo_cm)} cm de cintura al piso.")
+        else:
+            ajustes.append(f"Largo: {_fmt(brief.largo_cm)} cm, el que pediste.")
     elif brief.largo is not None:
         cm = LARGOS[prenda][brief.largo]
         etiqueta = ETIQUETA_LARGO[prenda][brief.largo]
