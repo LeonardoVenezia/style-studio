@@ -425,6 +425,12 @@ def verificar(
         # (la sisa son dos tramos de dos piezas, la cintura cinco): se resuelve
         # que tramo va con cual y se compara tramo contra tramo. Sin asignacion
         # posible, la costura no cierra.
+        if seam.espejo:
+            # Una pieza contra su espejo: el borde es el mismo de los dos lados, asi
+            # que la forma y la direccion no dicen nada (el espejo invierte el
+            # sentido a proposito). El largo ya se controlo arriba y tiene que dar
+            # igual por construccion.
+            continue
         simple = len(seam.lado_a) == 1 and len(seam.lado_b) == 1
         medir: Callable[
             [

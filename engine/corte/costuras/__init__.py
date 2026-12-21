@@ -60,6 +60,9 @@ class DeclaracionCostura:
     # para costuras entre piezas dibujadas en marcos distintos: el largo y la forma
     # se comparan igual, la direccion no (D074).
     sin_direccion: str | None = None
+    # La costura une una pieza con su propio espejo (el centro de una pieza que se
+    # corta de a dos): los dos lados se declaran con el mismo borde.
+    espejo: bool = False
 
 
 def largo_borde(patron: CortePattern, pieza: str, borde: str) -> float:
@@ -149,6 +152,7 @@ def resolver(
                 ease_cm=ease,
                 factor=d.factor,
                 sin_direccion=d.sin_direccion,
+                espejo=d.espejo,
             )
         )
     return tuple(out)

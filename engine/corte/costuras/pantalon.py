@@ -18,6 +18,15 @@ def _ease_elastica(patron: CortePattern) -> float:
     return 2.0 * cuerpo - banda.outline.sub_outline(i, i + 1).length()
 
 
+# El centro de la espalda se cose contra su espejo: la hoja lo manda ("despues la
+# espalda con su espejo por el centro trasero") y antes el molde lo declaraba
+# libre, asi que no lo medía (D099).
+CENTROS = (
+    DeclaracionCostura(
+        "centro_espalda", (Borde("espalda", "centro"),), (Borde("espalda", "centro"),), espejo=True
+    ),
+)
+
 DECLARACION_RIGIDA = (
     # Entrepierna: la espalda queda ~1 cm mas larga (se embebe al coser).
     DeclaracionCostura(
@@ -37,9 +46,12 @@ DECLARACION_RIGIDA = (
     # mitad, asi que la copia es identica y la costura cierra por construccion; lo
     # que agrega la declaracion es que el borde deja de estar sin declarar.
     DeclaracionCostura(
-        "tiro_delantero", (Borde("delantera", "tiro"),), (Borde("delantera", "tiro"),)
+        "tiro_delantero", (Borde("delantera", "tiro"),), (Borde("delantera", "tiro"),), espejo=True
     ),
-    DeclaracionCostura("tiro_espalda", (Borde("espalda", "tiro"),), (Borde("espalda", "tiro"),)),
+    DeclaracionCostura(
+        "tiro_espalda", (Borde("espalda", "tiro"),), (Borde("espalda", "tiro"),), espejo=True
+    ),
+    *CENTROS,
     # La cintura de los dos paneles se cose al lado largo de la cinturilla; los 3 cm
     # de mas son el cruce del cierre (embebido declarado, como en la pollera).
     DeclaracionCostura(
@@ -71,9 +83,12 @@ DECLARACION_ELASTICA = (
         ease_cm=-0.3,
     ),
     DeclaracionCostura(
-        "tiro_delantero", (Borde("delantera", "tiro"),), (Borde("delantera", "tiro"),)
+        "tiro_delantero", (Borde("delantera", "tiro"),), (Borde("delantera", "tiro"),), espejo=True
     ),
-    DeclaracionCostura("tiro_espalda", (Borde("espalda", "tiro"),), (Borde("espalda", "tiro"),)),
+    DeclaracionCostura(
+        "tiro_espalda", (Borde("espalda", "tiro"),), (Borde("espalda", "tiro"),), espejo=True
+    ),
+    *CENTROS,
     DeclaracionCostura(
         "cintura_cinturilla",
         (Borde("delantera", "cintura"), Borde("espalda", "cintura")),
@@ -105,7 +120,6 @@ LIBRES = (
     Borde("delantera", "bragueta"),
     Borde("espalda", "pinza"),
     Borde("espalda", "dobladillo"),
-    Borde("espalda", "centro"),
     Borde("cinturilla", "costura", 1),
     Borde("cinturilla", "costura", 2),
     Borde("cinturilla", "costura", 3),

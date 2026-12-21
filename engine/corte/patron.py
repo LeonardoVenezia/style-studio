@@ -86,6 +86,11 @@ class SeamPair:
     # 2 cuando el lado A esta dibujado como media prenda (un panel de dos): su largo
     # se cuenta dos veces para compararlo con una pieza que da la vuelta entera.
     factor: float = 1.0
+    # True cuando la costura une una pieza con su propio espejo (el centro de una
+    # pieza que se corta de a dos). Los dos lados son el mismo borde: el largo se
+    # compara contra si mismo y no hay forma ni direccion que comparar, porque el
+    # espejo ya invierte el sentido.
+    espejo: bool = False
     # Motivo por el que esta costura NO compara direccion de cuerdas (o None). Solo
     # vale cuando las dos piezas se dibujan en marcos distintos: la manga va con su
     # grano vertical, no en el marco del cuerpo. El motivo va en el dato para que se

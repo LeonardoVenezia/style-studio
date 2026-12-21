@@ -12,7 +12,7 @@ from dataclasses import replace
 
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.pantalon import draft_pantalon
-from engine.corte.patron import CortePattern
+from engine.corte.patron import CortePattern, SeamPair
 
 # ASUNCION: el short se apoya 2 cm mas abajo que el pantalon (tiro menor), la pierna
 # termina en medio del muslo y la boca sale del muslo aproximado por la cadera, no de
@@ -69,10 +69,25 @@ def draft_short(
         replace(p, edges=tuple("centro" if e == "bragueta" else e for e in p.edges))
         for p in patron.pieces
     )
+    # Sin cierre, el centro delantero y el de la espalda se cosen contra su espejo.
+    # Venian declarados libres (la bragueta del pantalon y su centro de espalda) y
+    # la hoja los mandaba coser igual: el molde no los medía (D099).
+    centros = tuple(
+        (p.key, (i, i + 1))
+        for p in piezas
+        for i, borde in enumerate(p.edges)
+        if borde == "centro"
+    )
+    costuras = tuple(
+        SeamPair(f"centro_{key}", ((key, rango),), ((key, rango),), espejo=True)
+        for key, rango in centros
+    )
     return replace(
         patron,
         familia="short",
         pieces=piezas,
+        seams=(*patron.seams, *costuras),
+        libres=tuple(tramo for tramo in patron.libres if tramo not in centros),
         warnings=(
             *patron.warnings,
             "Short: tiro 2 cm más bajo que el pantalón y boca sobre el muslo.",

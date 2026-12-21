@@ -59,12 +59,19 @@ def test_toda_pieza_y_borde_declarado_existe(declaraciones, patron) -> None:
 
 
 def test_las_costuras_resueltas_son_las_de_siempre() -> None:
-    assert _nombres(draft_pollera(M, "M")) == ["costado", "cintura_cinturilla"]
+    # Los centros van declarados desde D099: se cosen contra su espejo.
+    assert _nombres(draft_pollera(M, "M")) == [
+        "costado",
+        "centro_trasero",
+        "centro_delantero",
+        "cintura_cinturilla",
+    ]
     assert _nombres(draft_pantalon(M, "M")) == [
         "entrepierna",
         "costado",
         "tiro_delantero",
         "tiro_espalda",
+        "centro_espalda",
         "cintura_cinturilla",
     ]
     assert _nombres(draft_remera(M, "M")) == [
@@ -86,6 +93,9 @@ def test_las_costuras_resueltas_son_las_de_siempre() -> None:
         "manga_tubo",
         "cuello_anillo",
         "cuello_escote",
+        # los centros de la falda, cosidos contra su espejo (D099)
+        "centro_falda_trasera",
+        "centro_falda_delantera",
     ]
 
 
@@ -93,7 +103,7 @@ def test_la_pinza_de_codo_agrega_su_costura_solo_con_manga_larga() -> None:
     corta = draft_vestido(M, "M", largo_manga=20.0)
     larga = draft_vestido(M, "M", largo_manga=M.largo_manga)
     assert "pinza_manga" not in _nombres(corta)
-    assert _nombres(larga)[-1] == "pinza_manga"
+    assert "pinza_manga" in _nombres(larga)
 
 
 def test_los_volados_declaran_una_costura_por_nivel_y_por_fruncido() -> None:

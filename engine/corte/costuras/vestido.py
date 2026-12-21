@@ -83,6 +83,24 @@ _BASE = (
     ),
 )
 
+# Los centros de la falda se cosen contra su espejo (la falda se corta de a dos).
+# Antes quedaban libres y la hoja de armado manda coserlos: el molde no los medía
+# (D099).
+CENTROS_FALDA = (
+    DeclaracionCostura(
+        "centro_falda_trasera",
+        (Borde("falda_trasera", "centro"),),
+        (Borde("falda_trasera", "centro"),),
+        espejo=True,
+    ),
+    DeclaracionCostura(
+        "centro_falda_delantera",
+        (Borde("falda_delantera", "centro"),),
+        (Borde("falda_delantera", "centro"),),
+        espejo=True,
+    ),
+)
+
 # La pinza de codo se cose sobre si misma: las dos patas se declaran como la primera y la
 # segunda ocurrencia del borde "pinza" de la manga.
 PINZA_MANGA = DeclaracionCostura(
@@ -90,14 +108,23 @@ PINZA_MANGA = DeclaracionCostura(
 )
 
 
+def _existe(patron: CortePattern, costura: DeclaracionCostura) -> bool:
+    """El borde declarado existe en la pieza (la falda puede no tener centro)."""
+    primero = costura.lado_a[0]
+    if not isinstance(primero, Borde):
+        return True
+    return primero.borde in patron.piece(primero.pieza).edges
+
+
 def declaraciones(patron: CortePattern | None = None) -> tuple[DeclaracionCostura, ...]:
     """Costuras del vestido; la de la pinza solo si la manga la tiene."""
+    centros = tuple(c for c in CENTROS_FALDA if patron is None or _existe(patron, c))
     if patron is not None and "pinza" in patron.piece("manga").edges:
-        return (*_BASE, PINZA_MANGA)
-    return _BASE
+        return (*_BASE, PINZA_MANGA, *centros)
+    return (*_BASE, *centros)
 
 
-# Bordes que no se cosen: pinzas de cuerpo y falda, centros al doblez, bajos de
+# Bordes que no se cosen: pinzas de cuerpo y falda, bajos de
 # falda y manga, y el borde alto del rib.
 LIBRES = (
     Borde("cuerpo_espalda", "pinza"),
@@ -106,10 +133,8 @@ LIBRES = (
     Borde("cuerpo_delantera", "centro_doblado"),
     Borde("falda_trasera", "pinza"),
     Borde("falda_trasera", "dobladillo"),
-    Borde("falda_trasera", "centro"),
     Borde("falda_delantera", "pinza"),
     Borde("falda_delantera", "dobladillo"),
-    Borde("falda_delantera", "centro"),
     Borde("manga", "dobladillo"),
     Borde("cuello", "rib", 2),
 )
