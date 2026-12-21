@@ -150,6 +150,8 @@ export type ChatRespuesta = {
   svg?: string;
   armado?: Armado;
   modelo?: boolean;
+  modo?: "ia" | "basico";
+  aviso_ia?: string;
 };
 
 const CLAVE = "corte_clave_acceso";

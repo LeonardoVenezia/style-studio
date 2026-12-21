@@ -30,6 +30,7 @@ export default function Chat() {
   const [modelo, setModelo] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [avisoIa, setAvisoIa] = useState("");
   const fin = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,6 +52,7 @@ export default function Chat() {
       const r = await chatCorte(msg, brief);
       setBrief(r.brief);
       setModelo(r.modelo ?? false);
+      setAvisoIa(r.aviso_ia ?? "");
       setMensajes((m) => [...m, { rol: "asistente", texto: r.mensaje }]);
       if (r.listo && r.svg && r.pedido) {
         setSvg(r.svg);
@@ -92,6 +94,11 @@ export default function Chat() {
               {m.texto}
             </p>
           ))}
+          {avisoIa && (
+            <p role="status" className="rounded-lg border border-sand bg-sand/20 p-3 text-sm">
+              {avisoIa}
+            </p>
+          )}
           {busy && <p className="text-sage">Pensando…</p>}
           {error && (
             <p role="alert" className="text-clay">

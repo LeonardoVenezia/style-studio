@@ -1347,3 +1347,13 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [x] Cruces de palabras entre partes de la prenda: "manga larga" apagaba el largo de la prenda
   y "manga corta" apagaba el "corta". Los dos arreglados con un test por cada uno. Cuello/escote
   y cintura/cinturilla se probaron y no tienen el problema.
+
+## Tope de uso del modo IA (21-dic-2026)
+
+- [x] Cada interpretacion con IA cuenta contra un tope mensual (`IA_TOPE_MENSUAL`, 20000 por
+  defecto, por variable de entorno). Al llegar, el chat sigue en modo basico con el aviso en
+  pantalla, nunca con un error. Si el contador no responde, sigue con IA y queda la red del
+  tope por proceso (`SUBQ_MAX_CALLS`).
+- [x] El contador tiene dos formas: `sqlite` (global si el disco persiste) y `memoria` (por
+  instancia). En Vercel no hay disco compartido, asi que hoy el tope es por instancia; la
+  cuenta global necesita un almacen compartido y eso se decide aparte (D098).

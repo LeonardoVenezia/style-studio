@@ -16,6 +16,7 @@ import json
 import os
 import re
 import urllib.request
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import ValidationError
@@ -142,11 +143,22 @@ def brief_desde_json(
         return None
 
 
-def interpretar_con_modelo(texto: str, previo: Brief | None, reglas: Brief) -> Brief | None:
-    """Brief segun el modelo, o None si no hay clave o algo falla (usar reglas)."""
+def interpretar_con_modelo(
+    texto: str,
+    previo: Brief | None,
+    reglas: Brief,
+    permitir: Callable[[], bool] | None = None,
+) -> Brief | None:
+    """Brief segun el modelo, o None si no hay clave o algo falla (usar reglas).
+
+    `permitir` se consulta antes de cada llamada al modelo: es el tope de uso
+    (mensual). Si dice que no, se sigue con las reglas y no se llama al modelo.
+    """
     global _llamadas
     key = os.environ.get("SUBQ_API_KEY")
     if not key or _llamadas >= int(os.environ.get("SUBQ_MAX_CALLS", "300")):
+        return None
+    if permitir is not None and not permitir():
         return None
     _llamadas += 1
     try:

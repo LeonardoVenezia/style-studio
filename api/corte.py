@@ -9,6 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from api.limites import AVISO_TOPE_IA, TopeIA, tope_desde_env
 from engine.corte import (
     Brief,
     CortePattern,
@@ -466,19 +467,40 @@ def _igual(a: Brief, b: Brief) -> bool:
     return a.model_dump(exclude={"elegido"}) == b.model_dump(exclude={"elegido"})
 
 
-def chat_turno(req: ChatRequest, usar_modelo: bool = False) -> dict[str, object]:
+_TOPE_IA: TopeIA | None = None
+
+
+def tope_ia() -> TopeIA:
+    """El tope de uso del modo IA, uno por proceso (la cuenta la lleva el contador)."""
+    global _TOPE_IA
+    if _TOPE_IA is None:
+        _TOPE_IA = tope_desde_env()
+    return _TOPE_IA
+
+
+def chat_turno(
+    req: ChatRequest, usar_modelo: bool = False, tope: TopeIA | None = None
+) -> dict[str, object]:
     """Un turno del chat de diseno. Sin estado: el cliente devuelve el brief."""
     if req.brief is None and pide_ayuda(req.mensaje):
         return {"mensaje": AYUDA, "brief": Brief().model_dump(), "listo": False}
     reglas = interpretar(req.mensaje, req.brief)
-    con_modelo = interpretar_con_modelo(req.mensaje, req.brief, reglas) if usar_modelo else None
+    limite = tope or tope_ia()
+    con_modelo = (
+        interpretar_con_modelo(req.mensaje, req.brief, reglas, permitir=limite.permitir)
+        if usar_modelo
+        else None
+    )
     brief = con_modelo or reglas
     d = disenar(brief)
     out: dict[str, object] = {
         "brief": brief.model_dump(),
         "listo": False,
         "modelo": con_modelo is not None,
+        "modo": "ia" if con_modelo is not None else "basico",
     }
+    if usar_modelo and con_modelo is None and limite.alcanzado:
+        out["aviso_ia"] = AVISO_TOPE_IA
     # No repetir avisos que la persona ya leyo en turnos anteriores.
     vistos = set(req.brief.no_soportado) if req.brief else set()
     d_texto = replace(d, no_soportado=tuple(x for x in d.no_soportado if x not in vistos))

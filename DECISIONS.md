@@ -1903,3 +1903,19 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   lo es; (b) rechazar siempre: hay cuerpos reales con esa forma (embarazo, algunas siluetas).
 - **Consecuencia:** el test que fijaba el aviso se actualizó al comportamiento nuevo. El chat
   queda a un turno de armar cualquier medida confirmada.
+
+## D098 - Tope de uso del modo IA del chat (21-dic-2026)
+
+- **Contexto:** el limitador vivia en la memoria de cada instancia, asi que no contaba nada
+  entre instancias y el saldo del proveedor podia irse sin techo.
+- **Decision:** se cuenta cada interpretacion con IA (no cada mensaje) en un contador con
+  periodo mensual (`IA_TOPE_MENSUAL`, 20000 por defecto, por variable de entorno). Al llegar
+  al tope el chat no se rompe: sigue con las reglas y avisa "Se alcanzo el limite mensual del
+  modo IA: el chat sigue funcionando en modo basico". Si el contador falla, el chat sigue con
+  IA: la red es el tope por proceso que ya tenia el cliente del modelo (`SUBQ_MAX_CALLS`).
+- **Alternativas:** (a) rechazar con 429 al llegar al tope: rompe el producto por una decision
+  de costo; (b) contar mensajes: un pedido puede necesitar dos llamadas y el numero mentiria.
+- **Limite conocido:** en un servidor sin disco compartido (Vercel) el contador es por
+  instancia (`IA_CONTADOR=memoria`), asi que el tope real es por instancia y no global. Una
+  cuenta global necesita un almacen compartido (Vercel KV/Upstash o similar), que es un
+  recurso nuevo y lo decide el usuario.

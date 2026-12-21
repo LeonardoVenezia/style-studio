@@ -28,6 +28,15 @@ nginx o un proxy del proveedor). No expongas el puerto de la base de datos.
 - `MAX_UPLOAD_MB`: tamaño máximo de imagen.
 - `RATE_LIMIT_PER_MINUTE`: límite por IP para `/analyze` y `/pattern`.
 - `FAKE_AI`: `1` evita llamadas de red y costo; `0` usa el proveedor real.
+- `IA_TOPE_MENSUAL`: interpretaciones con IA del chat de corte por mes (20000 por
+  defecto). Al llegar al tope el chat sigue en modo básico con un aviso; nunca
+  devuelve un error.
+- `IA_CONTADOR`: `sqlite` cuenta en la base (es global solo si el disco persiste
+  entre instancias, como en Docker con volumen) o `memoria` (cuenta por instancia).
+  Vacío usa sqlite si hay `DATABASE_PATH` y memoria si no. En un servidor sin disco
+  compartido no hay cuenta global: el tope real es `IA_TOPE_MENSUAL` por instancia.
+- `SUBQ_MAX_CALLS`: tope por proceso del cliente del modelo (300 por defecto). Es la
+  red que queda si el contador no responde: un contador caído no frena el chat.
 - `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`: configuración del
   proveedor. Nunca pongas la clave en la imagen ni en el repositorio.
 
