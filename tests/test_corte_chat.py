@@ -536,3 +536,29 @@ def test_talla_y_en_talle_son_el_talle() -> None:
     r = chat_turno(ChatRequest(mensaje="una pollera talle unico"))
     assert r["brief"]["talle"] == "UNICO"
     assert any("No conozco el talle" in a for a in r["ajustes"])
+
+
+def test_decima_tanda_unidades_y_articulos() -> None:
+    """Metros y pulgadas se pasan a cm con aviso; el error ya no dice "la pantalon"."""
+    from api.corte import ChatRequest, chat_turno
+
+    def r(f):
+        return chat_turno(ChatRequest(mensaje=f))
+
+    metro = r("un pantalon con largo de 1 metro")
+    assert metro["brief"]["largo_cm"] == 100.0
+    assert any("1 m como 100 cm" in a for a in metro["no_soportado"])
+    suelto = r("un pantalon de 1 metro")
+    assert suelto["brief"]["largo_cm"] == 100.0
+    assert any("largo de la prenda" in a for a in suelto["no_soportado"])
+    pulgadas = r("una pollera con cintura de 28 pulgadas")
+    assert pulgadas["brief"]["medidas"] == {"cintura": 71.1}
+    assert any("28 pulgadas como 71,1 cm" in a for a in pulgadas["no_soportado"])
+    # un solo aviso cuando la conversion ya explica el numero
+    una_sola = r("una pollera de 1,5 m")
+    assert una_sola["brief"]["largo_cm"] == 150.0
+    assert len(una_sola["no_soportado"]) == 1
+    # el articulo del error
+    roto = r("un pantalon con cintura de 40 cm y cadera de 200 cm")
+    assert "el pantalón clásico" in roto["mensaje"]
+    assert "la pantalón" not in roto["mensaje"]

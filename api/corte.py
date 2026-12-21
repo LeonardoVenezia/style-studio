@@ -384,6 +384,11 @@ class ChatRequest(BaseModel):
     brief: Brief | None = None
 
 
+def _con_articulo(nombre: str) -> str:
+    """Articulo correcto para el nombre de la prenda: "el pantalón clásico"."""
+    return ("el " if nombre.startswith(("pantalón", "short", "vestido", "buzo")) else "la ") + nombre
+
+
 def _texto_resultado(
     d: Diseno, paginas: int | None, error: str | None, avisos_extra: tuple[str, ...]
 ) -> str:
@@ -400,7 +405,7 @@ def _texto_resultado(
     }[d.prenda or ""]
     if error:
         return (
-            f"No pude armar la {nombre} con esos datos: las medidas no encajan entre sí "
+            f"No pude armar {_con_articulo(nombre)} con esos datos: las medidas no encajan entre sí "
             "(por ejemplo, una cadera muy distinta de la cintura). Revisalas o probá con las del talle."
         )
     if d.prenda == "pollera" and d.volados:

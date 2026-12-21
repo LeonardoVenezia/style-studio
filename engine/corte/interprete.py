@@ -322,12 +322,37 @@ def _acotar_numeros(datos: dict[str, object]) -> None:
     datos["no_soportado"] = avisos[:6]
 
 
+# Unidades que se pasan a cm antes de interpretar. No es una suposicion: es aritmetica,
+# y el aviso dice que se hizo la cuenta.
+_UNIDADES: tuple[tuple[str, float, str], ...] = (
+    (r"(\d+(?:[.,]\d+)?)\s*(?:m|metros?)\b", 100.0, "m"),
+    (r"(\d+(?:[.,]\d+)?)\s*(?:pulgadas?|inch(?:es)?|in)\b", 2.54, "pulgadas"),
+)
+
+
+def _en_cm(low: str) -> tuple[str, list[str]]:
+    """Pasa metros y pulgadas a cm en el texto. Devuelve el texto y los avisos."""
+    avisos: list[str] = []
+    for patron, factor, unidad in _UNIDADES:
+
+        def _cambiar(m: re.Match[str], factor: float = factor, unidad: str = unidad) -> str:
+            valor = _num(m.group(1)) * factor
+            cuenta = f"{valor:.1f}".replace(".0", "").replace(".", ",")
+            avisos.append(f"Tomé {m.group(1).replace('.', ',')} {unidad} como {cuenta} cm.")
+            return f"{valor:.1f} cm"
+
+        low = re.sub(patron, _cambiar, low)
+    return low, avisos
+
+
 def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     """`previo` es el brief de turnos anteriores: lo nuevo lo pisa, el resto queda."""
     low = plano(texto)
+    low, avisos_unidades = _en_cm(low)
     base = previo or Brief()
     datos = base.model_dump()
     datos["elegido"] = None
+
 
     # --- prenda (si cambia, se pierden largo/ajuste/manga: son de otra prenda)
     # Una tela que tambien es prenda ("de jean") no le gana a la prenda nombrada:
@@ -787,6 +812,9 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         if len(con_cm) == 1 and not ya_usado:
             valor = _num(con_cm[0])
             datos["largo_cm"] = valor
+            if avisos_unidades:
+                # La conversion ya explico el numero: se junta en un solo aviso.
+                avisos_unidades.clear()
             aviso = (
                 f"Tomé los {valor:g} cm como largo de la prenda; si era otra medida, decímelo."
             )
@@ -804,6 +832,9 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                     avisos.append(aviso)
         datos["no_soportado"] = avisos[:6]
 
+    if avisos_unidades:
+        # Al final: el bloque de prenda limpia `no_soportado` cuando cambia la prenda.
+        datos["no_soportado"] = [*datos["no_soportado"], *avisos_unidades][:6]
     _acotar_numeros(datos)
     return Brief.model_validate(datos)
 

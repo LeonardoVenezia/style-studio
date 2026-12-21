@@ -1287,3 +1287,12 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   margenes incluidos) y el paso dice "doblala al medio a lo largo", que sirve para cualquier
   ancho.
 - [x] Barrido de 28 casos de API y PDF despues de todos los cambios de la noche: 0 fallas.
+
+## Decima tanda: metros, pulgadas y el articulo del error (21-dic-2026)
+
+- [x] "1 metro" y "28 pulgadas" se leian como cm (un pantalon de 1 m salia con largo 11 cm y
+  el molde no cerraba). Ahora se pasan a cm antes de interpretar y el aviso dice la cuenta:
+  "Tomé 1 m como 100 cm", "Tomé 28 pulgadas como 71,1 cm". Cuando el numero ademas es el largo
+  de la prenda, va un solo aviso.
+- [x] El error del molde decia "No pude armar la pantalon clasico": ahora dice "el pantalon
+  clasico" (articulo por prenda).
