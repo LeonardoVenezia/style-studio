@@ -416,9 +416,16 @@ def test_medidas_fuera_de_lo_razonable_se_acotan_y_se_dicen() -> None:
     assert "cintura 40 cm" in cintura["no_soportado"][0]
     tiro = chat_turno(ChatRequest(mensaje="un pantalon con tiro de 10 cm"))
     assert "usé 15 cm" in tiro["no_soportado"][0]
-    # cintura mayor que cadera: se avisa y no se toca
+    # cintura mayor que cadera: se pregunta antes de armar (D097). Si la persona
+    # confirma, se arma con la medida tal cual.
     rara = chat_turno(ChatRequest(mensaje="una pollera con cintura de 150 y cadera de 80"))
-    assert any("mayor que la cadera" in a for a in rara["no_soportado"])
+    assert rara["listo"] is False
+    assert "mayor que la cadera" in str(rara["mensaje"])
+    confirmado = chat_turno(
+        ChatRequest(mensaje="sí, está bien", brief=Brief(**rara["brief"]))  # type: ignore[arg-type]
+    )
+    assert confirmado["listo"] is True
+    assert confirmado["pedido"]["medidas"]["cintura"] == 150.0  # type: ignore[index]
     # una medida normal no avisa nada
     normal = chat_turno(ChatRequest(mensaje="una pollera con cintura de 70 cm"))
     assert not any("fuera de lo razonable" in a for a in normal["no_soportado"])
@@ -668,3 +675,35 @@ def test_short_nombra_la_cintura_elastica_y_avisa() -> None:
     assert any("elástica" in a for a in ajustes)
     avisos = [str(a) for a in r["no_soportado"]]  # type: ignore[union-attr]
     assert any("elástica" in a for a in avisos)
+
+
+# Una palabra de una parte de la prenda no puede apagar la lectura de otra:
+# "manga larga" apagaba el largo de la prenda y "manga corta" el "corta".
+@pytest.mark.parametrize(
+    ("frase", "largo"),
+    [
+        ("un vestido largo con manga larga", 65.0),
+        ("un vestido corto con manga larga", 45.0),
+        ("una remera corta con manga corta", 55.0),
+        ("un vestido largo con manga corta", 65.0),
+    ],
+)
+def test_el_largo_de_la_prenda_no_lo_apaga_la_manga(frase: str, largo: float) -> None:
+    r = turno(frase)
+    assert r["pedido"]["largo"] == largo  # type: ignore[index]
+
+
+def test_cintura_mayor_que_cadera_pregunta_antes_de_armar() -> None:
+    r = turno("una pollera con cintura de 200 cm")
+    assert r["listo"] is False
+    assert "error de tipeo" in str(r["mensaje"])
+    assert r.get("pedido") is None
+
+
+def test_cintura_mayor_que_cadera_confirmada_arma_tal_cual() -> None:
+    primero = turno("una pollera con cintura de 200 cm")
+    brief = Brief(**primero["brief"])  # type: ignore[arg-type]
+    segundo = turno("sí, está bien", brief)
+    assert segundo["listo"] is True
+    assert segundo["pedido"]["medidas"]["cintura"] == 150.0  # type: ignore[index]
+    assert any("confirmaste" in str(a) for a in segundo["ajustes"])  # type: ignore[union-attr]

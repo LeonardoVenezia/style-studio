@@ -1888,3 +1888,18 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** los cuatro casos ahora se explican solos. Test nuevo: las seis prendas con
   una tela que no corresponde avisan; la boca angosta queda en 18 cm declarados; los puños
   anchos avisan; el short nombra el elástico y avisa; la hoja sin pinzas no pide marcar pinzas.
+
+## D097 - Cintura mayor que cadera: se pregunta antes de armar (21-dic-2026)
+
+- **Contexto:** una cintura mayor que la cadera casi siempre es un error de tipeo (200 cm en vez
+  de 70), pero antes el molde salía igual con un aviso chico. Un PDF que sale se imprime y se
+  corta: el aviso no alcanza.
+- **Decisión:** si la cintura efectiva es mayor o igual que la cadera y la persona no lo
+  confirmó, el chat no arma: pregunta una vez ("La cintura (150 cm) es mayor que la cadera
+  (100 cm): casi siempre es un error de tipeo. ¿Está bien así?"). Si responde que sí, se arma
+  con la medida tal cual, el ajuste dice "Cintura: 150 cm, la que confirmaste" y no se vuelve
+  a preguntar (`Brief.cintura_confirmada`).
+- **Alternativas:** (a) dejar el aviso y armar (lo que había): el artefacto parece bueno y no
+  lo es; (b) rechazar siempre: hay cuerpos reales con esa forma (embarazo, algunas siluetas).
+- **Consecuencia:** el test que fijaba el aviso se actualizó al comportamiento nuevo. El chat
+  queda a un turno de armar cualquier medida confirmada.

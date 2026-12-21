@@ -302,6 +302,8 @@ class Brief(BaseModel):
     # Suposiciones que hizo el interprete y el molde tiene que declarar
     # ("boca angosta: la tome como 18 cm"): van a los ajustes, no a los avisos.
     supuestos: list[str] = Field(default_factory=list)
+    # La persona confirmo que la cintura mayor que la cadera es a proposito.
+    cintura_confirmada: bool = False
     medidas: dict[str, float] = Field(default_factory=dict)
     largo: Largo | None = None
     largo_cm: float | None = Field(default=None, gt=10, le=150)
@@ -472,11 +474,25 @@ def disenar(brief: Brief) -> Diseno:
         )
     efectivas = MedidasCuerpo.desde_talle(talle).con_medidas(medidas)
     if efectivas.cintura >= efectivas.cadera:
-        avisos = (
-            *avisos,
-            f"La cintura ({_fmt(round(efectivas.cintura, 1))} cm) queda mayor que la cadera "
-            f"({_fmt(round(efectivas.cadera, 1))} cm): revisá las medidas antes de cortar.",
-        )
+        # Un molde con la cintura mayor que la cadera casi siempre es un error de
+        # tipeo, y un PDF que sale se imprime y se corta igual: se pregunta antes de
+        # armarlo. Hay cuerpos reales con esa forma, asi que si la persona confirma
+        # se arma tal cual y no se vuelve a preguntar.
+        cintura_txt = _fmt(round(efectivas.cintura, 1))
+        cadera_txt = _fmt(round(efectivas.cadera, 1))
+        if not brief.cintura_confirmada:
+            return Diseno(
+                prenda=prenda,
+                talle=talle,
+                medidas=dict(medidas),
+                ajustes=tuple(ajustes),
+                no_soportado=avisos,
+                pregunta=(
+                    f"La cintura ({cintura_txt} cm) es mayor que la cadera ({cadera_txt} cm): "
+                    "casi siempre es un error de tipeo. ¿Está bien así?"
+                ),
+            )
+        ajustes.append(f"Cintura: {cintura_txt} cm, la que confirmaste.")
     boca_extra: float | None = None
     boca_cm: float | None = None
     if prenda in ("pantalon", "short") and brief.boca_cm is not None:

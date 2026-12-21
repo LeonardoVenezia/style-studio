@@ -531,6 +531,16 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             f"Boca angosta: la tomé como {BOCA_ANGOSTA_CM:g} cm; si querés otra, decime los cm."
         )
 
+    # La cintura mayor que la cadera se pregunta una vez (casi siempre es un error
+    # de tipeo). Si la persona confirma, se arma tal cual y no se vuelve a preguntar.
+    if base.medidas.get("cintura") is not None and not base.cintura_confirmada:
+        cuantas = len(plano(texto).split())
+        dijo_que_si = bool(
+            _tiene(low, "esta bien", "es asi", "a proposito", "es correcto", "confirmo")
+        ) or (cuantas <= 2 and _tiene(low, "si", "dale", "ok", "oka", "sip"))
+        if dijo_que_si:
+            datos["cintura_confirmada"] = True
+
     # --- pedidos que no hacemos (en la prenda actual o sin prenda)
     avisos = list(datos["no_soportado"])
     # Volados: solo en pollera (o sin prenda, si no pidio un vestido).
@@ -718,7 +728,9 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             datos["acotados"] = [*datos["acotados"], "largo_cm"]
         else:
             nuevo = _paso(datos["largo"], LARGOS_ORDEN, +1, "medio")
-    elif _tiene(low, "corta", "corto", "cortita", "cortito") and "manga" not in low:
+    elif _tiene(sin_manga, "corta", "corto", "cortita", "cortito") and "manga" not in sin_manga:
+        # Igual que el largo: "una remera corta con manga corta" tiene dos "corto"
+        # y el de la manga no puede apagar el de la prenda.
         nuevo = "corto"
     elif (
         _tiene(sin_manga, "larga", "largo")

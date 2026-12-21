@@ -1342,3 +1342,8 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   Cuatro cosas no cerraban y quedaron arregladas: la tela del vestido, "boca angosta", "puños
   anchos", y el short (cintura elástica sin decirla + hoja que pedía pinzas en un molde sin
   pinzas). También "vestido largo con manga larga", que perdía el largo.
+- [x] Cintura mayor que cadera: el chat pregunta antes de armar y, si la persona confirma, arma
+  con la medida tal cual (D097). Antes salía el PDF con un aviso chico.
+- [x] Cruces de palabras entre partes de la prenda: "manga larga" apagaba el largo de la prenda
+  y "manga corta" apagaba el "corta". Los dos arreglados con un test por cada uno. Cuello/escote
+  y cintura/cinturilla se probaron y no tienen el problema.
