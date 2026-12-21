@@ -56,6 +56,9 @@ class CorteRequest(BaseModel):
     boca_cm: float | None = Field(default=None, ge=10, le=60)
     # Ancho de cinturilla terminada, en cm (la pieza se corta del doble).
     cinturilla_cm: float | None = Field(default=None, ge=1, le=15)
+    # Avisos del diseno (los que el chat muestra en "Ojo:"): se imprimen en la hoja
+    # de armado del PDF, para que no queden solo en la pantalla.
+    avisos: list[str] = Field(default_factory=list, max_length=6)
     pinzas: Literal["cintura", "ninguna"] | None = None  # pollera: tipo de pinza
     pinzas_ubicacion: Literal["repartidas", "al_centro", "al_costado"] | None = None
     cintura: Literal["rigida", "elastica"] | None = None  # pollera: tipo de cintura
@@ -219,6 +222,9 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
             ),
         )
     verificar(patron, params=params).raise_if_failed()
+    if req.avisos:
+        # Los avisos del chat viajan con el pedido para que queden impresos en el PDF.
+        patron = replace(patron, warnings=(*patron.warnings, *req.avisos))
     return patron, params
 
 
@@ -349,6 +355,7 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         pinzas_ubicacion=d.pinzas_ubicacion,  # type: ignore[arg-type]
         cintura=d.cintura_tipo,  # type: ignore[arg-type]
         cinturilla_cm=d.cinturilla_cm,
+        avisos=list(d.no_soportado),
         escote=d.escote,  # type: ignore[arg-type]
         escote_cm=d.escote_cm,
         bolsillos=d.bolsillos,  # type: ignore[arg-type]

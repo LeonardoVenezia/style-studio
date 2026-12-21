@@ -56,6 +56,9 @@ class Instrucciones:
     tela_cm: float  # largo de tela estimado, de ancho ANCHO_TELA_CM
     notas: tuple[str, ...] = ()
     marcado: tuple[str, ...] = ()  # piezas simples que se marcan sin imprimir
+    # Avisos del molde (los mismos que el chat muestra en "Ojo:"): van impresos en la
+    # hoja de armado, porque en la mesa de corte el chat ya no esta.
+    avisos: tuple[str, ...] = ()
 
     @property
     def tela_m(self) -> float:
@@ -402,6 +405,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         tela_cm=tela,
         notas=tuple(notas),
         marcado=lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA)),
+        avisos=tuple(pattern.warnings),
     )
 
 
@@ -470,6 +474,11 @@ def _pasos_bolsillos(pattern: CortePattern) -> list[str]:
 def lineas_hoja(instr: Instrucciones, ancho: int = 98) -> list[str]:
     """Texto de la hoja final del PDF ("Como armarla"), ya cortado en renglones."""
     out = ["COMO ARMARLA", ""]
+    if instr.avisos:
+        out.append("OJO CON ESTE MOLDE")
+        for a in instr.avisos:
+            out += textwrap.wrap("- " + a, ancho, subsequent_indent="  ")
+        out.append("")
     out.append("Materiales")
     for m in instr.materiales:
         out += textwrap.wrap("- " + m, ancho, subsequent_indent="  ")

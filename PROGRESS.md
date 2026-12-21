@@ -1262,3 +1262,12 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [x] "La otra" no dice cual: se pregunta en vez de contestar como si nada.
 - [x] El resto de las segundas vueltas ya estaba bien: mas larga, "esa no, una remera", talle,
   ajuste, manga, vuelo, cinturilla, cintura elastica, tipo de bolsillo.
+
+## Los avisos del chat tambien van impresos en el PDF (21-dic-2026)
+
+- [x] Los avisos vivian solo en la pantalla: el PDF del molde no decia nada del despeje del
+  tobillo, ni de una medida acotada, ni de que el molde no cerraba. En la mesa de corte el
+  chat no esta. Ahora el pedido lleva los avisos (`CorteRequest.avisos`), el molde los hereda
+  y la hoja de armado los imprime arriba de todo, bajo "OJO CON ESTE MOLDE".
+- [x] Verificado con el caso del tobillo: el PDF dice "En el pantalón, «al tobillo» lo tomé 4
+  cm más corto que el largo al piso: ese despeje es una estimación mía...".

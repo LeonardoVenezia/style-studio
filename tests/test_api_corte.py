@@ -117,3 +117,21 @@ def test_el_ancho_de_cinturilla_llega_al_molde(client: TestClient) -> None:
     assert client.post(
         "/corte", json={"familia": "pollera", "talle": "M", "cinturilla_cm": 9}
     ).status_code != 200
+
+
+def test_los_avisos_del_chat_se_imprimen_en_el_pdf() -> None:
+    """El aviso del tobillo vivia solo en el chat: en la mesa de corte no estaba."""
+    from api.corte import ChatRequest, CorteRequest, armar_corte, chat_turno, pdf_corte
+    from engine.corte.armado import instrucciones, lineas_hoja
+
+    r = chat_turno(ChatRequest(mensaje="un pantalon al tobillo"))
+    pedido = r["pedido"]
+    assert pedido["avisos"]
+    patron, params = armar_corte(
+        CorteRequest(**{k: v for k, v in pedido.items() if k in CorteRequest.model_fields})
+    )
+    hoja = "\n".join(lineas_hoja(instrucciones(patron, params)))
+    assert "OJO CON ESTE MOLDE" in hoja
+    assert "4 cm más corto" in hoja
+    # el PDF se genera con esa hoja (y no revienta con los avisos adentro)
+    assert len(pdf_corte(patron, params)) > 1000
