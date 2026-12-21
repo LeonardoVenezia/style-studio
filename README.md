@@ -66,6 +66,18 @@ cp .env.example .env
 docker compose up --build
 ```
 
+## Que esta expuesto y que no
+
+La API desplegada es la del corte: `/corte`, `/corte/chat`, `/corte/pdf` y
+`/health`. El motor de juguetes (amigurumi) **no** esta expuesto: `/pattern`
+responde 404 en ese despliegue. Los arreglos del carril de juguetes estan
+probados y con test (`tests/test_toy.py`), pero nadie los ejercita por una URL.
+
+Para exponerlos haria falta: agregar el router de `/pattern` (y `/pattern/{id}/pdf`)
+al build que arma `scripts/build_corte_api.sh`, decidir limite de solicitudes y
+cache para esa ruta, y desplegar. Es superficie nueva: se decide aparte, no de
+paso en un arreglo del motor.
+
 ## Documentacion
 
 - `HANDOFF.md` — estado actual, límites y próximos pasos para retomar.

@@ -1332,3 +1332,6 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   permanente: `test_toy_height_lands_near_the_request_in_fine_steps`. Sin el arreglo se
   caen 7 casos de 583; con el arreglo, ninguno. La razon de la busqueda de vecinos y que
   la reemplazaria quedan escritas al lado del asignador en `toy.py`.
+- [x] El arreglo de juguetes esta arreglado y con test, **no expuesto en la API desplegada**:
+  el build del corte no trae `/pattern` (responde 404). Para exponerlo hay que sumar la ruta
+  al build, decidir limite y cache, y desplegar aparte. Anotado en el README.
