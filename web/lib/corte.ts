@@ -70,6 +70,21 @@ export const PRENDAS: { id: Familia; nombre: string; detalle: string; largo?: [n
   { id: "buzo", nombre: "Buzo", detalle: "Cuello redondo, puños y cinturilla de punto" },
 ];
 
+// Nombre y rango de cada campo que el molde rechaza, para no contestar "algo está mal".
+const CAMPOS: Record<string, string> = {
+  cinturilla_cm: "El ancho de cinturilla va de 2 a 8 cm (terminada).",
+  boca_cm: "La boca de la pierna va de 10 a 60 cm.",
+  largo: "El largo de la prenda va de 30 a 110 cm.",
+  largo_manga: "El largo de manga va de 20 a 75 cm.",
+  escote_cm: "La profundidad del escote va de 1 a 40 cm.",
+  margen_costura: "El margen de costura va de 0 a 5 cm.",
+  margen_curva: "El margen de curvas va de 0 a 5 cm.",
+  margen_dobladillo: "El margen de dobladillo va de 0 a 10 cm.",
+  holgura_cadera: "La holgura de cadera va de 0 a 20 cm.",
+  holgura_busto: "La holgura de busto va de 0 a 40 cm.",
+  talle: "Ese talle no existe. Los que hay: XS, S, M, L, XL, 2XL y 3XL.",
+};
+
 async function mensajeError(r: Response): Promise<string> {
   if (r.status === 429) return "Hiciste muchos pedidos seguidos. Esperá un momento y probá de nuevo.";
   if (r.status === 422) {
@@ -79,6 +94,15 @@ async function mensajeError(r: Response): Promise<string> {
     } catch {}
     if (typeof detalle === "string" && detalle.includes("invalido"))
       return "Esas medidas no encajan entre sí (por ejemplo, una cadera muy distinta de la cintura). Revisalas o probá con las del talle.";
+    // El detalle de FastAPI trae el campo que falló: se nombra, no se dice "algo".
+    if (Array.isArray(detalle)) {
+      for (const item of detalle) {
+        const loc = (item as { loc?: unknown[] }).loc;
+        const campo = Array.isArray(loc) ? String(loc[loc.length - 1]) : "";
+        if (CAMPOS[campo]) return CAMPOS[campo];
+        if (campo === "medidas") return "Alguna medida del cuerpo está fuera de rango. Revisá los números.";
+      }
+    }
     return "Alguna medida está fuera de rango. Revisá los números.";
   }
   return "No pude armar el patrón ahora. Probá de nuevo en un rato.";
