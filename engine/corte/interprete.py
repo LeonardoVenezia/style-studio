@@ -523,12 +523,15 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     datos["no_soportado"] = avisos[:6]
 
     # --- talle
-    m = re.search(r"\btalle:?\s*(3xl|2xl|xxl|xl|xs|s|m|l)\b", low)
+    # "talle" y "talla" son lo mismo; "en L" tambien es el talle.
+    m = re.search(r"\btall[ae]:?\s*(3xl|2xl|xxl|xl|xs|s|m|l)\b", low) or re.search(
+        r"\ben (3xl|2xl|xxl|xl|xs|s|m|l)\b", low
+    )
     if m:
         t = m.group(1).upper()
         datos["talle"] = "2XL" if t == "XXL" else t
-    elif re.search(r"\btalle:?\s*\w+", low):
-        m2 = re.search(r"\btalle:?\s*(\w+)", low)
+    elif re.search(r"\btall[ae]:?\s*\w+", low):
+        m2 = re.search(r"\btall[ae]:?\s*(\w+)", low)
         assert m2 is not None
         datos["talle"] = m2.group(1).upper()
 

@@ -518,3 +518,21 @@ def test_octava_tanda_segundas_vueltas() -> None:
     # "la otra" no dice cual: se pregunta
     otra = t("la otra", t("una pollera midi")["brief"])
     assert any("No sé cuál es" in a for a in otra["no_soportado"])
+
+
+def test_talla_y_en_talle_son_el_talle() -> None:
+    """"talla L" y "en L" se ignoraban: el molde salia en M sin decir nada."""
+    from api.corte import ChatRequest, chat_turno
+
+    def talle(frase):
+        return chat_turno(ChatRequest(mensaje=frase))["brief"]["talle"]
+
+    assert talle("una pollera talla L") == "L"
+    assert talle("una pollera en L") == "L"
+    assert talle("una pollera en XL") == "XL"
+    # "en lana" no es un talle
+    assert talle("un buzo en lana") is None
+    # un talle que no existe se sigue diciendo
+    r = chat_turno(ChatRequest(mensaje="una pollera talle unico"))
+    assert r["brief"]["talle"] == "UNICO"
+    assert any("No conozco el talle" in a for a in r["ajustes"])

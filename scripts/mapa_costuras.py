@@ -26,7 +26,7 @@ from engine.corte.geometry import Cubic
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.pantalon import draft_pantalon
 from engine.corte.patron import CortePattern
-from engine.corte.pollera import draft_pollera
+from engine.corte.pollera import CINTURILLA_TERMINADA_CM, draft_pollera
 from engine.corte.remera import draft_remera
 from engine.corte.short import draft_short
 from engine.corte.verificar import orden_de_costura_con_sentido, verificar
@@ -311,13 +311,14 @@ def mapa(
     talle: str,
     largo_manga: float | None = None,
     vuelo: float = 0.0,
+    cinturilla_cm: float = CINTURILLA_TERMINADA_CM,
 ) -> dict[str, Any]:
     if familia == "remera":
         patron = draft_remera(medidas, talle)
     elif familia == "buzo":
         patron = draft_buzo(medidas, talle)
     elif familia == "pollera":
-        patron = draft_pollera(medidas, talle)
+        patron = draft_pollera(medidas, talle, cinturilla_cm=cinturilla_cm)
     elif familia == "vestido":
         # Sin `largo_manga` el vestido sale como lo traza el motor (manga corta).
         # Con manga larga aparecen la curva de codo y la pinza, y sus costuras.
@@ -334,7 +335,7 @@ def mapa(
     elif familia == "short":
         patron = draft_short(medidas, talle)
     else:
-        patron = draft_pantalon(medidas, talle)
+        patron = draft_pantalon(medidas, talle, cinturilla_cm=cinturilla_cm)
     # Cuentas de la cinturilla: la banda se corta igual a la cintura del molde mas
     # el cruce del cierre. Va escrito para que el desajuste se vea sin abrir nada.
     banda = next((p for p in patron.pieces if p.key == "cinturilla"), None)
@@ -414,12 +415,20 @@ def main(argv: list[str] | None = None) -> int:
         help="vestido: largo de manga en cm (40 o mas = manga larga con codo y pinza)",
     )
     ap.add_argument("--vuelo", type=float, default=0.0, help="vestido: cm de vuelo por costado")
+    ap.add_argument(
+        "--cinturilla",
+        type=float,
+        default=CINTURILLA_TERMINADA_CM,
+        help="ancho de cinturilla terminada en cm (2 a 8; la pieza se corta del doble)",
+    )
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     medidas = MedidasCuerpo.desde_talle(args.talle).con_medidas(
         {"busto": args.busto, "cintura": args.cintura, "cadera": args.cadera}
     )
-    salida = mapa(args.familia, medidas, args.talle, args.largo_manga, args.vuelo)
+    salida = mapa(
+        args.familia, medidas, args.talle, args.largo_manga, args.vuelo, args.cinturilla
+    )
     if args.json:
         print(json.dumps(salida, ensure_ascii=False, indent=1))
         return 0 if salida["verifica"] else 1

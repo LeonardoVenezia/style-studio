@@ -1271,3 +1271,11 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   y la hoja de armado los imprime arriba de todo, bajo "OJO CON ESTE MOLDE".
 - [x] Verificado con el caso del tobillo: el PDF dice "En el pantalón, «al tobillo» lo tomé 4
   cm más corto que el largo al piso: ese despeje es una estimación mía...".
+
+## Talle: "talla" y "en L" (21-dic-2026)
+
+- [x] "Una pollera talla L" y "una pollera en L" se ignoraban: el molde salia en M sin decir
+  nada. Ahora las dos formas se leen como talle. "Un buzo en lana" no es un talle.
+- [x] Un talle que no existe sigue diciendose ("No conozco el talle UNICO; uso el M").
+- [x] El mapa de costuras acepta el ancho de cinturilla (`--cinturilla`, por defecto 4): con 6
+  el alto armado da 660,0 / 672,5 mm y la banda 60 mm, igual que el molde y el PDF.
