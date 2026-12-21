@@ -7,6 +7,8 @@ Verifican las propiedades estructurales en todos los talles y valores
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from engine.corte import (
@@ -17,7 +19,9 @@ from engine.corte import (
     draft_vestido,
     verificar,
 )
+from engine.corte.prendas import remera as controles_remera
 from engine.corte.svg import pattern_svg
+from engine.corte.verificar import CorteReport
 
 TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]
 
@@ -433,3 +437,66 @@ def test_el_ancho_de_la_cinturilla_es_parametro() -> None:
     for ancho in (1.0, 9.0):
         with pytest.raises(ValueError):
             draft_pollera(m, "M", largo=60, cinturilla_cm=ancho)
+
+
+# --- la remera sin mapa de costuras: el control de forma no aplica ---
+
+# Lo que mide el control hoy con el mapa declarado (talle M). Es el numero que no
+# tiene que moverse: si cambia, el guard de abajo tapo una medida real.
+METRICAS_REMERA_M = {
+    "ancho_dif": 0.0,
+    "copa_altura": 12.528,
+    "copa_mitad_delantera": 21.699079,
+    "copa_mitad_espalda": 21.298897,
+    "copa_sobre_sisa": 0.627027,
+    "copa_sube_y_baja": 1.0,
+    "escote_ancho": 8.2,
+    "escote_ancho_dif": 0.7,
+    "escote_angulo_doblez": 0.0,
+    "escote_caida_delantera": 10.7,
+    "escote_caida_espalda": 1.5,
+    "escote_curvo": 1.0,
+    "escote_hombro_angulo": 90.0,
+    "escote_tramos": 1.0,
+    "hombro_largo": 12.625,
+    "hombro_pendiente": 16.662447,
+    "largo_dif": 0.0,
+    "manga_biceps": 31.401429,
+    "sisa_dif_espalda_delantera": 0.0,
+    "sisa_flecha": 2.903102,
+    "sisa_monotona": 1.0,
+    "sisa_profundidad": 19.98,
+}
+
+
+def _remera_sin_mapa(talle: str = "M"):
+    """La remera como la ve el que no tiene el mapa: sin bordes etiquetados ni costuras."""
+    patron = draft_remera(MedidasCuerpo.desde_talle(talle), talle=talle)
+    return replace(patron, pieces=tuple(replace(p, edges=()) for p in patron.pieces), seams=())
+
+
+def test_la_remera_sin_mapa_declara_el_control_no_aplicable() -> None:
+    report = CorteReport()
+    controles_remera.controlar(_remera_sin_mapa(), report)
+    # No es un fallo: el molde no tiene nada mal. Es un limite conocido y queda dicho.
+    assert report.issues == []
+    assert [i.code for i in report.no_aplicables] == ["forma_remera"]
+    assert "limite conocido" in report.no_aplicables[0].detail
+
+
+def test_la_remera_sin_mapa_no_revienta_al_verificar() -> None:
+    # Antes el control buscaba el escote por nombre y tiraba IndexError con el mapa oculto.
+    report = verificar(_remera_sin_mapa(), cobertura=False, forma=False)
+    assert [i.code for i in report.no_aplicables] == ["forma_remera"]
+    assert not [i for i in report.issues if i.code == "forma_remera"]
+
+
+def test_la_remera_con_mapa_mide_lo_mismo() -> None:
+    patron = draft_remera(MedidasCuerpo.desde_talle("M"), talle="M")
+    medido = controles_remera.metricas_remera(patron)
+    assert set(medido) == set(METRICAS_REMERA_M)
+    for nombre, valor in METRICAS_REMERA_M.items():
+        assert medido[nombre] == pytest.approx(valor, abs=1e-6), nombre
+    report = CorteReport()
+    controles_remera.controlar(patron, report)
+    assert report.issues == [] and report.no_aplicables == []

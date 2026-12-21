@@ -41,6 +41,9 @@ class Issue:
 @dataclass
 class CorteReport:
     issues: list[Issue] = field(default_factory=list)
+    # Controles que no se pudieron aplicar y por que. No son fallos: el molde puede
+    # estar bien, pero queda dicho que ese control no lo cubre (limite conocido).
+    no_aplicables: list[Issue] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -48,6 +51,9 @@ class CorteReport:
 
     def add(self, code: str, detail: str) -> None:
         self.issues.append(Issue(code, detail))
+
+    def no_aplica(self, code: str, detail: str) -> None:
+        self.no_aplicables.append(Issue(code, detail))
 
     def raise_if_failed(self) -> None:
         if self.issues:

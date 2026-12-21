@@ -55,6 +55,10 @@ def metricas_remera(pattern: CortePattern) -> dict[str, float]:
 
     Los bordes se buscan por nombre: el escote puede tener uno o dos tramos (redondo,
     en V, barco o cuadrado) y los indices fijos dejaban de apuntar a lo mismo.
+
+    Sin mapa de costuras (piezas sin etiquetas de borde) esas medidas no existen y no
+    se devuelven: quedan las de la manga, que salen de la geometria sola. El control
+    lo declara como limite conocido, no como molde cubierto.
     """
     pieza_esp = pattern.piece("espalda")
     pieza_del = pattern.piece("delantera")
@@ -62,6 +66,47 @@ def metricas_remera(pattern: CortePattern) -> dict[str, float]:
     del_ = pieza_del.outline.closed().segments
     manga = pattern.piece("manga").outline.closed().segments
     m: dict[str, float] = {}
+    # Escote, hombro, sisa y simetria se leen por nombre de borde: si el molde no
+    # trae el mapa (piezas sin etiquetas) no hay forma de saber cual tramo es cual,
+    # y esas medidas no se devuelven. Queda solo la manga, que sale de la geometria.
+    if _tiene_mapa(pieza_esp, pieza_del):
+        _metricas_del_mapa(m, pieza_esp, pieza_del, esp, del_)
+    # Manga: altura de copa, relacion con la sisa, simetria.
+    cap = manga[0:2]
+    top = manga[0].b
+    m["copa_altura"] = manga[0].a[1] - top[1]
+    if "sisa_profundidad" in m:
+        m["copa_sobre_sisa"] = m["copa_altura"] / max(m["sisa_profundidad"], 1e-9)
+    m["manga_biceps"] = manga[1].b[0] - manga[0].a[0]
+    ys = [p[1] for p in _pts(cap)]
+    m["copa_sube_y_baja"] = float(min(ys) >= top[1] - 1e-9)
+    # Delantera mas profunda que espalda en la copa: largos de cada mitad.
+    from engine.corte.geometry import seg_length
+
+    esp_largo = seg_length(manga[0])
+    del_largo = seg_length(manga[1])
+    m["copa_mitad_espalda"] = esp_largo
+    m["copa_mitad_delantera"] = del_largo
+    return m
+
+
+BORDES_DEL_MAPA = ("cuello", "hombro", "sisa", "costado", "dobladillo")
+
+
+def _tiene_mapa(pieza_esp: Piece, pieza_del: Piece) -> bool:
+    """Si el molde declara los bordes que el control de forma necesita leer."""
+    etiquetas = {e for p in (pieza_esp, pieza_del) for e in p.edges}
+    return set(BORDES_DEL_MAPA) <= etiquetas
+
+
+def _metricas_del_mapa(
+    m: dict[str, float],
+    pieza_esp: Piece,
+    pieza_del: Piece,
+    esp: tuple[Segment, ...],
+    del_: tuple[Segment, ...],
+) -> None:
+    """Medidas que se leen por nombre de borde (escote, hombro, sisa, simetria)."""
     # Escote: profundidad y ancho (arranca en el centro y termina en el hombro).
     cuello_esp = _tramos_de(pieza_esp, "cuello")
     cuello_del = _tramos_de(pieza_del, "cuello")
@@ -107,22 +152,6 @@ def metricas_remera(pattern: CortePattern) -> dict[str, float]:
         esp[_tramos_de(pieza_esp, "dobladillo")[0]].a[1]
         - del_[_tramos_de(pieza_del, "dobladillo")[0]].a[1]
     )
-    # Manga: altura de copa, relacion con la sisa, simetria.
-    cap = manga[0:2]
-    top = manga[0].b
-    m["copa_altura"] = manga[0].a[1] - top[1]
-    m["copa_sobre_sisa"] = m["copa_altura"] / max(m["sisa_profundidad"], 1e-9)
-    m["manga_biceps"] = manga[1].b[0] - manga[0].a[0]
-    ys = [p[1] for p in _pts(cap)]
-    m["copa_sube_y_baja"] = float(min(ys) >= top[1] - 1e-9)
-    # Delantera mas profunda que espalda en la copa: largos de cada mitad.
-    from engine.corte.geometry import seg_length
-
-    esp_largo = seg_length(manga[0])
-    del_largo = seg_length(manga[1])
-    m["copa_mitad_espalda"] = esp_largo
-    m["copa_mitad_delantera"] = del_largo
-    return m
 
 
 RANGOS_REMERA: dict[str, tuple[float, float]] = {
@@ -145,6 +174,17 @@ RANGOS_REMERA: dict[str, tuple[float, float]] = {
 def controlar(pattern: CortePattern, report: CorteReport) -> None:
     """Proporciones de una remera estandar (ASUNCION en docs/fuentes.md)."""
     m = metricas_remera(pattern)
+    if "escote_caida_delantera" not in m:
+        # Sin mapa de costuras no se sabe cual tramo es el escote, el hombro ni la sisa:
+        # el control de proporciones no aplica. Se declara como limite conocido (no como
+        # ok ni como fallo) y se controla solo la manga, que sale de la geometria.
+        report.no_aplica(
+            "forma_remera",
+            "sin mapa de costuras: escote, hombro, sisa y simetria sin controlar (limite conocido)",
+        )
+        if not m["copa_sube_y_baja"]:
+            report.add("forma_remera", "la copa de la manga se hunde por debajo de su punta")
+        return
     rangos = dict(RANGOS_REMERA)
     # La forma del escote sale de la geometria: recto de un tramo es V, recto de dos es
     # cuadrado, curvo y poco profundo es barco, y el resto es el redondo de la fuente.
