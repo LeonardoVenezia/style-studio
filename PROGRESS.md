@@ -1357,3 +1357,8 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [x] El contador tiene dos formas: `sqlite` (global si el disco persiste) y `memoria` (por
   instancia). En Vercel no hay disco compartido, asi que hoy el tope es por instancia; la
   cuenta global necesita un almacen compartido y eso se decide aparte (D098).
+- [x] El build de la API del corte ahora falla si el paquete armado no puede importar la app
+  (comprobacion de import desde adentro del paquete; el 500 en produccion fue por
+  `api/limites.py` que el script no copiaba). Despliegue en un solo paso con
+  `scripts/deploy_corte_api.sh`, que fija el proyecto por nombre antes de desplegar y verifica
+  `/health`: asi un deploy no puede crear un proyecto nuevo en la cuenta del usuario.

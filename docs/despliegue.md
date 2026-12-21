@@ -35,6 +35,11 @@ nginx o un proxy del proveedor). No expongas el puerto de la base de datos.
   entre instancias, como en Docker con volumen) o `memoria` (cuenta por instancia).
   Vacío usa sqlite si hay `DATABASE_PATH` y memoria si no. En un servidor sin disco
   compartido no hay cuenta global: el tope real es `IA_TOPE_MENSUAL` por instancia.
+- Despliegue de la API del corte: `VERCEL_TOKEN=... bash scripts/deploy_corte_api.sh`.
+  El script arma el paquete, comprueba que la app importa desde adentro del paquete
+  armado (si falta un archivo, falla ahi y no en produccion con un 500), fija el
+  proyecto por nombre antes de desplegar (nunca deja que Vercel cree uno nuevo por
+  el link borrado) y verifica `/health` al final.
 - `SUBQ_MAX_CALLS`: tope por proceso del cliente del modelo (300 por defecto). Es la
   red que queda si el contador no responde: un contador caído no frena el chat.
 - `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`: configuración del
