@@ -1335,3 +1335,10 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [x] El arreglo de juguetes esta arreglado y con test, **no expuesto en la API desplegada**:
   el build del corte no trae `/pattern` (responde 404). Para exponerlo hay que sumar la ruta
   al build, decidir limite y cache, y desplegar aparte. Anotado en el README.
+
+## Recorrido de diez pedidos reales (21-dic-2026)
+
+- [x] Diez pedidos de punta a punta contra la API en vivo, mirando la hoja de armado y el PDF.
+  Cuatro cosas no cerraban y quedaron arregladas: la tela del vestido, "boca angosta", "puños
+  anchos", y el short (cintura elástica sin decirla + hoja que pedía pinzas en un molde sin
+  pinzas). También "vestido largo con manga larga", que perdía el largo.

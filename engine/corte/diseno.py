@@ -299,6 +299,9 @@ class Brief(BaseModel):
 
     prenda: Prenda | None = None
     talle: str | None = None
+    # Suposiciones que hizo el interprete y el molde tiene que declarar
+    # ("boca angosta: la tome como 18 cm"): van a los ajustes, no a los avisos.
+    supuestos: list[str] = Field(default_factory=list)
     medidas: dict[str, float] = Field(default_factory=dict)
     largo: Largo | None = None
     largo_cm: float | None = Field(default=None, gt=10, le=150)
@@ -451,6 +454,7 @@ def disenar(brief: Brief) -> Diseno:
     prenda = brief.prenda
     if brief.elegido:
         ajustes.append(brief.elegido)
+    ajustes.extend(brief.supuestos)
     largo: float | None = None
     medidas = dict(brief.medidas)
     # Medidas fuera de lo razonable: se acotan al borde y se dice cual se uso.
@@ -494,7 +498,8 @@ def disenar(brief: Brief) -> Diseno:
             boca_extra += 1.0
         boca_cm = round(brief.boca_cm, 1)
         real = round(base + boca_extra, 1)
-        ajustes.append(f"Boca de la pierna: {_fmt(real)} cm.")
+        if not any("Boca" in supuesto for supuesto in brief.supuestos):
+            ajustes.append(f"Boca de la pierna: {_fmt(real)} cm.")
         if abs(real - boca_cm) > 0.05:
             motivo = (
                 "no cierra en ese talle"
@@ -593,6 +598,11 @@ def disenar(brief: Brief) -> Diseno:
         )
         largo = minimo
     if prenda == "short":
+        if brief.cintura is None:
+            avisos = (
+                *avisos,
+                "La cintura va con elástica: este molde no hace short con cierre y botón.",
+            )
         if largo is None:
             largo = LARGOS["short"]["medio"]
             ajustes.append(f"Largo al muslo: {_fmt(largo)} cm de cintura al bajo.")

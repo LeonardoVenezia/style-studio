@@ -347,8 +347,15 @@ _TELAS_PLANAS = (
     "drill",
     "lana",
 )
-_PRENDAS_PLANAS = ("pollera", "pantalon", "short", "vestido")
-_PRENDAS_DE_PUNTO = ("remera", "buzo")
+# El vestido va con las de punto: el trazado es el de la remera (cuerpo, manga y
+# puntada elastica) y la hoja de armado pide jersey. Decir "plana" hacia que un
+# vestido de lino entrara sin aviso y la hoja pidiera una tela elastica.
+_PRENDAS_PLANAS = ("pollera", "pantalon", "short")
+_PRENDAS_DE_PUNTO = ("remera", "buzo", "vestido")
+
+# ASUNCION: "boca angosta" sin numero es la boca clasica de pantalon angosto.
+# El ajuste dice cual se uso, en vez de ignorar el pedido.
+BOCA_ANGOSTA_CM = 18.0
 
 # "un metro y medio" se escribe tanto en castellano que conviene leerlo tal cual.
 _METRO_Y_MEDIO = re.compile(r"\b(?:un |1 )?metro y medio\b")
@@ -512,6 +519,17 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     elif m_boca_suelta and datos["prenda"] in ("pantalon", "short"):
         # La boca de la pierna, en cm: el molde la acepta como medida terminada.
         datos["boca_cm"] = _num(m_boca_suelta.group(1))
+    # Una palabra cualitativa se convierte en un numero y el ajuste dice cual:
+    # un molde con la suposicion declarada sirve mas que una pregunta.
+    if (
+        datos["prenda"] in ("pantalon", "short")
+        and datos.get("boca_cm") is None
+        and _tiene(low, "boca angosta", "boca ajustada", "boca chica", "pierna angosta")
+    ):
+        datos["boca_cm"] = BOCA_ANGOSTA_CM
+        datos["supuestos"].append(
+            f"Boca angosta: la tomé como {BOCA_ANGOSTA_CM:g} cm; si querés otra, decime los cm."
+        )
 
     # --- pedidos que no hacemos (en la prenda actual o sin prenda)
     avisos = list(datos["no_soportado"])
@@ -564,6 +582,15 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             avisos.append(aviso)
     elif datos["prenda"] in _PRENDAS_DE_PUNTO and _tiene(low, *_TELAS_PLANAS):
         aviso = ALTERNATIVAS["tela plana"]
+        if aviso not in avisos:
+            avisos.append(aviso)
+    if datos["prenda"] == "buzo" and _tiene(
+        low, "punos anchos", "puno ancho", "punos mas anchos", "punos anchos"
+    ):
+        aviso = (
+            "El puño sale del ancho de la fórmula (no es más ancho que la manga): "
+            "puños anchos todavía no hago."
+        )
         if aviso not in avisos:
             avisos.append(aviso)
     if _tiene(low, "dos cinturas", "doble cintura", "dos cinturillas", "doble cinturilla"):
@@ -656,6 +683,7 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         datos.update(manga="codo" if "codo" in low else "corta", manga_cm=None)
 
     # --- largo (palabras); "mas corta / mas larga" mueve un paso
+    sin_manga = re.sub(r"mangas? (?:largas?|cortas?|al codo|tres cuartos|3/4)", "", low)
     nuevo: str | None = None
     if _tiene(low, "mini", "crop", "cropped", "pescador"):
         nuevo = "muy_corto"
@@ -692,7 +720,13 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             nuevo = _paso(datos["largo"], LARGOS_ORDEN, +1, "medio")
     elif _tiene(low, "corta", "corto", "cortita", "cortito") and "manga" not in low:
         nuevo = "corto"
-    elif _tiene(low, "larga", "largo") and "manga" not in low and datos["largo_cm"] is None:
+    elif (
+        _tiene(sin_manga, "larga", "largo")
+        and "manga" not in sin_manga
+        and datos["largo_cm"] is None
+    ):
+        # "un vestido largo con manga larga" tiene dos "largo": el de la manga ya
+        # se tomo arriba, asi que el largo de la prenda se busca sin esa frase.
         nuevo = "largo"
     if nuevo:
         datos.update(largo=nuevo, largo_cm=None)

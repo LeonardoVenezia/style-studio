@@ -120,3 +120,12 @@ def test_pollera_de_volados_no_ofrece_elastico() -> None:
     materiales = " ".join(ins.materiales).lower()
     assert "elástico" not in materiales
     assert "cierre" in materiales
+
+
+def test_hoja_sin_pinzas_no_pide_marcar_puntas_de_pinzas() -> None:
+    """El short con elastica va sin pinzas: el paso 1 no puede pedirlas."""
+    patron = armar_corte(pedido_desde_diseno(disenar(Brief(prenda="short"))))[0]
+    hoja = instrucciones(patron)
+    assert not any(piece.darts for piece in patron.pieces)
+    assert "puntas de las pinzas" not in hoja.pasos[0]
+    assert "Marcá los piques" in hoja.pasos[0]

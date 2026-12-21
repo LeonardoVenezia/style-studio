@@ -133,10 +133,13 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     piezas = _lista_piezas(pattern)
     cos = f"{params.margen_costura:g}"
     dob = f"{params.margen_dobladillo:g}"
+    # Un molde sin pinzas no tiene puntas que marcar: el paso dice solo los piques.
+    hay_pinzas = any(piece.darts for piece in pattern.pieces)
     corte = (
         "Lavá y planchá la tela. Doblala al medio, derecho con derecho y orillo con orillo, "
         "con el hilo (la flecha de cada pieza) paralelo al orillo. Cortá por la línea continua: "
-        f"{', '.join(piezas)}. Marcá los piques y las puntas de las pinzas."
+        f"{', '.join(piezas)}. "
+        + ("Marcá los piques y las puntas de las pinzas." if hay_pinzas else "Marcá los piques.")
     )
     pinzas = (
         "Pinzas: doblá cada pinza al medio, derecho con derecho, uniendo las dos líneas; "

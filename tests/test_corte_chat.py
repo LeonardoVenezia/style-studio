@@ -620,3 +620,51 @@ def test_duodecima_tanda_tela_y_tope_de_avisos() -> None:
     )
     assert len(muchos["no_soportado"]) == 6
     assert len(set(muchos["no_soportado"])) == 6
+
+
+# Las seis prendas con una tela que el molde no asume: el aviso tiene que salir
+# siempre. El vestido estaba clasificado como tela plana y su hoja pide jersey,
+# asi que un vestido de lino entraba sin decir nada.
+@pytest.mark.parametrize(
+    ("prenda", "tela"),
+    [
+        ("pollera", "de jersey"),
+        ("pantalon", "de punto"),
+        ("short", "de jersey"),
+        ("remera", "de gabardina"),
+        ("buzo", "de lino"),
+        ("vestido", "de lino"),
+    ],
+)
+def test_tela_que_no_corresponde_avisa_en_las_seis_prendas(prenda: str, tela: str) -> None:
+    r = turno(f"un {prenda} {tela}")
+    avisos = [str(a) for a in r["no_soportado"]]  # type: ignore[union-attr]
+    assert any("tela" in a for a in avisos), (prenda, tela, avisos)
+
+
+def test_boca_angosta_se_toma_como_numero_y_lo_declara() -> None:
+    r = turno("un pantalon con bolsillos y boca angosta")
+    assert r["pedido"]["boca_cm"] == 18.0  # type: ignore[index]
+    ajustes = [str(a) for a in r["ajustes"]]  # type: ignore[union-attr]
+    assert any("Boca angosta" in a and "18" in a for a in ajustes)
+
+
+def test_punos_anchos_avisa_que_no_se_hacen() -> None:
+    r = turno("un buzo oversize de punto con punos anchos")
+    avisos = [str(a) for a in r["no_soportado"]]  # type: ignore[union-attr]
+    assert any("puño" in a.lower() for a in avisos)
+
+
+def test_vestido_largo_con_manga_larga_conserva_el_largo() -> None:
+    r = turno("un vestido largo de lino con manga larga y escote en V")
+    assert r["pedido"]["largo"] == 65.0  # type: ignore[index]
+    ajustes = [str(a) for a in r["ajustes"]]  # type: ignore[union-attr]
+    assert any(a.startswith("Largo") for a in ajustes)
+
+
+def test_short_nombra_la_cintura_elastica_y_avisa() -> None:
+    r = turno("un short de jean con bolsillos traseros")
+    ajustes = [str(a) for a in r["ajustes"]]  # type: ignore[union-attr]
+    assert any("elástica" in a for a in ajustes)
+    avisos = [str(a) for a in r["no_soportado"]]  # type: ignore[union-attr]
+    assert any("elástica" in a for a in avisos)

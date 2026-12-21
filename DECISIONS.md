@@ -1866,3 +1866,25 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   búsqueda.
 - **Limite conocido:** la búsqueda corre sobre la pieza que manda el tamaño (`_SIZE_PIECES`);
   si un molde sale mal por otra pieza, la búsqueda no lo ve.
+
+## D096 - El molde declara lo que decide: tela, boca y cintura (21-dic-2026)
+
+- **Contexto:** un recorrido de diez pedidos reales encontró cuatro cosas que el usuario ve en
+  el primer uso. (1) "un vestido largo de lino" salía con hoja de armado de jersey y sin aviso:
+  el vestido estaba en `_PRENDAS_PLANAS` y su trazado es el de la remera (puntada elástica,
+  aguja de punto). (2) "boca angosta" y "puños anchos" se caían en silencio. (3) El short salía
+  con cintura elástica sin decirlo, y la hoja pedía "marcá las puntas de las pinzas" en un molde
+  sin pinzas. (4) "un vestido largo con manga larga" perdía el largo: el "manga larga" apagaba
+  la lectura del largo de la prenda.
+- **Decisión:** el vestido pasa a `_PRENDAS_DE_PUNTO` (su molde pide jersey). Una palabra
+  cualitativa se convierte en un número con la suposición declarada en los ajustes ("Boca
+  angosta: la tomé como 18 cm"); si el molde no hace la variante, el aviso dice que no la hace.
+  La cintura elástica del short se nombra y, si no la pidieron, se avisa. El paso de corte de la
+  hoja pide pinzas solo si el molde tiene pinzas. El largo de la prenda se lee sin la frase de
+  la manga.
+- **Alternativas:** (a) preguntar cuántos cm en vez de suponer (una pregunta más por cada
+  palabra cualitativa); (b) dejar el vestido como tela plana y cambiar la hoja a tela plana
+  (el trazado es de punto: la hoja mentiría sobre el calce).
+- **Consecuencia:** los cuatro casos ahora se explican solos. Test nuevo: las seis prendas con
+  una tela que no corresponde avisan; la boca angosta queda en 18 cm declarados; los puños
+  anchos avisan; el short nombra el elástico y avisa; la hoja sin pinzas no pide marcar pinzas.
