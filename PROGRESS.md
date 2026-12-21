@@ -1279,3 +1279,11 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [x] Un talle que no existe sigue diciendose ("No conozco el talle UNICO; uso el M").
 - [x] El mapa de costuras acepta el ancho de cinturilla (`--cinturilla`, por defecto 4): con 6
   el alto armado da 660,0 / 672,5 mm y la banda 60 mm, igual que el molde y el PDF.
+
+## Repaso final: la hoja de armado con banda pedida (21-dic-2026)
+
+- [x] La hoja de armado no tiene ningun "4 cm" fijo de cinturilla: el renglon de la pieza sale
+  del molde (4 cm terminada: 83,5 x 11 cm de corte; 6 cm: 83,5 x 15; 8 cm: 83,5 x 19, con los
+  margenes incluidos) y el paso dice "doblala al medio a lo largo", que sirve para cualquier
+  ancho.
+- [x] Barrido de 28 casos de API y PDF despues de todos los cambios de la noche: 0 fallas.
