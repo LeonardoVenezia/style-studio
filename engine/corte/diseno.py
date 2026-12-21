@@ -16,8 +16,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from engine.corte.armado import CIERRE_PANTALON_CM, CIERRE_POLLERA_CM
 from engine.corte.medidas import MedidasCuerpo, boca_pierna_desde_cintura
 from engine.corte.pantalon import draft_pantalon
+from engine.corte.pollera import CINTURILLA_MAX_CM, CINTURILLA_MIN_CM
 from engine.corte.short import TIRO_MAS_BAJO, boca_short
 from engine.corte.verificar import verificar
 from engine.sizes import BODY_SIZES
@@ -45,6 +47,13 @@ ETIQUETA_ESCOTE = {
     "cuadrado": "cuadrado",
     "barco": "barco",
 }
+
+# ASUNCION: con elastica adentro la banda necesita lugar para la elastica y las dos
+# costuras; menos de 3 cm terminada no alcanza.
+CINTURILLA_ELASTICA_MIN_CM = 3.0
+# ASUNCION: de un cierre se quiere ver al menos 8 cm; si la cinturilla lo tapa mas
+# que eso, el molde lo dice y no lo acomoda solo.
+CIERRE_VISIBLE_MIN_CM = 8.0
 
 # Vuelo de la pollera: cm que se abre el bajo en CADA costado (probado en 7 talles).
 VUELOS: dict[str, float] = {"recta": 0.0, "leve": 6.0, "marcado": 14.0, "campana": 22.0}
@@ -177,8 +186,8 @@ ALTERNATIVAS: dict[str, str] = {
         "Correrlo al costado todavía no lo hago."
     ),
     "cinturilla ancha": (
-        "La cinturilla va de 4 cm terminada (8 cm de tela doblada al medio); "
-        "otro ancho todavía no lo hago."
+        "La cinturilla va de 4 cm terminada (8 cm de tela doblada al medio). Si la querés "
+        "más ancha, decime cuántos cm: la hago de 2 a 8 cm."
     ),
     "sin cinturilla": "La prenda sale con cinturilla; sin cinturilla todavía no la hago.",
     "dobladillo ancho": (
@@ -272,6 +281,8 @@ class Brief(BaseModel):
     pinzas: Pinzas | None = None
     pinzas_ubicacion: UbicacionPinzas | None = None
     cintura: Cintura | None = None
+    # Ancho de cinturilla terminada, en cm. El molde la corta del doble (va doblada).
+    cinturilla_cm: float | None = Field(default=None, ge=1, le=15)
     escote: Escote | None = None
     escote_cm: float | None = Field(default=None, ge=1, le=40)
     bolsillos: Bolsillos | None = None
@@ -307,6 +318,7 @@ class Diseno:
     pinzas: str | None = None  # pollera: "cintura" o "ninguna"
     pinzas_ubicacion: str | None = None  # pollera: donde van las pinzas
     cintura_tipo: str | None = None  # pollera: "rigida" o "elastica"
+    cinturilla_cm: float | None = None  # pollera y pantalon: ancho terminado, en cm
     escote: str | None = None  # remera/vestido: forma del escote
     escote_cm: float | None = None  # profundidad del escote delantero
     bolsillos: str | None = None  # pollera/pantalon/short: "delantero", "trasero" o "ambos"
@@ -634,6 +646,7 @@ def disenar(brief: Brief) -> Diseno:
         else:
             avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} no lleva escote; ignoré ese pedido.")
     cintura_tipo: str | None = None
+    cinturilla_cm: float | None = None
     if prenda == "short":
         cintura_tipo = "elastica"
         if brief.cintura == "rigida":
@@ -652,6 +665,47 @@ def disenar(brief: Brief) -> Diseno:
                 f"{_nombre_prenda(prenda).capitalize()} todavía no ofrece cintura elástica; "
                 "la dejé rígida.",
             )
+    if prenda in ("pollera", "pantalon") and brief.cinturilla_cm is not None:
+        pedido = brief.cinturilla_cm
+        cinturilla_cm = min(max(pedido, CINTURILLA_MIN_CM), CINTURILLA_MAX_CM)
+        ajustes.append(
+            f"Cinturilla: {_fmt(cinturilla_cm)} cm terminada "
+            f"({_fmt(2.0 * cinturilla_cm)} cm de tela doblada al medio)."
+        )
+        if cinturilla_cm != pedido:
+            motivo = (
+                "menos no deja lugar para el doblez ni para la entretela"
+                if pedido < CINTURILLA_MIN_CM
+                else "más de 8 cm deja de ser cinturilla: es un canesú"
+            )
+            avisos = (
+                *avisos,
+                f"Pediste {_fmt(pedido)} cm de cinturilla; la dejé en {_fmt(cinturilla_cm)} cm "
+                f"porque {motivo}.",
+            )
+        cierre = CIERRE_POLLERA_CM if prenda == "pollera" else CIERRE_PANTALON_CM
+        a_la_vista = cierre - cinturilla_cm
+        if a_la_vista < CIERRE_VISIBLE_MIN_CM:
+            avisos = (
+                *avisos,
+                f"Con la cinturilla de {_fmt(cinturilla_cm)} cm, del cierre de {cierre} cm "
+                f"quedan {_fmt(a_la_vista)} cm a la vista: para una banda así el cierre va "
+                "más largo. No lo cambié: decime si lo alargo.",
+            )
+        if cintura_tipo == "elastica" and cinturilla_cm < CINTURILLA_ELASTICA_MIN_CM:
+            avisos = (
+                *avisos,
+                f"Con cintura elástica, una banda de {_fmt(cinturilla_cm)} cm no deja lugar "
+                f"para la elástica y las costuras; la más angosta que hago es "
+                f"{_fmt(CINTURILLA_ELASTICA_MIN_CM)} cm.",
+            )
+    elif brief.cinturilla_cm is not None and prenda not in ("pollera", "pantalon"):
+        avisos = (
+            *avisos,
+            f"{_nombre_prenda(prenda).capitalize()} no lleva cinturilla; el ancho que pediste "
+            "no cambia nada.",
+        )
+
     return Diseno(
         prenda=prenda,
         talle=talle,
@@ -670,6 +724,7 @@ def disenar(brief: Brief) -> Diseno:
         pinzas=pinzas,
         pinzas_ubicacion=ubicacion,
         cintura_tipo=cintura_tipo,
+        cinturilla_cm=cinturilla_cm,
         escote=escote,
         escote_cm=escote_cm,
         bolsillos=bolsillos,

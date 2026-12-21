@@ -296,6 +296,17 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         or base.bolsillo_tipo == "vivo"
         or datos["bolsillo_tipo"] == "vivo"
     )
+    # "cinturilla de 5 cm" / "pretina de 5" / "cinturilla 6 cm": ancho terminado.
+    m_cin = re.search(rf"(?:cinturilla|pretina) (?:de )?{_CM}(?: ?cm)?", low) or re.search(
+        rf"{_CM} ?cm de (?:cinturilla|pretina)", low
+    )
+    if m_cin:
+        datos["cinturilla_cm"] = _num(m_cin.group(1))
+        # El numero manda: no se avisa ademas que "otro ancho no lo hago".
+        ancha = ALTERNATIVAS["cinturilla ancha"]
+        if ancha in datos["no_soportado"]:
+            datos["no_soportado"].remove(ancha)
+
     m_boca_suelta = re.search(rf"boca de {_CM}(?: ?cm)?", low)
     if m_boca_suelta and hay_bolsillo:
         datos["bolsillo_boca"] = _num(m_boca_suelta.group(1))

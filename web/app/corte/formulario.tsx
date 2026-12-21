@@ -107,6 +107,7 @@ export default function Formulario() {
   const [bolsilloTipo, setBolsilloTipo] = useState<"parche" | "vivo">("parche");
   const [bolsilloBoca, setBolsilloBoca] = useState("");
   const [bocaPierna, setBocaPierna] = useState("");
+  const [cinturilla, setCinturilla] = useState("");
   const [escoteCm, setEscoteCm] = useState("");
   const [holg, setHolg] = useState<Record<string, string>>({});
   const [marg, setMarg] = useState<Record<string, string>>({});
@@ -146,7 +147,10 @@ export default function Formulario() {
       bolsillo_tipo?: "parche" | "vivo";
       bolsillo_boca?: number;
       boca_cm?: number;
+      cinturilla_cm?: number;
     } = {};
+    if ((familia === "pollera" || familia === "pantalon") && cinturilla.trim() && Number.isFinite(num(cinturilla)))
+      escotePedido.cinturilla_cm = num(cinturilla);
     if (familia === "short") escotePedido.cintura = "elastica";
     if ((familia === "pantalon" || familia === "short") && bocaPierna.trim() && Number.isFinite(num(bocaPierna)))
       escotePedido.boca_cm = num(bocaPierna);
@@ -309,6 +313,11 @@ export default function Formulario() {
                 <option value="rigida">Con cinturilla y cierre</option>
                 <option value="elastica">Elástica</option>
               </select>
+            </Campo>
+          )}
+          {(familia === "pollera" || familia === "pantalon") && (
+            <Campo label="Ancho de cinturilla (cm)" ayuda="vacío = 4; va de 2 a 8">
+              <input inputMode="decimal" className={campo} value={cinturilla} onChange={(e) => { setCinturilla(e.target.value); setRes(null); }} />
             </Campo>
           )}
           {familia === "pollera" && cintura !== "elastica" && (

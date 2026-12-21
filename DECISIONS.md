@@ -1823,3 +1823,23 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   `update` que limpia `largo_cm`, y la referencia sale de `LARGOS["pantalon"]["largo"]`, no de un
   104 duplicado. Test: `test_el_pantalon_al_tobillo_avisa_el_despeje` (pantalon con aviso, pollera
   sin el).
+
+## D094 — El ancho de la cinturilla se pide en cm (21-dic-2026)
+
+- **Decision:** el ancho de cinturilla terminada es un parametro (`cinturilla_cm`, 2 a 8
+  cm) en el brief, el diseno, la API, el formulario y el chat. La pieza se corta del
+  doble y se dobla al medio, asi que su alto es 2 x el ancho. La traza un solo lugar
+  (`banda_cinturilla` en `pollera.py`) que usan pollera, pantalon y pollera de volados.
+- **Alternativas:** (a) dejar el ancho fijo en 4 cm y avisar que otro no se hace (era lo
+  que habia); (b) exponer el alto de la pieza en vez del ancho terminado.
+- **Motivo:** (a) obligaba a decir que no a un pedido que el molde sabe hacer: es un
+  rectangulo. (b) hace que la persona tenga que saber que la banda va doblada; el ancho
+  terminado es lo que se mide en una prenda.
+- **Consecuencia:** fuera de 2 a 8 cm el molde no traza y el chat lo deja en el limite
+  diciendo por que (menos no deja lugar al doblez ni a la entretela; mas de 8 es un
+  canesu). Si el ancho tapa el cierre, el aviso dice cuantos cm quedan a la vista y que
+  no se alarga solo: con 8 cm en el pantalon quedan 7 del cierre de 15. Con cintura
+  elastica, menos de 3 cm no deja lugar para la elastica. En la pollera de volados el
+  ancho se descuenta del alto de los niveles, asi que el largo total no cambia.
+- **Limite conocido:** el largo del cierre (18 y 15 cm) sigue siendo ASUNCION del armado
+  y no se puede pedir todavia; el aviso dice cuando la banda lo deja corto.

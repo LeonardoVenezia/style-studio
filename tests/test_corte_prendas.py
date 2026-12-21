@@ -400,3 +400,36 @@ def test_el_pantalon_elastico_va_sin_pinzas_y_con_banda_corta() -> None:
     assert banda == pytest.approx(m.cintura + 1.0, abs=0.01)
     assert rigida.piece("cinturilla").outline.sub_outline(0, 1).length() > banda
     assert any(s.name == "cinturilla_anillo" for s in elastica.seams)
+
+
+def test_el_ancho_de_la_cinturilla_es_parametro() -> None:
+    """La banda se corta del doble: el alto de la pieza es 2 x el ancho terminado."""
+    from engine.corte.medidas import MedidasCuerpo
+    from engine.corte.pantalon import draft_pantalon
+    from engine.corte.pollera import draft_pollera
+    from engine.corte.volados import draft_pollera_volados
+
+    m = MedidasCuerpo.desde_talle("M")
+
+    def alto(pieza) -> float:
+        ys = [p[1] for p in pieza.outline.points()]
+        return max(ys) - min(ys)
+
+    # Por defecto 4 cm terminada: 8 cm de pieza.
+    assert alto(draft_pollera(m, "M", largo=60).piece("cinturilla")) == pytest.approx(8.0)
+    assert alto(draft_pollera(m, "M", largo=60, cinturilla_cm=6).piece("cinturilla")) == (
+        pytest.approx(12.0)
+    )
+    assert alto(draft_pantalon(m, "M", cinturilla_cm=5).piece("cinturilla")) == pytest.approx(10.0)
+    # La pollera de volados descuenta el ancho pedido del alto de los niveles.
+    con_5 = draft_pollera_volados(m, "M", largo=90, niveles=3, cinturilla_cm=5)
+    assert alto(con_5.piece("cinturilla")) == pytest.approx(10.0)
+    # La linea de hilo cae por donde se dobla: el medio.
+    banda = draft_pollera(m, "M", largo=60, cinturilla_cm=6).piece("cinturilla")
+    assert banda.grainline[0][1] == pytest.approx(6.0)
+    assert banda.grainline[1][1] == pytest.approx(6.0)
+
+    # Fuera de 2 a 8 cm el trazado no lo inventa: avisa.
+    for ancho in (1.0, 9.0):
+        with pytest.raises(ValueError):
+            draft_pollera(m, "M", largo=60, cinturilla_cm=ancho)

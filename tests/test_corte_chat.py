@@ -284,3 +284,41 @@ def test_el_pantalon_al_tobillo_avisa_el_despeje() -> None:
     # la pollera no cambia: el tobillo ahi es el largo maximo
     pollera = chat_turno(ChatRequest(mensaje="una pollera al tobillo"))["mensaje"]
     assert "Largo maxi" in pollera
+
+
+def test_el_ancho_de_cinturilla_se_pide_en_cm() -> None:
+    """Antes el chat solo sabia decir que la cinturilla va de 4 cm."""
+    from api.corte import ChatRequest, chat_turno
+
+    con_6 = chat_turno(ChatRequest(mensaje="una pollera con cinturilla de 6 cm"))
+    assert "Cinturilla: 6 cm terminada (12 cm de tela doblada al medio)." in con_6["ajustes"]
+    assert con_6["brief"]["cinturilla_cm"] == 6.0
+    assert not any("va de 4 cm" in a for a in con_6["no_soportado"])
+
+    # "pretina" es la misma prenda y el numero tambien manda.
+    con_5 = chat_turno(ChatRequest(mensaje="un pantalon con pretina de 5"))
+    assert con_5["brief"]["cinturilla_cm"] == 5.0
+    assert "Cinturilla: 5 cm terminada (10 cm de tela doblada al medio)." in con_5["ajustes"]
+
+    # Sin numero sigue avisando, pero ahora ofrece el rango.
+    ancha = chat_turno(ChatRequest(mensaje="una pollera con cinturilla ancha"))
+    assert any("decime cuántos cm" in a for a in ancha["no_soportado"])
+
+
+def test_la_cinturilla_ancha_avisa_que_tapa_el_cierre() -> None:
+    """Con 8 cm, del cierre de 15 cm del pantalon quedan 7 cm: se dice, no se acomoda."""
+    from api.corte import ChatRequest, chat_turno
+
+    r = chat_turno(ChatRequest(mensaje="un pantalon con cinturilla de 8 cm"))
+    aviso = [a for a in r["no_soportado"] if "a la vista" in a]
+    assert aviso, r["no_soportado"]
+    assert "quedan 7 cm a la vista" in aviso[0]
+    assert "No lo cambié" in aviso[0]
+    # La pollera, con cierre de 18 cm, no llega al limite.
+    pollera = chat_turno(ChatRequest(mensaje="una pollera con cinturilla de 8 cm"))
+    assert not any("a la vista" in a for a in pollera["no_soportado"])
+
+    # Fuera de rango: queda en el limite y lo dice.
+    fuera = chat_turno(ChatRequest(mensaje="una pollera con cinturilla de 9 cm"))
+    assert fuera["brief"]["cinturilla_cm"] == 9.0
+    assert any("la dejé en 8 cm" in a for a in fuera["no_soportado"])

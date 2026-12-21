@@ -34,6 +34,41 @@ from engine.corte.patron import (
 )
 from engine.corte.trazado import curve_down, curve_side, dart_on_line
 
+# ASUNCION: ancho de cinturilla terminada. La banda se corta del doble y se dobla
+# al medio, asi que el alto de la pieza es el doble del ancho terminado. Va de 2 a
+# 8 cm: menos no deja lugar para el doblez ni para la entretela, y mas de 8 deja de
+# ser cinturilla (es un canesu). Ver docs/fuentes.md.
+CINTURILLA_TERMINADA_CM = 4.0
+CINTURILLA_MIN_CM = 2.0
+CINTURILLA_MAX_CM = 8.0
+
+
+def banda_cinturilla(largo: float, cinturilla_cm: float = CINTURILLA_TERMINADA_CM) -> Piece:
+    """Pieza de cinturilla: rectangulo de `largo` por el doble del ancho terminado.
+
+    Va doblada al medio, asi que el alto de la pieza es 2 x el ancho terminado y la
+    linea de hilo cae en el medio (por donde se dobla).
+    """
+    if not CINTURILLA_MIN_CM <= cinturilla_cm <= CINTURILLA_MAX_CM:
+        raise ValueError(
+            f"la cinturilla va de {CINTURILLA_MIN_CM:g} a {CINTURILLA_MAX_CM:g} cm terminada"
+        )
+    alto = 2.0 * cinturilla_cm
+    return Piece(
+        key="cinturilla",
+        outline=Outline(
+            [
+                Line((0.0, 0.0), (largo, 0.0)),
+                Line((largo, 0.0), (largo, alto)),
+                Line((largo, alto), (0.0, alto)),
+                Line((0.0, alto), (0.0, 0.0)),
+            ]
+        ),
+        cut=1,
+        grainline=((0.0, cinturilla_cm), (largo, cinturilla_cm)),
+        edges=("costura", "costura", "costura", "costura"),
+    )
+
 # Constantes de la fuente (cm).
 DESVIO_CINTURA = 0.3
 DESVIO_COSTADO = 0.5
@@ -130,6 +165,7 @@ def draft_pollera(
     pinzas: str = "cintura",
     pinzas_ubicacion: str = "repartidas",
     cintura_tipo: str = "rigida",
+    cinturilla_cm: float = CINTURILLA_TERMINADA_CM,
     bolsillos: str = "ninguno",
     bolsillo_tipo: str = "parche",
     bolsillo_ancho: float | None = None,
@@ -314,8 +350,8 @@ def draft_pollera(
         grainline=(grain_d, (grain_d[0], largo)),
         edges=edges_delantera,
     )
-    # Cinturilla: rectangulo (ancho terminado 4 cm doblada). ASUNCION:
-    # extension de 3 cm para el cierre; ver docs/fuentes.md.
+    # Cinturilla: rectangulo (va doblada al medio, alto = 2 x el ancho terminado).
+    # ASUNCION: extension de 3 cm para el cierre; ver docs/fuentes.md.
     # El largo sale de la cintura DIBUJADA (dos paneles, sin los huecos de las
     # pinzas), no de la formula: la cintura curva queda ~0,5 cm mas larga y si
     # la cinturilla se corta con la formula, la union no cierra (D072).
@@ -332,20 +368,7 @@ def draft_pollera(
         if cintura_tipo == "elastica"
         else 2.0 * cintura_dibujada + 3.0  # vuelta entera + cruce del cierre
     )
-    cinturilla = Piece(
-        key="cinturilla",
-        outline=Outline(
-            [
-                Line((0.0, 0.0), (cin_largo, 0.0)),
-                Line((cin_largo, 0.0), (cin_largo, 8.0)),
-                Line((cin_largo, 8.0), (0.0, 8.0)),
-                Line((0.0, 8.0), (0.0, 0.0)),
-            ]
-        ),
-        cut=1,
-        grainline=((0.0, 4.0), (cin_largo, 4.0)),
-        edges=("costura", "costura", "costura", "costura"),
-    )
+    cinturilla = banda_cinturilla(cin_largo, cinturilla_cm)
 
     seams: tuple[SeamPair, ...] = ()
 

@@ -99,3 +99,21 @@ def test_extremos_se_ajustan_y_avisan_en_vez_de_fallar() -> None:
     assert any("no cierra" in w for w in patron.warnings)
     patron, _ = armar_corte(CorteRequest(familia="pantalon", holgura_cadera=25, boca_extra=8))
     assert any("no cierra" in w for w in patron.warnings)
+
+
+def test_el_ancho_de_cinturilla_llega_al_molde(client: TestClient) -> None:
+    """El parametro viaja por la API: la pieza se corta del doble del ancho pedido."""
+    from api.corte import CorteRequest, armar_corte
+
+    patron, _ = armar_corte(CorteRequest(familia="pollera", talle="M", cinturilla_cm=6))
+    banda = patron.piece("cinturilla")
+    ys = [p[1] for p in banda.outline.points()]
+    assert max(ys) - min(ys) == pytest.approx(12.0)
+
+    assert client.post(
+        "/corte", json={"familia": "pantalon", "talle": "M", "cinturilla_cm": 5}
+    ).status_code == 200
+    # Fuera del rango que el molde sabe hacer: lo dice en vez de trazarlo.
+    assert client.post(
+        "/corte", json={"familia": "pollera", "talle": "M", "cinturilla_cm": 9}
+    ).status_code != 200

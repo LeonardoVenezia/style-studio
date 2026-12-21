@@ -39,7 +39,12 @@ from engine.corte.patron import (
     Piece,
     SeamPair,
 )
-from engine.corte.pollera import CINTURAS, FRUNCIDO_ELASTICO
+from engine.corte.pollera import (
+    CINTURAS,
+    CINTURILLA_TERMINADA_CM,
+    FRUNCIDO_ELASTICO,
+    banda_cinturilla,
+)
 from engine.corte.trazado import curve_down, curve_side, dart_on_line
 
 _DIAG = math.sqrt(2.0) / 2.0
@@ -82,6 +87,7 @@ def draft_pantalon(
     holgura_cadera: float = 4.0,
     boca: float | None = None,
     cintura_tipo: str = "rigida",
+    cinturilla_cm: float = CINTURILLA_TERMINADA_CM,
     bolsillos: str = "ninguno",
     bolsillo_tipo: str = "parche",
     bolsillo_ancho: float | None = None,
@@ -289,20 +295,7 @@ def draft_pantalon(
         if not con_pinzas
         else 2.0 * cintura_dibujada + 3.0
     )
-    cinturilla = Piece(
-        key="cinturilla",
-        outline=Outline(
-            [
-                Line((0.0, 0.0), (cin_largo, 0.0)),
-                Line((cin_largo, 0.0), (cin_largo, 8.0)),
-                Line((cin_largo, 8.0), (0.0, 8.0)),
-                Line((0.0, 8.0), (0.0, 0.0)),
-            ]
-        ),
-        cut=1,
-        grainline=((0.0, 4.0), (cin_largo, 4.0)),
-        edges=("costura", "costura", "costura", "costura"),
-    )
+    cinturilla = banda_cinturilla(cin_largo, cinturilla_cm)
 
     seams: tuple[SeamPair, ...] = ()
 

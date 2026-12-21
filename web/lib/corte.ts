@@ -23,6 +23,7 @@ export type CorteRequest = {
   vuelo?: number;
   boca_extra?: number;
   boca_cm?: number;
+  cinturilla_cm?: number;
   margen_costura?: number;
   margen_curva?: number;
   margen_dobladillo?: number;

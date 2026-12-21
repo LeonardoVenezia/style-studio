@@ -54,6 +54,8 @@ class CorteRequest(BaseModel):
     boca_extra: float | None = Field(default=None, ge=-8, le=8)  # pantalon: cm sobre la formula
     # Boca de la pierna terminada, en cm. Pisa a `boca_extra` si vienen las dos.
     boca_cm: float | None = Field(default=None, ge=10, le=60)
+    # Ancho de cinturilla terminada, en cm (la pieza se corta del doble).
+    cinturilla_cm: float | None = Field(default=None, ge=1, le=15)
     pinzas: Literal["cintura", "ninguna"] | None = None  # pollera: tipo de pinza
     pinzas_ubicacion: Literal["repartidas", "al_centro", "al_costado"] | None = None
     cintura: Literal["rigida", "elastica"] | None = None  # pollera: tipo de cintura
@@ -101,6 +103,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 largo=req.largo,
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
+                cinturilla_cm=req.cinturilla_cm,
             ),
         )
     elif req.familia == "pollera":
@@ -115,6 +118,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 pinzas=req.pinzas or "cintura",
                 pinzas_ubicacion=req.pinzas_ubicacion or "repartidas",
                 cintura_tipo=req.cintura or "rigida",
+                cinturilla_cm=req.cinturilla_cm,
                 bolsillos=req.bolsillos or "ninguno",
                 bolsillo_tipo=req.bolsillo_tipo or "parche",
                 bolsillo_ancho=req.bolsillo_ancho,
@@ -141,6 +145,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                     )
                 ),
                 cintura_tipo=req.cintura or "rigida",
+                cinturilla_cm=req.cinturilla_cm,
                 bolsillos=req.bolsillos or "ninguno",
                 bolsillo_tipo=req.bolsillo_tipo or "parche",
                 bolsillo_ancho=req.bolsillo_ancho,
@@ -343,6 +348,7 @@ def pedido_desde_diseno(d: Diseno) -> CorteRequest:
         pinzas=d.pinzas,  # type: ignore[arg-type]
         pinzas_ubicacion=d.pinzas_ubicacion,  # type: ignore[arg-type]
         cintura=d.cintura_tipo,  # type: ignore[arg-type]
+        cinturilla_cm=d.cinturilla_cm,
         escote=d.escote,  # type: ignore[arg-type]
         escote_cm=d.escote_cm,
         bolsillos=d.bolsillos,  # type: ignore[arg-type]

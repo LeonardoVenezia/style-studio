@@ -1149,3 +1149,32 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   como estimacion propia, ofreciendo pedirlo en cm. El mensaje dice "Largo al tobillo: 100 cm de
   cintura al piso", no "el que pediste", porque el numero no lo escribio la persona. En pollera y
   vestido el tobillo sigue siendo el largo maximo (90 y 80 cm), sin despeje.
+
+## Ancho de cinturilla pedible (21-dic-2026)
+
+- [x] El ancho de la cinturilla es un parametro en cm (`cinturilla_cm`, 2 a 8 terminada)
+  en el brief, el diseno, la API, el formulario y el chat. La pieza se corta del doble
+  (8 cm de tela = 4 terminada, como antes) y la linea de hilo cae por el doblez. El
+  chat entiende "cinturilla de 6 cm" y "pretina de 5".
+- [x] La banda se traza en un solo lugar (`banda_cinturilla` en `pollera.py`) y lo usan
+  la pollera, el pantalon y la pollera de volados; en los volados el ancho pedido se
+  descuenta del alto de los niveles.
+- [x] Fuera de 2 a 8 cm el chat lo deja en el limite y lo dice ("Pediste 9 cm; la dejé
+  en 8 cm porque más de 8 deja de ser cinturilla").
+- [x] Si el ancho pedido tapa el cierre, el molde lo avisa y no lo acomoda: con 8 cm en
+  el pantalon quedan 7 cm a la vista del cierre de 15. Con elastica, menos de 3 cm no
+  deja lugar para la elastica.
+- [x] Bench: 140 casos (4 prendas x 7 talles x anchos 2 a 8, mas volados) sin una sola
+  falla de verificacion.
+
+## El limite de tasa hacia fallar la suite segun el orden (21-dic-2026)
+
+- [x] Sintoma: `test_endpoint_chat` (y cualquier test de API que corriera despues de
+  muchos pedidos) recibia 429 "demasiadas solicitudes" y fallaba con un KeyError, pero
+  pasaba aislado. La causa no era el test: `api.main.limiter` es estado del proceso y
+  TestClient usa siempre la misma clave, asi que la cuota de 30 pedidos por minuto se
+  gastaba entre archivos.
+- [x] Arreglo: `tests/conftest.py` reinicia el limitador antes de cada test. Ningun test
+  depende de cuantos pedidos hicieron los demas, y el que prueba el limite sigue armando
+  su propio limitador. Verificado con el arbol completo en tres tandas, las tres verdes
+  (1211 + 1638 + 2246 = 5095 tests).

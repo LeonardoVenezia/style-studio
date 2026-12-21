@@ -410,6 +410,18 @@ costura con sus dos tramos.
   larga que el recto de la formula, y si la pieza se corta con la formula la
   union no cierra (D072). La pollera la traia desde el principio; el pantalon
   no la tenia y se agrego como pieza propia.
+- **ASUNCION (ancho pedible):** el ancho terminado es un parametro de 2 a 8 cm
+  (`cinturilla_cm`; la pieza se corta del doble y se dobla al medio, asi que su alto
+  es 2 x el ancho). Por debajo de 2 cm no queda lugar para el doblez ni para la
+  entretela; por encima de 8 deja de ser cinturilla y pasa a ser canesu. Fuera de
+  ese rango el molde no lo traza: el chat lo deja en el limite y lo dice.
+- **ASUNCION (cierre):** el cierre es de 18 cm en la pollera y 15 cm en el pantalon
+  (`engine/corte/armado.py`). La cinturilla lo tapa desde la cintura hacia abajo: si
+  del cierre quedan menos de 8 cm a la vista, el molde lo avisa y no alarga el cierre
+  por su cuenta. Con 8 cm de banda en el pantalon quedan 7 cm: ahi avisa.
+- **ASUNCION (elastica):** con cintura elastica la banda lleva la elastica adentro y
+  no lleva cruce; menos de 3 cm terminada no deja lugar para la elastica y las dos
+  costuras, y el molde lo avisa.
 - La union se declara y se verifica (`cintura_cinturilla`): la cintura de los
   dos paneles contra el lado largo de la cinturilla, con `factor=2` (los
   paneles van a la mitad) y el cruce del cierre declarado como embebido

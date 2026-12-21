@@ -24,10 +24,11 @@ from engine.corte.costuras.volados import declaraciones, libres
 from engine.corte.geometry import Line, Outline
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, MedidaObjetivo, Piece, SeamPair
+from engine.corte.pollera import banda_cinturilla
 
 FRUNCIDO = 1.5
 PESOS_ALTURA = (1.0, 1.15, 1.3, 1.45)
-ALTO_CINTURILLA_TERMINADA = 4.0
+ALTO_CINTURILLA_TERMINADA = 4.0  # ancho terminado por defecto (ver pollera.py)
 ANCHO_TELA_MAX = 135.0  # ASUNCION: ancho util de una pieza (tela de 140 cm)
 
 
@@ -50,11 +51,12 @@ def draft_pollera_volados(
     holgura_cintura: float = 2.0,
     niveles: int = 3,
     fruncido: float = FRUNCIDO,
+    cinturilla_cm: float = ALTO_CINTURILLA_TERMINADA,
 ) -> CortePattern:
     """Traza la pollera de volados. `largo` va de la cintura al bajo."""
     if not 2 <= niveles <= 4:
         raise ValueError("los volados van de 2 a 4 niveles")
-    alto_total = largo - ALTO_CINTURILLA_TERMINADA
+    alto_total = largo - cinturilla_cm
     if alto_total < 12.0 * niveles:
         raise ValueError(
             f"el largo no alcanza para {niveles} volados (minimo {12 * niveles + 4} cm)"
@@ -89,13 +91,7 @@ def draft_pollera_volados(
             )
         )
     cin_largo = cintura_total + 3.0
-    cinturilla = Piece(
-        key="cinturilla",
-        outline=_rect(cin_largo, 8.0),
-        cut=1,
-        grainline=((0.0, 4.0), (cin_largo, 4.0)),
-        edges=("costura", "costura", "costura", "costura"),
-    )
+    cinturilla = banda_cinturilla(cin_largo, cinturilla_cm)
     seams: tuple[SeamPair, ...] = ()
     objetivos = (
         MedidaObjetivo(
