@@ -1328,3 +1328,7 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   del alto medido más cercano. Barrido de 1 %: 83.628 casos, idénticos antes y después.
   Barrido fino 15-25 cm: 7 fuera de tolerancia antes, 0 después, ninguno peor.
 - [x] El test no se tocó. Tolerancia del tamaño con una sola dueña (`SIZE_TOLERANCE`).
+- [x] El barrido fino (15 a 25 cm en pasos de 0,0625, 7 combinaciones) queda como test
+  permanente: `test_toy_height_lands_near_the_request_in_fine_steps`. Sin el arreglo se
+  caen 7 casos de 583; con el arreglo, ninguno. La razon de la busqueda de vecinos y que
+  la reemplazaria quedan escritas al lado del asignador en `toy.py`.

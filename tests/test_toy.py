@@ -19,6 +19,7 @@ from engine.garments.toy import (
     SECTORS,
     SIZE_KEYS,
     TEMPLATES,
+    TOY_SIZE_MEASURES,
     resolve_body,
     toy_pieces,
     toy_plan,
@@ -468,3 +469,40 @@ def test_legacy_templates_still_seated_in_pieces() -> None:
         "muzzle",
         "tail",
     ]
+
+
+# El barrido de 1 % no alcanza: los pozos donde el alto medido baja cuando el
+# pedido sube son mas angostos que 1 %. Este barrido fino (0,0625 cm) es el que
+# toca el caso que fallaba en `test_any_reasonable_size_closes` y el que avisa
+# si alguien toca el reparto de unidades (`_spread` / `_plan` en toy.py).
+@pytest.mark.parametrize(
+    ("figura", "cuerpo", "peso", "tecnica", "clave"),
+    [
+        (Figure.BEAR, ToyBody.SEAMLESS, YarnWeight.SUPER_BULKY, Technique.NEEDLES, "height"),
+        (Figure.BEAR, ToyBody.SEAMLESS, YarnWeight.BULKY, Technique.NEEDLES, "height"),
+        (Figure.BEAR, ToyBody.BALL, YarnWeight.SUPER_BULKY, Technique.CROCHET, "height"),
+        (Figure.BUNNY, ToyBody.STANDING, YarnWeight.SUPER_BULKY, Technique.NEEDLES, "height"),
+        (Figure.WHALE, ToyBody.SEAMLESS, YarnWeight.SUPER_BULKY, Technique.NEEDLES, "height"),
+        (Figure.DOG, ToyBody.LONG, YarnWeight.SUPER_BULKY, Technique.NEEDLES, "length"),
+        (Figure.BEE, ToyBody.LONG, YarnWeight.SUPER_BULKY, Technique.NEEDLES, "length"),
+    ],
+)
+def test_toy_height_lands_near_the_request_in_fine_steps(
+    figura: Figure, cuerpo: ToyBody, peso: YarnWeight, tecnica: Technique, clave: str
+) -> None:
+    spec = GarmentSpec(
+        categoria=Category.AMIGURUMI, tecnica=tecnica, figura=figura, cuerpo_juguete=cuerpo
+    )
+    fuera: list[tuple[float, float, float]] = []
+    for paso in range(161):
+        size = 15.0 + paso * 0.0625
+        try:
+            pattern = generate(spec, PatternParams(peso_hilo=peso, dimensiones_cm={clave: size}))
+        except ImpossibleProportionsError:
+            continue  # el hilo no da para ese tamano: no es un molde mal medido
+        medidas = [m for m in pattern.measurements if m.key in TOY_SIZE_MEASURES]
+        assert len(medidas) == 1
+        medida = medidas[0]
+        if abs(medida.value_cm - medida.target_cm) > medida.tolerance_cm + 1e-9:
+            fuera.append((size, round(medida.value_cm, 2), round(medida.tolerance_cm, 2)))
+    assert not fuera, f"{figura.value}/{cuerpo.value}/{peso.value}: {fuera[:5]}"

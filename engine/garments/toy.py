@@ -1521,9 +1521,19 @@ def generate_amigurumi(spec: GarmentSpec, params: PatternParams) -> Pattern:
 
     built = armar({})
     # El tamano que declara el molde sale del alto medido, que no sube parejo
-    # con el pedido: las unidades se redondean y cada tramo se reparte en
-    # bloques de `sectors` puntos. Se prueban las cuentas vecinas de la pieza
-    # que manda el tamano y se queda la que da el alto mas cercano al pedido.
+    # con el pedido: las unidades se redondean (`round_half_up`) y cada tramo
+    # se reparte en bloques de `sectors` puntos (`_spread`), asi que dos tamanos
+    # parecidos pueden caer en repartos distintos y el alto medido BAJA cuando
+    # el pedido sube. Ejemplo real (oso sin costura, dos agujas, super bulky):
+    # 21,00 -> 22,90 / 21,5625 -> 24,35 / 22,00 -> 22,90, con la pieza dentro
+    # de su 20 % las tres veces. Por eso se prueban las cuentas vecinas de la
+    # pieza que manda el tamano y se queda la del alto medido mas cercano.
+    #
+    # Cuando esto se puede borrar: si el asignador deja de redondear (reparte
+    # las unidades exactas y el alto medido pasa a ser funcion monotona del
+    # pedido), o si `_rise_cm` deja de depender del reparto. Mientras siga
+    # habiendo pozos, el test `test_toy_height_lands_near_the_request_in_fine_steps`
+    # es el que avisa si alguien toca el reparto.
     medida = _size_cm(plan, built, gauge, craft)
     for sesgo in (-1, 1, -2, 2) if not _size_in_tolerance(plan, medida, size) else ():
         try:
