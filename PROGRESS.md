@@ -1240,3 +1240,14 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   ofrecia el buzo. Ahora el texto y el molde dicen lo mismo.
 - [x] Test de conjunto (`test_coherencia_de_la_noche`): tobillo con y sin numero, cinturilla
   fuera de rango, cinturilla y botones juntos, campera, medidas raras y cinturilla juntas.
+
+## Un numero suelto en cm es el largo (21-dic-2026)
+
+- [x] "Un pantalon de 90 cm" no tomaba el 90 como nada. Ahora, si es el unico numero con
+  cm y no tiene dueno (no es cintura, manga, margen, boca ni cinturilla), se toma como largo
+  de la prenda y se dice: "Tomé los 90 cm como largo de la prenda; si era otra medida,
+  decímelo."
+- [x] "Un pantalon de 90 cm de cintura" sigue siendo cintura; "con cintura de 70 y largo de
+  90" no se toca.
+- [x] Sin "cm" el numero es dudoso: "un pantalon 90" pregunta ("No sé qué son los 90: decime
+  si es el largo de la prenda o una medida") en vez de asumir.

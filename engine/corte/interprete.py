@@ -730,6 +730,52 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
 
     # --- margenes de corte (no son medidas del cuerpo: van al parametro de corte)
     datos.update(_margenes(low))
+
+    # --- un numero suelto en cm, sin decir que medida es: es el largo de la prenda.
+    # Solo si es el unico numero con cm y no se uso para otra medida. Se dice siempre:
+    # un numero solo puede ser el largo, la cintura o lo que la persona tenia en la cabeza.
+    if datos["largo_cm"] is None and datos["largo"] is None:
+        con_cm = re.findall(r"(\d+(?:[.,]\d+)?)\s*cm", low)
+        ya_usado = (
+            any(
+                datos.get(campo) is not None
+                for campo in (
+                    "manga_cm",
+                    "boca_cm",
+                    "escote_cm",
+                    "cinturilla_cm",
+                    "bolsillo_boca",
+                    "bolsillo_ancho",
+                    "bolsillo_alto",
+                )
+            )
+            or bool(datos["medidas"])
+            or any(
+                datos.get(campo)
+                for campo in ("margen_costura", "margen_curva", "margen_dobladillo")
+            )
+        )
+        avisos = list(datos["no_soportado"])
+        if len(con_cm) == 1 and not ya_usado:
+            valor = _num(con_cm[0])
+            datos["largo_cm"] = valor
+            aviso = (
+                f"Tomé los {valor:g} cm como largo de la prenda; si era otra medida, decímelo."
+            )
+            if aviso not in avisos:
+                avisos.append(aviso)
+        elif not con_cm and not ya_usado and datos["talle"] is None:
+            # Sin "cm" el numero es dudoso: se pregunta en vez de asumir.
+            sueltos = re.findall(r"\b(\d{2,3})\b", low)
+            if len(sueltos) == 1:
+                aviso = (
+                    f"No sé qué son los {sueltos[0]}: decime si es el largo de la prenda "
+                    "o una medida, y te armo el molde."
+                )
+                if aviso not in avisos:
+                    avisos.append(aviso)
+        datos["no_soportado"] = avisos[:6]
+
     _acotar_numeros(datos)
     return Brief.model_validate(datos)
 

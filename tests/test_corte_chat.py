@@ -465,3 +465,30 @@ def test_coherencia_de_la_noche() -> None:
     juntas = r("una pollera con cintura de 40 cm y cinturilla de 6 cm")
     assert any("fuera de lo razonable" in a for a in juntas["no_soportado"])
     assert "Cinturilla: 6 cm terminada (12 cm de tela doblada al medio)." in juntas["ajustes"]
+
+
+def test_un_numero_suelto_en_cm_es_el_largo_y_se_dice() -> None:
+    """Un solo numero con cm, sin decir que medida es: se toma como largo y se avisa."""
+    from api.corte import ChatRequest, chat_turno
+
+    def r(f):
+        return chat_turno(ChatRequest(mensaje=f))
+
+    suelto = r("un pantalon de 90 cm")
+    assert suelto["brief"]["largo_cm"] == 90.0
+    assert any("como largo de la prenda" in a for a in suelto["no_soportado"])
+    # si el numero ya tiene dueno, no se toca
+    cintura = r("un pantalon de 90 cm de cintura")
+    assert cintura["brief"]["medidas"] == {"cintura": 90.0}
+    assert cintura["brief"]["largo_cm"] is None
+    explicito = r("una pollera con cintura de 70 y largo de 90")
+    assert explicito["brief"]["largo_cm"] == 90.0
+    assert explicito["brief"]["medidas"] == {"cintura": 70.0}
+    assert not explicito["no_soportado"]
+    # sin "cm" el numero es dudoso: se pregunta, no se asume
+    dudoso = r("un pantalon 90")
+    assert dudoso["brief"]["largo_cm"] is None
+    assert any("No sé qué son los 90" in a for a in dudoso["no_soportado"])
+    # la cinturilla y los margenes siguen siendo suyos
+    assert r("una pollera con cinturilla de 6 cm")["brief"]["largo_cm"] is None
+    assert r("una pollera con 3 volados")["brief"]["largo_cm"] is None
