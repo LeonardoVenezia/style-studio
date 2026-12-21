@@ -492,3 +492,29 @@ def test_un_numero_suelto_en_cm_es_el_largo_y_se_dice() -> None:
     # la cinturilla y los margenes siguen siendo suyos
     assert r("una pollera con cinturilla de 6 cm")["brief"]["largo_cm"] is None
     assert r("una pollera con 3 volados")["brief"]["largo_cm"] is None
+
+
+def test_octava_tanda_segundas_vueltas() -> None:
+    """El brief que vuelve en el turno siguiente: lo que se perdia o se ignoraba."""
+    from api.corte import ChatRequest, chat_turno
+
+    def t(mensaje, brief=None):
+        return chat_turno(ChatRequest(mensaje=mensaje, brief=brief))
+
+    # "mas corta" sobre un largo escrito en cm mueve el numero, no la etiqueta
+    largo = t("un pantalon de 90 cm")
+    corta = t("más corta", largo["brief"])
+    assert corta["brief"]["largo_cm"] == 85.0
+    assert "Largo: 85 cm." in corta["ajustes"]
+    assert not any("el que pediste" in a for a in corta["ajustes"])
+    assert t("más larga", corta["brief"])["brief"]["largo_cm"] == 90.0
+
+    # "sin bolsillos" apagaba nada: los bolsillos seguian puestos
+    con = t("una pollera con bolsillos")
+    assert con["brief"]["bolsillos"] == "delantero"
+    sin = t("sin bolsillos", con["brief"])
+    assert sin["brief"]["bolsillos"] is None
+
+    # "la otra" no dice cual: se pregunta
+    otra = t("la otra", t("una pollera midi")["brief"])
+    assert any("No sé cuál es" in a for a in otra["no_soportado"])

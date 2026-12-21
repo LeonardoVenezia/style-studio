@@ -1251,3 +1251,14 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   90" no se toca.
 - [x] Sin "cm" el numero es dudoso: "un pantalon 90" pregunta ("No sé qué son los 90: decime
   si es el largo de la prenda o una medida") en vez de asumir.
+
+## Octava tanda: segundas vueltas del chat (21-dic-2026)
+
+- [x] "Mas corta" sobre un largo escrito en cm saltaba a la etiqueta de abajo (de 90 a 82) y
+  perdia el numero. Ahora mueve el numero 5 cm (`PASO_LARGO_CM`, ASUNCION) y lo dice: "Largo:
+  85 cm." Sin "el que pediste", porque el numero lo movio el molde.
+- [x] "Sin bolsillos" en el turno siguiente no apagaba nada: los bolsillos seguian puestos.
+  Ahora los saca (y borra la boca y el tamano que se habian pedido).
+- [x] "La otra" no dice cual: se pregunta en vez de contestar como si nada.
+- [x] El resto de las segundas vueltas ya estaba bien: mas larga, "esa no, una remera", talle,
+  ajuste, manga, vuelo, cinturilla, cintura elastica, tipo de bolsillo.

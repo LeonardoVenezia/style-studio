@@ -240,6 +240,11 @@ _CM = r"(\d+(?:[.,]\d+)?)"
 # corto. No sale de la fuente, se documenta en docs/fuentes.md.
 TOBILLO_DESPECE_CM = 4.0
 
+# ASUNCION: cuanto mueve "mas corta" / "mas larga" cuando el largo esta escrito en cm.
+# Las etiquetas de catalogo se llevan 8 a 10 cm entre si; 5 cm es un paso que se nota
+# sin comerse el numero pedido.
+PASO_LARGO_CM = 5.0
+
 
 def _margenes(low: str) -> dict[str, float]:
     """Margenes de corte pedidos en cm: "margen de costura de 2", "2 cm de dobladillo".
@@ -384,7 +389,12 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             break
 
     # --- bolsillos (pollera y pantalon)
-    if _tiene(low, "bolsillo", "bolsillos", "cargo"):
+    if _tiene(low, "sin bolsillo", "sin bolsillos", "nada de bolsillos"):
+        # Sin bolsillos es el molde de siempre: no hay bolsillo que sacar.
+        datos["bolsillos"] = None
+        for campo in ("bolsillo_tipo", "bolsillo_ancho", "bolsillo_alto", "bolsillo_boca"):
+            datos[campo] = None
+    elif _tiene(low, "bolsillo", "bolsillos", "cargo"):
         adelante = _tiene(low, "adelante", "delantero", "delantera", "delante")
         atras = _tiene(low, "atras", "atrás", "trasero", "traseros", "trasera")
         if adelante and atras:
@@ -490,6 +500,11 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                     if datos["prenda"] != cercana:
                         datos.update(prenda=cercana, largo=None, largo_cm=None, ajuste=ajuste)
                         datos.update(manga=manga, manga_cm=None, vuelo=None, pierna=None)
+    if not dudosas and not nombradas and _tiene(low, "la otra", "el otro") and len(low.split()) <= 5:
+        # "la otra" no dice cual: se pregunta en vez de contestar como si nada.
+        aviso = "No sé cuál es «la otra»: decime qué prenda querés y te la armo."
+        if aviso not in avisos:
+            avisos.append(aviso)
     if dudosas:
         nombres = " y una ".join(_NOMBRE_PRENDA[p] for p in dudosas)
         aviso = f"Me pediste una {nombres}: hago una prenda por molde, así que decime cuál."
@@ -586,9 +601,19 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     elif _tiene(low, "maxi", "hasta el piso", "hasta los pies"):
         nuevo = "muy_largo"
     elif _tiene(low, "mas corta", "mas corto", "mas cortita", "acortar", "acortala", "acortalo"):
-        nuevo = _paso(datos["largo"], LARGOS_ORDEN, -1, "medio")
+        # Con un largo escrito en cm se mueve el numero: pasar a la etiqueta de abajo
+        # saltaria 8 o 10 cm de golpe y perderia el numero que la persona pidio.
+        if datos["largo_cm"] is not None:
+            datos["largo_cm"] = max(11.0, float(datos["largo_cm"]) - PASO_LARGO_CM)
+            datos["acotados"] = [*datos["acotados"], "largo_cm"]
+        else:
+            nuevo = _paso(datos["largo"], LARGOS_ORDEN, -1, "medio")
     elif _tiene(low, "mas larga", "mas largo", "alargar", "alargala", "alargalo"):
-        nuevo = _paso(datos["largo"], LARGOS_ORDEN, +1, "medio")
+        if datos["largo_cm"] is not None:
+            datos["largo_cm"] = min(150.0, float(datos["largo_cm"]) + PASO_LARGO_CM)
+            datos["acotados"] = [*datos["acotados"], "largo_cm"]
+        else:
+            nuevo = _paso(datos["largo"], LARGOS_ORDEN, +1, "medio")
     elif _tiene(low, "corta", "corto", "cortita", "cortito") and "manga" not in low:
         nuevo = "corto"
     elif _tiene(low, "larga", "largo") and "manga" not in low and datos["largo_cm"] is None:
