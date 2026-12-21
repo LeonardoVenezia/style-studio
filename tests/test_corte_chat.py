@@ -235,3 +235,38 @@ def test_el_ribete_no_convierte_el_bolsillo_en_vivo() -> None:
     assert sin_bolsillo["brief"]["bolsillo_tipo"] is None
     con_vivo = chat_turno(ChatRequest(mensaje="una pollera con bolsillo de ribete"))
     assert con_vivo["brief"]["bolsillo_tipo"] == "vivo"
+
+
+def test_cuarta_tanda_sinonimos_y_numeros_mal_leidos() -> None:
+    """Cuarta tanda: sinonimos que se perdian y un numero que caia en otro lado."""
+    from api.corte import ChatRequest, chat_turno
+
+    # "goma" es la cintura elastica en el habla de aca
+    for frase in (
+        "una pollera con goma en la cintura",
+        "un pantalon con goma",
+        "una pollera con cintura de elástico",
+        "un pantalon con cintura elastizada",
+    ):
+        assert chat_turno(ChatRequest(mensaje=frase))["brief"]["cintura"] == "elastica", frase
+
+    # "boca de 20 cm" es la boca del pantalon, no la del bolsillo
+    pantalon = chat_turno(ChatRequest(mensaje="un pantalon con boca de 20 cm"))
+    assert pantalon["brief"]["bolsillo_boca"] is None
+    assert "boca de la pierna" in pantalon["mensaje"]
+    # ...pero con un bolsillo en el pedido, sigue siendo la boca del bolsillo
+    vivo = chat_turno(ChatRequest(mensaje="una pollera con bolsillo de vivo de boca 15"))
+    assert vivo["brief"]["bolsillo_boca"] == 15
+
+    # al tobillo no es a la rodilla, y en un pantalon no es el piso
+    assert chat_turno(ChatRequest(mensaje="una pollera al tobillo"))["brief"]["largo"] == "muy_largo"
+    assert chat_turno(ChatRequest(mensaje="un pantalon al tobillo"))["brief"]["largo"] == "largo"
+    assert chat_turno(ChatRequest(mensaje="una pollera a la rodilla"))["brief"]["largo"] == "medio"
+
+    # avisos nuevos
+    for frase, esperado in (
+        ("un pantalon con tiros altos", "altura de la cintura"),
+        ("una pollera con pretina ancha", "cinturilla va de 4 cm"),
+        ("un vestido con tiras", "tiras finas"),
+    ):
+        assert esperado.lower() in chat_turno(ChatRequest(mensaje=frase))["mensaje"].lower(), frase

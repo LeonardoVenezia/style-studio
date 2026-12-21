@@ -1108,6 +1108,10 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 
 ## Auditoria de pedidos que el chat aceptaba sin hacerlos (20-dic-2026)
 
+- [x] Cuarta tanda (21-dic, 00:10): sinonimos y numeros mal leidos. "goma" y "cintura de
+  elastico" no daban cintura elastica (se perdia el pedido y salia rigida); "boca de 20 cm" en un
+  pantalon se metia como boca del BOLSILLO; "al tobillo" daba largo a la rodilla; "tiros altos",
+  "pretina ancha" y "tiras" no avisaban. Los cuatro corregidos, con test.
 - [x] Tercera tanda (20-dic, 05:00): quince pedidos mas, entre ellos los dos que mas se piden de un
   buzo (capucha y bolsillo canguro), cintura baja, puños en una prenda que no es el buzo, cuello
   alto, manga ranglan, canesú, vista, doble tela, bajo deshilachado, plisado, jogger y jean. Tambien

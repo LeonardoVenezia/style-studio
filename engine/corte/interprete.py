@@ -72,6 +72,9 @@ _NO_SOPORTADO = {
     # Segunda tanda de la auditoria (20-dic).
     "cinturilla ancha": "cinturilla ancha",
     "cintura ancha": "cinturilla ancha",
+    "pretina ancha": "cinturilla ancha",
+    "tiros altos": "cintura alta",
+    "tiras": "tiras",
     "sin cinturilla": "sin cinturilla",
     "sin pretina": "sin cinturilla",
     "dobladillo ancho": "dobladillo ancho",
@@ -263,7 +266,10 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
             datos["bolsillo_alto"] = _num(m_b.group(2))
         if _tiene(low, "de vivo", "vivo", "ribete"):
             datos["bolsillo_tipo"] = "vivo"
-            m_boca = re.search(rf"(?:boca|de) {_CM} ?cm", low)
+            # "boca de 15" o "boca de 15 cm" o "de 15 cm"
+            m_boca = re.search(rf"boca (?:de )?{_CM}(?: ?cm)?", low) or re.search(
+                rf"de {_CM} ?cm", low
+            )
             if m_boca:
                 datos["bolsillo_boca"] = _num(m_boca.group(1))
         m_c = re.search(rf"(?:a|con el borde de arriba a) {_CM} ?cm bajo la cintura", low)
@@ -276,9 +282,21 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         datos["bolsillo_tipo"] = "parche"
     elif _tiene(low, "de vivo", "de ribete"):
         datos["bolsillo_tipo"] = "vivo"
+    # "boca de 20 cm" es la boca del pantalon, no la del bolsillo: solo se toma
+    # como boca del bolsillo si el pedido habla de un bolsillo o si el brief ya
+    # trae un vivo (el caso de "y la boca de 14" en un turno siguiente).
+    hay_bolsillo = (
+        _tiene(low, "bolsillo", "bolsillos")
+        or base.bolsillo_tipo == "vivo"
+        or datos["bolsillo_tipo"] == "vivo"
+    )
     m_boca_suelta = re.search(rf"boca de {_CM}(?: ?cm)?", low)
-    if m_boca_suelta:
+    if m_boca_suelta and hay_bolsillo:
         datos["bolsillo_boca"] = _num(m_boca_suelta.group(1))
+    elif m_boca_suelta and datos["prenda"] in ("pantalon", "short"):
+        aviso_boca = ALTERNATIVAS["boca de pierna"]
+        if aviso_boca not in datos["no_soportado"]:
+            datos["no_soportado"].append(aviso_boca)
 
     # --- pedidos que no hacemos (en la prenda actual o sin prenda)
     avisos = list(datos["no_soportado"])
@@ -385,8 +403,12 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         nuevo = "muy_corto"
     elif _tiene(low, "capri"):
         nuevo = "corto"
-    elif _tiene(low, "rodilla", "tobillero", "tobillo"):
+    elif _tiene(low, "rodilla"):
         nuevo = "medio"
+    elif _tiene(low, "tobillo", "tobillero", "al tobillo"):
+        # en una pollera o un vestido el tobillo es el largo maximo; en un
+        # pantalon es el largo normal, no el piso.
+        nuevo = "largo" if datos["prenda"] in ("pantalon", "short") else "muy_largo"
     elif _tiene(low, "midi"):
         nuevo = "largo"
     elif _tiene(low, "maxi", "hasta el piso", "hasta los pies"):
@@ -477,10 +499,20 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     # --- tipo de pinza (hoy solo la pollera elige)
     if _tiene(low, "sin pinzas", "sin pinza"):
         datos["pinzas"] = "ninguna"
-    elif _tiene(low, "con pinzas", "pinzas de cintura"):
+    elif _tiene(low, "con pinzas", "con pinza", "pinzas de cintura", "pinza de cintura"):
         datos["pinzas"] = "cintura"
     # --- tipo de cintura (pollera)
-    if _tiene(low, "cintura elastica", "cintura con elastico", "con elastico", "elastizada"):
+    if _tiene(
+        low,
+        "cintura elastica",
+        "cintura con elastico",
+        "cintura de elastico",
+        "elastico en la cintura",
+        "con elastico",
+        "elastizada",
+        "cintura elastizada",
+        "goma",
+    ):
         datos["cintura"] = "elastica"
     elif _tiene(low, "cintura rigida", "con cierre", "con cinturilla"):
         datos["cintura"] = "rigida"

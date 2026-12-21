@@ -1772,3 +1772,19 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** el buzo se presenta como lo que es (cuello redondo de punto, sin capucha). Si Leo
   quiere capucha o canguro, es una pieza nueva por cada uno y se define con el. Ojo con los acentos:
   `plano()` los saca antes de comparar, asi que las claves de `_NO_SOPORTADO` van sin acento.
+
+## D091 — Cuarta tanda: sinonimos que se perdian y un numero que caia en otro lado (21-dic-2026)
+
+- **Decision:** "goma", "cintura de elastico", "elastico en la cintura" y "cintura elastizada"
+  piden cintura elastica. "boca de X cm" es la boca de la pierna salvo que el pedido hable de un
+  bolsillo o el brief ya traiga un vivo. "Al tobillo" es largo maxi en pollera y vestido, y largo
+  normal en pantalon y short. Avisan "tiros altos", "pretina ancha" y "tiras".
+- **Alternativas:** (a) dejar "boca de X" como boca del bolsillo; (b) mapear "al tobillo" siempre a
+  largo maxi.
+- **Motivo:** (a) metia un numero en el campo equivocado y el bolsillo salia con una boca que nadie
+  pidio; (b) en un pantalon el tobillo es el bajo normal, no el piso, y el molde habria quedado 15 cm
+  mas largo. Lo de "goma" es el habla de aca: sin eso, pedir cintura elastica devolvia una prenda
+  rigida sin decirlo.
+- **Consecuencia:** el test cubre los dos lados de "boca" (pierna y bolsillo) y los dos de "al
+  tobillo" (pollera y pantalon). Queda pendiente la boca de la pierna con numero: la API la acepta
+  (`boca_extra`), el chat todavia no la pide y por eso avisa.

@@ -221,6 +221,11 @@ ALTERNATIVAS: dict[str, str] = {
         "con bolsillo de parche o de vivo."
     ),
     "ribete": "El ribete en el borde todavía no lo hago; el bolsillo de ribete sí, si lo pedís así.",
+    "boca de pierna": (
+        "La boca de la pierna se elige por pierna (pitillo, recto o ancho); "
+        "con un número todavía no la cambio."
+    ),
+    "tiras": "Las tiras finas (tirantes) todavía no las hago: el hombro va con manga o al bies.",
     "puños": "Los puños los lleva el buzo; esta prenda sale con el bajo de la manga común.",
     "ranglan": "La manga ranglán todavía no la hago: la manga va montada en la sisa.",
     "cintura rigida short": (
