@@ -254,6 +254,14 @@ ALTERNATIVAS: dict[str, str] = {
     "lazo": "El lazo no viene con el molde: la cintura va con la cinturilla lisa.",
     "velcro": "La cinturilla cierra con gancho o botón; con velcro no la hago.",
     "botones": "La cinturilla cierra con un gancho o un botón; varios botones no los hago.",
+    "tela de punto": (
+        "Este molde está trazado para tela plana. De punto el calce, los márgenes y el remate "
+        "cambian: si la querés de jersey, decímelo y lo vemos antes de cortar."
+    ),
+    "tela plana": (
+        "Este molde está trazado para tela de punto. Con una tela plana el calce queda justo y "
+        "las costuras no dan de sí: avisame antes de cortar."
+    ),
     "reversible": (
         "Una prenda reversible se arma distinto: sin costuras a la vista y el bajo limpio de los "
         "dos lados. Ese molde todavía no lo hago; este sale con las costuras de un solo lado."

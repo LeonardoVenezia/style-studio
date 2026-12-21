@@ -1309,3 +1309,13 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   el bajo limpio de los dos lados), y este sale con las costuras de un solo lado.
 - [x] "Dos cinturas" no se entiende: pregunta si es una cintura mas ancha (y cuantos cm) o
   otra cosa.
+
+## Duodecima tanda: la tela que el molde no asume (21-dic-2026)
+
+- [x] "Una pollera de jersey" o "un pantalon de punto" entraban sin decir que el molde esta
+  trazado para tela plana: ahora avisa ("De punto el calce, los margenes y el remate cambian").
+  Al reves tambien: "una remera de gabardina" avisa que el molde es de punto.
+- [x] Las telas que si sirven no avisan: lino, gabardina, frisa en el buzo, y "algodon" queda
+  afuera de la lista porque es tanto jersey como popelina.
+- [x] Tope de avisos: un pedido con siete cosas que el molde no hace da seis avisos distintos,
+  sin pisarse ni repetirse.

@@ -331,6 +331,25 @@ def _acotar_numeros(datos: dict[str, object]) -> None:
 
 # Unidades que se pasan a cm antes de interpretar. No es una suposicion: es aritmetica,
 # y el aviso dice que se hizo la cuenta.
+# Telas de punto y telas planas: el molde esta trazado para una de las dos, y decirlo
+# evita un calce que no es el que la persona espera.
+_TELAS_DE_PUNTO = ("jersey", "punto", "rib", "lycra", "elastano", "felpa", "frisa", "interlock")
+_TELAS_PLANAS = (
+    "lino",
+    "gabardina",
+    # "algodon" queda afuera: es tanto jersey de algodon (punto) como popelina (plano).
+    "sarga",
+    "denim",
+    "popelina",
+    "viscosa",
+    "crepe",
+    "saten",
+    "drill",
+    "lana",
+)
+_PRENDAS_PLANAS = ("pollera", "pantalon", "short", "vestido")
+_PRENDAS_DE_PUNTO = ("remera", "buzo")
+
 # "un metro y medio" se escribe tanto en castellano que conviene leerlo tal cual.
 _METRO_Y_MEDIO = re.compile(r"\b(?:un |1 )?metro y medio\b")
 
@@ -538,6 +557,15 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                     if datos["prenda"] != cercana:
                         datos.update(prenda=cercana, largo=None, largo_cm=None, ajuste=ajuste)
                         datos.update(manga=manga, manga_cm=None, vuelo=None, pierna=None)
+    # La tela no cambia el molde: si no es la que el trazado asume, se dice.
+    if datos["prenda"] in _PRENDAS_PLANAS and _tiene(low, *_TELAS_DE_PUNTO):
+        aviso = ALTERNATIVAS["tela de punto"]
+        if aviso not in avisos:
+            avisos.append(aviso)
+    elif datos["prenda"] in _PRENDAS_DE_PUNTO and _tiene(low, *_TELAS_PLANAS):
+        aviso = ALTERNATIVAS["tela plana"]
+        if aviso not in avisos:
+            avisos.append(aviso)
     if _tiene(low, "dos cinturas", "doble cintura", "dos cinturillas", "doble cinturilla"):
         aviso = (
             "No sé qué querés decir con dos cinturas: si es una cintura más ancha, decime cuántos "

@@ -595,3 +595,28 @@ def test_undecima_tanda_decimales_reversible_y_dos_cinturas() -> None:
     # dos cinturas: se pregunta
     dos = r("un pantalon con dos cinturas")
     assert any("dos cinturas" in a and "decime" in a for a in dos["no_soportado"])
+
+
+def test_duodecima_tanda_tela_y_tope_de_avisos() -> None:
+    """El molde no cambia con la tela, y los avisos no se pisan cuando son muchos."""
+    from api.corte import ChatRequest, chat_turno
+
+    def r(f):
+        return chat_turno(ChatRequest(mensaje=f))
+
+    # tela de punto en un molde de tela plana (y al reves)
+    assert any("trazado para tela plana" in a for a in r("una pollera de jersey")["no_soportado"])
+    assert any("trazado para tela plana" in a for a in r("un pantalon de punto")["no_soportado"])
+    assert any("trazado para tela de punto" in a for a in r("una remera de gabardina")["no_soportado"])
+    # las telas que sirven no avisan
+    assert not r("una pollera de lino")["no_soportado"]
+    assert not r("una remera de algodon")["no_soportado"]
+    assert not r("un buzo de frisa")["no_soportado"]
+
+    # seis avisos distintos en un solo pedido, sin pisarse
+    muchos = r(
+        "una pollera con encaje, puntilla, forro, reversible, con trabillas, con velcro "
+        "y con cinturon"
+    )
+    assert len(muchos["no_soportado"]) == 6
+    assert len(set(muchos["no_soportado"])) == 6
