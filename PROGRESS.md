@@ -1226,3 +1226,17 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
 - [x] Un talle que no existe ya se decia ("No conozco el talle 60; uso el M").
 - [x] La campera (y el tapado, el abrigo) ahora ofrecen el buzo y no la remera: manga larga,
   cuerpo cerrado, cinturilla abajo es lo mas parecido a una campera.
+
+## Repaso de coherencia de la noche (21-dic-2026)
+
+Tres cosas que pasaban cada una su test pero no cerraban entre si:
+- [x] "Un pantalon al tobillo de 90 cm" ignoraba el 90 y ponia 100 (el despeje pisaba el
+  numero de la persona). Ahora, si el largo viene escrito en cm, ese numero manda y el aviso
+  del despeje no aparece.
+- [x] "Cinturilla de 20 cm" daba dos avisos encadenados (1 a 15, despues 8). Ahora el chat
+  acota en 2 a 8 con un solo aviso; el diseno sigue acotando lo que llega por API, con su
+  motivo (mas de 8 es un canesu).
+- [x] El aviso de campera decia "te armo una remera suelta como base" mientras el molde
+  ofrecia el buzo. Ahora el texto y el molde dicen lo mismo.
+- [x] Test de conjunto (`test_coherencia_de_la_noche`): tobillo con y sin numero, cinturilla
+  fuera de rango, cinturilla y botones juntos, campera, medidas raras y cinturilla juntas.

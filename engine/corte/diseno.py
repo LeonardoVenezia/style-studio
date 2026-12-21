@@ -182,7 +182,10 @@ ETIQUETA_AJUSTE = {
 # Pedidos conocidos que el motor NO hace, con la alternativa mas cercana.
 ALTERNATIVAS: dict[str, str] = {
     "short": "Todavía no hago shorts. El pantalón con largo muy corto (pescador) es lo más cerca.",
-    "campera": "Todavía no hago camperas ni abrigos. Te armo una remera suelta como base.",
+    "campera": (
+        "Todavía no hago camperas ni abrigos. Lo más parecido que tengo es el buzo: manga "
+        "larga, cuerpo cerrado y cinturilla abajo."
+    ),
     "camisa": "Todavía no hago camisas (cuello y botones). Te armo una remera, que es lo más parecido.",
     "estampa": "El molde no lleva estampa: el diseño floreado lo ponés vos con la tela que elijas.",
     "musculosa": "Todavía no hago prendas sin mangas. Te armo una remera con manga corta.",

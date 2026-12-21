@@ -289,8 +289,8 @@ _LIMITES_NUMEROS: dict[str, tuple[float, float, str]] = {
     "manga_cm": (1.0, 80.0, "manga"),
     "boca_cm": (10.0, 60.0, "boca de la pierna"),
     "escote_cm": (1.0, 40.0, "escote"),
-    "cinturilla_cm": (1.0, 15.0, "cinturilla"),
     "bolsillo_boca": (8.0, 20.0, "boca del bolsillo"),
+    "cinturilla_cm": (2.0, 8.0, "cinturilla"),
 }
 
 
@@ -595,12 +595,20 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         nuevo = "largo"
     if nuevo:
         datos.update(largo=nuevo, largo_cm=None)
-        # El despeje del tobillo se aplica despues del update, que limpia largo_cm.
+        # El despeje del tobillo se aplica despues del update, que limpia largo_cm. Si la
+        # persona escribio el largo en cm ("al tobillo de 90 cm"), ese numero manda y el
+        # despeje no se toca.
         if _tiene(low, "tobillo", "tobillero", "al tobillo") and datos["prenda"] == "pantalon":
-            datos["largo_cm"] = LARGOS["pantalon"]["largo"] - TOBILLO_DESPECE_CM
-            aviso_tobillo = ALTERNATIVAS["tobillo pantalon"]
-            if aviso_tobillo not in datos["no_soportado"]:
-                datos["no_soportado"].append(aviso_tobillo)
+            pedido_cm = re.search(rf"tobillo\s*(?:de\s*)?{_CM}", low) or re.search(
+                rf"{_CM}\s*(?:cm|centimetros)?\s*de\s*largo", low
+            )
+            if pedido_cm:
+                datos["largo_cm"] = _num(pedido_cm.group(1))
+            else:
+                datos["largo_cm"] = LARGOS["pantalon"]["largo"] - TOBILLO_DESPECE_CM
+                aviso_tobillo = ALTERNATIVAS["tobillo pantalon"]
+                if aviso_tobillo not in datos["no_soportado"]:
+                    datos["no_soportado"].append(aviso_tobillo)
 
     # --- vuelo (pollera) y pierna (pantalon)
     if _tiene(low, "campana"):

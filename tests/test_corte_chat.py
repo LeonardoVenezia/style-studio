@@ -320,8 +320,9 @@ def test_la_cinturilla_ancha_avisa_que_tapa_el_cierre() -> None:
 
     # Fuera de rango: queda en el limite y lo dice.
     fuera = chat_turno(ChatRequest(mensaje="una pollera con cinturilla de 9 cm"))
-    assert fuera["brief"]["cinturilla_cm"] == 9.0
-    assert any("la dejé en 8 cm" in a for a in fuera["no_soportado"])
+    # el chat acota al rango del molde y lo dice (un solo aviso)
+    assert fuera["brief"]["cinturilla_cm"] == 8.0
+    assert any("va de 2 a 8 cm" in a for a in fuera["no_soportado"])
 
 
 def test_cuarta_tanda_de_pedidos_que_el_molde_no_hace() -> None:
@@ -430,3 +431,37 @@ def test_la_campera_ofrece_el_buzo_y_no_la_remera() -> None:
     campera = chat_turno(ChatRequest(mensaje="una campera de jean"))
     assert campera["brief"]["prenda"] == "buzo"
     assert any("campera" in a.lower() for a in campera["no_soportado"])
+
+
+def test_coherencia_de_la_noche() -> None:
+    """Repaso de conjunto: los cambios de la noche no se pisan entre si."""
+    from api.corte import ChatRequest, chat_turno
+
+    def r(f):
+        return chat_turno(ChatRequest(mensaje=f))
+
+    # el tobillo con numero: el numero de la persona manda y no se avisa el despeje
+    con_numero = r("un pantalon al tobillo de 90 cm")
+    assert con_numero["brief"]["largo_cm"] == 90.0
+    assert not con_numero["no_soportado"]
+    assert "Largo al tobillo: 90 cm" in con_numero["ajustes"][0]
+    # sin numero: el despeje de 4 cm y su aviso
+    sin_numero = r("un pantalon al tobillo")
+    assert sin_numero["brief"]["largo_cm"] == 100.0
+    assert any("4 cm más corto" in a for a in sin_numero["no_soportado"])
+
+    # cinturilla fuera de rango: un solo aviso, no dos
+    fuera = r("una pollera con cinturilla de 20 cm")
+    assert len([a for a in fuera["no_soportado"] if "cinturilla" in a.lower()]) == 1
+    # y en rango con botones: los dos avisos son de cosas distintas
+    dos = r("un pantalon con cinturilla de 8 cm y botones")
+    assert any("botones" in a for a in dos["no_soportado"])
+    assert any("a la vista" in a for a in dos["no_soportado"])
+    # la campera ofrece el buzo y el aviso dice lo mismo
+    campera = r("una campera de jean")
+    assert campera["brief"]["prenda"] == "buzo"
+    assert any("buzo" in a for a in campera["no_soportado"])
+    # medidas raras y cinturilla juntas: cada aviso por su lado
+    juntas = r("una pollera con cintura de 40 cm y cinturilla de 6 cm")
+    assert any("fuera de lo razonable" in a for a in juntas["no_soportado"])
+    assert "Cinturilla: 6 cm terminada (12 cm de tela doblada al medio)." in juntas["ajustes"]
