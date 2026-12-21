@@ -77,3 +77,33 @@ def test_el_periodo_es_el_mes_calendario() -> None:
 
     assert periodo_actual(datetime(2026, 12, 21, tzinfo=UTC)) == "2026-12"
     assert periodo_actual(datetime(2027, 1, 1, tzinfo=UTC)) == "2027-01"
+
+
+def test_la_ruta_del_chat_cae_a_modo_basico_con_aviso(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """De punta a punta por la ruta HTTP: con la clave de acceso y el tope en 2,
+    el tercer pedido contesta en modo basico con el aviso, sin error."""
+    import api.corte as corte
+    from api.main import app
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("CHAT_ACCESS_KEY", "clave-de-prueba")
+    monkeypatch.setenv("SUBQ_API_KEY", "clave-falsa")
+    monkeypatch.setenv("IA_TOPE_MENSUAL", "2")
+    monkeypatch.setenv("IA_CONTADOR", "memoria")
+    monkeypatch.setattr(corte, "_TOPE_IA", None)
+    cliente = TestClient(app)
+    respuestas = [
+        cliente.post(
+            "/corte/chat",
+            json={"mensaje": "una pollera corta"},
+            headers={"X-Acceso-Chat": "clave-de-prueba"},
+        )
+        for _ in range(3)
+    ]
+    assert [r.status_code for r in respuestas] == [200, 200, 200]
+    tercera = respuestas[2].json()
+    assert tercera["aviso_ia"] == AVISO_TOPE_IA
+    assert tercera["modo"] == "basico"
+    assert tercera["listo"] is True
