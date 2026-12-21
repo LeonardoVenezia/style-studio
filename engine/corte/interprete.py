@@ -131,6 +131,7 @@ _NO_SOPORTADO = {
     "lazada": "lazo",
     "velcro": "velcro",
     "bolsillo de reloj": "bolsillo cargo",
+    "botones": "botones",
 }
 # El resto de lo no soportado no tiene prenda cercana segura.
 _PRENDA_CERCANA = {
@@ -144,6 +145,27 @@ _DEFECTO_CERCANA = {
     "campera": ("muy_suelto", "larga"),
     "musculosa": (None, "corta"),
 }
+# Prendas que el motor no hace. Se nombran antes de volver a preguntar cual, para
+# que el pedido no quede sin respuesta. Las claves van como las deja `plano()`.
+_PRENDAS_QUE_NO = {
+    "chaleco": "el chaleco",
+    "mono": "el mono",
+    "jardinera": "la jardinera",
+    "pijama": "el pijama",
+    "capa": "la capa",
+    "body": "el body",
+    "polera": "la polera",
+    "conjunto": "el conjunto",
+    "bombacha": "la bombacha",
+    "corpino": "el corpiño",
+    "malla": "la malla",
+    "enterito": "el enterito",
+    "saco": "el saco",
+    "blazer": "el blazer",
+    "kimono": "el kimono",
+    "tunica": "la túnica",
+}
+
 _DELEGA = (
     "improvisa",
     "improvisame",
@@ -370,6 +392,16 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                     if datos["prenda"] != cercana:
                         datos.update(prenda=cercana, largo=None, largo_cm=None, ajuste=ajuste)
                         datos.update(manga=manga, manga_cm=None, vuelo=None, pierna=None)
+    if datos["prenda"] is None:
+        for palabra, nombre in _PRENDAS_QUE_NO.items():
+            if _tiene(low, palabra):
+                aviso = (
+                    f"{nombre.capitalize()} no lo hago todavía: puedo hacer una pollera, un "
+                    "pantalón, un short, una remera, un vestido o un buzo."
+                )
+                if aviso not in avisos:
+                    avisos.append(aviso)
+                break
     datos["no_soportado"] = avisos[:6]
 
     # --- talle

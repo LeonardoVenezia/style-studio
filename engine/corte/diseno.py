@@ -235,6 +235,7 @@ ALTERNATIVAS: dict[str, str] = {
     "cinturon": "El cinturón no viene con el molde: la prenda sale sin cinturón.",
     "lazo": "El lazo no viene con el molde: la cintura va con la cinturilla lisa.",
     "velcro": "La cinturilla cierra con gancho o botón; con velcro no la hago.",
+    "botones": "La cinturilla cierra con un gancho o un botón; varios botones no los hago.",
     "tobillo pantalon": (
         "En el pantalón, «al tobillo» lo tomé 4 cm más corto que el largo al piso: ese despeje es "
         "una estimación mía, no sale de la fuente. Si lo querés exacto, pedímelo en cm."

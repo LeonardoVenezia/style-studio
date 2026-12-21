@@ -342,3 +342,27 @@ def test_cuarta_tanda_de_pedidos_que_el_molde_no_hace() -> None:
     for frase, esperado in casos:
         dicho = chat_turno(ChatRequest(mensaje=frase))["mensaje"]
         assert esperado.lower() in dicho.lower(), (frase, dicho)
+
+
+def test_quinta_tanda_prendas_y_botones() -> None:
+    """Quinta tanda: prendas que no estan en el catalogo y botones de mas."""
+    from api.corte import ChatRequest, chat_turno
+
+    for frase, nombre in (
+        ("un chaleco", "El chaleco no lo hago"),
+        ("un mono de lino", "El mono no lo hago"),
+        ("una jardinera", "La jardinera no lo hago"),
+        ("un pijama", "El pijama no lo hago"),
+    ):
+        dicho = chat_turno(ChatRequest(mensaje=frase))["mensaje"]
+        assert nombre in dicho, (frase, dicho)
+        # igual pregunta cual hacer: el pedido no queda sin respuesta ni sin salida
+        assert "¿Qué querés que arme" in dicho
+
+    con_botones = chat_turno(ChatRequest(mensaje="una pollera con botones"))["mensaje"]
+    assert "varios botones no los hago" in con_botones
+    dos = chat_turno(ChatRequest(mensaje="una pollera con dos botones"))["mensaje"]
+    assert "varios botones no los hago" in dos
+    # uno solo es lo que el molde hace: no se avisa nada
+    uno = chat_turno(ChatRequest(mensaje="un pantalon con un boton"))["mensaje"]
+    assert "varios botones" not in uno

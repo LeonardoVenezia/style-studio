@@ -1189,3 +1189,12 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   cierra con gancho o botón. Ahora lo dice.
 - [x] El metodo queda como test: la tabla de frases en `test_cuarta_tanda_de_pedidos_que_el_molde_no_hace`
   falla si alguno vuelve a pasar en silencio.
+
+## Quinta tanda: prendas fuera del catalogo y botones de mas (21-dic-2026)
+
+- [x] Pedir una prenda que el motor no hace ("un chaleco", "un mono", "una jardinera", "un
+  pijama", "una capa", "un body", "una polera", "un conjunto", "una malla", "un saco" y otras)
+  volvia a preguntar "¿Qué querés que arme?" sin decir nunca que esa prenda no se hace. Ahora
+  el chat lo dice primero, con la lista de lo que si hace, y despues pregunta.
+- [x] "Con botones" o "con dos botones" se aceptaba en silencio: la cinturilla cierra con un
+  gancho o un boton. Ahora lo avisa. Un solo boton no avisa nada, porque es lo que el molde hace.
