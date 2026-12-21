@@ -239,7 +239,7 @@ def _header(
     t = NOMBRES[lang]
     titulo = titulo_patron(pattern, lang)
     out: list[str] = []
-    out.append(_texto(1.0, 1.9, 11.0, f"{titulo} - talle {pattern.talle}", col, 0))
+    out.append(_texto(1.0, 1.9, 11.0, f"{titulo} - {pattern.nombre_talle}", col, 0))
     texto = (
         f"Margenes incluidos: costura {params.margen_costura:g} cm, curvas "
         f"{params.margen_curva:g} cm, dobladillo {params.margen_dobladillo:g} cm. "

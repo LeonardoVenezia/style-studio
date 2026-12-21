@@ -81,6 +81,17 @@ def _sin_none(**kw: float | None) -> dict[str, float]:
     return {k: v for k, v in kw.items() if v is not None}
 
 
+def _medidas_texto(medidas: dict[str, float]) -> str:
+    """Las medidas como se escriben aca: "cintura 64, cadera 92,9"."""
+    orden = [campo for campo in MEDIDAS_CAMPOS if campo in medidas]
+    return ", ".join(f"{campo} {medidas[campo]:g}".replace(".", ",") for campo in orden)
+
+
+def _etiqueta_medidas(medidas: dict[str, float]) -> str:
+    """Como se nombra la prenda cuando sale de medidas propias y no de un talle."""
+    return f"medidas propias ({_medidas_texto(medidas)})"
+
+
 def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
     """Genera y verifica el patron tal cual se pidio. ValueError si no cierra."""
     if req.talle not in BODY_SIZES:
@@ -222,6 +233,9 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
                 escote_cm=req.escote_cm,
             ),
         )
+    if req.medidas:
+        # El molde sale de las medidas de la persona, no de un talle: la prenda lo dice.
+        patron = replace(patron, etiqueta=_etiqueta_medidas(req.medidas))
     verificar(patron, params=params).raise_if_failed()
     if req.avisos:
         # Los avisos del chat viajan con el pedido para que queden impresos en el PDF.
@@ -329,6 +343,7 @@ def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, ob
         "objetivos": [{k: getattr(o, k) for k in o.__dataclass_fields__} for o in patron.objetivos],
         "verificado": True,
         "marcables": _marcables_dict(patron, params),
+        "etiqueta_talle": patron.nombre_talle,
         "costuras": _costuras_dict(patron),
     }
 
@@ -417,7 +432,11 @@ def _texto_resultado(
         nombre = "pantalón clásico"
     elif d.prenda == "short":
         nombre = "short con cintura elástica"
-    lineas = [f"Listo, armé tu {nombre} en talle {d.talle}."]
+    lineas = [
+        f"Listo, armé tu {nombre} a tus medidas ({_medidas_texto(d.medidas)})."
+        if d.medidas
+        else f"Listo, armé tu {nombre} en talle {d.talle}."
+    ]
     if d.ajustes:
         lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in d.ajustes))
     todos = (*d.no_soportado, *avisos_extra)

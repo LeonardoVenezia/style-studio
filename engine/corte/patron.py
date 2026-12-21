@@ -137,6 +137,18 @@ class CortePattern:
     # Opciones de construccion que no son numeros (tipo de cintura, por ejemplo):
     # las consumen las declaraciones de costura para armar el mapa que corresponde.
     opciones: dict[str, str] = field(default_factory=dict)
+    # Como se nombra el talle en la prenda cuando NO sale de un talle (por ejemplo
+    # "medidas propias (cintura 64, cadera 92,9)"). Vacio = sale de un talle.
+    etiqueta: str = ""
+
+    @property
+    def nombre_talle(self) -> str:
+        """Lo que se imprime en la prenda: "talle M" o "medidas propias (...)".
+
+        Un molde que dice un talle que no es, es un dato falso en la prenda que se
+        vende: cuando sale de medidas propias se nombra por las medidas.
+        """
+        return self.etiqueta or f"talle {self.talle}"
 
     def piece(self, key: str) -> Piece:
         for p in self.pieces:

@@ -1362,3 +1362,10 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   `api/limites.py` que el script no copiaba). Despliegue en un solo paso con
   `scripts/deploy_corte_api.sh`, que fija el proyecto por nombre antes de desplegar y verifica
   `/health`: asi un deploy no puede crear un proyecto nuevo en la cuenta del usuario.
+
+## Encabezado por medidas propias (21-dic-2026)
+
+- [x] Cuando el molde sale de medidas propias y no de un talle, la prenda lo dice: el PDF y el
+  SVG dicen "medidas propias (cintura 64, cadera 92,9)" en vez de "talle M", el resumen lleva
+  `etiqueta_talle` y el chat arma "a tus medidas (...)". Un molde que dice un talle que no es,
+  es un dato falso en la prenda que se vende.

@@ -1919,3 +1919,14 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   instancia (`IA_CONTADOR=memoria`), asi que el tope real es por instancia y no global. Una
   cuenta global necesita un almacen compartido (Vercel KV/Upstash o similar), que es un
   recurso nuevo y lo decide el usuario.
+
+## D100 - La prenda dice "medidas propias" cuando no sale de un talle (21-dic-2026)
+
+- **Contexto:** una pollera generada desde medidas (cintura 64, cadera 92,9) salía con
+  "Pollera recta - talle M" en el PDF y en el SVG, y el chat decía "en talle M". El talle es
+  solo la etiqueta por defecto cuando el molde sale de medidas.
+- **Decision:** `CortePattern.etiqueta` guarda como se nombra la prenda cuando no sale de un
+  talle (`"medidas propias (cintura 64, cadera 92,9)"`); `nombre_talle` devuelve eso o
+  `"talle M"`. Lo usan el PDF, el SVG, el resumen (`etiqueta_talle`) y el chat.
+- **Consecuencia:** las prendas por talle no cambian (etiqueta vacía). Test nuevo en
+  `tests/test_corte_etiqueta.py`.

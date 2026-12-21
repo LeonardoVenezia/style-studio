@@ -207,7 +207,7 @@ def pattern_svg(
   </marker>
 </defs>
 <text x="{_fmt(_PAD)}" y="{_fmt(alto_total - 2.0)}" font-size="3" font-family="sans-serif">
-{html.escape(titulo)} - {html.escape(pattern.talle)}</text>
+{html.escape(titulo)} - {html.escape(pattern.nombre_talle)}</text>
 {body}
 </svg>
 """
