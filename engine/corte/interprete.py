@@ -133,6 +133,8 @@ _NO_SOPORTADO = {
     "velcro": "velcro",
     "bolsillo de reloj": "bolsillo cargo",
     "botones": "botones",
+    "reversible": "reversible",
+    "de doble faz": "reversible",
 }
 # El resto de lo no soportado no tiene prenda cercana segura.
 # La prenda que se ofrece cuando la pedida no se hace. La campera va al buzo y no a
@@ -222,6 +224,11 @@ def plano(texto: str) -> str:
 
 def _num(s: str) -> float:
     return float(s.replace(",", "."))
+
+
+def _cm(valor: float) -> str:
+    """Numero en cm como se escribe aca: con coma, sin ceros de mas."""
+    return f"{valor:g}".replace(".", ",")
 
 
 def _tiene(low: str, *palabras: str) -> bool:
@@ -314,8 +321,8 @@ def _acotar_numeros(datos: dict[str, object]) -> None:
                 acotados.append(campo)
             datos["acotados"] = acotados
             aviso = (
-                f"Pediste {valor:g} cm de {nombre}; lo que hago va de {bajo:g} a {alto:g} cm, "
-                f"así que lo dejé en {acotado:g} cm."
+                f"Pediste {_cm(float(valor))} cm de {nombre}; lo que hago va de {_cm(bajo)} a "
+                f"{_cm(alto)} cm, así que lo dejé en {_cm(acotado)} cm."
             )
             if aviso not in avisos:
                 avisos.append(aviso)
@@ -324,6 +331,9 @@ def _acotar_numeros(datos: dict[str, object]) -> None:
 
 # Unidades que se pasan a cm antes de interpretar. No es una suposicion: es aritmetica,
 # y el aviso dice que se hizo la cuenta.
+# "un metro y medio" se escribe tanto en castellano que conviene leerlo tal cual.
+_METRO_Y_MEDIO = re.compile(r"\b(?:un |1 )?metro y medio\b")
+
 _UNIDADES: tuple[tuple[str, float, str], ...] = (
     (r"(\d+(?:[.,]\d+)?)\s*(?:m|metros?)\b", 100.0, "m"),
     (r"(\d+(?:[.,]\d+)?)\s*(?:pulgadas?|inch(?:es)?|in)\b", 2.54, "pulgadas"),
@@ -333,6 +343,9 @@ _UNIDADES: tuple[tuple[str, float, str], ...] = (
 def _en_cm(low: str) -> tuple[str, list[str]]:
     """Pasa metros y pulgadas a cm en el texto. Devuelve el texto y los avisos."""
     avisos: list[str] = []
+    if _METRO_Y_MEDIO.search(low):
+        low = _METRO_Y_MEDIO.sub("150 cm", low)
+        avisos.append("Tomé «un metro y medio» como 150 cm.")
     for patron, factor, unidad in _UNIDADES:
 
         def _cambiar(m: re.Match[str], factor: float = factor, unidad: str = unidad) -> str:
@@ -525,6 +538,13 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                     if datos["prenda"] != cercana:
                         datos.update(prenda=cercana, largo=None, largo_cm=None, ajuste=ajuste)
                         datos.update(manga=manga, manga_cm=None, vuelo=None, pierna=None)
+    if _tiene(low, "dos cinturas", "doble cintura", "dos cinturillas", "doble cinturilla"):
+        aviso = (
+            "No sé qué querés decir con dos cinturas: si es una cintura más ancha, decime cuántos "
+            "cm; si es otra cosa, contámela y vemos."
+        )
+        if aviso not in avisos:
+            avisos.append(aviso)
     if not dudosas and not nombradas and _tiene(low, "la otra", "el otro") and len(low.split()) <= 5:
         # "la otra" no dice cual: se pregunta en vez de contestar como si nada.
         aviso = "No sé cuál es «la otra»: decime qué prenda querés y te la armo."
@@ -816,7 +836,7 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                 # La conversion ya explico el numero: se junta en un solo aviso.
                 avisos_unidades.clear()
             aviso = (
-                f"Tomé los {valor:g} cm como largo de la prenda; si era otra medida, decímelo."
+                f"Tomé los {_cm(valor)} cm como largo de la prenda; si era otra medida, decímelo."
             )
             if aviso not in avisos:
                 avisos.append(aviso)

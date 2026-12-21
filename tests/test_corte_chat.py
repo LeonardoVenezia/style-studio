@@ -562,3 +562,36 @@ def test_decima_tanda_unidades_y_articulos() -> None:
     roto = r("un pantalon con cintura de 40 cm y cadera de 200 cm")
     assert "el pantalón clásico" in roto["mensaje"]
     assert "la pantalón" not in roto["mensaje"]
+
+
+def test_undecima_tanda_decimales_reversible_y_dos_cinturas() -> None:
+    """La coma decimal no se puede perder (sale un molde diez veces mas grande)."""
+    from api.corte import ChatRequest, chat_turno
+
+    def r(f):
+        return chat_turno(ChatRequest(mensaje=f))
+
+    # decimales: el numero no cambia de valor
+    assert r("un pantalon de 90,5 cm")["brief"]["largo_cm"] == 90.5
+    assert r("una pollera con cintura de 72,5")["brief"]["medidas"] == {"cintura": 72.5}
+    assert r("una pollera con cintura de 70,5 y cadera de 95,5")["brief"]["medidas"] == {
+        "cintura": 70.5,
+        "cadera": 95.5,
+    }
+    assert r("mido 1,70")["brief"]["medidas"] == {"alto": 170.0}
+    assert r("un pantalon con largo de 1,05 m")["brief"]["largo_cm"] == 105.0
+    # "un metro y medio" es 150 cm, no nada
+    y_medio = r("un pantalon de un metro y medio")
+    assert y_medio["brief"]["largo_cm"] == 150.0
+    # un solo aviso: la conversion y el largo se dicen juntos
+    assert len(y_medio["no_soportado"]) == 1
+    assert "150 cm" in y_medio["no_soportado"][0]
+    # el aviso escribe el numero con coma
+    assert any("90,5 cm" in a for a in r("un pantalon de 90,5 cm")["no_soportado"])
+
+    # reversible: se dice que el molde no lo hace
+    rev = r("una pollera reversible")
+    assert any("reversible se arma distinto" in a for a in rev["no_soportado"])
+    # dos cinturas: se pregunta
+    dos = r("un pantalon con dos cinturas")
+    assert any("dos cinturas" in a and "decime" in a for a in dos["no_soportado"])

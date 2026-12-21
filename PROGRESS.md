@@ -1296,3 +1296,16 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   de la prenda, va un solo aviso.
 - [x] El error del molde decia "No pude armar la pantalon clasico": ahora dice "el pantalon
   clasico" (articulo por prenda).
+
+## Undecima tanda: decimales, reversible y dos cinturas (21-dic-2026)
+
+- [x] La coma decimal ya estaba bien leida en todos los casos que probe: "90,5 cm", "cintura
+  72,5", "70,5 y 95,5", "1,70 m" (170 cm), "1,05 m" (105 cm). El unico que se perdia era
+  "un metro y medio": ahora son 150 cm, con el aviso en uno solo ("Tomé los 150 cm como largo
+  de la prenda").
+- [x] Los avisos escriben los numeros con coma ("90,5 cm", no "90.5 cm"), incluido el de las
+  medidas fuera de lo razonable.
+- [x] "Reversible" avisa que ese molde no se hace: se arma distinto (sin costuras a la vista y
+  el bajo limpio de los dos lados), y este sale con las costuras de un solo lado.
+- [x] "Dos cinturas" no se entiende: pregunta si es una cintura mas ancha (y cuantos cm) o
+  otra cosa.

@@ -254,6 +254,10 @@ ALTERNATIVAS: dict[str, str] = {
     "lazo": "El lazo no viene con el molde: la cintura va con la cinturilla lisa.",
     "velcro": "La cinturilla cierra con gancho o botón; con velcro no la hago.",
     "botones": "La cinturilla cierra con un gancho o un botón; varios botones no los hago.",
+    "reversible": (
+        "Una prenda reversible se arma distinto: sin costuras a la vista y el bajo limpio de los "
+        "dos lados. Ese molde todavía no lo hago; este sale con las costuras de un solo lado."
+    ),
     "tobillo pantalon": (
         "En el pantalón, «al tobillo» lo tomé 4 cm más corto que el largo al piso: ese despeje es "
         "una estimación mía, no sale de la fuente. Si lo querés exacto, pedímelo en cm."
@@ -368,6 +372,11 @@ def _fmt(x: float) -> str:
     return f"{x:g}"
 
 
+def _coma(x: float) -> str:
+    """Numero como se escribe aca: con coma decimal."""
+    return f"{x:g}".replace(".", ",")
+
+
 def boca_pantalon(talle: str, medidas: dict[str, float], extra: float) -> float:
     cintura = MedidasCuerpo.desde_talle(talle).con_medidas(medidas).cintura
     return boca_pierna_desde_cintura(cintura) + extra
@@ -445,8 +454,8 @@ def disenar(brief: Brief) -> Diseno:
         medidas[campo] = acotado
         avisos = (
             *avisos,
-            f"La medida que pediste ({nombre} {_fmt(valor)} cm) está fuera de lo razonable "
-            f"({_fmt(bajo)} a {_fmt(alto)} cm): usé {_fmt(acotado)} cm. Si es a propósito, "
+            f"La medida que pediste ({nombre} {_coma(valor)} cm) está fuera de lo razonable "
+            f"({_coma(bajo)} a {_coma(alto)} cm): usé {_coma(acotado)} cm. Si es a propósito, "
             "decímelo y la dejo.",
         )
     efectivas = MedidasCuerpo.desde_talle(talle).con_medidas(medidas)
