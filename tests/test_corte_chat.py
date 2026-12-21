@@ -366,3 +366,37 @@ def test_quinta_tanda_prendas_y_botones() -> None:
     # uno solo es lo que el molde hace: no se avisa nada
     uno = chat_turno(ChatRequest(mensaje="un pantalon con un boton"))["mensaje"]
     assert "varios botones" not in uno
+
+
+def test_sexta_tanda_jean_dos_prendas_y_numeros_fuera_de_rango() -> None:
+    """El jean es tela antes que prenda, dos prendas se preguntan, y un numero
+    fuera de rango se acota en vez de tumbar el pedido."""
+    from api.corte import ChatRequest, chat_turno
+
+    def r(f):
+        return chat_turno(ChatRequest(mensaje=f))
+
+    # "de jean" es la tela: manda la prenda nombrada.
+    assert r("una pollera de jean")["brief"]["prenda"] == "pollera"
+    assert r("un buzo de jean")["brief"]["prenda"] == "buzo"
+    # un jean solo es un pantalon, y lo avisa
+    assert r("un jean")["brief"]["prenda"] == "pantalon"
+    assert any("jean" in a for a in r("un jean")["no_soportado"])
+    # la campera no se hace: el molde que ofrece es el de la campera, no el del jean
+    campera = r("una campera de jean")
+    assert campera["brief"]["prenda"] == "remera"
+    assert any("campera" in a.lower() for a in campera["no_soportado"])
+    # dos prendas: no elige por orden de aparicion
+    dos = r("una pollera y una remera")
+    assert dos["brief"]["prenda"] is None
+    assert dos["listo"] is False
+    assert "decime cuál" in dos["mensaje"]
+
+    # numeros fuera de rango: se acotan y se avisa, no revientan
+    largo = r("una pollera con largo de 200 cm")
+    assert largo["brief"]["largo_cm"] == 150.0
+    assert any("lo dejé en 150 cm" in a for a in largo["no_soportado"])
+    manga = r("una remera con manga de 100 cm")
+    assert manga["brief"]["manga_cm"] == 80.0
+    boca = r("un pantalon con boca de 80 cm")
+    assert boca["brief"]["boca_cm"] == 60.0

@@ -1198,3 +1198,16 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   el chat lo dice primero, con la lista de lo que si hace, y despues pregunta.
 - [x] "Con botones" o "con dos botones" se aceptaba en silencio: la cinturilla cierra con un
   gancho o un boton. Ahora lo avisa. Un solo boton no avisa nada, porque es lo que el molde hace.
+
+## Sexta tanda: la tela no le gana a la prenda, dos prendas se preguntan (21-dic-2026)
+
+- [x] "Una campera de jean" armaba un pantalon: la palabra de tela ("jean") le ganaba a la
+  prenda nombrada. Ahora la tela solo elige prenda si el pedido no nombra otra ("un jean" es
+  un pantalon), y si nombra una prenda que no se hace, el molde que se ofrece es el de esa
+  prenda ("campera de jean" ofrece la remera de la campera, con el aviso de campera).
+- [x] "Una pollera y una remera" armaba una pollera sin decir nada de la remera. Ahora no
+  elige por orden de aparicion: pregunta cual de las dos. "Pantalon corto" sigue siendo un
+  short, no dos prendas.
+- [x] Un numero fuera de rango tumbaba el pedido con un error de validacion (el chat no
+  contestaba nada): "largo de 200 cm", "manga de 100", "cinturilla de 20", "boca de 80",
+  "escote de 60". Ahora se acota al rango del molde y se avisa cuanto quedo.

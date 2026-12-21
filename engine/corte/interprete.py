@@ -24,7 +24,8 @@ _PRENDAS = {
     # El short va primero: "pantalon corto" tiene que caer en el short y no en el pantalon.
     "short": ("short", "shorts", "bermuda", "bermudas", "pantalon corto", "pantalones cortos"),
     "pollera": ("pollera", "falda"),
-    "pantalon": ("pantalon", "pantalones", "jean", "jeans", "vaquero"),
+    # "jean" va aparte: es tela y prenda a la vez (ver _TELAS_QUE_SON_PRENDA).
+    "pantalon": ("pantalon", "pantalones", "vaquero", "vaqueros"),
     "remera": ("remera", "camiseta", "playera", "t-shirt", "tshirt"),
     "buzo": ("buzo", "sweater", "sudadera", "hoodie", "frisa"),
     "vestido": ("vestido", "vestidito"),
@@ -166,6 +167,18 @@ _PRENDAS_QUE_NO = {
     "tunica": "la túnica",
 }
 
+# Palabras que son tela y prenda a la vez. Solo eligen prenda si el pedido no nombra
+# otra: "un jean" es un pantalon, pero "una campera de jean" es una campera de jean.
+_TELAS_QUE_SON_PRENDA = {"jean": "pantalon", "jeans": "pantalon"}
+_NOMBRE_PRENDA = {
+    "pollera": "pollera",
+    "pantalon": "pantalón",
+    "short": "short",
+    "remera": "remera",
+    "buzo": "buzo",
+    "vestido": "vestido",
+}
+
 _DELEGA = (
     "improvisa",
     "improvisame",
@@ -265,6 +278,38 @@ def _paso(valor: str | None, orden: tuple[str, ...], delta: int, base: str) -> s
     return orden[max(0, min(len(orden) - 1, i))]
 
 
+# Limites de los numeros que la persona escribe, los mismos del `Brief`. Un numero
+# fuera de rango no puede tumbar el pedido: se acota y se avisa (antes el chat
+# devolvia un error de validacion y no contestaba nada).
+_LIMITES_NUMEROS: dict[str, tuple[float, float, str]] = {
+    "largo_cm": (11.0, 150.0, "largo"),
+    "manga_cm": (1.0, 80.0, "manga"),
+    "boca_cm": (10.0, 60.0, "boca de la pierna"),
+    "escote_cm": (1.0, 40.0, "escote"),
+    "cinturilla_cm": (1.0, 15.0, "cinturilla"),
+    "bolsillo_boca": (8.0, 20.0, "boca del bolsillo"),
+}
+
+
+def _acotar_numeros(datos: dict[str, object]) -> None:
+    """Acota los numeros al rango del `Brief` y deja el aviso en `no_soportado`."""
+    avisos = list(datos["no_soportado"])  # type: ignore[call-overload]
+    for campo, (bajo, alto, nombre) in _LIMITES_NUMEROS.items():
+        valor = datos.get(campo)
+        if not isinstance(valor, (int, float)):
+            continue
+        if valor < bajo or valor > alto:
+            acotado = min(max(float(valor), bajo), alto)
+            datos[campo] = acotado
+            aviso = (
+                f"Pediste {valor:g} cm de {nombre}; lo que hago va de {bajo:g} a {alto:g} cm, "
+                f"así que lo dejé en {acotado:g} cm."
+            )
+            if aviso not in avisos:
+                avisos.append(aviso)
+    datos["no_soportado"] = avisos[:6]
+
+
 def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     """`previo` es el brief de turnos anteriores: lo nuevo lo pisa, el resto queda."""
     low = plano(texto)
@@ -273,8 +318,50 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
     datos["elegido"] = None
 
     # --- prenda (si cambia, se pierden largo/ajuste/manga: son de otra prenda)
-    for prenda, palabras in _PRENDAS.items():
-        if _tiene(low, *palabras) and datos["prenda"] != prenda:
+    # Una tela que tambien es prenda ("de jean") no le gana a la prenda nombrada:
+    # "una campera de jean" es una campera, no un pantalon.
+    nombradas = [p for p, palabras in _PRENDAS.items() if _tiene(low, *palabras)]
+    de_tela = False
+    # Otras palabras de prenda que el motor no hace (campera, camisa, chaleco...):
+    # si el pedido las nombra, la tela no elige por ellas.
+    otras_prendas = (
+        *_PRENDAS_QUE_NO,
+        "campera",
+        "abrigo",
+        "tapado",
+        "camisa",
+        "blusa",
+        "musculosa",
+    )
+    if not nombradas and not _tiene(low, *otras_prendas):
+        for tela, prenda_tela in _TELAS_QUE_SON_PRENDA.items():
+            if _tiene(low, tela):
+                nombradas = [prenda_tela]
+                de_tela = True
+                break
+    if "short" in nombradas and "pantalon" in nombradas and _tiene(
+        low, "pantalon corto", "pantalones cortos", "bermuda", "bermudas"
+    ):
+        # "pantalon corto" es un short, no dos prendas.
+        nombradas = [p for p in nombradas if p != "pantalon"]
+    dudosas = nombradas[:2] if len(nombradas) > 1 else []
+    if dudosas:
+        # Dos prendas en un pedido: no se elige por orden de aparicion.
+        datos.update(
+            prenda=None,
+            largo=None,
+            largo_cm=None,
+            ajuste=None,
+            manga=None,
+            manga_cm=None,
+            vuelo=None,
+            volados=None,
+            pierna=None,
+            no_soportado=[],
+        )
+    for prenda in ([] if dudosas else nombradas[:1]):
+        palabras = _PRENDAS[prenda]
+        if (de_tela or _tiene(low, *palabras)) and datos["prenda"] != prenda:
             datos.update(
                 prenda=prenda,
                 largo=None,
@@ -371,6 +458,10 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
         # Con cintura elastica (o en el short, que siempre la lleva) el fruncido
         # es lo que se pide, no lo que falta.
         # El buzo ya lleva puños: ahi no falta nada.
+        # El jean (cinco bolsillos, denim) solo se avisa si la prenda es un pantalon:
+        # en una pollera o un buzo "de jean" es la tela, y el molde no cambia.
+        if alt == "jean" and datos["prenda"] != "pantalon":
+            continue
         if alt == "puños" and datos["prenda"] == "buzo":
             continue
         if alt == "fruncido" and (
@@ -392,7 +483,12 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
                     if datos["prenda"] != cercana:
                         datos.update(prenda=cercana, largo=None, largo_cm=None, ajuste=ajuste)
                         datos.update(manga=manga, manga_cm=None, vuelo=None, pierna=None)
-    if datos["prenda"] is None:
+    if dudosas:
+        nombres = " y una ".join(_NOMBRE_PRENDA[p] for p in dudosas)
+        aviso = f"Me pediste una {nombres}: hago una prenda por molde, así que decime cuál."
+        if aviso not in avisos:
+            avisos.append(aviso)
+    elif datos["prenda"] is None:
         for palabra, nombre in _PRENDAS_QUE_NO.items():
             if _tiene(low, palabra):
                 aviso = (
@@ -619,6 +715,7 @@ def interpretar(texto: str, previo: Brief | None = None) -> Brief:
 
     # --- margenes de corte (no son medidas del cuerpo: van al parametro de corte)
     datos.update(_margenes(low))
+    _acotar_numeros(datos)
     return Brief.model_validate(datos)
 
 
