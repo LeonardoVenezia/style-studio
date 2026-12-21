@@ -115,6 +115,22 @@ _NO_SOPORTADO = {
     "puno": "puños",
     "ranglan": "ranglan",
     "raglan": "ranglan",
+
+    # Cuarta tanda (21-dic): pedidos que se aceptaban en silencio.
+    "puntilla": "puntilla",
+    "puntillas": "puntilla",
+    "encaje": "puntilla",
+    "encajes": "puntilla",
+    "tabla": "pliegues",
+    "tiro bajo": "cintura baja",
+    "tiros bajos": "cintura baja",
+    "rodillera": "rodillera",
+    "rodilleras": "rodillera",
+    "cinturon": "cinturon",
+    "lazo": "lazo",
+    "lazada": "lazo",
+    "velcro": "velcro",
+    "bolsillo de reloj": "bolsillo cargo",
 }
 # El resto de lo no soportado no tiene prenda cercana segura.
 _PRENDA_CERCANA = {

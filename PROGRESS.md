@@ -1178,3 +1178,14 @@ antes de sumar prendas nuevas. Tests, ruff y mypy en verde.
   depende de cuantos pedidos hicieron los demas, y el que prueba el limite sigue armando
   su propio limitador. Verificado con el arbol completo en tres tandas, las tres verdes
   (1211 + 1638 + 2246 = 5095 tests).
+
+## Cuarta tanda de pedidos que se aceptan en silencio (21-dic-2026)
+
+- [x] Barrido de 26 pedidos nuevos contra el chat, comparando contra la misma prenda sin
+  el pedido extra. Siete se aceptaban en silencio: puntilla o encaje en el bajo, una tabla
+  al costado (el plural estaba, el singular no), tiros bajos (igual: estaba "tiro alto"),
+  rodillera, cinturón, lazo en la cintura y bolsillo de reloj. Los siete avisan ahora.
+- [x] De paso, el velcro en la cinturilla: se aceptaba como cintura rigida sin decir que
+  cierra con gancho o botón. Ahora lo dice.
+- [x] El metodo queda como test: la tabla de frases en `test_cuarta_tanda_de_pedidos_que_el_molde_no_hace`
+  falla si alguno vuelve a pasar en silencio.

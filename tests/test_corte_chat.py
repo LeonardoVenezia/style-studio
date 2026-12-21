@@ -322,3 +322,23 @@ def test_la_cinturilla_ancha_avisa_que_tapa_el_cierre() -> None:
     fuera = chat_turno(ChatRequest(mensaje="una pollera con cinturilla de 9 cm"))
     assert fuera["brief"]["cinturilla_cm"] == 9.0
     assert any("la dejé en 8 cm" in a for a in fuera["no_soportado"])
+
+
+def test_cuarta_tanda_de_pedidos_que_el_molde_no_hace() -> None:
+    """Cuarta tanda: siete pedidos mas que se aceptaban en silencio."""
+    from api.corte import ChatRequest, chat_turno
+
+    casos = [
+        ("una pollera con puntilla en el bajo", "puntilla y el encaje"),
+        ("una pollera con encaje", "puntilla y el encaje"),
+        ("una pollera con una tabla al costado", "pliegues y las tablas"),
+        ("un pantalon con tiros bajos", "altura de la cintura"),
+        ("un pantalon con rodillera", "rodillera no la hago"),
+        ("un vestido con cinturon", "cinturón no viene"),
+        ("un vestido con lazo en la cintura", "lazo no viene"),
+        ("un pantalon con cinturilla de velcro", "con velcro no la hago"),
+        ("un pantalon con bolsillo de reloj", "todavía no lo hago: te armo el de parche"),
+    ]
+    for frase, esperado in casos:
+        dicho = chat_turno(ChatRequest(mensaje=frase))["mensaje"]
+        assert esperado.lower() in dicho.lower(), (frase, dicho)
