@@ -72,11 +72,14 @@ def draft_short(
     # Sin cierre, el centro delantero y el de la espalda se cosen contra su espejo.
     # Venian declarados libres (la bragueta del pantalon y su centro de espalda) y
     # la hoja los mandaba coser igual: el molde no los medía (D099).
+    # El centro de la espalda ya viene declarado del pantalon: se agrega solo lo
+    # que falta (el delantero, que en el pantalon era la bragueta y estaba libre).
+    ya_cosidos = {tramo for seam in patron.seams for tramo in (*seam.lado_a, *seam.lado_b)}
     centros = tuple(
         (p.key, (i, i + 1))
         for p in piezas
         for i, borde in enumerate(p.edges)
-        if borde == "centro"
+        if borde == "centro" and (p.key, (i, i + 1)) not in ya_cosidos
     )
     costuras = tuple(
         SeamPair(f"centro_{key}", ((key, rango),), ((key, rango),), espejo=True)
