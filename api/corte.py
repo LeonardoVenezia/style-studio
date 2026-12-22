@@ -406,7 +406,11 @@ def _con_articulo(nombre: str) -> str:
 
 
 def _texto_resultado(
-    d: Diseno, paginas: int | None, error: str | None, avisos_extra: tuple[str, ...]
+    d: Diseno,
+    paginas: int | None,
+    error: str | None,
+    avisos_extra: tuple[str, ...],
+    talle_dicho: bool = True,
 ) -> str:
     if d.pregunta:
         partes = [*d.no_soportado, d.pregunta]
@@ -444,8 +448,13 @@ def _texto_resultado(
         lineas.append(f"Te dejo {_con_articulo(nombre)} {medidas_txt}.")
     else:
         lineas.append(f"Listo, armé {pedido_txt}.")
-    if d.ajustes:
-        lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in d.ajustes))
+    ajustes = list(d.ajustes)
+    if not talle_dicho and not d.medidas:
+        # Decir lo que se asumió: el talle no se pregunta antes de mostrar algo,
+        # pero tampoco se elige en silencio.
+        ajustes.insert(0, f"No me dijiste talle: usé {d.talle}.")
+    if ajustes:
+        lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in ajustes))
     if avisos_extra:
         lineas.append("Ojo:\n" + "\n".join(f"• {a}" for a in avisos_extra))
     if paginas:
@@ -568,7 +577,13 @@ def chat_turno(
         mensaje=(
             _texto_repetido(d)
             if repetido
-            else _texto_resultado(d_texto, int(resumen["paginas_a4"]), None, ())  # type: ignore[call-overload]
+            else _texto_resultado(
+                d_texto,
+                int(resumen["paginas_a4"]),
+                None,
+                (),
+                talle_dicho=brief.talle is not None,
+            )
         ),
         pedido=pedido_desde_diseno(d).model_dump(exclude_none=True),
         resumen={k: v for k, v in resumen.items() if k != "objetivos"},

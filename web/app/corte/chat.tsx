@@ -35,6 +35,7 @@ export default function Chat() {
   const [avisoDescarga, setAvisoDescarga] = useState("");
   const [clave, setClave] = useState("");
   const [avisoClave, setAvisoClave] = useState("");
+  const [med, setMed] = useState({ cintura: "", cadera: "", busto: "" });
   const fin = useRef<HTMLDivElement>(null);
   const vista = useRef<HTMLElement>(null);
 
@@ -77,6 +78,16 @@ export default function Chat() {
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Las medidas propias se mandan como un mensaje mas: el chat ya sabe leerlas. */
+  function enviarMedidas() {
+    const partes = Object.entries(med)
+      .filter(([, v]) => v.trim())
+      .map(([k, v]) => `${k} ${v.trim()}`);
+    if (!partes.length) return;
+    setMed({ cintura: "", cadera: "", busto: "" });
+    enviar(partes.join(", "));
   }
 
   async function bajar() {
@@ -157,6 +168,33 @@ export default function Chat() {
             Enviar
           </button>
         </form>
+        <details className="rounded-lg border border-sage/40 bg-white p-3">
+          <summary className="cursor-pointer text-sm font-medium">Quiero usar mis medidas (en cm)</summary>
+          <p className="mt-2 text-sm">
+            Las que no sepas, dejalas vacías. Si ya me pediste una prenda, se recalcula con tus medidas.
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {(["cintura", "cadera", "busto"] as const).map((k) => (
+              <label key={k} className="flex flex-col">
+                <span className="text-xs capitalize">{k}</span>
+                <input
+                  inputMode="decimal"
+                  className="w-full rounded-lg border border-sage/50 bg-white p-2"
+                  value={med[k]}
+                  onChange={(e) => setMed({ ...med, [k]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="mt-2 rounded-lg border border-sage px-3 py-2 text-sm disabled:opacity-40"
+            disabled={busy || !Object.values(med).some((v) => v.trim())}
+            onClick={enviarMedidas}
+          >
+            Usar estas medidas
+          </button>
+        </details>
         <div className="text-sm text-sage">
           <p>
             {modelo
@@ -214,6 +252,10 @@ export default function Chat() {
             <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
               Descargar PDF (molde + cómo armarla)
             </button>
+            <p className="text-sm">
+              El PDF es lo que se guarda y lo que se lleva a la mesa de corte. La pantalla no guarda nada: si
+              cerrás, se pierde.
+            </p>
             {avisoDescarga && (
               <p role="status" className="text-sm">
                 {avisoDescarga}

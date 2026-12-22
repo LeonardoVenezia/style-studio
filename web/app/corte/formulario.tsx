@@ -494,6 +494,10 @@ export default function Formulario() {
             <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
               Descargar PDF
             </button>
+            <p className="text-sm">
+              El PDF es lo que se guarda y lo que se lleva a la mesa de corte. La pantalla no guarda nada: si
+              cerrás, se pierde.
+            </p>
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-sage/50 p-6 text-center">

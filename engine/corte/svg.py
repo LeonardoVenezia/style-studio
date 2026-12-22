@@ -1,13 +1,14 @@
 """Render SVG de patrones de corte.
 
 Dibuja cada pieza con su contorno de costura, pinzas, piques, hilo de tela
-y etiqueta. Las piezas se disponen en fila, separadas por un margen fijo.
+y etiqueta. Las piezas se disponen en estantes (filas), separadas por un margen fijo.
 Determinista: el dibujo sale solo de la geometria verificada.
 """
 
 from __future__ import annotations
 
 import html
+import math
 
 from engine.corte.geometry import Cubic, Outline, P
 from engine.corte.margenes import outline_corte, piques_corte
@@ -182,19 +183,35 @@ def pattern_svg(
     """Devuelve el SVG completo del patron, piezas en fila (cm = 10 px)."""
     params = params or ParametrosCorte()
     scale = 10.0
-    layouts: list[tuple[Piece, P, float, float]] = []
-    x_cursor = _PAD
-    alto = 0.0
+    # Las piezas van en estantes: se llena una fila hasta un ancho razonable y se
+    # sigue abajo. Antes iban todas en una sola fila y una cinturilla de 83 cm al
+    # lado de dos polleras dejaba media imagen en blanco y las piezas chiquitas.
+    medidas = []
+    area = 0.0
     for piece in pattern.pieces:
         x0, y0, x1, y1 = _bbox(outline_corte(piece, params))
-        w = x1 - x0
-        h = y1 - y0
-        off = (x_cursor - x0, _PAD - y0)
+        w, h = x1 - x0, y1 - y0
+        medidas.append((piece, x0, y0, w, h))
+        area += w * h
+    objetivo = max([w for _, _, _, w, _ in medidas] + [math.sqrt(area * 1.6)])
+
+    layouts: list[tuple[Piece, P, float, float]] = []
+    x_cursor = _PAD
+    y_fila = _PAD
+    alto_fila = 0.0
+    ancho_usado = _PAD
+    for piece, x0, y0, w, h in medidas:
+        if x_cursor > _PAD and x_cursor + w > objetivo:
+            y_fila += alto_fila + _MARGEN
+            x_cursor = _PAD
+            alto_fila = 0.0
+        off = (x_cursor - x0, y_fila - y0)
         layouts.append((piece, off, w, h))
         x_cursor += w + _MARGEN
-        alto = max(alto, h)
-    ancho_total = x_cursor - _MARGEN + _PAD
-    alto_total = alto + 2 * _PAD + 6.0
+        ancho_usado = max(ancho_usado, x_cursor - _MARGEN)
+        alto_fila = max(alto_fila, h)
+    ancho_total = ancho_usado + _PAD
+    alto_total = y_fila + alto_fila + _PAD + 6.0
 
     titulo = titulo_patron(pattern, lang)
     body = "\n".join(_piece_svg(piece, off, lang, params) for piece, off, _, _ in layouts)

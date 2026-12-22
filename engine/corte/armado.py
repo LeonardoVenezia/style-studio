@@ -9,7 +9,9 @@ salen del patron son ASUNCIONES etiquetadas (largo del cierre, ancho de tela).
 from __future__ import annotations
 
 import math
+import re
 import textwrap
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from engine.corte.marcado import lineas_marcado, piezas_marcables
@@ -402,13 +404,13 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     pasos.extend(_pasos_bolsillo_vivo(pattern))
     return Instrucciones(
         familia=fam,
-        piezas=piezas,
-        materiales=tuple(materiales),
-        pasos=tuple(pasos),
+        piezas=_comas(piezas),
+        materiales=_comas(materiales),
+        pasos=_comas(pasos),
         tela_cm=tela,
-        notas=tuple(notas),
-        marcado=lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA)),
-        avisos=tuple(pattern.warnings),
+        notas=_comas(notas),
+        marcado=_comas(lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA))),
+        avisos=_comas(pattern.warnings),
     )
 
 
@@ -472,6 +474,15 @@ def _pasos_bolsillos(pattern: CortePattern) -> list[str]:
             "0,2 cm del borde por los tres lados, rematando bien las puntas."
         )
     return salida
+
+
+def _comas(lineas: Iterable[str]) -> tuple[str, ...]:
+    """Decimales con coma en todo el texto que se imprime.
+
+    Los numeros salian con punto ("1.5 cm", "83.5 x 11 cm") al lado de otros que
+    ya iban con coma: en la hoja de armado se leia como dos convenciones.
+    """
+    return tuple(re.sub(r"(?<=\d)\.(?=\d)", ",", linea) for linea in lineas)
 
 
 def lineas_hoja(
