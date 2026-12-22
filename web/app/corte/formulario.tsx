@@ -278,7 +278,7 @@ export default function Formulario() {
         <fieldset className="space-y-2">
           <legend className="font-medium">3. Cómo la querés</legend>
           <p className="text-sm">Todo opcional: lo que dejes vacío sale como la prenda base.</p>
-          <div className="grid grid-cols-2 items-start gap-2">
+          <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2">
             {prenda.largo && (
               <Campo label="Largo de la prenda (cm)" ayuda={`de ${prenda.largo[0]} a ${prenda.largo[1]}`}>
                 <input
@@ -298,13 +298,13 @@ export default function Formulario() {
               </Campo>
             )}
             {(familia === "pollera" || familia === "pantalon" || familia === "short") && (
-              <Campo label="Cintura" ayuda="elástica = sin pinzas, fruncida">
+              <Campo label="Cintura" ayuda="con cierre = cinturilla y cierre">
                 <select
                   className={campo}
                   value={cintura}
                   onChange={(e) => { setCintura(e.target.value as "rigida" | "elastica"); setRes(null); }}
                 >
-                  <option value="rigida">Con cinturilla y cierre</option>
+                  <option value="rigida">Con cierre</option>
                   <option value="elastica">Elástica</option>
                 </select>
               </Campo>
