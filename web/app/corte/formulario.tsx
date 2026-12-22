@@ -12,6 +12,7 @@ import {
   type Escote,
   type Familia,
 } from "@/lib/corte";
+import ComoImprimir from "./impresion";
 
 type Par = [string, string];
 
@@ -66,8 +67,8 @@ const HOLGURAS: Record<Familia, [string, string, string][]> = {
 };
 
 // Fila de campo: la etiqueta ocupa siempre el alto de dos lineas y la ayuda va
-// debajo, en un renglon reservado. Asi dos campos de la misma fila arrancan a la
-// misma altura aunque una etiqueta entre en una linea y la otra necesite dos.
+// debajo, en un renglon reservado. Asi dos campos de la misma fila arrancan a
+// la misma altura aunque una etiqueta entre en una linea y la otra necesite dos.
 // Todo campo del formulario pasa por aca: el que agregue uno nuevo no puede
 // desalinear la fila.
 function Campo({
@@ -203,6 +204,7 @@ export default function Formulario() {
   const bajar = () => run(() => bajarPdf(pedido()));
 
   const campo = "w-full rounded-lg border border-sage/50 bg-white p-2";
+  const llevaBolsillos = familia === "pollera" || familia === "pantalon" || familia === "short";
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -271,84 +273,61 @@ export default function Formulario() {
               ))}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-2">
-            {HOLGURAS[familia].map(([k, n, d]) => (
-              <Campo key={k} label={`${n} (cm)`} ayuda={`vacío = ${d}`}>
+        </div>
+
+        <fieldset className="space-y-2">
+          <legend className="font-medium">3. Cómo la querés</legend>
+          <p className="text-sm">Todo opcional: lo que dejes vacío sale como la prenda base.</p>
+          <div className="grid grid-cols-2 items-start gap-2">
+            {prenda.largo && (
+              <Campo label="Largo de la prenda (cm)" ayuda={`de ${prenda.largo[0]} a ${prenda.largo[1]}`}>
                 <input
                   inputMode="decimal"
                   className={campo}
-                  value={holg[k] ?? ""}
-                  onChange={(e) => setHolg({ ...holg, [k]: e.target.value })}
+                  value={largo}
+                  onChange={(e) => setLargo(e.target.value)}
                 />
               </Campo>
-            ))}
-          </div>
-          <div className="grid grid-cols-3 items-start gap-2">
-            {MARGENES.map(([k, n, d, ayuda]) => (
-              <Campo key={k} label={`Margen en ${n} (cm)`} ayuda={ayuda ? `${ayuda} · vacío = ${d}` : `vacío = ${d}`}>
-                <input
-                  inputMode="decimal"
-                  className={campo}
-                  value={marg[k] ?? ""}
-                  onChange={(e) => setMarg({ ...marg, [k]: e.target.value })}
-                />
-              </Campo>
-            ))}
-          </div>
-          {llevaManga && (
-            <Campo
-              label="Largo de la manga (cm)"
-              ayuda={familia === "vestido" ? "vacío = corta; 58 = larga" : "vacío = corta"}
-            >
-              <input inputMode="decimal" className={campo} value={manga} onChange={(e) => setManga(e.target.value)} />
-            </Campo>
-          )}
-          {(familia === "pollera" || familia === "pantalon" || familia === "short") && (
-            <Campo label="Cintura" ayuda="elástica = sin pinzas, fruncida">
-              <select
-                className={campo}
-                value={cintura}
-                onChange={(e) => { setCintura(e.target.value as "rigida" | "elastica"); setRes(null); }}
+            )}
+            {llevaManga && (
+              <Campo
+                label="Largo de la manga (cm)"
+                ayuda={familia === "vestido" ? "vacío = corta; 58 = larga" : "vacío = corta"}
               >
-                <option value="rigida">Con cinturilla y cierre</option>
-                <option value="elastica">Elástica</option>
-              </select>
-            </Campo>
-          )}
-          {(familia === "pollera" || familia === "pantalon") && (
-            <Campo label="Ancho de cinturilla (cm)" ayuda="vacío = 4; va de 2 a 8">
-              <input inputMode="decimal" className={campo} value={cinturilla} onChange={(e) => { setCinturilla(e.target.value); setRes(null); }} />
-            </Campo>
-          )}
-          {familia === "pollera" && cintura !== "elastica" && (
-            <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Pinzas" ayuda="vacío = las de la fuente">
+                <input inputMode="decimal" className={campo} value={manga} onChange={(e) => setManga(e.target.value)} />
+              </Campo>
+            )}
+            {(familia === "pollera" || familia === "pantalon" || familia === "short") && (
+              <Campo label="Cintura" ayuda="elástica = sin pinzas, fruncida">
                 <select
                   className={campo}
-                  value={pinzas}
-                  onChange={(e) => { setPinzas(e.target.value as "cintura" | "ninguna"); setRes(null); }}
+                  value={cintura}
+                  onChange={(e) => { setCintura(e.target.value as "rigida" | "elastica"); setRes(null); }}
                 >
-                  <option value="cintura">De cintura</option>
-                  <option value="ninguna">Sin pinzas</option>
+                  <option value="rigida">Con cinturilla y cierre</option>
+                  <option value="elastica">Elástica</option>
                 </select>
               </Campo>
-              {pinzas === "cintura" && (
-                <Campo label="Ubicación de las pinzas" ayuda="vacío = repartidas">
-                  <select
-                    className={campo}
-                    value={pinzasUbic}
-                    onChange={(e) => { setPinzasUbic(e.target.value as "repartidas" | "al_centro" | "al_costado"); setRes(null); }}
-                  >
-                    <option value="repartidas">Repartidas</option>
-                    <option value="al_centro">Al centro</option>
-                    <option value="al_costado">Al costado</option>
-                  </select>
-                </Campo>
-              )}
-            </div>
-          )}
-          {(familia === "pollera" || familia === "pantalon" || familia === "short") && (
-            <div className="grid grid-cols-2 items-start gap-2">
+            )}
+            {llevaEscote && (
+              <Campo label="Escote">
+                <select
+                  className={campo}
+                  value={escote}
+                  onChange={(e) => { setEscote(e.target.value as Escote); setRes(null); }}
+                >
+                  {ESCOTES.map((o) => (
+                    <option key={o.id} value={o.id}>{o.nombre}</option>
+                  ))}
+                </select>
+              </Campo>
+            )}
+            {familia === "vestido" && (
+              <Campo label="Vuelo de la falda por costado (cm)" ayuda="vacío = recta">
+                <input inputMode="decimal" className={campo} value={vuelo} onChange={(e) => setVuelo(e.target.value)} />
+              </Campo>
+            )}
+            {llevaBolsillos && (
               <Campo label="Bolsillos" ayuda={bolsilloTipo === "vivo" ? "de vivo, con ribete" : "parche, se pespuntea"}>
                 <select
                   className={campo}
@@ -361,100 +340,140 @@ export default function Formulario() {
                   {bolsilloTipo === "parche" && <option value="ambos">Los dos</option>}
                 </select>
               </Campo>
-              {bolsillos !== "ninguno" && (
-                <Campo label="Tipo de bolsillo">
-                  <select
-                    className={campo}
-                    value={bolsilloTipo}
-                    onChange={(e) => {
-                      const t = e.target.value as "parche" | "vivo";
-                      setBolsilloTipo(t);
-                      // el vivo va de a uno: si estaba en "Los dos", queda el delantero
-                      if (t === "vivo" && bolsillos === "ambos") setBolsillos("delantero");
-                      setRes(null);
-                    }}
-                  >
-                    <option value="parche">De parche</option>
-                    <option value="vivo">De vivo</option>
-                  </select>
-                </Campo>
-              )}
-            </div>
-          )}
-          {(familia === "pantalon" || familia === "short") && (
-            <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Boca de la pierna (cm)" ayuda="vacío = la de la fórmula">
-                <input inputMode="decimal" className={campo} value={bocaPierna} onChange={(e) => { setBocaPierna(e.target.value); setRes(null); }} />
-              </Campo>
-            </div>
-          )}
-          {bolsillos !== "ninguno" && (familia === "pollera" || familia === "pantalon" || familia === "short") && (
-            <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Altura bajo la cintura (cm)" ayuda="vacío = la de la fuente">
-                <input inputMode="decimal" className={campo} value={bolsilloAltura} onChange={(e) => { setBolsilloAltura(e.target.value); setRes(null); }} />
-              </Campo>
-              {bolsilloTipo === "vivo" ? (
-                <Campo label="Boca del bolsillo (cm)" ayuda="vacío = 13">
-                  <input inputMode="decimal" className={campo} value={bolsilloBoca} onChange={(e) => { setBolsilloBoca(e.target.value); setRes(null); }} />
-                </Campo>
-              ) : (
-                <Campo label="Ancho del bolsillo (cm)" ayuda="vacío = 14">
-                  <input inputMode="decimal" className={campo} value={bolsilloAncho} onChange={(e) => { setBolsilloAncho(e.target.value); setRes(null); }} />
-                </Campo>
-              )}
-            </div>
-          )}
-          {bolsillos !== "ninguno" && bolsilloTipo === "parche" && (familia === "pollera" || familia === "pantalon" || familia === "short") && (
-            <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Alto del bolsillo (cm)" ayuda="vacío = 16">
-                <input inputMode="decimal" className={campo} value={bolsilloAlto} onChange={(e) => { setBolsilloAlto(e.target.value); setRes(null); }} />
-              </Campo>
-            </div>
-          )}
-          {llevaEscote && (
-            <div className="grid grid-cols-2 items-start gap-2">
-              <Campo label="Escote">
+            )}
+            {llevaBolsillos && bolsillos !== "ninguno" && (
+              <Campo label="Tipo de bolsillo">
                 <select
                   className={campo}
-                  value={escote}
-                  onChange={(e) => { setEscote(e.target.value as Escote); setRes(null); }}
+                  value={bolsilloTipo}
+                  onChange={(e) => {
+                    const t = e.target.value as "parche" | "vivo";
+                    setBolsilloTipo(t);
+                    // el vivo va de a uno: si estaba en "Los dos", queda el delantero
+                    if (t === "vivo" && bolsillos === "ambos") setBolsillos("delantero");
+                    setRes(null);
+                  }}
                 >
-                  {ESCOTES.map((o) => (
-                    <option key={o.id} value={o.id}>{o.nombre}</option>
-                  ))}
+                  <option value="parche">De parche</option>
+                  <option value="vivo">De vivo</option>
                 </select>
               </Campo>
-              <Campo label="Profundidad del escote (cm)" ayuda="vacío = según la prenda">
-                <input
-                  inputMode="decimal"
-                  className={campo}
-                  value={escoteCm}
-                  onChange={(e) => { setEscoteCm(e.target.value); setRes(null); }}
-                />
-              </Campo>
-            </div>
-          )}
-          {familia === "vestido" && (
-            <Campo label="Vuelo de la falda por costado (cm)" ayuda="vacío = recta">
-              <input inputMode="decimal" className={campo} value={vuelo} onChange={(e) => setVuelo(e.target.value)} />
-            </Campo>
-          )}
-          {prenda.largo && (
-            <Campo label="Largo de la prenda (cm)" ayuda="vacío = el largo de la fuente">
-              <input
-                inputMode="decimal"
-                className={campo}
-                value={largo}
-                onChange={(e) => setLargo(e.target.value)}
-              />
-            </Campo>
-          )}
-        </div>
+            )}
+          </div>
+        </fieldset>
 
         <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={ver}>
           {busy ? "Trabajando…" : "Ver el molde"}
         </button>
         {error && <p role="alert" className="text-clay">{error}</p>}
+
+        <details className="rounded-lg border border-sage/40 bg-white p-3">
+          <summary className="cursor-pointer font-medium">Ajustes finos (opcional)</summary>
+          <p className="mt-2 text-sm">
+            Holgura es el aire entre el cuerpo y la prenda: más centímetros, más suelta. Los márgenes ya están
+            incluidos en el molde. Si no sabés qué poner, dejalo vacío.
+          </p>
+          <div className="mt-3 space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              {HOLGURAS[familia].map(([k, n, d]) => (
+                <Campo key={k} label={`${n} (cm)`} ayuda={`vacío = ${d}`}>
+                  <input
+                    inputMode="decimal"
+                    className={campo}
+                    value={holg[k] ?? ""}
+                    onChange={(e) => setHolg({ ...holg, [k]: e.target.value })}
+                  />
+                </Campo>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 items-start gap-2">
+              {MARGENES.map(([k, n, d, ayuda]) => (
+                <Campo key={k} label={`Margen en ${n} (cm)`} ayuda={ayuda ? `${ayuda} · vacío = ${d}` : `vacío = ${d}`}>
+                  <input
+                    inputMode="decimal"
+                    className={campo}
+                    value={marg[k] ?? ""}
+                    onChange={(e) => setMarg({ ...marg, [k]: e.target.value })}
+                  />
+                </Campo>
+              ))}
+            </div>
+            {(familia === "pollera" || familia === "pantalon") && (
+              <Campo label="Ancho de cinturilla (cm)" ayuda="vacío = 4; va de 2 a 8">
+                <input inputMode="decimal" className={campo} value={cinturilla} onChange={(e) => { setCinturilla(e.target.value); setRes(null); }} />
+              </Campo>
+            )}
+            {familia === "pollera" && cintura !== "elastica" && (
+              <div className="grid grid-cols-2 items-start gap-2">
+                <Campo label="Pinzas" ayuda="vacío = las de la fuente">
+                  <select
+                    className={campo}
+                    value={pinzas}
+                    onChange={(e) => { setPinzas(e.target.value as "cintura" | "ninguna"); setRes(null); }}
+                  >
+                    <option value="cintura">De cintura</option>
+                    <option value="ninguna">Sin pinzas</option>
+                  </select>
+                </Campo>
+                {pinzas === "cintura" && (
+                  <Campo label="Ubicación de las pinzas" ayuda="vacío = repartidas">
+                    <select
+                      className={campo}
+                      value={pinzasUbic}
+                      onChange={(e) => { setPinzasUbic(e.target.value as "repartidas" | "al_centro" | "al_costado"); setRes(null); }}
+                    >
+                      <option value="repartidas">Repartidas</option>
+                      <option value="al_centro">Al centro</option>
+                      <option value="al_costado">Al costado</option>
+                    </select>
+                  </Campo>
+                )}
+              </div>
+            )}
+            {(familia === "pantalon" || familia === "short") && (
+              <div className="grid grid-cols-2 items-start gap-2">
+                <Campo label="Boca de la pierna (cm)" ayuda="vacío = la de la fórmula">
+                  <input inputMode="decimal" className={campo} value={bocaPierna} onChange={(e) => { setBocaPierna(e.target.value); setRes(null); }} />
+                </Campo>
+              </div>
+            )}
+            {llevaEscote && (
+              <div className="grid grid-cols-2 items-start gap-2">
+                <Campo label="Profundidad del escote (cm)" ayuda="vacío = según la prenda">
+                  <input
+                    inputMode="decimal"
+                    className={campo}
+                    value={escoteCm}
+                    onChange={(e) => { setEscoteCm(e.target.value); setRes(null); }}
+                  />
+                </Campo>
+              </div>
+            )}
+            {llevaBolsillos && bolsillos !== "ninguno" && (
+              <div className="grid grid-cols-2 items-start gap-2">
+                <Campo label="Altura bajo la cintura (cm)" ayuda="vacío = la de la fuente">
+                  <input inputMode="decimal" className={campo} value={bolsilloAltura} onChange={(e) => { setBolsilloAltura(e.target.value); setRes(null); }} />
+                </Campo>
+                {bolsilloTipo === "vivo" ? (
+                  <Campo label="Boca del bolsillo (cm)" ayuda="vacío = 13">
+                    <input inputMode="decimal" className={campo} value={bolsilloBoca} onChange={(e) => { setBolsilloBoca(e.target.value); setRes(null); }} />
+                  </Campo>
+                ) : (
+                  <Campo label="Ancho del bolsillo (cm)" ayuda="vacío = 14">
+                    <input inputMode="decimal" className={campo} value={bolsilloAncho} onChange={(e) => { setBolsilloAncho(e.target.value); setRes(null); }} />
+                  </Campo>
+                )}
+              </div>
+            )}
+            {llevaBolsillos && bolsillos !== "ninguno" && bolsilloTipo === "parche" && (
+              <div className="grid grid-cols-2 items-start gap-2">
+                <Campo label="Alto del bolsillo (cm)" ayuda="vacío = 16">
+                  <input inputMode="decimal" className={campo} value={bolsilloAlto} onChange={(e) => { setBolsilloAlto(e.target.value); setRes(null); }} />
+                </Campo>
+              </div>
+            )}
+          </div>
+        </details>
       </section>
 
       <section className="space-y-3">
@@ -462,9 +481,9 @@ export default function Formulario() {
           <>
             <div className="overflow-auto rounded-lg border border-sage/30 bg-white p-2 [&_svg]:h-auto [&_svg]:w-full" aria-label="Vista previa del molde" dangerouslySetInnerHTML={{ __html: res.svg }} />
             <p>
-              Se imprime en <strong>{res.paginas_a4} hojas A4</strong>. Al imprimir, elegí tamaño real (100%, sin
-              “ajustar a la página”) y chequeá que el cuadrado de control mida 5 × 5 cm.
+              Se imprime en <strong>{res.paginas_a4} hojas A4</strong>.
             </p>
+            <ComoImprimir />
             {res.warnings.length > 0 && (
               <ul className="list-disc pl-5 text-sm">
                 {res.warnings.map((w, i) => (

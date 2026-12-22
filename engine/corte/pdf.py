@@ -232,6 +232,11 @@ def _intersecta(b: tuple[float, float, float, float], col: int, fila: int) -> bo
     return b[0] < x0 + TILE_W_CM and b[2] > x0 and b[1] < y0 + TILE_H_CM and b[3] > y0
 
 
+def _coma(x: float) -> str:
+    """Numero con coma decimal, como se escribe en castellano (1,5 y no 1.5)."""
+    return f"{x:g}".replace(".", ",")
+
+
 def _header(
     plano: Plano, pattern: CortePattern, params: ParametrosCorte, col: int, lang: str
 ) -> str:
@@ -240,17 +245,23 @@ def _header(
     titulo = titulo_patron(pattern, lang)
     out: list[str] = []
     out.append(_texto(1.0, 1.9, 11.0, f"{titulo} - {pattern.nombre_talle}", col, 0))
-    texto = (
-        f"Margenes incluidos: costura {params.margen_costura:g} cm, curvas "
-        f"{params.margen_curva:g} cm, dobladillo {params.margen_dobladillo:g} cm. "
-        "Linea continua: corte. Linea de trazos: costura. "
-        f"Imprimir al 100 % (tamano real). Hojas: {plano.cols} col x {plano.filas} "
-        f"filas ({plano.paginas} A4). Recortar el margen superior e izquierdo de cada hoja "
-        "y solapar los otros dos, uniendo por los bordes."
-    )
+    # Una instruccion por renglon: antes iban todas corridas en un parrafo y en la
+    # mesa de corte no se veia donde terminaba una y empezaba la otra.
+    instrucciones = [
+        f"Márgenes incluidos: costura {_coma(params.margen_costura)} cm, curvas "
+        f"{_coma(params.margen_curva)} cm, dobladillo {_coma(params.margen_dobladillo)} cm.",
+        "Línea continua: corte. Línea de trazos: costura.",
+        "Imprimí al 100 % (tamaño real), sin «ajustar a la página».",
+        f"Son {plano.paginas} hojas ({plano.cols} columnas × {plano.filas} filas).",
+        "Recortá el margen de arriba y el de la izquierda de cada hoja, y pegala encima de "
+        "la anterior haciendo coincidir los bordes.",
+    ]
     # Columna izquierda (hasta x = 11 cm): el texto no puede pasar bajo el cuadrado de control.
-    for i, linea in enumerate(textwrap.wrap(texto, 70)):
-        out.append(_texto(1.0, 3.2 + 0.72 * i, 7.0, linea, col, 0))
+    y = 3.2
+    for instruccion in instrucciones:
+        for renglon in textwrap.wrap(instruccion, 70):
+            out.append(_texto(1.0, y, 7.0, renglon, col, 0))
+            y += 0.72
     # Cuadrado de control de 5 x 5 cm (convencion de patrones PDF, ver fuentes).
     cx0, cy0, cx1, cy1 = 12.0, 1.2, 17.0, 6.2
     p0 = pdf_xy(cx0, cy0, col, 0)
@@ -350,7 +361,7 @@ def paginas_contenido(
                     col * TILE_W_CM + 0.35,
                     fila * TILE_H_CM + 0.85,
                     6.0,
-                    f"{n}/{total} - fila {fila + 1}, col {col + 1}",
+                    f"Hoja {n} de {total} · fila {fila + 1}, columna {col + 1}",
                     col,
                     fila,
                 )

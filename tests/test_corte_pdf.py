@@ -14,6 +14,7 @@ from engine.corte import (
 from engine.corte.geometry import Line, Outline
 from engine.corte.patron import CortePattern, Piece
 from engine.corte.pdf import (
+    _texto_pdf,
     A4_H_CM,
     A4_W_CM,
     CM_PT,
@@ -118,14 +119,16 @@ def test_header_solo_en_primera_pagina() -> None:
     m = MedidasCuerpo.desde_talle("M")
     pat = draft_pantalon(m)
     paginas = paginas_contenido(pat)
-    assert "Imprimir al 100 %" in paginas[0]
+    # El content stream escapa los acentos en octal (cp1252), asi que se compara
+    # el texto ya escapado: es lo que queda impreso en la hoja.
+    assert _texto_pdf("Imprimí al 100 %") in paginas[0]
     for contenido in paginas[1:]:
-        assert "Imprimir al 100 %" not in contenido
+        assert _texto_pdf("Imprimí al 100 %") not in contenido
 
 
 def test_etiqueta_de_pagina() -> None:
     paginas = paginas_contenido(_patron_chico())
-    assert "1/1 - fila 1, col 1" in paginas[0]
+    assert _texto_pdf("Hoja 1 de 1 · fila 1, columna 1") in paginas[0]
 
 
 def test_conteo_paginas_golden() -> None:
