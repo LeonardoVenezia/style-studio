@@ -84,9 +84,10 @@ def test_la_ruta_del_chat_cae_a_modo_basico_con_aviso(
 ) -> None:
     """De punta a punta por la ruta HTTP: con la clave de acceso y el tope en 2,
     el tercer pedido contesta en modo basico con el aviso, sin error."""
+    from fastapi.testclient import TestClient
+
     import api.corte as corte
     from api.main import app
-    from fastapi.testclient import TestClient
 
     monkeypatch.setenv("CHAT_ACCESS_KEY", "clave-de-prueba")
     monkeypatch.setenv("SUBQ_API_KEY", "clave-falsa")
