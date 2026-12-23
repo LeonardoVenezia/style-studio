@@ -1961,3 +1961,30 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   turnos en el mismo segundo pueden perder un incremento; con un usuario y un tope de 20.000 es
   aceptable, y es la razon por la que Upstash queda anotado como camino de migracion.
 
+## D102 - El `.ffbrc` sale tambien para remera, buzo y vestido (23-dic-2026)
+
+- **Contexto:** el exportador `.ffbrc` solo aceptaba pollera y pantalon, asi que el carril 3D no
+  podia simular ninguno de nuestros moldes de punto: lo que probo era un archivo de FormFabric
+  armado por otra herramienta. Sin eso, el circulo molde -> 3D no se cierra.
+- **Decision:** `scripts/ffbrc.py` acepta remera, buzo y vestido ademas de pollera y pantalon. Las
+  piezas al doblez se exportan enteras (media pieza mas su espejo sobre el borde del doblez), que
+  es lo que sale al cortar la tela doblada: el formato no tiene una nocion de doblez por panel, y
+  exportar dos medias piezas dejaria la prenda abierta al medio. Las piezas de a dos siguen yendo
+  como dos paneles, el derecho y su espejo. Las costuras salen de la declaracion del molde, cada
+  una con el largo de sus dos lados (`largo_a_mm`, `largo_b_mm`) y el `ratio` entre ellos, mas el
+  `reversed` que ya calculaba el verificador. Las bandas que dan la vuelta al cuerpo (el rib, la
+  cinturilla) se reparten entre las dos mitades; las bandas por pieza (el puno) se repiten enteras
+  en cada manga. Pollera y pantalon no cambian: su archivo sale igual que antes.
+- **Alternativas:** (a) exportar las medias piezas y marcar `mirror: true` en el panel: el formato
+  tiene el campo pero no dice que pasa con las costuras que llegan a ese panel, y no lo ibamos a
+  inventar; (b) esperar a tener la respuesta del carril 3D antes de exportar: deja el producto sin
+  cerrar el circulo.
+- **Consecuencia:** la ida y vuelta esta probada (`tests/test_ffbrc_remera.py`): los largos de
+  costura del archivo son los mismos que `docs/costuras-referencia.md` para el talle M, y la remera
+  sale en los seis talles. Queda a la vista un problema del molde, no del exportador: el rib y la
+  cinturilla del buzo se declaran contra medias piezas sin el x2 que la pollera si declara
+  (`factor=2.0`), asi que la tira de cuello mide 189 mm para un escote de 444,6 mm (42,5 %) y la
+  cinturilla del buzo 486 mm para un bajo de 1.080 mm (45 %). El verificador no lo ve porque compara
+  mitad contra mitad. Arreglarlo cambia el largo de las piezas: va con banco antes/despues y lo
+  decide el usuario.
+

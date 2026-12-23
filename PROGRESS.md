@@ -1403,3 +1403,16 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [x] Comentarios corregidos: altura de copa 0,58 x sisa (decia 0,55) y tolerancia de costura
   0,5 cm (decia 0,4), en el docstring de la remera y en `docs/fuentes.md`.
 
+## Exportador `.ffbrc` para las prendas de punto (23-dic-2026)
+
+- [x] `scripts/ffbrc.py` acepta remera, buzo y vestido: piezas al doblez enteras (media pieza mas
+  su espejo), piezas de a dos como dos paneles, y las costuras de la declaracion con el largo de
+  cada lado y el `ratio` entre los dos (D102). Pollera y pantalon salen igual que antes.
+- [x] Ida y vuelta probada: los largos del archivo coinciden con `docs/costuras-referencia.md` en
+  el talle M y la remera sale en los seis talles. Buzo: 7 paneles y 19 costuras. Vestido: 9 y 39.
+- [ ] Falta que el carril 3D rehaga la comparacion con un molde nuestro, que es la que vale, y diga
+  si el doblez exportado como panel entero le sirve.
+- Hallazgo abierto, sin tocar: el rib y la cinturilla del buzo estan a la mitad de lo que se cosen
+  (42,5 % y 45 %). El verificador no lo ve porque compara mitad contra mitad; arreglarlo cambia el
+  molde.
+

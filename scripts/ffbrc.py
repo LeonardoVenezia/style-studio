@@ -22,12 +22,15 @@ import sys
 import zipfile
 from typing import Any
 
-from engine.corte.geometry import Cubic, P
+from engine.corte.buzo import draft_buzo
+from engine.corte.geometry import Cubic, Line, Outline, P, seg_length, split_segment
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.pantalon import draft_pantalon
 from engine.corte.patron import CortePattern, Piece
 from engine.corte.pollera import draft_pollera
+from engine.corte.remera import draft_remera
 from engine.corte.verificar import orden_de_costura_con_sentido
+from engine.corte.vestido import draft_vestido
 
 MANIFEST = {"app_version": "0.32.0", "format": "formfabric", "schema": 1}
 
@@ -126,7 +129,12 @@ def _mm(p: P) -> list[float]:
 
 def _contorno(pieza: Piece) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Puntos con sus manejadores y los segmentos, en el orden del molde."""
-    segmentos = pieza.outline.closed().segments
+    return _outline_puntos(pieza.outline)
+
+
+def _outline_puntos(outline: Outline) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Puntos con sus manejadores y los segmentos, en el orden del contorno."""
+    segmentos = outline.closed().segments
     n = len(segmentos)
     puntos: list[dict[str, Any]] = []
     for i in range(n):
@@ -203,21 +211,29 @@ def _panel(pid: int, nombre: str, puntos: list[dict[str, Any]], pos: list[float]
 
 def _costura(
     sid: int,
-    a: list[tuple[int, int]],
-    b: list[tuple[int, int]],
+    a: list[tuple[int, int, float, float]] | list[tuple[int, int]],
+    b: list[tuple[int, int, float, float]] | list[tuple[int, int]],
     invertido: bool,
-    a_hasta: float = 1.0,
+    largo_a_mm: float | None = None,
+    largo_b_mm: float | None = None,
 ) -> dict[str, Any]:
-    def lado(tramos: list[tuple[int, int]], hasta: float) -> list[dict[str, Any]]:
-        return [
-            {"panel": panel, "inner": None, "segment": seg, "t0": 0.0, "t1": hasta}
-            for panel, seg in tramos
-        ]
+    def lado(
+        tramos: list[tuple[int, int, float, float]] | list[tuple[int, int]],
+    ) -> list[dict[str, Any]]:
+        salida: list[dict[str, Any]] = []
+        for tramo in tramos:
+            if len(tramo) == 2:
+                panel, seg = tramo[0], tramo[1]
+                t0, t1 = 0.0, 1.0
+            else:
+                panel, seg, t0, t1 = tramo[0], tramo[1], tramo[2], tramo[3]
+            salida.append({"panel": panel, "inner": None, "segment": seg, "t0": t0, "t1": t1})
+        return salida
 
-    return {
+    costura: dict[str, Any] = {
         "id": sid,
-        "a": lado(a, a_hasta),
-        "b": lado(b, 1.0),
+        "a": lado(a),
+        "b": lado(b),
         "reversed": invertido,
         "fold": "turned",
         "fold_angle": 180.0,
@@ -226,6 +242,11 @@ def _costura(
         "tension": 1.0,
         "side": "auto",
     }
+    if largo_a_mm is not None and largo_b_mm is not None:
+        costura["largo_a_mm"] = round(largo_a_mm, 1)
+        costura["largo_b_mm"] = round(largo_b_mm, 1)
+        costura["ratio"] = round(largo_a_mm / largo_b_mm, 6) if largo_b_mm else 1.0
+    return costura
 
 
 def _segmentos_por_borde(pieza: Piece, borde: str) -> list[int]:
@@ -241,8 +262,189 @@ def _pinzas(pieza: Piece) -> list[tuple[int, int]]:
     ]
 
 
-def construir(patron: CortePattern) -> dict[str, Any]:
-    """Arma el `garment.json` del molde."""
+def _espejar(seg: Any, eje: float) -> Any:
+    """El segmento espejado sobre la vertical `x = eje`."""
+
+    def m(p: P) -> P:
+        return (2.0 * eje - p[0], p[1])
+
+    if isinstance(seg, Cubic):
+        return Cubic(m(seg.a), m(seg.c1), m(seg.c2), m(seg.b))
+    return Line(m(seg.a), m(seg.b))
+
+
+def _largo(seg: Any, t0: float, t1: float) -> float:
+    """Largo de un tramo del segmento, en cm."""
+    if t1 <= t0:
+        return 0.0
+    if t0 <= 0.0 and t1 >= 1.0:
+        return seg_length(seg)
+    _, resto = split_segment(seg, t0)
+    medio, _ = split_segment(resto, (t1 - t0) / (1.0 - t0))
+    return seg_length(medio)
+
+
+def _construir_generico(patron: CortePattern) -> dict[str, Any]:
+    """El `garment.json` de una prenda con piezas al doblez, mangas o bandas.
+
+    Una pieza al doblez se exporta entera: media pieza mas su espejo sobre el
+    borde del doblez, que es lo que sale al cortar la tela doblada. Las piezas de
+    a dos van como dos paneles, el derecho y su espejo. Las costuras salen de la
+    declaracion del molde, cada una con el largo de sus dos lados y el ratio
+    entre ellos, asi el motor de 3D sabe que lados no miden lo mismo (la copa
+    contra la sisa, el rib contra el escote) sin recalcular nada.
+    """
+    paneles: list[dict[str, Any]] = []
+    # por pieza: que panel del archivo le toca y que tramo del molde es cada uno
+    paneles_de: dict[str, list[tuple[int, dict[int, int]]]] = {}
+    segs_panel: dict[int, list[Any]] = {}
+    pid = 1
+    for pieza in patron.pieces:
+        segmentos = pieza.outline.closed().segments
+        n = len(segmentos)
+        nombre = pieza.key.replace("_", " ").capitalize()
+        if getattr(pieza, "fold", False) and "centro_doblado" in pieza.edges:
+            f = pieza.edges.index("centro_doblado")
+            seq = [(f + 1 + i) % n for i in range(n - 1)]
+            m = len(seq)
+            medio = Outline([segmentos[k] for k in seq])
+            contorno = [*medio.segments, *medio.mirrored_x(0.0).segments]
+            puntos, _ = _outline_puntos(Outline(contorno))
+            paneles.append(_panel(pid, nombre, puntos, [0.0, -600.0]))
+            segs_panel[pid] = contorno
+            paneles_de[pieza.key] = [
+                (pid, {k: pos for pos, k in enumerate(seq)}),
+                (pid, {k: m + (m - 1 - pos) for pos, k in enumerate(seq)}),
+            ]
+            pid += 1
+        elif pieza.cut == 2:
+            ancho_cm = _ancho_mm(pieza) / 10.0
+            puntos, _ = _outline_puntos(pieza.outline)
+            paneles.append(_panel(pid, f"{nombre} L", puntos, [0.0, -600.0]))
+            segs_panel[pid] = list(segmentos)
+            paneles_de[pieza.key] = [(pid, {k: k for k in range(n)})]
+            pid += 1
+            espejo = Outline(segmentos).mirrored_x(ancho_cm)
+            puntos_r, _ = _outline_puntos(espejo)
+            paneles.append(_panel(pid, f"{nombre} R", puntos_r, [-ancho_cm * 10.0, -600.0]))
+            segs_panel[pid] = list(espejo.segments)
+            paneles_de[pieza.key].append((pid, {k: (n - 1 - k) % n for k in range(n)}))
+            pid += 1
+        else:
+            puntos, _ = _outline_puntos(pieza.outline)
+            paneles.append(_panel(pid, nombre, puntos, [0.0, -80.0]))
+            segs_panel[pid] = list(segmentos)
+            paneles_de[pieza.key] = [(pid, {k: k for k in range(n)})]
+            pid += 1
+
+    costuras: list[dict[str, Any]] = []
+    sid = 1
+
+    def ocurrencias(pieza: str) -> int:
+        return len(paneles_de[pieza])
+
+    def tramos(
+        pieza: str, rango: tuple[int, int], ocurrencia: int, n_occ: int, repartir: bool
+    ) -> list[tuple[int, int, float, float]]:
+        i, j = rango
+        propias = paneles_de[pieza]
+        repartir = repartir and len(propias) == 1 and (j - i) == 1
+        panel, mapa = propias[min(ocurrencia, len(propias) - 1)]
+        salida: list[tuple[int, int, float, float]] = []
+        for k in range(i, j):
+            if k not in mapa:
+                continue
+            if repartir:
+                salida.append((panel, mapa[k], ocurrencia / n_occ, (ocurrencia + 1) / n_occ))
+            else:
+                salida.append((panel, mapa[k], 0.0, 1.0))
+        return salida
+
+    def largo_lado(lado: list[tuple[int, int, float, float]]) -> float:
+        return sum(_largo(segs_panel[panel][seg], t0, t1) for panel, seg, t0, t1 in lado) * 10.0
+
+    for seam in patron.seams:
+        con_sentido = orden_de_costura_con_sentido(patron, seam)
+        if con_sentido is not None:
+            pares, invertido = con_sentido
+            grupos = [([a], list(bs)) for a, bs in pares]
+        else:
+            invertido = False
+            grupos = [(list(seam.lado_a), list(seam.lado_b))]
+        for lado_a, lado_b in grupos:
+            piezas_a = [p for p, _ in lado_a]
+            piezas_b = [p for p, _ in lado_b]
+            n_occ = max(ocurrencias(p) for p in piezas_a + piezas_b)
+
+            def vuelta(piezas: list[str], otras: list[str]) -> bool:
+                """Una banda que da la vuelta al cuerpo se reparte entre las mitades.
+
+                El rib y la cinturilla se cortan una vez y dan la vuelta entera: van
+                contra piezas al doblez, que son medias. El puno es una banda por
+                pieza: va contra piezas de a dos, una manga cada una.
+                """
+                return (
+                    len(piezas) == 1
+                    and ocurrencias(piezas[0]) == 1
+                    and bool(otras)
+                    and all(getattr(patron.piece(p), "fold", False) for p in set(otras))
+                )
+
+            reparte_a = vuelta(piezas_a, piezas_b)
+            reparte_b = vuelta(piezas_b, piezas_a)
+            parejas = [(0, 1)] if seam.espejo else [(s, s) for s in range(n_occ)]
+            for sa, sb in parejas:
+                a = [
+                    t for pieza, rango in lado_a for t in tramos(pieza, rango, sa, n_occ, reparte_a)
+                ]
+                b = [
+                    t for pieza, rango in lado_b for t in tramos(pieza, rango, sb, n_occ, reparte_b)
+                ]
+                if not a or not b:
+                    continue
+                costuras.append(_costura(sid, a, b, invertido, largo_lado(a), largo_lado(b)))
+                sid += 1
+
+    # pinzas: los dos tramos de la pinza se cosen entre si
+    for pieza in patron.pieces:
+        for i, j in _pinzas(pieza):
+            for panel, mapa in paneles_de[pieza.key]:
+                if i not in mapa or j not in mapa:
+                    continue
+                a = [(panel, mapa[i], 0.0, 1.0)]
+                b = [(panel, mapa[j], 0.0, 1.0)]
+                costuras.append(_costura(sid, a, b, True, largo_lado(a), largo_lado(b)))
+                sid += 1
+
+    return {
+        "units": "mm",
+        "panels": paneles,
+        "selection": {},
+        "fabrics": [FABRIC],
+        "default_fabric": 1,
+        "colorways": [],
+        "active_colorway": None,
+        "seams": costuras,
+        "tacks": [],
+        "pins": [],
+        "styles": [],
+        "hardware": [],
+        "zippers": [],
+        "stitches": [],
+        "finishes": [],
+        "wind": WIND,
+        "ripped": [],
+        "anim": ANIM,
+        "output": OUTPUT,
+        "viz": VIZ,
+        "style_lines": [],
+        "components": [],
+        "joins": [],
+    }
+
+
+def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
+    """El `garment.json` de pollera y pantalon: piezas de a dos y cinturilla."""
     orden = [("trasera", "Trasera"), ("delantera", "Delantera"), ("cinturilla", "Cinturilla")]
     paneles: list[dict[str, Any]] = []
     indices: dict[tuple[str, str], int] = {}
@@ -375,6 +577,13 @@ def construir(patron: CortePattern) -> dict[str, Any]:
     }
 
 
+def construir(patron: CortePattern) -> dict[str, Any]:
+    """Arma el `garment.json` del molde, sea la prenda que sea."""
+    if any(getattr(p, "fold", False) for p in patron.pieces):
+        return _construir_generico(patron)
+    return _construir_pollera_pantalon(patron)
+
+
 def escribir(garment: dict[str, Any], ruta: str) -> int:
     datos = json.dumps(garment, ensure_ascii=False).encode()
     with zipfile.ZipFile(ruta, "w", zipfile.ZIP_DEFLATED) as z:
@@ -383,9 +592,18 @@ def escribir(garment: dict[str, Any], ruta: str) -> int:
     return len(datos)
 
 
+TRAZADORES = {
+    "pollera": draft_pollera,
+    "pantalon": draft_pantalon,
+    "remera": draft_remera,
+    "buzo": draft_buzo,
+    "vestido": draft_vestido,
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("familia", choices=("pollera", "pantalon"))
+    ap.add_argument("familia", choices=("pollera", "pantalon", "remera", "buzo", "vestido"))
     ap.add_argument("--talle", default="S")
     ap.add_argument("--busto", type=float, default=None)
     ap.add_argument("--cintura", type=float, default=None)
@@ -400,11 +618,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     if cambios:
         medidas = medidas.con_medidas(cambios)
-    patron = (
-        draft_pollera(medidas, args.talle)
-        if args.familia == "pollera"
-        else draft_pantalon(medidas, args.talle)
-    )
+    patron = TRAZADORES[args.familia](medidas, args.talle)
     garment = construir(patron)
     n = escribir(garment, args.out)
     print(
