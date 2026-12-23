@@ -6,12 +6,12 @@ sisa y anchos, y se eliminan las pinzas (la tela de punto no las necesita).
 Decisiones propias marcadas como ASUNCION inline y en docs/fuentes.md:
 - caida del cuello delantero (cuello/5 + 3) y su ancho extra (+0,5);
 - hueco de la sisa trasera 2 cm y delantera 3 cm (curva simple);
-- altura de copa de manga 0,55 * sisa (tejido de punto, copa baja);
+- altura de copa de manga 0,58 * sisa (tejido de punto, copa baja);
 - ancho de boca de manga corta: biceps - 2 cm;
 - cuello de rib al 85 % del contorno de escote.
 
 La manga se dimensiona por calculo: su copa mide lo mismo que la suma de
-las sisas delantera y trasera (tolerancia 0,4 cm), resuelto por biseccion
+las sisas delantera y trasera (tolerancia 0,5 cm), resuelto por biseccion
 sobre el ancho de biceps. Nada sale de un LLM.
 """
 

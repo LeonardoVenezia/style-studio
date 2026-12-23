@@ -298,7 +298,7 @@ Seccion agregada el 2026-12-06 con el motor de corte (`engine/corte/`).
 
 Todas marcadas ASUNCION en `engine/corte/remera.py`: caida del escote
 delantero (cuello/5 + 3), ancho extra de escote (+0,5), huecos de sisa
-(2 cm espalda, 3 cm delantera), altura de copa 0,55*sisa, boca de manga
+(2 cm espalda, 3 cm delantera), altura de copa 0,58*sisa, boca de manga
 corta = biceps - 2, cuello de rib al 85 % del escote. La copa se ajusta
 por calculo: su largo iguala la suma de sisas (biseccion determinista).
 
