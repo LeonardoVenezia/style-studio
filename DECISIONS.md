@@ -1930,3 +1930,34 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   `"talle M"`. Lo usan el PDF, el SVG, el resumen (`etiqueta_talle`) y el chat.
 - **Consecuencia:** las prendas por talle no cambian (etiqueta vacía). Test nuevo en
   `tests/test_corte_etiqueta.py`.
+
+## D101 - La cuenta global del tope de IA va en Vercel Blob, con respaldo local (22-dic-2026)
+
+- **Contexto:** D098 dejo el tope global pendiente: en Vercel no hay disco compartido, asi que
+  el contador quedaba por instancia. Se busco una cuenta compartida sin sumarle al usuario una
+  cuenta nueva en otro servicio. Vercel KV ya no existe (se retiro en diciembre de 2024): hoy
+  "KV" es Upstash instalado desde el Marketplace, que si crea una cuenta nueva.
+- **Decision:** tercer contador, `IA_CONTADOR=blob`, sobre un store privado de Vercel Blob del
+  propio proyecto. Una lectura con `?cache=0` (el CDN devolveria el valor viejo) y una escritura
+  con overwrite por interpretacion, en `ia/uso-<periodo>.json`. Blob es de Vercel, entra en el
+  plan Hobby (1 GB, 10.000 lecturas y 2.000 escrituras por mes) y no crea ninguna cuenta.
+- **Si el store no responde:** el turno no se corta y no se le muestra un error a la persona.
+  La cuenta pasa a un contador local por instancia con su propio tope, `IA_TOPE_LOCAL` (2000 por
+  defecto). Es la condicion que el usuario aprobo el 21-dic-2026 ("si el contador no responde, el
+  chat sigue andando con un tope local por instancia, alto y cambiable por variable de entorno, y
+  nunca le tira un error al usuario"), no un criterio tecnico nuestro. Por eso `permitir()` nunca
+  lanza, y `ContadorMemoria` y `ContadorSQLite` quedan igual que antes.
+- **Alternativas:** (a) Upstash Redis desde el Marketplace: 500.000 comandos por mes y contador
+  atomico, pero crea una cuenta nueva en otro servicio (Vercel la provisiona sola, sin registro
+  ni tarjeta); queda como camino si el volumen pasa las 2.000 escrituras por mes. (b) Neon, que
+  el usuario ya tiene instalado: contador atomico con SQL, pero suma un driver Postgres y
+  arranque en frio. (c) Global Config (ex Edge Config): 250 escrituras por mes en Hobby, no
+  alcanza para una escritura por turno. (d) Fail closed (si el contador no cuenta, no se gasta):
+  descartada por el usuario, contradice lo aprobado el 21-dic.
+- **Consecuencia:** el codigo queda probado con el store simulado, pero la cuenta no es global
+  hasta que exista el store privado y este conectado al proyecto con `BLOB_READ_WRITE_TOKEN`
+  (lo activa el usuario). Sin token, `IA_CONTADOR=blob` cae a memoria, como antes. Limite
+  conocido: lectura y escritura no son atomicas entre dos instancias simultaneas, asi que dos
+  turnos en el mismo segundo pueden perder un incremento; con un usuario y un tope de 20.000 es
+  aceptable, y es la razon por la que Upstash queda anotado como camino de migracion.
+

@@ -1369,3 +1369,22 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   SVG dicen "medidas propias (cintura 64, cadera 92,9)" en vez de "talle M", el resumen lleva
   `etiqueta_talle` y el chat arma "a tus medidas (...)". Un molde que dice un talle que no es,
   es un dato falso en la prenda que se vende.
+
+## Cuenta global del tope de IA (22-dic-2026)
+
+- [x] Contador `IA_CONTADOR=blob` sobre un store privado de Vercel Blob: una lectura sin cache
+  (`?cache=0`) y una escritura con overwrite por interpretacion (`ia/uso-<periodo>.json`).
+  `sqlite` y `memoria` quedan igual que estaban. Tests con el store simulado: cuenta, mes nuevo,
+  cabeceras del protocolo, error de lectura, error de escritura y contenido que no es un entero
+  (`tests/test_limite_blob.py`).
+- [x] Si el store no responde, el turno sigue: cuenta local por instancia con `IA_TOPE_LOCAL`
+  (2000 por defecto) y nunca un error para la persona (D101, condicion aprobada por el usuario
+  el 21-dic).
+- [ ] Falta la activacion, que decide el usuario: crear el store privado, conectarlo a
+  `style-studio-corte-api` y redesplegar con `scripts/deploy_corte_api.sh`. Antes de prenderlo,
+  una prueba real contra el store (leer, sumar, leer) para confirmar la URL privada y las
+  cabeceras.
+- Investigado y descartado por ahora: Upstash Redis (500.000 comandos por mes y atomico, pero
+  cuenta nueva), Neon (ya instalado, pero driver Postgres y arranque en frio), Global Config
+  (250 escrituras por mes) y Vercel KV, que ya no existe.
+
