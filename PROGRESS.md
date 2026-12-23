@@ -1416,3 +1416,15 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   (42,5 % y 45 %). El verificador no lo ve porque compara mitad contra mitad; arreglarlo cambia el
   molde.
 
+## Bandas a la mitad: rib y cinturilla (23-dic-2026)
+
+- [x] Arreglado (D103): la tira de cuello y la cinturilla del buzo se median sobre media prenda
+  y quedaban a la mitad. Ahora miden el factor declarado sobre la vuelta entera y la costura
+  declara `factor=2.0`, como la cinturilla de la pollera. Banco antes/despues en
+  `docs/banco-bandas-2026-12-23.md`.
+- [x] Tests nuevos (`tests/test_corte_bandas.py`): en los seis talles la banda mide el 85 % del
+  escote entero y el 90 % del bajo entero, la costura declara el factor y los tres moldes siguen
+  verificando. Los tests viejos que fijaban la comparacion contra media pieza quedaron al dia.
+- [ ] Pendiente de decision: el puno del buzo se declara `cut=1` y hacen falta dos por prenda.
+  No se toco.
+

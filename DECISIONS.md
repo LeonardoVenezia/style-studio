@@ -1988,3 +1988,25 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   mitad contra mitad. Arreglarlo cambia el largo de las piezas: va con banco antes/despues y lo
   decide el usuario.
 
+## D103 - Las bandas que dan la vuelta al cuerpo se miden sobre la prenda entera (23-dic-2026)
+
+- **Contexto:** el molde dibuja media prenda (espalda y delantera van al doblez), asi que un
+  escote o un bajo dibujado es medio contorno. La tira de cuello y la cinturilla del buzo se
+  calculaban sobre esa media pieza sin el x2 que la pollera si declara (`factor=2.0`), y el
+  verificador no lo veia porque comparaba mitad contra mitad: la costura cerraba con las dos
+  mitades equivocadas. En talle M la tira medía 189 mm para un escote de 444,6 mm (42,5 %) y la
+  cinturilla 486 mm para un bajo de 1.080 mm (45 %). Un taller lo descubre cortando tela.
+- **Decision:** la tira de cuello mide el 85 % y la cinturilla el 90 % del perimetro entero (2 x
+  lo dibujado), y las dos costuras declaran el lado del cuerpo con `factor=2.0`, igual que la
+  cinturilla de la pollera. El puno no cambia: la manga va de a dos, asi que su boca ya es una
+  manga entera. El banco antes/despues queda en `docs/banco-bandas-2026-12-23.md`.
+- **Alternativas:** (a) declarar la banda contra media pieza y dejar el ease tapando la
+  diferencia: es el bug, con otro nombre; (b) cortar la banda de a dos: la hoja de armado dice
+  una sola tira y una banda de cuello es una.
+- **Consecuencia:** cambia el largo de la tira de cuello y de la cinturilla del buzo en remera,
+  buzo y vestido, en todos los talles, y con ellas la tela y la hoja de armado. La geometria de
+  los paneles del cuerpo no se toca. Tests nuevos en `tests/test_corte_bandas.py`: la banda mide
+  el factor sobre la vuelta entera en los seis talles, la costura declara `factor=2.0` y los
+  moldes siguen verificando. Los tres tests viejos que fijaban la comparacion contra media pieza
+  se actualizaron a la regla nueva.
+

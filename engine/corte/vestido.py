@@ -213,7 +213,8 @@ def draft_vestido(
     ) + sum(
         cuerpo_d.outline.sub_outline(i, j).length() for _, (i, j) in rangos_borde(cuerpo_d, "cuello")
     )
-    rib_largo = escote_largo * 0.85  # ASUNCION: rib al 85 % del escote, igual que la remera
+    # Media prenda dibujada: la banda da la vuelta entera (D103).
+    rib_largo = 2.0 * escote_largo * 0.85  # ASUNCION: rib al 85 % del escote, como la remera
     cuello = Piece(
         key="cuello",
         outline=Outline(

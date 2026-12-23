@@ -471,7 +471,11 @@ def draft_remera(
     )
 
     escote_largo = espalda_half.escote.length() + delantera_half.escote.length()
-    rib_largo = escote_largo * 0.85  # ASUNCION: rib al 85 %
+    # El escote dibujado es media prenda: la tira da la vuelta entera, asi que su
+    # largo es el 85 % del escote completo (2 x el dibujado). Con media pieza la
+    # banda quedaba a la mitad y el verificador no lo veia: comparaba mitad contra
+    # mitad (D103).
+    rib_largo = 2.0 * escote_largo * 0.85  # ASUNCION: rib al 85 % del escote entero
     cuello = Piece(
         key="cuello",
         outline=Outline(

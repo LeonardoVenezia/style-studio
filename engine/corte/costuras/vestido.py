@@ -18,7 +18,9 @@ def _ease_cuello(patron: CortePattern) -> float:
     escote = largo_borde(patron, "cuerpo_espalda", "cuello") + largo_borde(
         patron, "cuerpo_delantera", "cuello"
     )
-    return escote * ESCOTE_RIB - escote
+    # El escote dibujado es media prenda: se mide contra la vuelta entera (D103).
+    entero = 2.0 * escote
+    return entero - entero * ESCOTE_RIB
 
 
 def _ease_costado(patron: CortePattern) -> float:
@@ -77,9 +79,10 @@ _BASE = (
     DeclaracionCostura("cuello_anillo", (Borde("cuello", "rib", 1),), (Borde("cuello", "rib", 3),)),
     DeclaracionCostura(
         "cuello_escote",
-        (Borde("cuello", "rib", 0),),
         (Borde("cuerpo_espalda", "cuello"), Borde("cuerpo_delantera", "cuello")),
+        (Borde("cuello", "rib", 0),),
         ease_cm=_ease_cuello,
+        factor=2.0,  # los paneles van dibujados a la mitad
     ),
 )
 

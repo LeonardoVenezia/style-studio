@@ -200,9 +200,10 @@ def test_el_rib_sigue_al_escote_elegido() -> None:
     v = draft_remera(m, "M", escote="en_v")
     # El rib mide el 85 % del escote: si el escote cambia, el rib cambia con el.
     assert abs(v.meta["escote"] - redondo.meta["escote"]) > 0.1
-    # El rib es un rectangulo: 2 * largo + 2 * 3,5 de alto.
+    # El rib es un rectangulo: 2 * largo + 2 * 3,5 de alto. El escote del molde es
+    # media prenda, asi que la tira mide el 85 % de la vuelta entera (D103).
     assert v.piece("cuello").outline.length() - 7.0 == pytest.approx(
-        2 * v.meta["escote"] * 0.85, abs=0.6
+        2 * (2 * v.meta["escote"]) * 0.85, abs=0.6
     )
     assert v.piece("cuello").outline.length() < redondo.piece("cuello").outline.length()
 

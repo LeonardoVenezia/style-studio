@@ -17,8 +17,10 @@ RIB_CINTURILLA = 0.90
 
 
 def _ease_rib(patron: CortePattern) -> float:
+    """El escote dibujado es media prenda: se mide contra la vuelta entera (D103)."""
     escote = largo_borde(patron, "espalda", "cuello") + largo_borde(patron, "delantera", "cuello")
-    return escote * 0.85 - escote
+    entero = 2.0 * escote
+    return entero - entero * 0.85
 
 
 def _ease_puno(patron: CortePattern) -> float:
@@ -28,9 +30,11 @@ def _ease_puno(patron: CortePattern) -> float:
 
 def _ease_cinturilla(patron: CortePattern) -> float:
     bajo = largo_borde(patron, "espalda", "dobladillo") + largo_borde(patron, "delantera", "dobladillo")
-    # El embebido es largo_a - largo_b: el bajo del cuerpo va primero y la banda
-    # (mas corta) segunda, asi que el estiramiento suma.
-    return bajo - bajo * RIB_CINTURILLA
+    # El embebido es largo_a - largo_b: el bajo del cuerpo va primero (con
+    # `factor=2.0`, porque el dibujo es media prenda) y la banda (mas corta)
+    # segunda, asi que el estiramiento suma (D103).
+    entero = 2.0 * bajo
+    return entero - entero * RIB_CINTURILLA
 
 
 DECLARACION = (
@@ -54,9 +58,10 @@ DECLARACION = (
     DeclaracionCostura("cuello_anillo", (Borde("cuello", "rib", 1),), (Borde("cuello", "rib", 3),)),
     DeclaracionCostura(
         "cuello_escote",
-        (Borde("cuello", "rib", 0),),
         (Borde("espalda", "cuello"), Borde("delantera", "cuello")),
+        (Borde("cuello", "rib", 0),),
         ease_cm=_ease_rib,
+        factor=2.0,  # los paneles van dibujados a la mitad
     ),
     # El puno se cose a la boca de la manga estirado: mide el 90 % y el resto se
     # reparte cosiendo. La costura verifica largo (con el embebido declarado) y forma.
@@ -79,6 +84,7 @@ DECLARACION = (
         (Borde("espalda", "dobladillo"), Borde("delantera", "dobladillo")),
         (Borde("cinturilla", "costura", 0),),
         ease_cm=_ease_cinturilla,
+        factor=2.0,  # los paneles van dibujados a la mitad
     ),
 )
 

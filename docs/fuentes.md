@@ -343,8 +343,9 @@ tres formas son convenciones propias, marcadas ASUNCION en
 - **redondo:** el de la fuente, sin cambios.
 
 La profundidad se puede pedir en cm (`escote_cm`); si no se pide, cada forma
-usa su valor por defecto. El rib del cuello sigue midiendo el 85 % del
-contorno de escote, sea cual sea la forma, y el escote se declara por borde
+usa su valor por defecto. El rib del cuello mide el 85 % del contorno de escote
+entero (2 x lo dibujado, que es media prenda), sea cual sea la forma, y el
+escote se declara por borde
 (`Borde(pieza, "cuello", ocurrencia)`), asi que el cuadrado entra en la misma
 costura con sus dos tramos.
 

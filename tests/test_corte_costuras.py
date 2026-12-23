@@ -44,13 +44,19 @@ def test_tubo_de_la_manga_cierra_por_igual() -> None:
 
 
 def test_cuello_entra_estirado_al_escote() -> None:
+    """La tira mide el 85 % del escote entero, no de media prenda (D103).
+
+    El escote dibujado es media prenda: se declara con `factor=2.0`, asi que la
+    comparacion es vuelta entera contra vuelta entera.
+    """
     m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
     pat = draft_remera(m, "M")
     cuello = next(s for s in pat.seams if s.name == "cuello_escote")
-    rib = _largo(pat, cuello.lado_a)
-    escote = _largo(pat, cuello.lado_b)
+    assert cuello.factor == 2.0
+    rib = _largo(pat, cuello.lado_b)
+    escote = _largo(pat, cuello.lado_a) * cuello.factor
     assert rib == pytest.approx(0.85 * escote, abs=0.01)
-    assert cuello.ease_cm == pytest.approx(rib - escote, abs=0.01)
+    assert cuello.ease_cm == pytest.approx(escote - rib, abs=0.01)
 
 
 def test_pollera_costado_une_trasera_y_delantera() -> None:

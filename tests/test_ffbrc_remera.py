@@ -56,8 +56,8 @@ def test_las_costuras_de_la_remera_son_trece() -> None:
             (77.4, 77.4),  # tubo de la manga
             (77.4, 77.4),
             (35.0, 35.0),  # anillo del rib
-            (94.5, 222.3),  # rib contra escote: la mitad de la banda por lado
-            (94.5, 222.3),
+            (222.3, 189.0),  # rib contra escote: media banda por lado, al 85 %
+            (222.3, 189.0),
         ]
     )
 
@@ -87,7 +87,7 @@ def test_el_ratio_dice_que_lados_no_miden_lo_mismo() -> None:
     rib = [s for s in g["seams"] if s["ratio"] != 1.0]
     assert len(rib) == 2
     for seam in rib:
-        assert seam["ratio"] == pytest.approx(94.5 / 222.3, abs=1e-3)
+        assert seam["ratio"] == pytest.approx(222.3 / 189.0, abs=1e-3)
 
 
 def test_la_ida_y_vuelta_lee_lo_mismo_que_se_escribio(tmp_path: Path) -> None:

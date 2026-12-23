@@ -10,8 +10,14 @@ ESCOTE_RIB = 0.85
 
 
 def _ease_rib(patron: CortePattern) -> float:
+    """El escote dibujado es media prenda: el embebido se mide contra la vuelta entera.
+
+    La tira de cuello mide el 85 % del escote completo, asi que el lado del escote
+    (que se declara con `factor=2.0`) le gana por el 15 % restante (D103).
+    """
     escote = largo_borde(patron, "espalda", "cuello") + largo_borde(patron, "delantera", "cuello")
-    return escote * ESCOTE_RIB - escote
+    entero = 2.0 * escote
+    return entero - entero * ESCOTE_RIB
 
 
 DECLARACION = (
@@ -42,9 +48,10 @@ DECLARACION = (
     # El rib se cose al escote estirado: mide el 85 % del escote.
     DeclaracionCostura(
         "cuello_escote",
-        (Borde("cuello", "rib", 0),),
         (Borde("espalda", "cuello"), Borde("delantera", "cuello")),
+        (Borde("cuello", "rib", 0),),
         ease_cm=_ease_rib,
+        factor=2.0,  # los paneles van dibujados a la mitad
     ),
 )
 

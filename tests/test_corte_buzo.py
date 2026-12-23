@@ -61,8 +61,10 @@ def test_el_puno_y_la_cinturilla_son_el_90_por_ciento_del_borde() -> None:
     assert banda == pytest.approx(boca * 0.9, abs=1e-9)
     assert puno.ease_cm == pytest.approx(banda - boca, abs=1e-9)
     cint = por_nombre["cinturilla_cuerpo"]
-    bajo = _lado(patron, cint, "a")
+    # El bajo dibujado es media prenda: la banda da la vuelta entera (D103).
+    bajo = _lado(patron, cint, "a") * cint.factor
     banda_cint = _lado(patron, cint, "b")
+    assert cint.factor == 2.0
     assert banda_cint == pytest.approx(bajo * 0.9, abs=1e-9)
     assert cint.ease_cm == pytest.approx(bajo - banda_cint, abs=1e-9)
 

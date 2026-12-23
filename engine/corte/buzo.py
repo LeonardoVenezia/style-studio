@@ -106,7 +106,8 @@ def draft_buzo(
     )
 
     escote_largo = espalda_half.escote.length() + delantera_half.escote.length()
-    cuello = _banda("cuello", escote_largo * 0.85, 3.5, borde="rib")
+    # Media prenda dibujada: la banda da la vuelta entera (D103).
+    cuello = _banda("cuello", 2.0 * escote_largo * 0.85, 3.5, borde="rib")
     # El puno mide el 90 % de la boca de la manga: la diferencia es el estiramiento,
     # que va declarado como embebido en la costura (no es un parecido).
     puno = _banda("puno", boca_manga * RIB_PUNO, ALTO_PUNO)
@@ -118,7 +119,7 @@ def draft_buzo(
         for seg, etiqueta in zip(mitad.segs, mitad.edges, strict=True)
         if etiqueta == "dobladillo"
     )
-    cinturilla = _banda("cinturilla", bajo * RIB_CINTURILLA, ALTO_CINTURILLA)
+    cinturilla = _banda("cinturilla", 2.0 * bajo * RIB_CINTURILLA, ALTO_CINTURILLA)
 
     objetivos = (
         MedidaObjetivo(
