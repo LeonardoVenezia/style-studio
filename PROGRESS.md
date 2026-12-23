@@ -1388,3 +1388,18 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   cuenta nueva), Neon (ya instalado, pero driver Postgres y arranque en frio), Global Config
   (250 escrituras por mes) y Vercel KV, que ya no existe.
 
+## Tabla de largos de costura de referencia (23-dic-2026)
+
+- [x] `docs/costuras-referencia.md` con el largo de cada costura declarada, por talle (remera
+  XS a 3XL y buzo), medido con el mismo motor que verifica el molde. Se regenera con
+  `scripts/tabla_costuras.py`.
+- [x] Lo que la tabla deja fijado: cada mitad de la copa mide exactamente su sisa (0,0 mm de
+  diferencia en todos los talles, resuelto por biseccion), hombro, costado y tubo de manga salen
+  iguales, y las unicas holguras declaradas son el rib al 85 % (remera) y el puno y la cinturilla
+  del buzo.
+- [x] Queda anotada la medicion del carril 3D del 23-dic (copa de 2,3 a 9,6 mm mas larga que su
+  sisa) con la salvedad de que el `.ffbrc` que midio no sale del exportador del repo en este
+  commit: falta que ese carril diga que lo genero.
+- [x] Comentarios corregidos: altura de copa 0,58 x sisa (decia 0,55) y tolerancia de costura
+  0,5 cm (decia 0,4), en el docstring de la remera y en `docs/fuentes.md`.
+
