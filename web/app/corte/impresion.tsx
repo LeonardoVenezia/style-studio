@@ -5,6 +5,9 @@
  * molde sale repartido en hojas que hay que recortar y pegar; en plotter es una
  * sola hoja del tamaño del molde, sin nada que unir.
  */
+/** Centimetros con coma decimal, como el resto de las medidas de la pantalla. */
+const cm = (v: number) => String(v).replace(".", ",");
+
 export default function ComoImprimir({
   formato = "a4",
   anchoCm,
@@ -20,7 +23,7 @@ export default function ComoImprimir({
         <summary className="cursor-pointer font-medium">Cómo imprimir la hoja del plotter</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>
-            Una sola hoja{anchoCm && altoCm ? ` de ${anchoCm} x ${altoCm} cm` : ""}: imprimila al 100 %
+            Una sola hoja{anchoCm && altoCm ? ` de ${cm(anchoCm)} x ${cm(altoCm)} cm` : ""}: imprimila al 100 %
             (tamaño real). Si el visor dice «ajustar a la página», desactivalo.
           </li>
           <li>
