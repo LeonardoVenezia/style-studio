@@ -136,6 +136,25 @@ def casos_variantes() -> tuple[Caso, ...]:
     suma("remera", "margen 2", margen_costura=2.0, margen_curva=1.5)
     suma("pollera", "margen dobladillo 5", margen_dobladillo=5.0)
 
+    # Pierna ancha de verdad: la boca pedida de 40 a 60 en los siete talles, que es lo
+    # que el trazado tiene que resolver sin acercarla (D108).
+    for talle in TALLES:
+        for boca in (40.0, 60.0):
+            variantes.append(
+                Caso(
+                    f"pantalon {talle} boca {boca:g}",
+                    {"familia": "pantalon", "talle": talle, "boca_cm": boca},
+                )
+            )
+            variantes.append(
+                Caso(
+                    f"short {talle} boca {boca:g}",
+                    {"familia": "short", "talle": talle, "boca_cm": boca},
+                )
+            )
+    for boca in (45.0, 50.0, 55.0):
+        suma("pantalon", f"boca {boca:g}", boca_cm=boca)
+
     return tuple(variantes)
 
 

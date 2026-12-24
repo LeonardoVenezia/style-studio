@@ -30,6 +30,7 @@ from engine.corte.interprete import interpretar, pide_ayuda
 from engine.corte.marcado import piezas_marcables
 from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
+from engine.corte.pantalon import RODILLAS_ESPALDA_CM
 from engine.corte.pdf import pattern_pdf
 from engine.corte.plotter import armar_hoja, plotter_pdf
 from engine.corte.short import boca_short, draft_short
@@ -93,7 +94,9 @@ def _etiqueta_medidas(medidas: dict[str, float]) -> str:
     return f"medidas propias ({_medidas_texto(medidas)})"
 
 
-def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
+def _armar_exacto(
+    req: CorteRequest, rodilla_espalda_cm: float | None = None
+) -> tuple[CortePattern, ParametrosCorte]:
     """Genera y verifica el patron tal cual se pidio. ValueError si no cierra."""
     if req.talle not in BODY_SIZES:
         raise ValueError(f"talle desconocido: {req.talle}")
@@ -148,6 +151,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         patron = draft_pantalon(
             medidas,
             req.talle,
+            **_sin_none(rodilla_espalda_cm=rodilla_espalda_cm),
             **_sin_none(
                 holgura_cadera=req.holgura_cadera,
                 holgura_cintura=req.holgura_cintura,
@@ -175,6 +179,7 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         patron = draft_short(
             medidas,
             req.talle,
+            **_sin_none(rodilla_espalda_cm=rodilla_espalda_cm),
             **_sin_none(
                 largo=req.largo,
                 holgura_cadera=req.holgura_cadera,
@@ -261,6 +266,14 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         original = exc
     if req.familia == "remera":
         raise original
+    if req.familia in ("pantalon", "short"):
+        # La pierna ancha sale del trazado: se abre la rodilla de la espalda hasta que
+        # las dos costuras cierren. Solo si ninguna rodilla alcanza se toca la boca.
+        for rodilla in RODILLAS_ESPALDA_CM[1:]:
+            try:
+                return _armar_exacto(req, rodilla_espalda_cm=rodilla)
+            except ValueError:
+                continue
     try:
         medidas = MedidasCuerpo.desde_talle(req.talle).con_medidas(req.medidas)
     except KeyError:

@@ -1473,3 +1473,10 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   objetivo. Cerrarlo es declarar esos objetivos en cada trazador, con banco antes/despues.
 - [ ] Abierto: el trazado del pantalon solo cierra en una ventana angosta de boca; resolverlo
   para cualquier ancho es trabajo de trazado con banco en los siete talles.
+
+- [x] Pierna ancha de verdad (D108): la rodilla de la espalda pasa a ser parametro del trazado y
+  `armar_corte` la abre hasta que las dos costuras cierran, asi que la boca pedida se respeta de
+  10 a 60 cm en los siete talles de pantalon y short, sin acercarla. Banco antes/despues en
+  `docs/banco-pantalon-ancho-2026-12-24.md`; 34 combinaciones nuevas en la matriz (121 en total).
+- [ ] Deuda: la rodilla elegida salta de 1 a 3 cm cuando la boca cruza el umbral; afinarla con
+  paso fino cuesta mas intentos por pedido. Anotado en D108.

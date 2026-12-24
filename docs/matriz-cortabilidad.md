@@ -46,6 +46,8 @@ deja de ser cortable. El motor de la revision vive en `engine/corte/matriz.py`.
 
 | caso | piezas | hojas A4 | plotter | entra | paneles .ffbrc | desvio |
 |---|---|---|---|---|---|---|
+| caso | piezas | hojas A4 | plotter | entra | paneles .ffbrc | desvio |
+|---|---|---|---|---|---|---|
 | remera XS | 4 | 15 | 51.0 x 113.7 cm | si | 5 | 0.00 cm |
 | remera S | 4 | 15 | 54.0 x 115.8 cm | si | 5 | 0.00 cm |
 | remera M | 4 | 15 | 59.0 x 117.9 cm | si | 5 | 0.00 cm |
@@ -99,9 +101,9 @@ deja de ser cortable. El motor de la revision vive en `engine/corte/matriz.py`.
 | pollera corta 35 | 3 | 14 | 45.5 x 93.7 cm | si | 5 | 0.47 cm |
 | pollera volados 3 larga | 4 | 40 | 40.8 x 357.5 cm | si | 7 | 0.00 cm |
 | pollera volados 4 3XL | 5 | 63 | 47.5 x 282.8 cm | si | 13 | 0.00 cm |
-| pantalon boca 40 | 3 | 27 | 44.2 x 317.6 cm | si | 5 | 0.00 cm |
-| pantalon boca 48 | 3 | 27 | 44.2 x 317.6 cm | si | 5 | 0.00 cm |
-| pantalon boca 56 | 3 | 27 | 44.2 x 317.6 cm | si | 5 | 0.00 cm |
+| pantalon boca 40 | 3 | 30 | 52.6 x 317.6 cm | si | 5 | 0.00 cm |
+| pantalon boca 48 | 3 | 35 | 61.6 x 317.6 cm | si | 5 | 0.00 cm |
+| pantalon boca 56 | 3 | 40 | 69.6 x 317.6 cm | si | 5 | 0.00 cm |
 | pantalon boca -4 | 3 | 25 | 44.6 x 317.6 cm | si | 5 | 0.00 cm |
 | pantalon cintura elastica | 3 | 25 | 44.4 x 314.6 cm | si | 5 | 0.00 cm |
 | pantalon bolsillos delantero | 4 | 30 | 44.5 x 341.1 cm | si | 7 | 0.00 cm |
@@ -110,8 +112,8 @@ deja de ser cortable. El motor de la revision vive en `engine/corte/matriz.py`.
 | pantalon bolsillo vivo | 5 | 30 | 44.5 x 364.6 cm | si | 8 | 0.00 cm |
 | pantalon cinturilla 8 | 3 | 30 | 44.5 x 317.6 cm | si | 5 | 0.00 cm |
 | pantalon largo 95 | 3 | 25 | 44.5 x 317.6 cm | si | 5 | 0.00 cm |
-| pantalon 3XL boca 56 | 3 | 35 | 56.0 x 349.6 cm | si | 5 | 0.00 cm |
-| short boca 48 | 3 | 18 | 44.2 x 250.0 cm | si | 5 | 0.00 cm |
+| pantalon 3XL boca 56 | 3 | 40 | 72.0 x 349.6 cm | si | 5 | 0.00 cm |
+| short boca 48 | 3 | 24 | 60.7 x 250.0 cm | si | 5 | 0.00 cm |
 | short bolsillos ambos | 5 | 20 | 44.3 x 297.0 cm | si | 9 | 0.00 cm |
 | short cintura elastica | 3 | 18 | 44.3 x 250.0 cm | si | 5 | 0.00 cm |
 | short largo 45 | 3 | 18 | 44.3 x 250.0 cm | si | 5 | 0.00 cm |
@@ -132,14 +134,43 @@ deja de ser cortable. El motor de la revision vive en `engine/corte/matriz.py`.
 | vestido 3XL largo 100 | 6 | 40 | 39.5 x 423.2 cm | si | 9 | 0.15 cm |
 | remera margen 2 | 4 | 16 | 60.0 x 119.5 cm | si | 5 | 0.00 cm |
 | pollera margen dobladillo 5 | 3 | 16 | 45.5 x 147.7 cm | si | 5 | 0.47 cm |
+| pantalon XS boca 40 | 3 | 30 | 52.6 x 299.6 cm | si | 5 | 0.00 cm |
+| short XS boca 40 | 3 | 24 | 51.6 x 225.8 cm | si | 5 | 0.00 cm |
+| pantalon XS boca 60 | 3 | 44 | 73.7 x 299.6 cm | si | 5 | 0.00 cm |
+| short XS boca 60 | 3 | 30 | 72.7 x 225.8 cm | si | 5 | 0.00 cm |
+| pantalon S boca 40 | 3 | 30 | 52.6 x 309.6 cm | si | 5 | 0.00 cm |
+| short S boca 40 | 3 | 24 | 52.6 x 239.2 cm | si | 5 | 0.00 cm |
+| pantalon S boca 60 | 3 | 45 | 73.7 x 309.6 cm | si | 5 | 0.00 cm |
+| short S boca 60 | 3 | 30 | 72.7 x 239.2 cm | si | 5 | 0.00 cm |
+| pantalon M boca 40 | 3 | 30 | 52.6 x 317.6 cm | si | 5 | 0.00 cm |
+| short M boca 40 | 3 | 24 | 52.6 x 250.0 cm | si | 5 | 0.00 cm |
+| pantalon M boca 60 | 3 | 45 | 73.6 x 317.6 cm | si | 5 | 0.00 cm |
+| short M boca 60 | 3 | 30 | 72.7 x 250.0 cm | si | 5 | 0.00 cm |
+| pantalon L boca 40 | 3 | 30 | 53.0 x 325.6 cm | si | 5 | 0.00 cm |
+| short L boca 40 | 3 | 24 | 53.0 x 260.8 cm | si | 5 | 0.00 cm |
+| pantalon L boca 60 | 3 | 45 | 74.0 x 325.6 cm | si | 5 | 0.00 cm |
+| short L boca 60 | 3 | 35 | 74.1 x 260.8 cm | si | 5 | 0.00 cm |
+| pantalon XL boca 40 | 3 | 30 | 52.6 x 333.6 cm | si | 5 | 0.00 cm |
+| short XL boca 40 | 3 | 24 | 52.6 x 271.6 cm | si | 5 | 0.00 cm |
+| pantalon XL boca 60 | 3 | 45 | 74.4 x 333.6 cm | si | 5 | 0.00 cm |
+| short XL boca 60 | 3 | 35 | 74.5 x 271.6 cm | si | 5 | 0.00 cm |
+| pantalon 2XL boca 40 | 3 | 30 | 53.3 x 341.6 cm | si | 5 | 0.00 cm |
+| short 2XL boca 40 | 3 | 32 | 53.6 x 282.4 cm | si | 5 | 0.00 cm |
+| pantalon 2XL boca 60 | 3 | 45 | 74.4 x 341.6 cm | si | 5 | 0.00 cm |
+| short 2XL boca 60 | 3 | 40 | 74.5 x 282.4 cm | si | 5 | 0.00 cm |
+| pantalon 3XL boca 40 | 3 | 35 | 55.9 x 349.6 cm | si | 5 | 0.00 cm |
+| short 3XL boca 40 | 3 | 32 | 55.9 x 293.2 cm | si | 5 | 0.00 cm |
+| pantalon 3XL boca 60 | 3 | 45 | 76.0 x 349.6 cm | si | 5 | 0.00 cm |
+| short 3XL boca 60 | 3 | 40 | 76.1 x 293.2 cm | si | 5 | 0.00 cm |
+| pantalon boca 45 | 3 | 35 | 57.6 x 317.6 cm | si | 5 | 0.00 cm |
+| pantalon boca 50 | 3 | 36 | 63.6 x 317.6 cm | si | 5 | 0.00 cm |
+| pantalon boca 55 | 3 | 40 | 68.6 x 317.6 cm | si | 5 | 0.00 cm |
 | remera medidas propias amplias | 4 | 20 | 35.0 x 234.2 cm | si | 5 | 0.00 cm |
 | pollera cadera ancha y larga | 3 | 25 | 38.5 x 337.9 cm | si | 5 | 0.35 cm |
 | pantalon tiro largo | 3 | 30 | 46.7 x 317.6 cm | si | 5 | 0.00 cm |
 | vestido cintura marcada | 6 | 24 | 60.5 x 163.3 cm | si | 9 | 0.19 cm |
 
-Casos: 90. Con problemas: 0.
-
-## Lo que encontro la primera corrida
+Casos: 121. Con problemas: 0.
 
 - **La boca de la pierna pedida no se podia usar (arreglado).** Con `boca_cm` por
   encima de 31 cm en el talle M, el pantalon no cerraba: la entrepierna de la

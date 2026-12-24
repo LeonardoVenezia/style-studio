@@ -2093,3 +2093,33 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   salen del patron y se exportan las costuras de entrepierna), y el volado 4 que se exporta
   incompleto (`cut=4`, una copia por pieza: queda como `xfail`). Lo que la matriz todavia no
   controla: la cadera y los largos, porque ningun molde los declara como objetivo.
+
+## D108 - La pierna ancha se resuelve en el trazado: la rodilla de la espalda se abre (24-dic-2026)
+
+- **Contexto:** D106 dejo la boca pedida con un tope en 31 cm (talle M) porque el molde no
+  cerraba mas alla. Leo pidio la pierna ancha de verdad: boca 40 a 60 en los siete talles. La
+  causa medida: con la boca lejos de la de la formula, la entrepierna y el costado de la espalda
+  quedaban hasta 1,35 cm mas largos que los de la delantera, porque la espalda se traza con la
+  rodilla 1 cm afuera y su tiro cae mas cerca del centro; el desvio crece con la boca.
+- **Decision:** la rodilla de la espalda pasa a ser un parametro del trazado
+  (`rodilla_espalda_cm`, por defecto 1 cm) y `armar_corte` prueba valores crecientes
+  (1, 2, 2.5, 3, 3.5, 4) hasta que el molde cierra. Si ninguna rodilla alcanza, recien ahi se
+  acerca la boca (D106 queda como red de seguridad). El molde de la boca de la formula no cambia:
+  con 1 cm ya cierra y no se prueba nada mas.
+- **Por que:** el problema es de trazado, no del pedido. Abrir la rodilla de la espalda es lo que
+  hace un molde real cuando la pierna se ensancha: la espalda necesita mas tela en la rodilla para
+  que las dos costuras midan lo mismo. Acercar la boca (D106) dejaba al usuario sin la prenda que
+  pidio, y aflojar la tolerancia del verificador dejaria pasar un molde que no se cose.
+- **Alternativas:** (a) resolver la rodilla por minimos cuadrados dentro del trazador: elegia un
+  valor donde las dos costuras median casi igual pero la forma de la entrepierna no se parecia y
+  el verificador la rechazaba (forma 0.09 contra umbral 0.5), asi que se descarto; (b) mover el
+  tiro de la espalda: cambia la calzada de la prenda, es decision de producto; (c) dejar el tope
+  de D106: no era el producto.
+- **Consecuencia:** boca 40 a 60 cierra en los siete talles para pantalon y short, sin acercar lo
+  pedido; banco antes/despues en `docs/banco-pantalon-ancho-2026-12-24.md` (generado con
+  `scripts/banco_pantalon_ancho.py`) con los largos de entrepierna y costado de los dos lados en
+  cada talle, y 34 combinaciones nuevas en la matriz de cortabilidad. Tests en
+  `tests/test_pantalon_ancho.py` y `tests/test_corte_boca.py`.
+- **Deuda anotada:** la rodilla elegida salta de 1 a 3 cm cuando la boca cruza el umbral, asi que
+  dos bocas parecidas pueden dar moldes bastante distintos. Afinarla (buscar la rodilla mas chica
+  que cierra, con paso fino) queda para despues: cuesta mas intentos por pedido.

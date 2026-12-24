@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from engine.corte.medidas import MedidasCuerpo
-from engine.corte.pantalon import draft_pantalon
+from engine.corte.pantalon import RODILLA_ESPALDA_CM, draft_pantalon
 from engine.corte.patron import CortePattern, SeamPair
 
 # ASUNCION: el short se apoya 2 cm mas abajo que el pantalon (tiro menor), la pierna
@@ -43,6 +43,7 @@ def draft_short(
     bolsillo_desde_costado: float | None = None,
     bolsillo_bajo_cintura: float | None = None,
     bolsillo_boca: float | None = None,
+    rodilla_espalda_cm: float | None = None,
 ) -> CortePattern:
     """Traza el short sobre el pantalon, con tiro y boca propios y cintura elastica."""
     tiro = medidas.tiro - TIRO_MAS_BAJO
@@ -53,6 +54,9 @@ def draft_short(
         holgura_cintura=holgura_cintura,
         holgura_cadera=holgura_cadera,
         boca=boca if boca is not None else boca_short(medidas),
+        rodilla_espalda_cm=rodilla_espalda_cm
+        if rodilla_espalda_cm is not None
+        else RODILLA_ESPALDA_CM,
         cintura_tipo="elastica",
         # Los bolsillos son los mismos del pantalon: el short se traza sobre sus
         # piezas (delantera y espalda), asi que la ubicacion bajo la cintura vale.

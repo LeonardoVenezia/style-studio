@@ -80,12 +80,21 @@ def _extra_rodilla(cintura: float) -> float:
     return 2.0
 
 
+# Cuanto mas afuera de la delantera va la rodilla de la espalda. Con la boca de la
+# formula, 1 cm alcanza para que las dos costuras cierren. Con boca ancha la espalda
+# necesita mas: es lo que el verificador rechaza cuando la boca se aleja del molde, y
+# `armar_corte` prueba valores hasta que el molde cierra.
+RODILLA_ESPALDA_CM = 1.0
+RODILLAS_ESPALDA_CM: tuple[float, ...] = (1.0, 2.0, 2.5, 3.0, 3.5, 4.0)
+
+
 def draft_pantalon(
     medidas: MedidasCuerpo,
     talle: str = "M",
     holgura_cintura: float = 1.0,
     holgura_cadera: float = 4.0,
     boca: float | None = None,
+    rodilla_espalda_cm: float = RODILLA_ESPALDA_CM,
     cintura_tipo: str = "rigida",
     cinturilla_cm: float = CINTURILLA_TERMINADA_CM,
     bolsillos: str = "ninguno",
@@ -183,9 +192,10 @@ def draft_pantalon(
     y: P = (x[0], tiro + 0.5)
     z: P = (r[0] + cadera / 4.0 + 3.0 * holgura_cadera / 8.0, h2)
     aa: P = (l_pt[0] - 1.0, suelo)
-    ab: P = (m[0] - 1.0, rodilla)
     ac: P = (n_pt[0] + 1.0, suelo)
-    ad: P = (p_pt[0] + 1.0, rodilla)
+
+    ab: P = (m[0] - rodilla_espalda_cm, rodilla)
+    ad: P = (p_pt[0] + rodilla_espalda_cm, rodilla)
     # Pinzas de espalda sobre V->W a 1/3 y 2/3 (12 y 10 cm, 2 de ancho).
     pinza_e1 = dart_on_line(v, w, 1.0 / 3.0, 2.0, 12.0)
     pinza_e2 = dart_on_line(v, w, 2.0 / 3.0, 2.0, 10.0)
