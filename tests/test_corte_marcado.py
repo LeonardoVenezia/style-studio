@@ -56,7 +56,7 @@ def test_la_hoja_de_instrucciones_tiene_la_seccion() -> None:
     m = MedidasCuerpo.desde_talle("M")
     ins = instrucciones(draft_pollera_volados(m, "M", niveles=3))
     assert ins.marcado
-    assert "rectangulo de" in ins.marcado[1]
+    assert "rectángulo de" in ins.marcado[1]
     texto = "\n".join(lineas_hoja(ins))
     assert "PARA MARCAR EN LA TELA" in texto.upper()
 

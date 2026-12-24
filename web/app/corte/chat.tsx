@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { bajarPdf, chatCorte, guardarClave, leerClave, type Armado, type Brief, type CorteRequest } from "@/lib/corte";
+import {
+  bajarPdf,
+  chatCorte,
+  guardarClave,
+  leerClave,
+  type Armado,
+  type Brief,
+  type CorteRequest,
+  type Plotter,
+} from "@/lib/corte";
 import ComoImprimir from "./impresion";
 
 type Mensaje = { rol: "persona" | "asistente"; texto: string };
@@ -28,6 +37,7 @@ export default function Chat() {
   const [pedido, setPedido] = useState<CorteRequest | null>(null);
   const [armado, setArmado] = useState<Armado | null>(null);
   const [hojas, setHojas] = useState(0);
+  const [plotter, setPlotter] = useState<Plotter | null>(null);
   const [modelo, setModelo] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -71,6 +81,7 @@ export default function Chat() {
         setSvg(r.svg);
         setPedido(r.pedido);
         setHojas(r.resumen?.paginas_a4 ?? 0);
+        setPlotter(r.resumen?.plotter ?? null);
         setArmado(r.armado ?? null);
       }
     } catch (e) {
@@ -90,14 +101,18 @@ export default function Chat() {
     enviar(partes.join(", "));
   }
 
-  async function bajar() {
+  async function bajar(formato: "a4" | "plotter" = "a4") {
     if (!pedido) return;
     setBusy(true);
     setError("");
     setAvisoDescarga("");
     try {
-      await bajarPdf(pedido);
-      setAvisoDescarga("Se descargó el PDF. Antes de imprimir todo, medí el cuadrado de la hoja 1.");
+      await bajarPdf(pedido, formato);
+      setAvisoDescarga(
+        formato === "plotter"
+          ? "Se descargó la hoja del plotter. Pedile al taller que no la escale: va a tamaño real."
+          : "Se descargó el PDF. Antes de imprimir todo, medí el cuadrado de la hoja 1.",
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Algo salió mal");
     } finally {
@@ -249,9 +264,32 @@ export default function Chat() {
               Se imprime en <strong>{hojas} hojas A4</strong>.
             </p>
             <ComoImprimir />
-            <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
-              Descargar PDF (molde + cómo armarla)
-            </button>
+            <div className="space-y-3">
+              <div>
+                <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={() => bajar()}>
+                  Descargar PDF (molde + cómo armarla)
+                </button>
+                <p className="mt-1 text-sm text-ink/70">
+                  Para imprimir en casa y pegar las hojas: trae el molde y la hoja de armado.
+                </p>
+              </div>
+              <div>
+                <button
+                  className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40"
+                  disabled={busy || !plotter?.entra}
+                  onClick={() => bajar("plotter")}
+                >
+                  Plotter
+                </button>
+                <p className="mt-1 text-sm text-ink/70">
+                  {plotter?.entra
+                    ? `Una sola hoja de ${plotter.ancho_cm} x ${plotter.alto_cm} cm, para el taller.`
+                    : plotter
+                      ? `No entra en un rollo común: necesita ${plotter.ancho_necesario_cm} cm de ancho.`
+                      : "Se habilita cuando hay un molde armado."}
+                </p>
+              </div>
+            </div>
             <p className="text-sm">
               El PDF es lo que se guarda y lo que se lleva a la mesa de corte. La pantalla no guarda nada: si
               cerrás, se pierde.

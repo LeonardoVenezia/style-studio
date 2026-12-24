@@ -99,12 +99,12 @@ def lineas_marcado(piezas: tuple[PiezaMarcable, ...]) -> tuple[str, ...]:
         return ()
     lineas = [
         "Estas piezas no hace falta imprimirlas: marcalas con regla y escuadra sobre la tela, "
-        "con el hilo paralelo al orillo (la medida ya incluye los margenes de costura)."
+        "con el hilo paralelo al orillo (la medida ya incluye los márgenes de costura)."
     ]
     for pieza in piezas:
         cortes = f"cortar {pieza.cortar}" + (" (al doblez)" if pieza.doblez else "")
         lineas.append(
-            f"{pieza.nombre}: rectangulo de {pieza.ancho_corte:g} x {pieza.alto_corte:g} cm "
-            f"({cortes}); linea de costura {pieza.ancho_costura:g} x {pieza.alto_costura:g} cm."
+            f"{pieza.nombre}: rectángulo de {pieza.ancho_corte:g} x {pieza.alto_corte:g} cm "
+            f"({cortes}); línea de costura {pieza.ancho_costura:g} x {pieza.alto_costura:g} cm."
         )
     return tuple(lineas)
