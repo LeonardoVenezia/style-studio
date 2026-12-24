@@ -16,6 +16,9 @@ import ComoImprimir from "./impresion";
 
 type Par = [string, string];
 
+/** Centimetros con coma decimal, como el resto de las medidas de la pantalla. */
+const cm = (v: number) => String(v).replace(".", ",");
+
 const MEDIDAS: Record<Familia, Par[]> = {
   pollera: [["cintura", "Cintura"], ["cadera", "Cadera"], ["cintura_a_cadera", "De cintura a cadera"]],
   pantalon: [
@@ -517,8 +520,8 @@ export default function Formulario() {
                 </button>
                 <p className="mt-1 text-sm text-ink/70">
                   {res.plotter?.entra
-                    ? `Una sola hoja de ${res.plotter.ancho_cm} x ${res.plotter.alto_cm} cm, para el taller.`
-                    : `No entra en un rollo común: necesita ${res.plotter?.ancho_necesario_cm ?? "?"} cm de ancho.`}
+                    ? `Una sola hoja de ${cm(res.plotter.ancho_cm)} x ${cm(res.plotter.alto_cm)} cm, para el taller.`
+                    : `No entra en un rollo común: necesita ${res.plotter ? cm(res.plotter.ancho_necesario_cm) : "?"} cm de ancho.`}
                 </p>
                 {res.plotter?.entra && (
                   <div className="mt-2">

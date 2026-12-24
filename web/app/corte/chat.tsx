@@ -15,6 +15,9 @@ import ComoImprimir from "./impresion";
 
 type Mensaje = { rol: "persona" | "asistente"; texto: string };
 
+/** Centimetros con coma decimal, como el resto de las medidas de la pantalla. */
+const cm = (v: number) => String(v).replace(".", ",");
+
 const SUGERENCIAS = [
   "Una pollera corta y suelta",
   "Remera oversize con manga larga, talle L",
@@ -285,9 +288,9 @@ export default function Chat() {
                 </button>
                 <p className="mt-1 text-sm text-ink/70">
                   {plotter?.entra
-                    ? `Una sola hoja de ${plotter.ancho_cm} x ${plotter.alto_cm} cm, para el taller.`
+                    ? `Una sola hoja de ${cm(plotter.ancho_cm)} x ${cm(plotter.alto_cm)} cm, para el taller.`
                     : plotter
-                      ? `No entra en un rollo común: necesita ${plotter.ancho_necesario_cm} cm de ancho.`
+                      ? `No entra en un rollo común: necesita ${cm(plotter.ancho_necesario_cm)} cm de ancho.`
                       : "Se habilita cuando hay un molde armado."}
                 </p>
                 {plotter?.entra && (
