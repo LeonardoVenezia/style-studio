@@ -257,6 +257,33 @@ ETIQUETA_AJUSTE = {
 }
 
 
+PASO_FINO_RODILLA_CM = 0.1
+
+
+def _rodilla_que_cierra(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte] | None:
+    """La rodilla de la espalda mas chica con la que el molde cierra.
+
+    Primero con el paso grueso de `RODILLAS_ESPALDA_CM` y despues afinando entre la
+    ultima que fallo y la que cerro, para que dos bocas parecidas no den moldes muy
+    distintos. None si ninguna rodilla alcanza.
+    """
+    anterior = RODILLAS_ESPALDA_CM[0]
+    for rodilla in RODILLAS_ESPALDA_CM[1:]:
+        try:
+            patron, params = _armar_exacto(req, rodilla_espalda_cm=rodilla)
+        except ValueError:
+            anterior = rodilla
+            continue
+        fina = round(anterior + PASO_FINO_RODILLA_CM, 2)
+        while fina < rodilla - 1e-9:
+            try:
+                return _armar_exacto(req, rodilla_espalda_cm=fina)
+            except ValueError:
+                fina = round(fina + PASO_FINO_RODILLA_CM, 2)
+        return patron, params
+    return None
+
+
 def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
     """Como `_armar_exacto`, pero si una holgura o boca extrema hace que el molde no cierre,
     la acerca de a pasos al valor neutro hasta el maximo viable y avisa (no da error)."""
@@ -267,13 +294,9 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
     if req.familia == "remera":
         raise original
     if req.familia in ("pantalon", "short"):
-        # La pierna ancha sale del trazado: se abre la rodilla de la espalda hasta que
-        # las dos costuras cierren. Solo si ninguna rodilla alcanza se toca la boca.
-        for rodilla in RODILLAS_ESPALDA_CM[1:]:
-            try:
-                return _armar_exacto(req, rodilla_espalda_cm=rodilla)
-            except ValueError:
-                continue
+        ajustado = _rodilla_que_cierra(req)
+        if ajustado is not None:
+            return ajustado
     try:
         medidas = MedidasCuerpo.desde_talle(req.talle).con_medidas(req.medidas)
     except KeyError:

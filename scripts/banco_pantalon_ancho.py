@@ -12,7 +12,6 @@ from __future__ import annotations
 import sys
 
 from api.corte import CorteRequest, _armar_exacto
-from engine.corte.pantalon import RODILLAS_ESPALDA_CM
 
 TALLES = ("XS", "S", "M", "L", "XL", "2XL", "3XL")
 BOCAS = (40.0, 50.0, 60.0)
@@ -51,7 +50,9 @@ def main(argv: list[str] | None = None) -> int:
             for boca in BOCAS:
                 viejo_estado, _, viejo = _intento(familia, talle, boca, 1.0)
                 nuevo = None
-                for rodilla in RODILLAS_ESPALDA_CM:
+                # Paso fino: la rodilla mas chica que cierra, igual que el motor.
+                for paso in range(10, 41):
+                    rodilla = round(paso * 0.1, 2)
                     estado, _, lados = _intento(familia, talle, boca, rodilla)
                     if estado == "cierra":
                         nuevo = (rodilla, lados)

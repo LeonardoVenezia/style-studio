@@ -1478,5 +1478,6 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   `armar_corte` la abre hasta que las dos costuras cierran, asi que la boca pedida se respeta de
   10 a 60 cm en los siete talles de pantalon y short, sin acercarla. Banco antes/despues en
   `docs/banco-pantalon-ancho-2026-12-24.md`; 34 combinaciones nuevas en la matriz (121 en total).
-- [ ] Deuda: la rodilla elegida salta de 1 a 3 cm cuando la boca cruza el umbral; afinarla con
-  paso fino cuesta mas intentos por pedido. Anotado en D108.
+- [x] La rodilla se busca con paso fino (0,1 cm) despues del paso grueso, y se queda con la mas
+  chica que cierra: en el talle M va 1,0 con la boca de la formula, 1,8 con boca 32, 2,8 con 40,
+  3,1 con 50 y 3,2 con 60. Banco regenerado con esos valores.

@@ -2120,6 +2120,7 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   `scripts/banco_pantalon_ancho.py`) con los largos de entrepierna y costado de los dos lados en
   cada talle, y 34 combinaciones nuevas en la matriz de cortabilidad. Tests en
   `tests/test_pantalon_ancho.py` y `tests/test_corte_boca.py`.
-- **Deuda anotada:** la rodilla elegida salta de 1 a 3 cm cuando la boca cruza el umbral, asi que
-  dos bocas parecidas pueden dar moldes bastante distintos. Afinarla (buscar la rodilla mas chica
-  que cierra, con paso fino) queda para despues: cuesta mas intentos por pedido.
+- **Afinado (mismo dia):** la busqueda va con el paso grueso de la tabla y despues afina entre la
+  ultima rodilla que fallo y la que cerro, de a 0.1 cm, quedandose con la mas chica que cierra.
+  Asi dos bocas parecidas dan moldes parecidos: en el talle M la rodilla va 1,0 con la boca de la
+  formula, 1,8 con boca 32, 2,8 con 40, 3,1 con 50 y 3,2 con 60, en vez de saltar de 1 a 3.
