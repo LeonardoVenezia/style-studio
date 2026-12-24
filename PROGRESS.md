@@ -1434,3 +1434,18 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   de armado dice "Puno x2" y la tela estimada incluye el segundo. La cinturilla sigue de a una.
 - [x] El `.ffbrc` del buzo pasa a 8 paneles y 20 costuras; el test del exportador quedo al dia.
 
+## Salida de plotter (23-dic-2026)
+
+- [x] Una hoja grande a escala 1:1 con el molde entero, sin partir piezas (D105). Tamano sacado
+  del contenido, rollo de 610 mm primero y 914 solo si no entra; si no entra en ninguno, se avisa
+  el ancho necesario y no se escala. La remera M entra en una hoja de 59 x 118 cm.
+- [x] Los mismos elementos que el A4 menos la hoja de armado: cuadro de control de 5 x 5, nombre
+  de pieza, hilo, piques y margenes de costura.
+- [x] `POST /corte/pdf?formato=plotter` y el bloque `plotter` en el resumen de `/corte`; la
+  pantalla ofrece las dos salidas con una linea cada una.
+- [ ] La pantalla no se probo en el navegador ni se corrio el build del front en este entorno.
+- [ ] No desplegado: lo coordina el padre para no pisar el deploy que corre con el OK del usuario.
+- [x] Acomodo en columnas balanceadas: cada pieza va a la columna mas baja, asi el hueco de abajo a
+  la derecha desaparece (remera M sigue en 59 cm de ancho y la pollera baja de 154,6 a 143,7 cm de
+  alto). Nombres de pieza a 16 pt, que son 5,6 mm impresos.
+

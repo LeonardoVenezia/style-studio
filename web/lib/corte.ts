@@ -50,11 +50,21 @@ export type Armado = {
   tela_m: number;
 };
 
+export type Plotter = {
+  ancho_cm: number;
+  alto_cm: number;
+  rollo_cm: number | null;
+  entra: boolean;
+  ancho_necesario_cm: number;
+  giradas: string[];
+};
+
 export type CorteResumen = {
   familia: Familia;
   talle: string;
   piezas: string[];
   paginas_a4: number;
+  plotter: Plotter;
   warnings: string[];
   svg: string;
 };
@@ -127,12 +137,16 @@ export async function armarCorte(body: CorteRequest): Promise<CorteResumen> {
   return (await (await pedir("/corte", body)).json()) as CorteResumen;
 }
 
-export async function bajarPdf(body: CorteRequest): Promise<void> {
-  const blob = await (await pedir("/corte/pdf", body)).blob();
+export async function bajarPdf(
+  body: CorteRequest,
+  formato: "a4" | "plotter" = "a4",
+): Promise<void> {
+  const consulta = formato === "plotter" ? "?formato=plotter" : "";
+  const blob = await (await pedir(`/corte/pdf${consulta}`, body)).blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `corte_${body.familia}_${body.talle}.pdf`;
+  a.download = `corte_${body.familia}_${body.talle}${formato === "plotter" ? "_plotter" : ""}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();

@@ -27,6 +27,7 @@ from api.corte import (
     armar_corte,
     chat_turno,
     pdf_corte,
+    pdf_plotter,
     resumen_corte,
 )
 from api.proyectos import pedidos_router
@@ -454,14 +455,18 @@ async def create_corte(request: Request, payload: CorteRequest) -> dict[str, obj
 
 
 @app.post("/corte/pdf")
-async def create_corte_pdf(request: Request, payload: CorteRequest) -> Response:
+async def create_corte_pdf(
+    request: Request, payload: CorteRequest, formato: str = "a4"
+) -> Response:
+    """`formato=a4` (hojas para imprimir y pegar) o `formato=plotter` (una hoja grande)."""
     patron, params = _corte(request, payload)
+    plotter = formato == "plotter"
+    contenido = pdf_plotter(patron, params) if plotter else pdf_corte(patron, params)
+    nombre = f"corte_{patron.familia}_{patron.talle}{'_plotter' if plotter else ''}.pdf"
     return Response(
-        content=pdf_corte(patron, params),
+        content=contenido,
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'attachment; filename="corte_{patron.familia}_{patron.talle}.pdf"'
-        },
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
     )
 
 

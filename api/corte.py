@@ -31,6 +31,7 @@ from engine.corte.marcado import piezas_marcables
 from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pdf import pattern_pdf
+from engine.corte.plotter import armar_hoja, plotter_pdf
 from engine.corte.short import boca_short, draft_short
 from engine.corte.svg import pattern_svg, titulo_patron
 from engine.corte.vestido import draft_vestido
@@ -339,6 +340,7 @@ def resumen_corte(patron: CortePattern, params: ParametrosCorte) -> dict[str, ob
         "talle": patron.talle,
         "piezas": [p.key for p in patron.pieces],
         "paginas_a4": plano.paginas,
+        "plotter": armar_hoja(patron, params).resumen(),
         "warnings": list(patron.warnings),
         "objetivos": [{k: getattr(o, k) for k in o.__dataclass_fields__} for o in patron.objetivos],
         "verificado": True,
@@ -479,6 +481,11 @@ def pdf_corte(patron: CortePattern, params: ParametrosCorte) -> bytes:
     return pattern_pdf(
         patron, params, "es", lineas_hoja(instrucciones(patron, params), encabezado=encabezado)
     )
+
+
+def pdf_plotter(patron: CortePattern, params: ParametrosCorte) -> bytes:
+    """El molde entero en una hoja de plotter, a escala 1:1 (sin hoja de armado)."""
+    return plotter_pdf(patron, params)
 
 
 def _armado_dict(patron: CortePattern, params: ParametrosCorte) -> dict[str, object]:

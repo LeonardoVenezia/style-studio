@@ -202,6 +202,7 @@ export default function Formulario() {
       setRes(await armarCorte(pedido()));
     });
   const bajar = () => run(() => bajarPdf(pedido()));
+  const bajarPlotter = () => run(() => bajarPdf(pedido(), "plotter"));
 
   const campo = "w-full rounded-lg border border-sage/50 bg-white p-2";
   const llevaBolsillos = familia === "pollera" || familia === "pantalon" || familia === "short";
@@ -491,13 +492,34 @@ export default function Formulario() {
                 ))}
               </ul>
             )}
-            <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
-              Descargar PDF
-            </button>
-            <p className="text-sm">
-              El PDF es lo que se guarda y lo que se lleva a la mesa de corte. La pantalla no guarda nada: si
-              cerrás, se pierde.
-            </p>
+            <div className="space-y-3">
+              <div>
+                <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
+                  PDF A4
+                </button>
+                <p className="mt-1 text-sm text-ink/70">
+                  Para imprimir en casa y pegar las hojas: trae el molde y la hoja de armado.
+                </p>
+                <p className="mt-1 text-sm">
+                  El PDF es lo que se guarda y lo que se lleva a la mesa de corte. La pantalla no guarda nada: si
+                  cerrás, se pierde.
+                </p>
+              </div>
+              <div>
+                <button
+                  className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40"
+                  disabled={busy || !res.plotter?.entra}
+                  onClick={bajarPlotter}
+                >
+                  Plotter
+                </button>
+                <p className="mt-1 text-sm text-ink/70">
+                  {res.plotter?.entra
+                    ? `Una sola hoja de ${res.plotter.ancho_cm} x ${res.plotter.alto_cm} cm, para el taller.`
+                    : `No entra en un rollo común: necesita ${res.plotter?.ancho_necesario_cm ?? "?"} cm de ancho.`}
+                </p>
+              </div>
+            </div>
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-sage/50 p-6 text-center">
