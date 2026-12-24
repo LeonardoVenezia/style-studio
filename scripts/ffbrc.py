@@ -22,6 +22,7 @@ import sys
 import zipfile
 from typing import Any
 
+from engine.corte.armado import NOMBRE_PIEZA
 from engine.corte.buzo import draft_buzo
 from engine.corte.geometry import Cubic, Line, Outline, P, seg_length, split_segment
 from engine.corte.medidas import MedidasCuerpo
@@ -33,6 +34,9 @@ from engine.corte.verificar import orden_de_costura_con_sentido
 from engine.corte.vestido import draft_vestido
 
 MANIFEST = {"app_version": "0.32.0", "format": "formfabric", "schema": 1}
+
+# Costuras que se exportan tramo contra tramo, como las resuelve el motor.
+COSTURAS_PAR: tuple[str, ...] = ("costado", "entrepierna")
 
 # Valores por defecto que trae la aplicacion; viajan tal cual para que el archivo
 # abra sin que el motor tenga que completar nada.
@@ -444,8 +448,12 @@ def _construir_generico(patron: CortePattern) -> dict[str, Any]:
 
 
 def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
-    """El `garment.json` de pollera y pantalon: piezas de a dos y cinturilla."""
-    orden = [("trasera", "Trasera"), ("delantera", "Delantera"), ("cinturilla", "Cinturilla")]
+    """El `garment.json` de pollera, pantalon y short: piezas de a dos y cinturilla.
+
+    Las piezas salen del patron, no de una lista fija: el pantalon tiene delantera y
+    espalda (la pollera, trasera y delantera) y los bolsillos son piezas mas.
+    """
+    orden = [(p.key, NOMBRE_PIEZA.get(p.key, p.key.capitalize())) for p in patron.pieces]
     paneles: list[dict[str, Any]] = []
     indices: dict[tuple[str, str], int] = {}
     mapa_espejo: dict[tuple[str, str], dict[int, int]] = {}
@@ -480,9 +488,9 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
         costuras.append(_costura(sid, a, b, invertido, a_hasta))
         sid += 1
 
-    # costados: los pares que resuelve el motor, tramo contra tramo
+    # costados y entrepiernas: los pares que resuelve el motor, tramo contra tramo
     for seam in patron.seams:
-        if seam.name != "costado":
+        if seam.name not in COSTURAS_PAR:
             continue
         con_sentido = orden_de_costura_con_sentido(patron, seam)
         if con_sentido is None:
@@ -495,9 +503,11 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
             for pieza_b, (k, m) in bs:
                 tramos_b.extend([(pieza_b, t) for t in range(k, m)])
             for (pa, sa), (pb, sb) in zip(tramos_a, tramos_b, strict=False):
-                if pa not in ("trasera", "delantera") or pb not in ("trasera", "delantera"):
+                if (pa, "L") not in indices or (pb, "L") not in indices:
                     continue
                 for lado in ("L", "R"):
+                    if lado == "R" and ((pa, "R") not in mapa_espejo or (pb, "R") not in mapa_espejo):
+                        continue
                     seg_a = sa if lado == "L" else mapa_espejo[(pa, "R")][sa]
                     seg_b = sb if lado == "L" else mapa_espejo[(pb, "R")][sb]
                     agregar([(indices[(pa, lado)], seg_a)], [(indices[(pb, lado)], seg_b)], invertido)
@@ -526,7 +536,7 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
                 True,
             )
 
-    # cinturilla contra todos los tramos de cintura de los cuatro paneles
+    # cinturilla contra todos los tramos de cintura de los paneles
     b: list[tuple[int, int]] = []
     for key, _ in orden:
         pieza = patron.piece(key)
