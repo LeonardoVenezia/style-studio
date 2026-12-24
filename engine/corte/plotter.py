@@ -110,10 +110,10 @@ def _acomodar(
         x = 0.0
         for grupo, ancho_col in zip(grupos, anchos, strict=True):
             y = ALTO_ENCABEZADO_CM
-            for pieza, w, h, _ in grupo:
-                x0, y0, _, _ = _bbox_outline(outline_corte(pieza, params))
+            for pza, w, h, _ in grupo:
+                x0, y0, _, _ = _bbox_outline(outline_corte(pza, params))
                 colocadas.append(
-                    PiezaPlano(piece=pieza, off=(x - x0, y - y0), bbox=(x, y, x + w, y + h))
+                    PiezaPlano(piece=pza, off=(x - x0, y - y0), bbox=(x, y, x + w, y + h))
                 )
                 y += h + GAP_CM
             x += ancho_col + GAP_CM
