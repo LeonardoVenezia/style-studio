@@ -1445,4 +1445,7 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   pantalla ofrece las dos salidas con una linea cada una.
 - [ ] La pantalla no se probo en el navegador ni se corrio el build del front en este entorno.
 - [ ] No desplegado: lo coordina el padre para no pisar el deploy que corre con el OK del usuario.
+- [x] Acomodo en columnas balanceadas: cada pieza va a la columna mas baja, asi el hueco de abajo a
+  la derecha desaparece (remera M sigue en 59 cm de ancho y la pollera baja de 154,6 a 143,7 cm de
+  alto). Nombres de pieza a 16 pt, que son 5,6 mm impresos.
 

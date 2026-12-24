@@ -33,7 +33,7 @@ ROLLOS_CM = (61.0, 91.4)  # 24 y 36 pulgadas
 MARGEN_CM = 1.0
 CUADRO_CM = 5.0  # cuadro de control de escala
 ALTO_ENCABEZADO_CM = 6.5  # franja de arriba: cuadro de control y titulo
-NOMBRE_PT = 10.0
+NOMBRE_PT = 16.0  # 5,6 mm de alto impresos: se lee sin adivinar
 
 
 @dataclass(frozen=True)
@@ -84,25 +84,44 @@ def _acomodar(
     ancho_util: float,
     params: ParametrosCorte,
 ) -> tuple[list[PiezaPlano], float, float]:
-    """Filas de piezas de izquierda a derecha; devuelve piezas, ancho usado y alto."""
-    ordenadas = sorted(medidas, key=lambda m: (-m[2], -m[1]))
-    colocadas: list[PiezaPlano] = []
-    x = 0.0
-    y = ALTO_ENCABEZADO_CM
-    alto_fila = ancho_usado = 0.0
-    for pieza, w, h, _ in ordenadas:
-        if x > 0.0 and x + w > ancho_util:
-            x = 0.0
-            y += alto_fila + GAP_CM
-            alto_fila = 0.0
-        x0, y0, _, _ = _bbox_outline(outline_corte(pieza, params))
-        colocadas.append(
-            PiezaPlano(piece=pieza, off=(x - x0, y - y0), bbox=(x, y, x + w, y + h))
-        )
-        x += w + GAP_CM
-        alto_fila = max(alto_fila, h)
-        ancho_usado = max(ancho_usado, x - GAP_CM)
-    return colocadas, ancho_usado, y + alto_fila
+    """Columnas balanceadas: cada pieza va a la columna que esta mas baja.
+
+    Se prueban de una a cuatro columnas y se elige el acomodo mas bajo; a igual
+    alto, el mas angosto. El ancho decide si entra en el rollo, pero el alto es lo
+    que se paga de rollo, asi que conviene apilar en columnas y no en filas largas.
+    """
+    ordenadas = sorted(medidas, key=lambda m: (-m[2], -m[1]))  # las mas altas primero
+    mejor: tuple[float, float, list[PiezaPlano]] | None = None
+    for cols in (1, 2, 3, 4):
+        col_w = ancho_util / cols
+        if any(w > col_w for _, w, _, _ in ordenadas):
+            continue
+        grupos: list[list[tuple[Piece, float, float, bool]]] = [[] for _ in range(cols)]
+        alturas = [ALTO_ENCABEZADO_CM] * cols
+        for pieza in ordenadas:
+            k = min(range(cols), key=lambda i: alturas[i])
+            grupos[k].append(pieza)
+            alturas[k] += pieza[2] + GAP_CM
+        anchos = [max((w for _, w, _, _ in g), default=0.0) for g in grupos]
+        ancho = sum(anchos) + GAP_CM * (cols - 1)
+        if ancho > ancho_util:
+            continue
+        colocadas: list[PiezaPlano] = []
+        x = 0.0
+        for grupo, ancho_col in zip(grupos, anchos, strict=True):
+            y = ALTO_ENCABEZADO_CM
+            for pieza, w, h, _ in grupo:
+                x0, y0, _, _ = _bbox_outline(outline_corte(pieza, params))
+                colocadas.append(
+                    PiezaPlano(piece=pieza, off=(x - x0, y - y0), bbox=(x, y, x + w, y + h))
+                )
+                y += h + GAP_CM
+            x += ancho_col + GAP_CM
+        alto = max(alturas) - GAP_CM
+        if mejor is None or (alto, ancho) < (mejor[0], mejor[1]):
+            mejor = (alto, ancho, colocadas)
+    assert mejor is not None
+    return mejor[2], mejor[1], mejor[0]
 
 
 def armar_hoja(patron: CortePattern, params: ParametrosCorte) -> Hoja:

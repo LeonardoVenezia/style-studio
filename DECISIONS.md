@@ -2045,4 +2045,6 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   `tests/test_corte_plotter.py`: entra en 610 en XS/M/3XL, ninguna pieza se parte ni se sale de
   la hoja, el ancho es el que usan las piezas, una prenda enorme avisa sin encogerse y la pagina
   del PDF mide la hoja.
+  El acomodo es en columnas balanceadas (cada pieza a la columna mas baja) y los nombres van a
+  16 pt, 5,6 mm impresos: el que corta tiene que leer la pieza sin adivinar.
 
