@@ -462,20 +462,29 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
         pieza = patron.piece(key)
         puntos, _ = _contorno(pieza)
         ancho = _ancho_mm(pieza)
-        if pieza.cut == 2:
-            paneles.append(_panel(pid, f"{nombre} L", puntos, [0.0, -600.0]))
-            indices[(key, "L")] = pid
-            pid += 1
-            paneles.append(_panel(pid, f"{nombre} R", _espejo(puntos, ancho), [-ancho, -600.0]))
-            indices[(key, "R")] = pid
-            pid += 1
-            n = len(puntos)
-            # el tramo k del espejo es el tramo (n-2-k) del original
-            mapa_espejo[(key, "R")] = {i: (n - 2 - i) % n for i in range(n)}
-        else:
+        if pieza.cut == 1:
             paneles.append(_panel(pid, nombre, puntos, [0.0, -80.0]))
             indices[(key, "L")] = pid
             pid += 1
+            continue
+        # La pieza se corta `cut` veces: un panel por copia, en pares espejados.
+        # El volado de abajo de la pollera va cuatro veces; si se escribe una sola,
+        # el motor de 3D simula un cuarto de la prenda.
+        n = len(puntos)
+        for copia in range((pieza.cut + 1) // 2):
+            sufijo = "" if copia == 0 else f" ({copia + 1})"
+            paneles.append(_panel(pid, f"{nombre} L{sufijo}", puntos, [0.0, -600.0]))
+            indices[(key, f"L{sufijo}")] = pid
+            pid += 1
+            if copia * 2 + 2 > pieza.cut:
+                break
+            paneles.append(
+                _panel(pid, f"{nombre} R{sufijo}", _espejo(puntos, ancho), [-ancho, -600.0])
+            )
+            indices[(key, f"R{sufijo}")] = pid
+            pid += 1
+            # el tramo k del espejo es el tramo (n-2-k) del original
+            mapa_espejo[(key, f"R{sufijo}")] = {i: (n - 2 - i) % n for i in range(n)}
 
     costuras: list[dict[str, Any]] = []
     garment_extra: dict[str, float] = {}
@@ -488,13 +497,11 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
         costuras.append(_costura(sid, a, b, invertido, a_hasta))
         sid += 1
 
-    # costados y entrepiernas: los pares que resuelve el motor, tramo contra tramo
-    for seam in patron.seams:
-        if seam.name not in COSTURAS_PAR:
-            continue
-        con_sentido = orden_de_costura_con_sentido(patron, seam)
+    def exportar_pares(seam: object) -> None:
+        """Exporta una costura declarada tramo contra tramo, con su espejo."""
+        con_sentido = orden_de_costura_con_sentido(patron, seam)  # type: ignore[arg-type]
         if con_sentido is None:
-            continue
+            return
         pares, invertido = con_sentido
         for a, bs in pares:
             pieza_a, (i, j) = a
@@ -511,6 +518,11 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
                     seg_a = sa if lado == "L" else mapa_espejo[(pa, "R")][sa]
                     seg_b = sb if lado == "L" else mapa_espejo[(pb, "R")][sb]
                     agregar([(indices[(pa, lado)], seg_a)], [(indices[(pb, lado)], seg_b)], invertido)
+
+    # costados y entrepiernas: los pares que resuelve el motor, tramo contra tramo
+    for seam in patron.seams:
+        if seam.name in COSTURAS_PAR:
+            exportar_pares(seam)
 
     # pinzas: los dos tramos de la pinza se cosen entre si
     for key, _ in orden:
@@ -535,6 +547,15 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
                 [(indices[(key, "R")], mapa_espejo[(key, "R")][s])],
                 True,
             )
+
+    # El resto de las costuras declaradas: los volados de la pollera se cosen entre
+    # si y contra el costado, y nada de eso viajaba al archivo.
+    for seam in patron.seams:
+        if seam.name in COSTURAS_PAR or seam.espejo or seam.name.startswith("centro"):
+            continue
+        if seam.name == "cintura_cinturilla":
+            continue
+        exportar_pares(seam)
 
     # cinturilla contra todos los tramos de cintura de los paneles
     b: list[tuple[int, int]] = []

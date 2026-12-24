@@ -1464,8 +1464,11 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   `KeyError: pieza desconocida: trasera` porque el exportador armaba la lista con los nombres de
   la pollera. Ahora las piezas salen del patron (viajan los bolsillos) y se exportan las costuras
   de entrepierna ademas de las de costado.
-- [ ] Abierto: el volado 4 de la pollera se corta cuatro veces (`cut=4`) y el `.ffbrc` escribe una
-  copia por pieza; queda como `xfail` en el test de paneles.
+- [x] El volado 4 de la pollera se corta cuatro veces (`cut=4`) y el `.ffbrc` escribia una sola
+  copia: ahora escribe un panel por copia, en pares espejados, y exporta las costuras de los
+  volados entre si y contra el costado (de 1 a 9 costuras en la pollera con volados).
+- [x] El campo de la boca de la pierna en la pantalla avisa que el molde la ajusta al maximo que
+  puede, en vez de ofrecer 60 cm como si el motor llegara.
 - [ ] Abierto: la matriz no controla la cadera ni los largos porque ningun molde los declara como
   objetivo. Cerrarlo es declarar esos objetivos en cada trazador, con banco antes/despues.
 - [ ] Abierto: el trazado del pantalon solo cierra en una ventana angosta de boca; resolverlo

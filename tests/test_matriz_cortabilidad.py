@@ -49,10 +49,10 @@ def test_cada_molde_de_la_matriz_es_cortable(caso) -> None:  # type: ignore[no-u
 @pytest.mark.parametrize("caso", CASOS, ids=[caso.etiqueta for caso in CASOS])
 def test_los_paneles_del_ffbrc_son_los_que_corresponden(caso) -> None:  # type: ignore[no-untyped-def]
     patron, _params = armar_corte(CorteRequest(**caso.pedido))
-    if any(pieza.cut > 2 for pieza in patron.pieces):
-        pytest.xfail("el .ffbrc exporta una copia por pieza: falta cubrir cut > 2 (volado 4)")
     garment = construir(patron)
     assert len(garment["panels"]) == paneles_ffbrc(patron)
+    # Cada costura declarada tiene que llegar al archivo, aunque sea partida en tramos.
+    assert len(garment["seams"]) >= len(patron.seams)
     # Cada panel es una pieza cortable: el nombre sale de la pieza.
     assert all(panel["outline"] for panel in garment["panels"])
 

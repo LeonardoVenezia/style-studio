@@ -155,8 +155,9 @@ Casos: 90. Con problemas: 0.
   `KeyError: pieza desconocida: trasera`. Ahora las piezas salen del patron, asi
   que tambien viajan los bolsillos, y se exportan las costuras de entrepierna
   ademas de las de costado.
-- **El volado 4 de la pollera se exporta incompleto (abierto).** Esa pieza se
-  corta cuatro veces (`cut=4`) y el `.ffbrc` escribe una copia por pieza: el
-  motor de 3D simularia un cuarto del volado. El test lo deja marcado como
-  `xfail` para que se vea cuando se arregle. Los otros cinco casos con volados
-  (2 y 3 niveles) exportan bien.
+- **El volado 4 de la pollera se exportaba incompleto (arreglado).** Esa pieza se
+  corta cuatro veces (`cut=4`) y el `.ffbrc` escribia una sola copia: el motor de
+  3D simulaba un cuarto del volado. Ahora escribe un panel por copia, en pares
+  espejados, y ademas exporta las costuras de los volados entre si y contra el
+  costado, que tampoco viajaban: la pollera con volados paso de 1 costura
+  exportada a 9. Ya no hay `xfail`.
