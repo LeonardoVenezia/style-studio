@@ -148,8 +148,16 @@ def _armar_exacto(
             ),
         )
     elif req.familia == "pantalon":
+        # El largo del pantalon es de cintura al piso. Si viene en el pedido, manda
+        # sobre la medida del cuerpo: antes se ignoraba y salia siempre el largo
+        # del talle (D109).
+        cuerpo = (
+            medidas
+            if req.largo is None
+            else medidas.con_medidas({"cintura_al_suelo": req.largo})
+        )
         patron = draft_pantalon(
-            medidas,
+            cuerpo,
             req.talle,
             **_sin_none(rodilla_espalda_cm=rodilla_espalda_cm),
             **_sin_none(

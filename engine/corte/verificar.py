@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from engine.corte.controles import controles_geometricos
 from engine.corte.geometry import P, p_dist, seg_points
 from engine.corte.medidas import ParametrosCorte
+from engine.corte.objetivos import medir_objetivo
 from engine.corte.patron import CortePattern, Piece, SeamPair
 
 TOLERANCIA_COSTURA = 0.5
@@ -463,14 +464,9 @@ def verificar(
                 )
 
     for obj in pattern.objetivos:
-        total = _lados_length(pattern, obj.tramos)
-        # Descontar pinzas: al coserla, las patas (borde->punta->borde) se
-        # pliegan y no forman parte del borde final.
-        for piece_key, dart_idx in obj.pinzas:
-            piece = pattern.piece(piece_key)
-            d = piece.darts[dart_idx]
-            total -= 2.0 * p_dist(d.p1, d.apex)
-        medida = total * obj.factor
+        # La medicion vive en `objetivos.py`: la usan el verificador y la matriz,
+        # y no hay dos verdades sobre lo que mide un molde (D109).
+        medida = medir_objetivo(pattern, obj)
         if abs(medida - obj.objetivo_cm) > obj.tolerancia_cm:
             report.add(
                 "medida_fuera",

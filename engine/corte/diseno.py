@@ -571,6 +571,10 @@ def disenar(brief: Brief) -> Diseno:
         )
     elif prenda != "pantalon" and brief.pierna is not None:
         avisos = (*avisos, f"{_nombre_prenda(prenda).capitalize()} no tiene piernas; ignoré ese pedido.")
+    # En el vestido el largo pedido es el de la falda: el cuerpo suma nuca a cintura.
+    # Decir "Largo: 65 cm" de un vestido que mide 106 es un numero que no se sostiene
+    # en el molde (D109).
+    como_largo = "Falda" if prenda == "vestido" else "Largo"
     if brief.largo_cm is not None:
         if prenda == "pantalon":
             medidas["cintura_al_suelo"] = brief.largo_cm
@@ -582,9 +586,9 @@ def disenar(brief: Brief) -> Diseno:
             ajustes.append(f"Largo al tobillo: {_fmt(brief.largo_cm)} cm de cintura al piso.")
         elif "largo_cm" in brief.acotados:
             # El numero no entraba en el rango: se acoto y el aviso dice en cuanto quedo.
-            ajustes.append(f"Largo: {_fmt(brief.largo_cm)} cm.")
+            ajustes.append(f"{como_largo}: {_fmt(brief.largo_cm)} cm.")
         else:
-            ajustes.append(f"Largo: {_fmt(brief.largo_cm)} cm, el que pediste.")
+            ajustes.append(f"{como_largo}: {_fmt(brief.largo_cm)} cm, el que pediste.")
     elif brief.largo is not None:
         cm = LARGOS[prenda][brief.largo]
         etiqueta = ETIQUETA_LARGO[prenda][brief.largo]
@@ -605,7 +609,7 @@ def disenar(brief: Brief) -> Diseno:
                 )
         else:
             largo = cm
-            ajustes.append(f"Largo {etiqueta}: {_fmt(cm)} cm.")
+            ajustes.append(f"{como_largo} {etiqueta}: {_fmt(cm)} cm de cintura al bajo.")
     if volados and largo is not None and largo < 12.0 * volados + 4.0:
         minimo = 12.0 * volados + 4.0
         avisos = (

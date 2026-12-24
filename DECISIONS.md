@@ -2124,3 +2124,49 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   ultima rodilla que fallo y la que cerro, de a 0.1 cm, quedandose con la mas chica que cierra.
   Asi dos bocas parecidas dan moldes parecidos: en el talle M la rodilla va 1,0 con la boca de la
   formula, 1,8 con boca 32, 2,8 con 40, 3,1 con 50 y 3,2 con 60, en vez de saltar de 1 a 3.
+
+## D109 - La cadera y los largos se declaran como objetivos y se miden sobre el molde (24-dic-2026)
+
+- **Contexto:** D107 dejo anotado lo que la matriz no controlaba: la cadera de pollera, pantalon y
+  short y los largos de prenda, "porque ningun molde los declara como objetivo". La cadera vivia en
+  `meta`, que no controla nadie, y el largo no existia. Un molde con la cadera mal trazada o con el
+  bajo en otro lado se entregaba igual.
+- **Decision:** `MedidaObjetivo` gana tres modos de medir, todos sobre la geometria dibujada y no
+  sobre la formula que la trazo (`engine/corte/objetivos.py`, una sola medicion para el verificador y
+  la matriz): `tramo` (lo que ya habia), `ancho` (a la altura de la cadera, de la linea central de
+  cada pieza a su costado, por el factor de media prenda) y `largo` (de la cintura al bajo sobre el
+  centro). Pollera, pantalon, short y vestido declaran cintura, cadera y largo; la pollera de volados
+  declara ademas cintura y largo. `matriz.OBJETIVOS_OBLIGATORIOS` hace que la matriz falle si una
+  familia deja de declararlos, y las columnas `cadera` y `largo` de la tabla son lo que mide cada
+  molde. Banco antes/despues en `docs/banco-cadera-largos-2026-12-24.md`: los 121 casos de la matriz
+  miden lo que declaran, desvio 0,00.
+- **Por que la cadera se mide desde la linea central y no desde el borde mas salido:** la curva del
+  tiro de la espalda del pantalon sobresale hacia adentro de la pieza a la altura de la cadera; el
+  contorno entero de la espalda mide 27,8 cm en el talle M contra los 26,5 que le tocan, y sumarlo
+  daba 106,6 cm de cadera en vez de 104. La tela que da la vuelta al cuerpo se mide del centro al
+  costado, que es como se traza el bloque.
+- **Hallazgo que el objetivo dejo a la vista (short):** el short dibuja el bajo a `tiro + largo`, no
+  a `largo`. Un short pedido con largo 45 mide 71,7 cm de cintura al bajo en el talle M, cuando el
+  chat dice "45 cm de cintura al bajo" (D079 dice lo mismo). No se arregla moviendo el bajo: con el
+  bajo a 45 el bloque del pantalon no cierra en ninguno de los siete talles (la entrepierna queda
+  hasta 3,3 cm mas larga atras y el costado hasta 1,2, y ninguna rodilla de espalda lo arregla,
+  probado con rodilla de espalda de -4 a +4 y con la linea de rodilla de 1 a 10 cm bajo el tiro). El
+  short necesita su propio trazado de pierna corta; queda como deuda, con el numero medido en el
+  banco y el objetivo declarando lo que el molde dibuja, no lo que el chat promete.
+- **Hallazgo del pantalon:** el `largo` del pedido se ignoraba en la API (solo lo usaba el chat,
+  convirtiendolo en `cintura_al_suelo`), asi que un pedido de 95 cm devolvia el largo del talle. Ahora
+  manda sobre la medida del cuerpo, y el caso "pantalon largo 95" de la matriz cambia el molde de
+  verdad.
+- **Alternativas:** (a) medir el contorno entero de cada pieza a la altura de la cadera: cuenta la
+  curva del tiro y da 2,6 cm de mas; (b) dejar la cadera en `meta` y controlarla solo en un test por
+  familia: no cubre las 121 combinaciones y no dice nada de los moldes que arma el chat; (c) mover el
+  bajo del short a `largo` sin tocar el trazado: deja los siete talles sin molde cortable.
+- **El aviso del vestido decia un numero que no se sostiene:** "Largo midi: 65 cm" cuando los 65 son
+  de la falda y el vestido entero mide 106,6 cm en el talle M. Ahora dice "Falda midi: 65 cm de
+  cintura al bajo", y lo mismo el largo pedido en cm. La pollera conserva "Largo", que ahi si es la
+  prenda entera.
+- **Consecuencia:** tests en `tests/test_corte_objetivos.py` (los tres modos, los siete talles por
+  familia, el pantalon con largo pedido, el short declarando lo que dibuja, la matriz exigiendo los
+  objetivos) y el del chat del vestido actualizado. La tabla de `docs/matriz-cortabilidad.md` suma las
+  dos columnas. Nada cambia de forma: los objetivos no tocan la geometria, solo la miden; el unico
+  molde que cambia es el pantalon cuando se le pide un largo, que antes se ignoraba.

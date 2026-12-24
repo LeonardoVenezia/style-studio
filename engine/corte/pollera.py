@@ -389,6 +389,27 @@ def draft_pollera(
             # formula; se ajusta al coser (tolerancia de costura habitual).
             tolerancia_cm=0.75,
         ),
+        # Cadera: la tela que da la vuelta al cuerpo a la altura de la cadera,
+        # medida sobre las dos piezas dibujadas a la mitad (D109). Antes vivia
+        # solo en `meta`, que no controla nadie.
+        MedidaObjetivo(
+            name="cadera",
+            objetivo_cm=cadera + holgura_cadera,
+            tramos=(("trasera", (0, 0)), ("delantera", (0, 0))),
+            factor=2.0,
+            modo="ancho",
+            altura_cm=h2,
+            tolerancia_cm=0.5,
+        ),
+        # Largo: de la cintura al bajo sobre el centro del delantero, que es
+        # donde se mide el largo de una pollera. La trasera mide lo mismo.
+        MedidaObjetivo(
+            name="largo",
+            objetivo_cm=largo,
+            tramos=(("delantera", (0, 0)),),
+            modo="largo",
+            tolerancia_cm=0.5,
+        ),
     )
     patron = CortePattern(
         familia="pollera",

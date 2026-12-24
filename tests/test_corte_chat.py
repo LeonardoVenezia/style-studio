@@ -666,7 +666,8 @@ def test_vestido_largo_con_manga_larga_conserva_el_largo() -> None:
     r = turno("un vestido largo de lino con manga larga y escote en V")
     assert r["pedido"]["largo"] == 65.0  # type: ignore[index]
     ajustes = [str(a) for a in r["ajustes"]]  # type: ignore[union-attr]
-    assert any(a.startswith("Largo") for a in ajustes)
+    # El largo del vestido es el de la falda, y el aviso lo dice (D109).
+    assert any(a.startswith("Falda") and "de cintura al bajo" in a for a in ajustes)
 
 
 def test_short_nombra_la_cintura_elastica_y_avisa() -> None:

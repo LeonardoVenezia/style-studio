@@ -324,6 +324,30 @@ def draft_pantalon(
             factor=1.0 if not con_pinzas else 2.0,
             tolerancia_cm=0.6,
         ),
+        # Cadera: el ancho de cada pierna desde su linea central (el centro de la
+        # espalda, la bragueta del delantero) hasta el costado, a la altura de la
+        # cadera, por dos (D109). No se mide el borde mas salido de la pieza: la
+        # curva del tiro de la espalda sobresale hacia adentro y contarla daria
+        # 2,6 cm de mas en el talle M.
+        MedidaObjetivo(
+            name="cadera",
+            objetivo_cm=cadera + holgura_cadera,
+            tramos=(("delantera", (0, 0)), ("espalda", (0, 0))),
+            factor=2.0,
+            modo="ancho",
+            altura_cm=h2,
+            tolerancia_cm=0.5,
+        ),
+        # Largo: de la cintura al bajo, sobre el centro del delantero. La espalda
+        # mide 1 cm mas por la curva del bajo de la fuente (paso 24): es de diseno
+        # y va declarado en el trazado, no en el objetivo.
+        MedidaObjetivo(
+            name="largo",
+            objetivo_cm=suelo,
+            tramos=(("delantera", (0, 0)),),
+            modo="largo",
+            tolerancia_cm=0.5,
+        ),
     )
     patron = CortePattern(
         familia="pantalon",

@@ -19,11 +19,11 @@ from engine.corte.matriz import (
     casos_base,
     casos_medidas_propias,
     casos_variantes,
-    medido_objetivo,
     medir,
     paneles_ffbrc,
     revisar,
 )
+from engine.corte.objetivos import medir_objetivo
 from engine.corte.pdf import armar_plano
 from engine.corte.plotter import armar_hoja
 from scripts.ffbrc import construir
@@ -81,7 +81,7 @@ def test_la_medida_objetivo_se_mide_contra_el_cuerpo() -> None:
     patron, _params = armar_corte(CorteRequest(familia="remera", talle="M"))
     (obj,) = patron.objetivos
     assert obj.name == "busto"
-    assert abs(medido_objetivo(patron, obj) - obj.objetivo_cm) <= obj.tolerancia_cm
+    assert abs(medir_objetivo(patron, obj) - obj.objetivo_cm) <= obj.tolerancia_cm
     # El objetivo sale del cuerpo: busto del talle M mas la holgura pedida.
     assert obj.objetivo_cm > 94.0
 

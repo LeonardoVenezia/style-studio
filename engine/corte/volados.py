@@ -101,6 +101,25 @@ def draft_pollera_volados(
             factor=float(cortes[0]),
             tolerancia_cm=0.3,
         ),
+        # La cinturilla mide la cintura con holgura mas 3 cm de cruce del cierre:
+        # el objetivo es la cintura y el cruce va declarado como constante, no
+        # escondido en la tolerancia (D109).
+        MedidaObjetivo(
+            name="cintura",
+            objetivo_cm=cintura_total,
+            tramos=(("cinturilla", (0, 1)),),
+            constante_cm=-3.0,
+            tolerancia_cm=0.5,
+        ),
+        # Largo terminado: la suma de los niveles mas el ancho de la cinturilla,
+        # que es lo que cuelga por encima del primer volado.
+        MedidaObjetivo(
+            name="largo",
+            objetivo_cm=largo,
+            tramos=tuple((f"volado_{i + 1}", (1, 2)) for i in range(niveles)),
+            constante_cm=cinturilla_cm,
+            tolerancia_cm=0.5,
+        ),
     )
     patron = CortePattern(
         familia="pollera",

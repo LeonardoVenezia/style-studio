@@ -245,6 +245,26 @@ def draft_vestido(
             factor=2.0,
             tolerancia_cm=0.75,
         ),
+        # Cadera: la de la falda, que es la pollera recta dibujada a la mitad (D109).
+        MedidaObjetivo(
+            name="cadera",
+            objetivo_cm=medidas.cadera + holgura_cadera,
+            tramos=(("falda_trasera", (0, 0)), ("falda_delantera", (0, 0))),
+            factor=2.0,
+            modo="ancho",
+            altura_cm=medidas.cintura_a_cadera,
+            tolerancia_cm=0.5,
+        ),
+        # Largo: el de la falda, de la cintura al bajo. El vestido entero mide
+        # ademas el cuerpo (nuca a cintura); ese largo lo fija el bloque de
+        # corpiño y no se pide.
+        MedidaObjetivo(
+            name="largo",
+            objetivo_cm=largo,
+            tramos=(("falda_delantera", (0, 0)),),
+            modo="largo",
+            tolerancia_cm=0.5,
+        ),
     )
     patron = CortePattern(
         familia="vestido",

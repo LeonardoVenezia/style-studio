@@ -10,11 +10,12 @@ cantidad que no necesitan abrir el PDF:
 - la cantidad declarada (`cut`) coincide en el patron y en la hoja de armado, y
   los paneles del `.ffbrc` son los que corresponden a esas cantidades;
 - las bandas (cuello, puno, cinturilla) miden el perimetro entero por su factor;
-- las medidas objetivo que el molde declara cierran contra el cuerpo.
+- las medidas objetivo que el molde declara cierran contra el cuerpo, y las
+  prendas que tienen cadera y largo (pollera, pantalon, short y vestido) los
+  declaran: sin eso, una cadera mal trazada no la ve nadie (D109).
 
-Lo que la matriz NO controla todavia: las dimensiones que ningun molde declara
-como objetivo (la cadera de pollera, pantalon y short, y los largos). Se miden
-solo si el molde las declara; ver `docs/matriz-cortabilidad.md`.
+Lo que la matriz NO controla todavia: la cadera de la remera y del buzo (no
+tienen linea de cadera en el molde) y el largo de la manga.
 """
 
 from __future__ import annotations
@@ -23,9 +24,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from engine.corte.armado import NOMBRE_PIEZA, instrucciones
-from engine.corte.geometry import p_dist
 from engine.corte.medidas import ParametrosCorte
-from engine.corte.patron import CortePattern, MedidaObjetivo
+from engine.corte.objetivos import medir_objetivo
+from engine.corte.patron import CortePattern
 from engine.corte.pdf import armar_plano
 from engine.corte.plotter import ROLLOS_CM, armar_hoja
 from engine.corte.verificar import verificar
@@ -36,6 +37,16 @@ FAMILIAS = ("remera", "buzo", "vestido", "pollera", "pantalon", "short")
 # Tolerancias de la matriz, en cm. No son las del verificador: son las del
 # control de cantidad, que compara dos cuentas que tienen que dar igual.
 TOLERANCIA_BANDA = 0.2  # entre el perimetro por su factor y el largo de la banda
+
+# Objetivos que cada familia tiene que declarar. La matriz falla si una deja de
+# hacerlo: es lo que convierte "este molde mide la cadera" en un control y no en
+# una intencion. La remera y el buzo no tienen linea de cadera en el molde.
+OBJETIVOS_OBLIGATORIOS: dict[str, tuple[str, ...]] = {
+    "pollera": ("cintura", "cadera", "largo"),
+    "pantalon": ("cintura", "cadera", "largo"),
+    "short": ("cintura", "cadera", "largo"),
+    "vestido": ("cintura", "cadera", "largo"),
+}
 
 
 @dataclass(frozen=True)
@@ -61,6 +72,9 @@ class Fila:
     paneles_ffbrc: int
     desvio_max_cm: float
     objetivos: int
+    # Lo que el molde mide de cadera y de largo (None si la familia no los declara).
+    cadera_cm: float | None
+    largo_cm: float | None
 
 
 def casos_base() -> tuple[Caso, ...]:
@@ -203,15 +217,6 @@ def _largo(patron: CortePattern, lados: tuple[tuple[str, tuple[int, int]], ...])
     return sum(patron.piece(pieza).outline.sub_outline(i, j).length() for pieza, (i, j) in lados)
 
 
-def medido_objetivo(patron: CortePattern, obj: MedidaObjetivo) -> float:
-    """Lo que el molde mide para un objetivo, descontando las pinzas."""
-    total = _largo(patron, obj.tramos)
-    for pieza, indice in obj.pinzas:
-        d = patron.piece(pieza).darts[indice]
-        total -= 2.0 * p_dist(d.p1, d.apex)
-    return total * obj.factor
-
-
 def _dentro(bbox: tuple[float, float, float, float], ancho: float, alto: float) -> bool:
     x0, y0, x1, y1 = bbox
     return x0 >= -1e-6 and y0 >= -1e-6 and x1 <= ancho + 1e-6 and y1 <= alto + 1e-6
@@ -306,8 +311,12 @@ def revisar(caso: Caso, patron: CortePattern, params: ParametrosCorte) -> list[s
     # Medidas objetivo: lo que el molde declara tiene que cerrar contra el cuerpo.
     if not patron.objetivos:
         fallas.append("sin objetivos: el molde no declara ninguna medida contra el cuerpo")
+    declarados = {obj.name for obj in patron.objetivos}
+    for nombre in OBJETIVOS_OBLIGATORIOS.get(patron.familia, ()):
+        if nombre not in declarados:
+            fallas.append(f"objetivos: {patron.familia} no declara {nombre}")
     for obj in patron.objetivos:
-        medido = medido_objetivo(patron, obj)
+        medido = medir_objetivo(patron, obj)
         if abs(medido - obj.objetivo_cm) > obj.tolerancia_cm:
             fallas.append(
                 f"objetivo {obj.name}: mide {medido:.2f} y el objetivo es "
@@ -322,8 +331,11 @@ def medir(caso: Caso, patron: CortePattern, params: ParametrosCorte) -> Fila:
     plano = armar_plano(patron, params)
     hoja = armar_hoja(patron, params)
     desvio = 0.0
+    medidas: dict[str, float] = {}
     for obj in patron.objetivos:
-        desvio = max(desvio, abs(medido_objetivo(patron, obj) - obj.objetivo_cm))
+        valor = medir_objetivo(patron, obj)
+        medidas[obj.name] = valor
+        desvio = max(desvio, abs(valor - obj.objetivo_cm))
     return Fila(
         etiqueta=caso.etiqueta,
         familia=str(caso.pedido["familia"]),
@@ -336,4 +348,6 @@ def medir(caso: Caso, patron: CortePattern, params: ParametrosCorte) -> Fila:
         paneles_ffbrc=paneles_ffbrc(patron),
         desvio_max_cm=desvio,
         objetivos=len(patron.objetivos),
+        cadera_cm=medidas.get("cadera"),
+        largo_cm=medidas.get("largo"),
     )
