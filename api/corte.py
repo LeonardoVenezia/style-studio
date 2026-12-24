@@ -32,7 +32,7 @@ from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pdf import pattern_pdf
 from engine.corte.short import boca_short, draft_short
-from engine.corte.svg import pattern_svg
+from engine.corte.svg import pattern_svg, titulo_patron
 from engine.corte.vestido import draft_vestido
 from engine.corte.volados import draft_pollera_volados
 from engine.sizes import BODY_SIZES
@@ -406,7 +406,11 @@ def _con_articulo(nombre: str) -> str:
 
 
 def _texto_resultado(
-    d: Diseno, paginas: int | None, error: str | None, avisos_extra: tuple[str, ...]
+    d: Diseno,
+    paginas: int | None,
+    error: str | None,
+    avisos_extra: tuple[str, ...],
+    talle_dicho: bool = True,
 ) -> str:
     if d.pregunta:
         partes = [*d.no_soportado, d.pregunta]
@@ -432,16 +436,27 @@ def _texto_resultado(
         nombre = "pantalón clásico"
     elif d.prenda == "short":
         nombre = "short con cintura elástica"
-    lineas = [
-        f"Listo, armé tu {nombre} a tus medidas ({_medidas_texto(d.medidas)})."
-        if d.medidas
-        else f"Listo, armé tu {nombre} en talle {d.talle}."
-    ]
-    if d.ajustes:
-        lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in d.ajustes))
-    todos = (*d.no_soportado, *avisos_extra)
-    if todos:
-        lineas.append("Ojo:\n" + "\n".join(f"• {a}" for a in todos))
+    medidas_txt = (
+        f"a tus medidas ({_medidas_texto(d.medidas)})" if d.medidas else f"en talle {d.talle}"
+    )
+    pedido_txt = f"tu {nombre} {medidas_txt}"
+    lineas: list[str] = []
+    if d.no_soportado:
+        # Lo que pidió no se hace: el aviso va primero. Encabezar con "Listo,
+        # armé" una prenda que no pidió se lee como si se hubiera hecho.
+        lineas.append("Ojo:\n" + "\n".join(f"• {a}" for a in d.no_soportado))
+        lineas.append(f"Te dejo {_con_articulo(nombre)} {medidas_txt}.")
+    else:
+        lineas.append(f"Listo, armé {pedido_txt}.")
+    ajustes = list(d.ajustes)
+    if not talle_dicho and not d.medidas:
+        # Decir lo que se asumió: el talle no se pregunta antes de mostrar algo,
+        # pero tampoco se elige en silencio.
+        ajustes.insert(0, f"No me dijiste talle: usé {d.talle}.")
+    if ajustes:
+        lineas.append("Lo que decidí:\n" + "\n".join(f"• {a}" for a in ajustes))
+    if avisos_extra:
+        lineas.append("Ojo:\n" + "\n".join(f"• {a}" for a in avisos_extra))
     if paginas:
         lineas.append(
             f"El molde se imprime en {paginas} hojas A4 a tamaño real, más una hoja con cómo armarla. Pedime cambios cuando quieras "
@@ -451,8 +466,19 @@ def _texto_resultado(
 
 
 def pdf_corte(patron: CortePattern, params: ParametrosCorte) -> bytes:
-    """PDF del molde con una hoja final de instrucciones de armado."""
-    return pattern_pdf(patron, params, "es", lineas_hoja(instrucciones(patron, params)))
+    """PDF del molde con una hoja final de instrucciones de armado.
+
+    La hoja lleva arriba de que prenda es y cuantas hojas son: en la mesa de
+    corte se mezcla con otros moldes y no habia como saber cual era.
+    """
+    plano = armar_plano(patron, params)
+    encabezado = (
+        f"{titulo_patron(patron, 'es')} · {patron.nombre_talle}",
+        f"{plano.paginas} hojas A4 más esta hoja.",
+    )
+    return pattern_pdf(
+        patron, params, "es", lineas_hoja(instrucciones(patron, params), encabezado=encabezado)
+    )
 
 
 def _armado_dict(patron: CortePattern, params: ParametrosCorte) -> dict[str, object]:
@@ -551,7 +577,13 @@ def chat_turno(
         mensaje=(
             _texto_repetido(d)
             if repetido
-            else _texto_resultado(d_texto, int(resumen["paginas_a4"]), None, ())  # type: ignore[call-overload]
+            else _texto_resultado(
+                d_texto,
+                int(resumen["paginas_a4"]),
+                None,
+                (),
+                talle_dicho=brief.talle is not None,
+            )
         ),
         pedido=pedido_desde_diseno(d).model_dump(exclude_none=True),
         resumen={k: v for k, v in resumen.items() if k != "objetivos"},

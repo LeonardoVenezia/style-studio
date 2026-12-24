@@ -9,7 +9,9 @@ salen del patron son ASUNCIONES etiquetadas (largo del cierre, ancho de tela).
 from __future__ import annotations
 
 import math
+import re
 import textwrap
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from engine.corte.marcado import lineas_marcado, piezas_marcables
@@ -154,7 +156,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
         n = int(pattern.meta["niveles"])
         materiales = [
             f"Tela liviana plana (algodón, viscosa, crepe) de {ANCHO_TELA_CM:g} cm de ancho: "
-            f"{tela / 100:.1f} m aprox.",
+            f"{tela / 100:.1f} m aprox.".replace(".", ","),
             f"1 cierre de {CIERRE_POLLERA_CM} cm",
             "1 gancho o botón y entretela para la cinturilla",
             "Hilo del color de la tela",
@@ -183,7 +185,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     elif fam == "pollera" and pattern.opciones.get("cintura") == "elastica":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, lino) de {ANCHO_TELA_CM:g} cm de ancho: "
-            f"{tela / 100:.1f} m aprox.",
+            f"{tela / 100:.1f} m aprox.".replace(".", ","),
             "1 elástico de 3 cm de ancho, del largo de tu cintura",
             "Hilo del color de la tela",
         ]
@@ -207,7 +209,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     elif fam == "pollera":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, lino) de {ANCHO_TELA_CM:g} cm de ancho: "
-            f"{tela / 100:.1f} m aprox.",
+            f"{tela / 100:.1f} m aprox.".replace(".", ","),
             f"1 cierre de {CIERRE_POLLERA_CM} cm",
             "1 gancho o botón para la cinturilla",
             "Entretela termoadhesiva para la cinturilla (20 cm)",
@@ -234,7 +236,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     elif fam == "short":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "
-            f"{tela / 100:.1f} m aprox.",
+            f"{tela / 100:.1f} m aprox.".replace(".", ","),
             "1 elástico de 3 cm de ancho, del largo de tu cintura",
             "Hilo del color de la tela",
         ]
@@ -260,7 +262,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     elif fam == "pantalon" and pattern.opciones.get("cintura") == "elastica":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "
-            f"{tela / 100:.1f} m aprox.",
+            f"{tela / 100:.1f} m aprox.".replace(".", ","),
             "1 elástico de 3 cm de ancho, del largo de tu cintura",
             "Hilo del color de la tela",
         ]
@@ -283,7 +285,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     elif fam == "pantalon":
         materiales = [
             f"Tela tejida plana (gabardina, sarga, drill) de {ANCHO_TELA_CM:g} cm de ancho: "
-            f"{tela / 100:.1f} m aprox.",
+            f"{tela / 100:.1f} m aprox.".replace(".", ","),
             f"1 cierre de {CIERRE_PANTALON_CM} cm",
             "1 botón y entretela para la cintura",
             "Hilo del color de la tela",
@@ -313,7 +315,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     elif fam == "vestido":
         materiales = [
             f"Tela de punto elástica (jersey de algodón, viscosa) de {ANCHO_TELA_CM:g} cm de "
-            f"ancho: {tela / 100:.1f} m aprox. (con al menos 30 % de elasticidad)",
+            f"ancho: {tela / 100:.1f} m aprox. (con al menos 30 % de elasticidad)".replace(".", ","),
             "Tela de punto o rib para el cuello (ya incluida en las piezas)",
             "Hilo del color de la tela y aguja para punto (punta redonda)",
         ]
@@ -349,7 +351,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     elif fam == "buzo":
         materiales = [
             f"Tela de punto gruesa (frisa, rústico, canguro) de {ANCHO_TELA_CM:g} cm de ancho: "
-            f"{tela / 100:.1f} m aprox.",
+            f"{tela / 100:.1f} m aprox.".replace(".", ","),
             "Rib o puño de punto para el cuello, los puños y la cinturilla (ya incluido en las "
             "piezas)",
             "Hilo del color de la tela y aguja para punto (punta redonda)",
@@ -377,7 +379,7 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     else:
         materiales = [
             f"Tela de punto elástica (jersey de algodón, viscosa) de {ANCHO_TELA_CM:g} cm de "
-            f"ancho: {tela / 100:.1f} m aprox. (con al menos 30 % de elasticidad)",
+            f"ancho: {tela / 100:.1f} m aprox. (con al menos 30 % de elasticidad)".replace(".", ","),
             "Tela de punto o rib para el cuello (ya incluida en las piezas)",
             "Hilo del color de la tela y aguja para punto (punta redonda)",
         ]
@@ -402,13 +404,13 @@ def instrucciones(pattern: CortePattern, params: ParametrosCorte | None = None) 
     pasos.extend(_pasos_bolsillo_vivo(pattern))
     return Instrucciones(
         familia=fam,
-        piezas=piezas,
-        materiales=tuple(materiales),
-        pasos=tuple(pasos),
+        piezas=_comas(piezas),
+        materiales=_comas(materiales),
+        pasos=_comas(pasos),
         tela_cm=tela,
-        notas=tuple(notas),
-        marcado=lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA)),
-        avisos=tuple(pattern.warnings),
+        notas=_comas(notas),
+        marcado=_comas(lineas_marcado(piezas_marcables(pattern, params, NOMBRE_PIEZA))),
+        avisos=_comas(pattern.warnings),
     )
 
 
@@ -474,9 +476,29 @@ def _pasos_bolsillos(pattern: CortePattern) -> list[str]:
     return salida
 
 
-def lineas_hoja(instr: Instrucciones, ancho: int = 98) -> list[str]:
-    """Texto de la hoja final del PDF ("Como armarla"), ya cortado en renglones."""
-    out = ["COMO ARMARLA", ""]
+def _comas(lineas: Iterable[str]) -> tuple[str, ...]:
+    """Decimales con coma en todo el texto que se imprime.
+
+    Los numeros salian con punto ("1.5 cm", "83.5 x 11 cm") al lado de otros que
+    ya iban con coma: en la hoja de armado se leia como dos convenciones.
+    """
+    return tuple(re.sub(r"(?<=\d)\.(?=\d)", ",", linea) for linea in lineas)
+
+
+def lineas_hoja(
+    instr: Instrucciones, ancho: int = 98, encabezado: tuple[str, ...] = ()
+) -> list[str]:
+    """Texto de la hoja final del PDF ("Como armarla"), ya cortado en renglones.
+
+    `encabezado`: renglones que identifican el molde (prenda, talle, cuantas
+    hojas). Van arriba de todo porque en la mesa de corte esta hoja se mezcla
+    con otros moldes y antes no decia de que prenda era.
+    """
+    out = ["CÓMO ARMARLA", ""]
+    if encabezado:
+        out += list(encabezado) + [""]
+    if instr.piezas:
+        out += textwrap.wrap("Piezas: " + ", ".join(instr.piezas) + ".", ancho) + [""]
     if instr.avisos:
         out.append("OJO CON ESTE MOLDE")
         for a in instr.avisos:

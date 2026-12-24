@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { bajarPdf, chatCorte, guardarClave, leerClave, type Armado, type Brief, type CorteRequest } from "@/lib/corte";
+import ComoImprimir from "./impresion";
 
 type Mensaje = { rol: "persona" | "asistente"; texto: string };
 
@@ -31,7 +32,12 @@ export default function Chat() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [avisoIa, setAvisoIa] = useState("");
+  const [avisoDescarga, setAvisoDescarga] = useState("");
+  const [clave, setClave] = useState("");
+  const [avisoClave, setAvisoClave] = useState("");
+  const [med, setMed] = useState({ cintura: "", cadera: "", busto: "" });
   const fin = useRef<HTMLDivElement>(null);
+  const vista = useRef<HTMLElement>(null);
 
   useEffect(() => {
     leerClave();
@@ -41,11 +47,18 @@ export default function Chat() {
     fin.current?.scrollIntoView({ block: "end" });
   }, [mensajes, busy, svg]);
 
+  // En el celular el molde queda abajo de toda la charla: el boton lo trae a la
+  // pantalla sin obligar a scrollear a ciegas. En escritorio ya se ve al costado.
+  function verMolde() {
+    vista.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function enviar(t: string) {
     const msg = t.trim();
     if (!msg || busy) return;
     setTexto("");
     setError("");
+    setAvisoDescarga("");
     setMensajes((m) => [...m, { rol: "persona", texto: msg }]);
     setBusy(true);
     try {
@@ -67,12 +80,24 @@ export default function Chat() {
     }
   }
 
+  /** Las medidas propias se mandan como un mensaje mas: el chat ya sabe leerlas. */
+  function enviarMedidas() {
+    const partes = Object.entries(med)
+      .filter(([, v]) => v.trim())
+      .map(([k, v]) => `${k} ${v.trim()}`);
+    if (!partes.length) return;
+    setMed({ cintura: "", cadera: "", busto: "" });
+    enviar(partes.join(", "));
+  }
+
   async function bajar() {
     if (!pedido) return;
     setBusy(true);
     setError("");
+    setAvisoDescarga("");
     try {
       await bajarPdf(pedido);
+      setAvisoDescarga("Se descargó el PDF. Antes de imprimir todo, medí el cuadrado de la hoja 1.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Algo salió mal");
     } finally {
@@ -99,13 +124,22 @@ export default function Chat() {
               {avisoIa}
             </p>
           )}
-          {busy && <p className="text-sage">Pensando…</p>}
+          {busy && <p className="text-sage">Armando el molde…</p>}
           {error && (
             <p role="alert" className="text-clay">
               {error}
             </p>
           )}
         </div>
+        {svg && (
+          <button
+            type="button"
+            className="rounded-lg border border-sage px-4 py-3 text-left font-medium md:hidden"
+            onClick={verMolde}
+          >
+            Ver el molde y descargarlo ↓
+          </button>
+        )}
         {mensajes.length === 1 && (
           <div className="flex flex-wrap gap-2">
             {SUGERENCIAS.map((s) => (
@@ -134,23 +168,76 @@ export default function Chat() {
             Enviar
           </button>
         </form>
-        <p className="text-sm text-sage">
-          {modelo ? "Interpretación con IA activa. " : "Modo básico (sin IA). "}
+        <details className="rounded-lg border border-sage/40 bg-white p-3">
+          <summary className="cursor-pointer text-sm font-medium">Quiero usar mis medidas (en cm)</summary>
+          <p className="mt-2 text-sm">
+            Las que no sepas, dejalas vacías. Si ya me pediste una prenda, se recalcula con tus medidas.
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {(["cintura", "cadera", "busto"] as const).map((k) => (
+              <label key={k} className="flex flex-col">
+                <span className="text-xs capitalize">{k}</span>
+                <input
+                  inputMode="decimal"
+                  className="w-full rounded-lg border border-sage/50 bg-white p-2"
+                  value={med[k]}
+                  onChange={(e) => setMed({ ...med, [k]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
           <button
             type="button"
-            className="underline"
-            onClick={() => {
-              const c = window.prompt("Clave de acceso (activa la IA)");
-              if (c) guardarClave(c);
-            }}
+            className="mt-2 rounded-lg border border-sage px-3 py-2 text-sm disabled:opacity-40"
+            disabled={busy || !Object.values(med).some((v) => v.trim())}
+            onClick={enviarMedidas}
           >
-            Ingresar clave
+            Usar estas medidas
           </button>
-        </p>
+        </details>
+        <div className="text-sm text-sage">
+          <p>
+            {modelo
+              ? "Modo completo: entiendo también pedidos sueltos."
+              : "Modo básico: entiendo pedidos con las palabras de siempre («pollera corta», «talle L»)."}
+          </p>
+          {!modelo && (
+            <details className="mt-1">
+              <summary className="cursor-pointer underline">Tengo una clave de acceso</summary>
+              <p className="mt-2">
+                Con clave entiendo pedidos más sueltos («algo fresco para el verano»). La clave te la da quien
+                administra el sitio.
+              </p>
+              <form
+                className="mt-2 flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!clave.trim()) return;
+                  guardarClave(clave);
+                  setClave("");
+                  setAvisoClave("Clave guardada. Pedime algo suelto y probamos.");
+                }}
+              >
+                <input
+                  type="password"
+                  className="min-w-0 flex-1 rounded-lg border border-sage/50 bg-white p-2"
+                  aria-label="Clave de acceso"
+                  placeholder="Clave"
+                  value={clave}
+                  onChange={(e) => setClave(e.target.value)}
+                />
+                <button className="rounded-lg border border-sage px-3 disabled:opacity-40" disabled={!clave.trim()}>
+                  Activar
+                </button>
+              </form>
+              {avisoClave && <p className="mt-2">{avisoClave}</p>}
+            </details>
+          )}
+        </div>
         <div ref={fin} />
       </section>
 
-      <section className="space-y-3">
+      <section className="scroll-mt-4 space-y-3" ref={vista}>
         {svg ? (
           <>
             <div
@@ -159,12 +246,21 @@ export default function Chat() {
               dangerouslySetInnerHTML={{ __html: svg }}
             />
             <p>
-              Se imprime en <strong>{hojas} hojas A4</strong>. Al imprimir, elegí tamaño real (100%, sin “ajustar a la
-              página”) y chequeá que el cuadrado de control mida 5 × 5 cm.
+              Se imprime en <strong>{hojas} hojas A4</strong>.
             </p>
+            <ComoImprimir />
             <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
               Descargar PDF (molde + cómo armarla)
             </button>
+            <p className="text-sm">
+              El PDF es lo que se guarda y lo que se lleva a la mesa de corte. La pantalla no guarda nada: si
+              cerrás, se pierde.
+            </p>
+            {avisoDescarga && (
+              <p role="status" className="text-sm">
+                {avisoDescarga}
+              </p>
+            )}
             {armado && (
               <details className="rounded-lg border border-sage/30 bg-white p-3" open>
                 <summary className="cursor-pointer font-medium">Cómo armarla</summary>

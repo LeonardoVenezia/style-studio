@@ -22,7 +22,14 @@ export default function Corte() {
           </button>
         ))}
       </div>
-      {modo === "chat" ? <Chat /> : <Formulario />}
+      {/* Las dos vistas quedan montadas: cambiar de solapa no borra la charla ni
+          el molde ya armado (antes se perdía todo y habia que pedirlo de nuevo). */}
+      <div className={modo === "chat" ? "" : "hidden"}>
+        <Chat />
+      </div>
+      <div className={modo === "formulario" ? "" : "hidden"}>
+        <Formulario />
+      </div>
     </main>
   );
 }

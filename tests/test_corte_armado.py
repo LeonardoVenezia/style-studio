@@ -42,7 +42,7 @@ def test_armado_completo_y_tela_razonable(prenda: str, talle: str) -> None:
     ins = instrucciones(patron, params)
     assert len(ins.pasos) >= 5 and ins.materiales and ins.piezas
     assert 0.5 <= ins.tela_m <= 4.0
-    assert lineas_hoja(ins)[0] == "COMO ARMARLA"
+    assert lineas_hoja(ins)[0] == "CÓMO ARMARLA"
 
 
 def test_tela_crece_con_el_talle() -> None:
