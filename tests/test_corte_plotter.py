@@ -86,3 +86,15 @@ def test_el_plotter_no_lleva_la_hoja_de_armado() -> None:
     params = ParametrosCorte()
     assert len(pdf_plotter(patron, params)) < len(pdf_corte(patron, params))
     assert b"Como coser" not in pdf_plotter(patron, params)
+
+
+def test_el_chat_trae_el_bloque_del_plotter() -> None:
+    """La pantalla del chat necesita el dato para ofrecer la hoja grande."""
+    from api.corte import ChatRequest, chat_turno
+
+    r = chat_turno(ChatRequest(mensaje="una remera talle M"), usar_modelo=False)
+    plotter = r["resumen"]["plotter"]  # type: ignore[index]
+    assert plotter["entra"] is True
+    assert plotter["rollo_cm"] == 61.0
+    assert plotter["ancho_cm"] > 0 and plotter["alto_cm"] > 0
+
