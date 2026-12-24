@@ -1,7 +1,37 @@
 "use client";
 
-/** Los cuatro pasos para imprimir y unir las hojas, iguales en las dos vistas. */
-export default function ComoImprimir() {
+/**
+ * Los pasos para imprimir, según la salida. Son dos cosas distintas: en A4 el
+ * molde sale repartido en hojas que hay que recortar y pegar; en plotter es una
+ * sola hoja del tamaño del molde, sin nada que unir.
+ */
+export default function ComoImprimir({
+  formato = "a4",
+  anchoCm,
+  altoCm,
+}: {
+  formato?: "a4" | "plotter";
+  anchoCm?: number;
+  altoCm?: number;
+}) {
+  if (formato === "plotter") {
+    return (
+      <details className="rounded-lg border border-sage/30 bg-white p-3">
+        <summary className="cursor-pointer font-medium">Cómo imprimir la hoja del plotter</summary>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>
+            Una sola hoja{anchoCm && altoCm ? ` de ${anchoCm} x ${altoCm} cm` : ""}: imprimila al 100 %
+            (tamaño real). Si el visor dice «ajustar a la página», desactivalo.
+          </li>
+          <li>
+            El cuadro de control de 5 × 5 cm está arriba a la izquierda, junto al texto con la prenda y el
+            talle: tiene que dar 5 × 5 cm.
+          </li>
+          <li>El PDF ya viene con la página del tamaño de la hoja: no se recorta ni se pega nada.</li>
+        </ol>
+      </details>
+    );
+  }
   return (
     <details className="rounded-lg border border-sage/30 bg-white p-3">
       <summary className="cursor-pointer font-medium">Cómo imprimir y unir las hojas</summary>

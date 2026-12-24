@@ -481,10 +481,6 @@ export default function Formulario() {
         {res ? (
           <>
             <div className="overflow-auto rounded-lg border border-sage/30 bg-white p-2 [&_svg]:h-auto [&_svg]:w-full" aria-label="Vista previa del molde" dangerouslySetInnerHTML={{ __html: res.svg }} />
-            <p>
-              Se imprime en <strong>{res.paginas_a4} hojas A4</strong>.
-            </p>
-            <ComoImprimir />
             {res.warnings.length > 0 && (
               <ul className="list-disc pl-5 text-sm">
                 {res.warnings.map((w, i) => (
@@ -504,6 +500,12 @@ export default function Formulario() {
                   El PDF es lo que se guarda y lo que se lleva a la mesa de corte. La pantalla no guarda nada: si
                   cerrás, se pierde.
                 </p>
+                <p className="mt-2">
+                  Se imprime en <strong>{res.paginas_a4} hojas A4</strong>.
+                </p>
+                <div className="mt-2">
+                  <ComoImprimir formato="a4" />
+                </div>
               </div>
               <div>
                 <button
@@ -518,6 +520,11 @@ export default function Formulario() {
                     ? `Una sola hoja de ${res.plotter.ancho_cm} x ${res.plotter.alto_cm} cm, para el taller.`
                     : `No entra en un rollo común: necesita ${res.plotter?.ancho_necesario_cm ?? "?"} cm de ancho.`}
                 </p>
+                {res.plotter?.entra && (
+                  <div className="mt-2">
+                    <ComoImprimir formato="plotter" anchoCm={res.plotter.ancho_cm} altoCm={res.plotter.alto_cm} />
+                  </div>
+                )}
               </div>
             </div>
           </>

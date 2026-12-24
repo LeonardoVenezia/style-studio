@@ -260,10 +260,6 @@ export default function Chat() {
               aria-label="Vista previa del molde"
               dangerouslySetInnerHTML={{ __html: svg }}
             />
-            <p>
-              Se imprime en <strong>{hojas} hojas A4</strong>.
-            </p>
-            <ComoImprimir />
             <div className="space-y-3">
               <div>
                 <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={() => bajar()}>
@@ -272,6 +268,12 @@ export default function Chat() {
                 <p className="mt-1 text-sm text-ink/70">
                   Para imprimir en casa y pegar las hojas: trae el molde y la hoja de armado.
                 </p>
+                <p className="mt-2">
+                  Se imprime en <strong>{hojas} hojas A4</strong>.
+                </p>
+                <div className="mt-2">
+                  <ComoImprimir formato="a4" />
+                </div>
               </div>
               <div>
                 <button
@@ -288,6 +290,11 @@ export default function Chat() {
                       ? `No entra en un rollo común: necesita ${plotter.ancho_necesario_cm} cm de ancho.`
                       : "Se habilita cuando hay un molde armado."}
                 </p>
+                {plotter?.entra && (
+                  <div className="mt-2">
+                    <ComoImprimir formato="plotter" anchoCm={plotter.ancho_cm} altoCm={plotter.alto_cm} />
+                  </div>
+                )}
               </div>
             </div>
             <p className="text-sm">
