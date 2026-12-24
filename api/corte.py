@@ -244,6 +244,14 @@ def _armar_exacto(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
     return patron, params
 
 
+# Como se nombra en el aviso cada parametro que se acerca al valor viable.
+ETIQUETA_AJUSTE = {
+    "boca_cm": "boca de la pierna",
+    "boca_extra": "boca de la pierna (extra)",
+    "holgura_cadera": "holgura de cadera",
+}
+
+
 def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
     """Como `_armar_exacto`, pero si una holgura o boca extrema hace que el molde no cierre,
     la acerca de a pasos al valor neutro hasta el maximo viable y avisa (no da error)."""
@@ -253,14 +261,33 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         original = exc
     if req.familia == "remera":
         raise original
+    try:
+        medidas = MedidasCuerpo.desde_talle(req.talle).con_medidas(req.medidas)
+    except KeyError:
+        # Talle o medida desconocidos: el error bueno es el del pedido, no este.
+        raise original from None
+    boca_neutra = (
+        boca_short(medidas)
+        if req.familia == "short"
+        else boca_pierna_desde_cintura(medidas.cintura)
+    )
     actual = req
-    for _ in range(40):
+    for _ in range(60):
         cambios: dict[str, float] = {}
         if actual.holgura_cadera is not None and actual.holgura_cadera > 0.0:
             cambios["holgura_cadera"] = max(0.0, actual.holgura_cadera - 1.0)
-        if req.familia in ("pantalon", "short") and actual.boca_extra not in (None, 0.0):
-            b = actual.boca_extra or 0.0
-            cambios["boca_extra"] = min(0.0, b + 1.0) if b < 0 else max(0.0, b - 1.0)
+        if req.familia in ("pantalon", "short"):
+            if actual.boca_cm is not None:
+                # La boca pedida se acerca de a 1 cm a la de la formula, que es la
+                # que el trazado cierra: lejos de esa ventana, las costuras de la
+                # espalda se despegan de las de la delantera (pantalon ancho).
+                if actual.boca_cm > boca_neutra:
+                    cambios["boca_cm"] = max(boca_neutra, actual.boca_cm - 1.0)
+                elif actual.boca_cm < boca_neutra:
+                    cambios["boca_cm"] = min(boca_neutra, actual.boca_cm + 1.0)
+            elif actual.boca_extra not in (None, 0.0):
+                b = actual.boca_extra or 0.0
+                cambios["boca_extra"] = min(0.0, b + 1.0) if b < 0 else max(0.0, b - 1.0)
         if not cambios:
             break
         actual = actual.model_copy(update=cambios)
@@ -269,7 +296,8 @@ def armar_corte(req: CorteRequest) -> tuple[CortePattern, ParametrosCorte]:
         except ValueError:
             continue
         ajustes = [
-            f"{nombre.replace('_', ' ')} {getattr(req, nombre):g} a {getattr(actual, nombre):g}"
+            f"{ETIQUETA_AJUSTE.get(nombre, nombre.replace('_', ' '))} "
+            f"{getattr(req, nombre):g} a {getattr(actual, nombre):g}"
             for nombre in cambios
             if getattr(req, nombre) != getattr(actual, nombre)
         ]
