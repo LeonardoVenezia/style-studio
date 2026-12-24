@@ -160,7 +160,13 @@ export type ChatRespuesta = {
   brief: Brief;
   listo: boolean;
   pedido?: CorteRequest;
-  resumen?: { paginas_a4: number; piezas: string[]; talle: string; familia: Familia };
+  resumen?: {
+    paginas_a4: number;
+    piezas: string[];
+    talle: string;
+    familia: Familia;
+    plotter?: Plotter;
+  };
   svg?: string;
   armado?: Armado;
   modelo?: boolean;
