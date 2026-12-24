@@ -496,9 +496,9 @@ def lineas_hoja(
     """
     out = ["CÓMO ARMARLA", ""]
     if encabezado:
-        out += list(encabezado) + [""]
+        out += [*list(encabezado), ""]
     if instr.piezas:
-        out += textwrap.wrap("Piezas: " + ", ".join(instr.piezas) + ".", ancho) + [""]
+        out += [*textwrap.wrap("Piezas: " + ", ".join(instr.piezas) + ".", ancho), ""]
     if instr.avisos:
         out.append("OJO CON ESTE MOLDE")
         for a in instr.avisos:

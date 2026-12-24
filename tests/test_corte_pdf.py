@@ -14,7 +14,6 @@ from engine.corte import (
 from engine.corte.geometry import Line, Outline
 from engine.corte.patron import CortePattern, Piece
 from engine.corte.pdf import (
-    _texto_pdf,
     A4_H_CM,
     A4_W_CM,
     CM_PT,
@@ -22,6 +21,7 @@ from engine.corte.pdf import (
     MARGEN_HOJA_CM,
     TILE_H_CM,
     TILE_W_CM,
+    _texto_pdf,
     armar_plano,
     paginas_contenido,
     pattern_pdf,

@@ -252,7 +252,7 @@ def _header(
         f"{_coma(params.margen_curva)} cm, dobladillo {_coma(params.margen_dobladillo)} cm.",
         "Línea continua: corte. Línea de trazos: costura.",
         "Imprimí al 100 % (tamaño real), sin «ajustar a la página».",
-        f"Son {plano.paginas} hojas ({plano.cols} columnas × {plano.filas} filas).",
+        f"Son {plano.paginas} hojas ({plano.cols} columnas × {plano.filas} filas).",  # noqa: RUF001
         "Recortá el margen de arriba y el de la izquierda de cada hoja, y pegala encima de "
         "la anterior haciendo coincidir los bordes.",
     ]
