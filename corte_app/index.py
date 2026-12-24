@@ -20,6 +20,7 @@ from api.corte import (
     armar_corte,
     chat_turno,
     pdf_corte,
+    pdf_plotter,
     resumen_corte,
 )
 from engine import ENGINE_VERSION
@@ -54,14 +55,17 @@ async def corte(payload: CorteRequest) -> dict[str, object]:
 
 
 @app.post("/corte/pdf")
-async def corte_pdf(payload: CorteRequest) -> Response:
+async def corte_pdf(payload: CorteRequest, formato: str = "a4") -> Response:
+    """`formato=a4` (hojas para imprimir y pegar) o `formato=plotter` (una hoja grande)."""
     patron, params = _armar(payload)
+    plotter = formato == "plotter"
+    contenido = pdf_plotter(patron, params) if plotter else pdf_corte(patron, params)
+    sufijo = "_plotter" if plotter else ""
+    nombre = f"corte_{patron.familia}_{patron.talle}{sufijo}.pdf"
     return Response(
-        content=pdf_corte(patron, params),
+        content=contenido,
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'attachment; filename="corte_{patron.familia}_{patron.talle}.pdf"'
-        },
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
     )
 
 

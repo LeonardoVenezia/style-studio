@@ -2022,3 +2022,27 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   puno. El `.ffbrc` del buzo pasa a 8 paneles (Puno L y Puno R) y 20 costuras. Test nuevo en
   `tests/test_corte_buzo.py`; el del exportador se actualizo a los paneles nuevos.
 
+## D105 - Salida de plotter: una hoja, escala 1:1, tamano sacado del molde (23-dic-2026)
+
+- **Contexto:** el PDF A4 es para imprimir en casa y pegar hojas; un taller corta sobre una hoja
+  grande. Leo eligio plotter como segunda salida. El A4 no se toca.
+- **Decision:** `engine/corte/plotter.py` arma una sola hoja con las piezas con su margen de
+  costura, en filas, sin partir ninguna. El tamano sale del contenido: el ancho que usan las
+  piezas mas 1 cm de margen por lado, y el alto que ocupan mas lo mismo, con una franja de 6,5 cm
+  arriba para el cuadro de control de 5 x 5 y el titulo. Se prueba primero el rollo de 610 mm
+  (24 pulgadas, el mas comun y barato en un taller chico) y solo si no entra se usa el de 914
+  (36 pulgadas); si no entra en ninguno, la hoja se genera igual y se informa el ancho necesario,
+  sin escalar. Una pieza se gira solo cuando girarla la deja mas angosta, porque el ancho es lo
+  que decide si entra en el rollo. La hoja de armado no va: sigue en el A4, que se imprime en
+  cualquier impresora.
+- **Alternativas:** (a) A0 fijo: obliga a recortar y no dice cuanto se desperdicia; (b) escalar
+  para que entre: un molde escalado no se puede cortar; (c) meter la hoja de armado como franja
+  del rollo: ensucia una hoja que se usa para cortar.
+- **Consecuencia:** `POST /corte/pdf?formato=plotter` devuelve el PDF de una pagina con el tamano
+  de la hoja; `formato=a4` sigue igual. El resumen de `/corte` trae un bloque `plotter`
+  (ancho, alto, rollo, entra, ancho necesario, piezas giradas) y la pantalla muestra las dos
+  salidas, con la de plotter deshabilitada y el motivo cuando no entra. Tests en
+  `tests/test_corte_plotter.py`: entra en 610 en XS/M/3XL, ninguna pieza se parte ni se sale de
+  la hoja, el ancho es el que usan las piezas, una prenda enorme avisa sin encogerse y la pagina
+  del PDF mide la hoja.
+
