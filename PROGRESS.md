@@ -1449,3 +1449,24 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
   la derecha desaparece (remera M sigue en 59 cm de ancho y la pollera baja de 154,6 a 143,7 cm de
   alto). Nombres de pieza a 16 pt, que son 5,6 mm impresos.
 
+
+- [x] Matriz de cortabilidad (D107): `engine/corte/matriz.py` recorre 90 combinaciones (6 familias
+  x 7 talles, 44 variantes que el chat puede pedir, 4 cuerpos de medidas propias) y controla
+  piezas una vez y enteras en el A4 y en el plotter, cantidades declaradas iguales en la hoja de
+  armado y en el `.ffbrc`, bandas al perimetro entero por su factor y medidas objetivo contra el
+  cuerpo. `tests/test_matriz_cortabilidad.py` falla si alguna deja de ser cortable; la tabla esta
+  en `docs/matriz-cortabilidad.md` y se regenera con `scripts/matriz_cortabilidad.py`.
+- [x] Hallazgo de la matriz, arreglado: la boca de la pierna pedida no se podia usar. Con
+  `boca_cm` arriba de 31 cm en el talle M el pantalon no cerraba (entrepierna de la espalda hasta
+  1,35 cm mas larga) y la pantalla devolvia el error interno; ahora se acerca al maximo viable y
+  se avisa (D106). Tests en `tests/test_corte_boca.py`.
+- [x] Hallazgo de la matriz, arreglado: el `.ffbrc` del pantalon y del short tiraba
+  `KeyError: pieza desconocida: trasera` porque el exportador armaba la lista con los nombres de
+  la pollera. Ahora las piezas salen del patron (viajan los bolsillos) y se exportan las costuras
+  de entrepierna ademas de las de costado.
+- [ ] Abierto: el volado 4 de la pollera se corta cuatro veces (`cut=4`) y el `.ffbrc` escribe una
+  copia por pieza; queda como `xfail` en el test de paneles.
+- [ ] Abierto: la matriz no controla la cadera ni los largos porque ningun molde los declara como
+  objetivo. Cerrarlo es declarar esos objetivos en cada trazador, con banco antes/despues.
+- [ ] Abierto: el trazado del pantalon solo cierra en una ventana angosta de boca; resolverlo
+  para cualquier ancho es trabajo de trazado con banco en los siete talles.

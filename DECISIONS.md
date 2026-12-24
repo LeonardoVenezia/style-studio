@@ -2048,3 +2048,48 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   El acomodo es en columnas balanceadas (cada pieza a la columna mas baja) y los nombres van a
   16 pt, 5,6 mm impresos: el que corta tiene que leer la pieza sin adivinar.
 
+
+## D106 - La boca de la pierna pedida se acerca al maximo que el trazado cierra (24-dic-2026)
+
+- **Contexto:** el formulario ofrece la boca de la pierna como numero libre (10 a 60 cm) y el chat
+  puede pedir "pierna ancha". Con la boca lejos de la de la formula, el pantalon no cierra: la
+  entrepierna de la espalda sale hasta 1,35 cm mas larga que la de la delantera (y el costado
+  hasta 1,2 cm), el verificador rechaza el molde y la pantalla devolvia el mensaje interno
+  `costura_desigual`. Medido en el talle M: el pantalon cierra hasta 31 cm de boca (38 en el 3XL)
+  y el short desde 19 cm.
+- **Decision:** `armar_corte` acerca la boca pedida de a 1 cm hacia la de la formula hasta que el
+  molde cierra, y lo dice con el mismo aviso que ya se usaba para la holgura de cadera: "Con lo
+  que pediste el molde no cierra; lo acerque al maximo posible: boca de la pierna 48 a 31 (cm)".
+- **Por que:** el trazado solo esta resuelto en una ventana angosta alrededor de la boca de la
+  formula; fuera de ahi las dos piezas no se pueden coser. Aflojar la tolerancia del verificador
+  dejaria pasar un molde que no se corta, y devolver un error interno deja al usuario sin molde.
+- **Alternativas:** (a) resolver el trazado para cualquier boca, que es lo correcto pero es
+  trabajo de trazado con banco en los siete talles y cambia la forma de todos los pantalones;
+  (b) recortar el rango del formulario, que no arregla el chat ni la API; (c) escalar la boca en
+  silencio, que miente.
+- **Consecuencia:** tests en `tests/test_corte_boca.py`: el pantalon ancho se acerca, sale
+  cortable y lo avisa; la boca que ya cierra no se toca; el short estrecho tambien se acerca; el
+  pantalon sin boca pedida no cambia. El maximo viable queda como deuda de trazado (D107 lo deja
+  medido en la matriz).
+
+
+## D107 - La matriz de cortabilidad es el gate de los moldes (24-dic-2026)
+
+- **Contexto:** el producto genera seis familias por siete talles con decenas de variantes y nada
+  garantizaba que todo lo que genera se pueda cortar. Los bugs de la semana fueron de ese tipo:
+  el cuello a la mitad, el puno de a uno, la boca que no cerraba.
+- **Decision:** `engine/corte/matriz.py` recorre 90 combinaciones (42 base, 44 variantes que el
+  chat puede pedir, 4 cuerpos de medidas propias) y controla estructura, cantidades, bandas y
+  medidas objetivo; `tests/test_matriz_cortabilidad.py` falla si alguna deja de ser cortable y
+  `scripts/matriz_cortabilidad.py` imprime la tabla de `docs/matriz-cortabilidad.md`.
+- **Por que:** un taller descubre un molde roto con la tela ya cortada. Y un control que corre
+  sobre todas las combinaciones caza solo lo que ya paso (la cantidad mal declarada) sin que
+  alguien tenga que acordarse de mirarlo.
+- **Alternativas:** (a) probar solo los talles del medio de cada familia, que deja afuera justo
+  los extremos, donde se rompe el empaquetado; (b) revisar el PDF en vez de la estructura, mas
+  lento y mas fragil, y el PDF no dice la cantidad declarada.
+- **Consecuencia:** tres hallazgos en la primera corrida: la boca que no cerraba (D106), el
+  `.ffbrc` del pantalon y del short que tiraba `KeyError` al exportar (arreglado: las piezas
+  salen del patron y se exportan las costuras de entrepierna), y el volado 4 que se exporta
+  incompleto (`cut=4`, una copia por pieza: queda como `xfail`). Lo que la matriz todavia no
+  controla: la cadera y los largos, porque ningun molde los declara como objetivo.
