@@ -117,7 +117,8 @@ def test_el_buzo_sale_con_sus_bandas() -> None:
         "Manga L",
         "Manga R",
         "Cuello",
-        "Puno",
+        "Puno L",
+        "Puno R",
         "Cinturilla",
     ]
     nombres = len(g["seams"])

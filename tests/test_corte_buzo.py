@@ -119,3 +119,11 @@ def test_el_puno_se_llama_puno_con_tilde() -> None:
     ins = instrucciones(patron)
     assert any("Puño x" in p for p in ins.piezas)
     assert not any("puno" in p for p in ins.piezas)
+
+
+def test_el_puno_va_de_a_dos_y_la_cinturilla_de_a_una() -> None:
+    """Dos mangas, dos punos; el bajo da una vuelta sola (D104)."""
+    patron = draft_buzo(MedidasCuerpo.desde_talle("M"), "M")
+    assert patron.piece("puno").cut == 2
+    assert patron.piece("cinturilla").cut == 1
+
