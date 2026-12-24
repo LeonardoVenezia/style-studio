@@ -2010,3 +2010,15 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   moldes siguen verificando. Los tres tests viejos que fijaban la comparacion contra media pieza
   se actualizaron a la regla nueva.
 
+## D104 - El puno del buzo se corta de a dos (23-dic-2026)
+
+- **Contexto:** la pieza del puno se declaraba `cut=1`, asi que la hoja de armado pedia un puno
+  y la tela se calculaba por uno, pero un buzo lleva dos mangas. Es el mismo patron que D103 (una
+  pieza que va de a dos declarada una sola vez) y el exportador lo dejaba ver: un solo panel de
+  puno para dos costuras.
+- **Decision:** `cut=2` para el puno. La cinturilla sigue en `cut=1` porque da una vuelta sola. Se
+  agrega el parametro `cut` a `_banda` para no repetir el rectangulo.
+- **Consecuencia:** la hoja de armado dice "Puno x2" y la tela estimada sube lo que mide el segundo
+  puno. El `.ffbrc` del buzo pasa a 8 paneles (Puno L y Puno R) y 20 costuras. Test nuevo en
+  `tests/test_corte_buzo.py`; el del exportador se actualizo a los paneles nuevos.
+

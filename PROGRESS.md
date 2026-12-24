@@ -1428,3 +1428,9 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [ ] Pendiente de decision: el puno del buzo se declara `cut=1` y hacen falta dos por prenda.
   No se toco.
 
+## El puno del buzo, de a dos (23-dic-2026)
+
+- [x] El puno se declaraba una sola vez y un buzo lleva dos mangas: ahora `cut=2` (D104). La hoja
+  de armado dice "Puno x2" y la tela estimada incluye el segundo. La cinturilla sigue de a una.
+- [x] El `.ffbrc` del buzo pasa a 8 paneles y 20 costuras; el test del exportador quedo al dia.
+

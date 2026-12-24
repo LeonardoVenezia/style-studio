@@ -28,8 +28,12 @@ HOLGURA_PUNO = 2.0  # cm sobre el contorno de muneca, ya estirado
 HOLGURA_BOCA_MANGA = 6.0  # la manga llega mas ancha que la muneca y el puno la toma
 
 
-def _banda(key: str, largo: float, alto: float, borde: str = "costura") -> Piece:
-    """Pieza rectangular de punto (puno o cinturilla), con sus cuatro bordes."""
+def _banda(key: str, largo: float, alto: float, borde: str = "costura", cut: int = 1) -> Piece:
+    """Pieza rectangular de punto (puno o cinturilla), con sus cuatro bordes.
+
+    `cut` es cuantas se cortan: la cinturilla da una vuelta sola, el puno va uno
+    por manga (D104).
+    """
     return Piece(
         key=key,
         outline=Outline(
@@ -40,7 +44,7 @@ def _banda(key: str, largo: float, alto: float, borde: str = "costura") -> Piece
                 Line((0.0, alto), (0.0, 0.0)),
             ]
         ),
-        cut=1,
+        cut=cut,
         grainline=((0.0, alto / 2.0), (largo, alto / 2.0)),
         edges=(borde, borde, borde, borde),
     )
@@ -110,7 +114,8 @@ def draft_buzo(
     cuello = _banda("cuello", 2.0 * escote_largo * 0.85, 3.5, borde="rib")
     # El puno mide el 90 % de la boca de la manga: la diferencia es el estiramiento,
     # que va declarado como embebido en la costura (no es un parecido).
-    puno = _banda("puno", boca_manga * RIB_PUNO, ALTO_PUNO)
+    # Un puno por manga: se cortan dos.
+    puno = _banda("puno", boca_manga * RIB_PUNO, ALTO_PUNO, cut=2)
     # La cinturilla da la vuelta entera: el bajo dibujado de los dos paneles es media
     # prenda, asi que el largo es el doble, estirado al 90 %.
     bajo = sum(
