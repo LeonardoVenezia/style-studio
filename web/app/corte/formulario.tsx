@@ -436,7 +436,7 @@ export default function Formulario() {
             )}
             {(familia === "pantalon" || familia === "short") && (
               <div className="grid grid-cols-2 items-start gap-2">
-                <Campo label="Boca de la pierna (cm)" ayuda="vacío = la de la fórmula">
+                <Campo label="Boca de la pierna (cm)" ayuda="vacío = la de la fórmula; si el molde no llega, se ajusta al máximo y te avisa">
                   <input inputMode="decimal" className={campo} value={bocaPierna} onChange={(e) => { setBocaPierna(e.target.value); setRes(null); }} />
                 </Campo>
               </div>

@@ -83,7 +83,8 @@ export const PRENDAS: { id: Familia; nombre: string; detalle: string; largo?: [n
 // Nombre y rango de cada campo que el molde rechaza, para no contestar "algo está mal".
 const CAMPOS: Record<string, string> = {
   cinturilla_cm: "El ancho de cinturilla va de 2 a 8 cm (terminada).",
-  boca_cm: "La boca de la pierna va de 10 a 60 cm.",
+  boca_cm:
+    "La boca de la pierna va de 10 a 60 cm. El molde la ajusta al máximo que puede y te lo avisa.",
   largo: "El largo de la prenda va de 30 a 110 cm.",
   largo_manga: "El largo de manga va de 20 a 75 cm.",
   escote_cm: "La profundidad del escote va de 1 a 40 cm.",
