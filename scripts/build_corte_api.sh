@@ -10,7 +10,10 @@ cp -r engine "$OUT/engine"
 find "$OUT" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp api/__init__.py api/corte.py api/limites.py "$OUT/api/"
 cp corte_app/index.py "$OUT/index.py"
-printf 'fastapi>=0.115\npydantic>=2.7\n' > "$OUT/requirements.txt"
+# httpx: api/limites.py lo importa para el contador de IA (Vercel Blob). Sin
+# el, la funcion no arranca en produccion (ModuleNotFoundError: httpx) y todos
+# los endpoints devuelven 500, /health incluido.
+printf 'fastapi>=0.115\npydantic>=2.7\nhttpx>=0.27\n' > "$OUT/requirements.txt"
 echo '3.12' > "$OUT/.python-version"
 
 # La app tiene que poder importarse tal como queda el paquete. Si falta un
