@@ -110,7 +110,7 @@ export default function Chat() {
       await bajarPdf(pedido, formato);
       setAvisoDescarga(
         formato === "plotter"
-          ? "Se descargó la hoja del plotter. Pedile al taller que no la escale: va a tamaño real."
+          ? "Se descargó la hoja del plotter. Imprimila al 100 % (sin escalar, sin «ajustar a la página») y medí el cuadrado de control de 5 x 5 cm de la propia hoja antes de cortar."
           : "Se descargó el PDF. Antes de imprimir todo, medí el cuadrado de la hoja 1.",
       );
     } catch (e) {
