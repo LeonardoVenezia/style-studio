@@ -273,7 +273,7 @@ export default function Chat() {
             />
             <div className="space-y-3">
               <div>
-                <button className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40" disabled={busy} onClick={() => bajar("ficha")}>
+                <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={() => bajar("ficha")}>
                   Descargar la ficha técnica (para el taller)
                 </button>
                 <p className="mt-1 text-sm text-ink/70">
@@ -282,7 +282,7 @@ export default function Chat() {
                 </p>
               </div>
               <div>
-                <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={() => bajar()}>
+                <button className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40" disabled={busy} onClick={() => bajar()}>
                   Descargar PDF (molde + cómo armarla)
                 </button>
                 <p className="mt-1 text-sm text-ink/70">

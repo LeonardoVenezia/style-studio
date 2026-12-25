@@ -495,7 +495,7 @@ export default function Formulario() {
             )}
             <div className="space-y-3">
               <div>
-                <button className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40" disabled={busy} onClick={bajarFichaTec}>
+                <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajarFichaTec}>
                   Ficha técnica (para el taller)
                 </button>
                 <p className="mt-1 text-sm text-ink/70">
@@ -503,7 +503,7 @@ export default function Formulario() {
                 </p>
               </div>
               <div>
-                <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
+                <button className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40" disabled={busy} onClick={bajar}>
                   PDF A4
                 </button>
                 <p className="mt-1 text-sm text-ink/70">
