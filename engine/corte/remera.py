@@ -46,6 +46,7 @@ from engine.corte.patron import (
     MedidaObjetivo,
     Piece,
 )
+from engine.corte.piques import con_piques
 
 TOLERANCIA_COPA = 0.4
 # El codo cae a esta fraccion del tramo sobaco-puno (ASUNCION: 0,45, el codo a
@@ -520,8 +521,10 @@ def draft_remera(
             "escote": escote_largo,
         },
     )
-    return replace(
-        patron,
-        seams=resolver(DECLARACION, patron),
-        libres=resolver_libres(LIBRES, patron),
+    return con_piques(
+        replace(
+            patron,
+            seams=resolver(DECLARACION, patron),
+            libres=resolver_libres(LIBRES, patron),
+        )
     )

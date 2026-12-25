@@ -39,6 +39,7 @@ from engine.corte.patron import (
     Piece,
     SeamPair,
 )
+from engine.corte.piques import con_piques
 from engine.corte.pollera import (
     CINTURAS,
     CINTURILLA_TERMINADA_CM,
@@ -364,10 +365,12 @@ def draft_pantalon(
             "boca": boca,
         },
     )
-    patron = replace(
-        patron,
-        seams=resolver(declaraciones(patron), patron),
-        libres=resolver_libres(libres(patron), patron),
+    patron = con_piques(
+        replace(
+            patron,
+            seams=resolver(declaraciones(patron), patron),
+            libres=resolver_libres(libres(patron), patron),
+        )
     )
     if bolsillos == "ninguno":
         return patron

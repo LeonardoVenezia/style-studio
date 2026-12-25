@@ -24,6 +24,7 @@ from engine.corte.costuras.volados import declaraciones, libres
 from engine.corte.geometry import Line, Outline
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, MedidaObjetivo, Piece, SeamPair
+from engine.corte.piques import con_piques
 from engine.corte.pollera import banda_cinturilla
 
 FRUNCIDO = 1.5
@@ -135,8 +136,10 @@ def draft_pollera_volados(
             "vuelo_bajo": math.ceil(anchos[-1]),
         },
     )
-    return replace(
-        patron,
-        seams=resolver(declaraciones(niveles, anchos, cortes), patron),
-        libres=resolver_libres(libres(niveles), patron),
+    return con_piques(
+        replace(
+            patron,
+            seams=resolver(declaraciones(niveles, anchos, cortes), patron),
+            libres=resolver_libres(libres(niveles), patron),
+        )
     )

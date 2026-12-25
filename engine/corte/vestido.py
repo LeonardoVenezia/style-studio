@@ -30,6 +30,7 @@ from engine.corte.costuras.vestido import LIBRES, declaraciones
 from engine.corte.geometry import Cubic, Line, Outline, P, p_add, p_lerp, p_scale, p_unit
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, Dart, MedidaObjetivo, Piece, SeamPair
+from engine.corte.piques import con_piques
 from engine.corte.pollera import (
     DESVIO_CINTURA,
     PINZA_ANCHO,
@@ -289,8 +290,10 @@ def draft_vestido(
             "boca_manga": boca if boca is not None else 2.0 * sleeve.biceps - 4.0,
         },
     )
-    return replace(
-        patron,
-        seams=resolver(declaraciones(patron), patron),
-        libres=resolver_libres(LIBRES, patron),
+    return con_piques(
+        replace(
+            patron,
+            seams=resolver(declaraciones(patron), patron),
+            libres=resolver_libres(LIBRES, patron),
+        )
     )

@@ -32,6 +32,7 @@ from engine.corte.patron import (
     Piece,
     SeamPair,
 )
+from engine.corte.piques import con_piques
 from engine.corte.trazado import curve_down, curve_side, dart_on_line
 
 # ASUNCION: ancho de cinturilla terminada. La banda se corta del doble y se dobla
@@ -425,10 +426,12 @@ def draft_pollera(
         },
         opciones={"cintura": cintura_tipo, "bolsillos": bolsillos, "bolsillo_tipo": bolsillo_tipo},
     )
-    patron = replace(
-        patron,
-        seams=resolver(declaraciones(patron), patron),
-        libres=resolver_libres(libres(patron), patron),
+    patron = con_piques(
+        replace(
+            patron,
+            seams=resolver(declaraciones(patron), patron),
+            libres=resolver_libres(libres(patron), patron),
+        )
     )
     if bolsillos == "ninguno":
         return patron

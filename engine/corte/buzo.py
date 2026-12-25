@@ -16,6 +16,7 @@ from engine.corte.costuras.buzo import DECLARACION, LIBRES, RIB_CINTURILLA, RIB_
 from engine.corte.geometry import Line, Outline, seg_length
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, MedidaObjetivo, Piece
+from engine.corte.piques import con_piques
 from engine.corte.remera import _bodice_half, _draft_sleeve
 
 # ASUNCION: buzo de punto holgado (ver docs/fuentes.md).
@@ -151,8 +152,10 @@ def draft_buzo(
             "bajo": bajo,
         },
     )
-    return replace(
-        patron,
-        seams=resolver(DECLARACION, patron),
-        libres=resolver_libres(LIBRES, patron),
+    return con_piques(
+        replace(
+            patron,
+            seams=resolver(DECLARACION, patron),
+            libres=resolver_libres(LIBRES, patron),
+        )
     )

@@ -2170,3 +2170,30 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   objetivos) y el del chat del vestido actualizado. La tabla de `docs/matriz-cortabilidad.md` suma las
   dos columnas. Nada cambia de forma: los objetivos no tocan la geometria, solo la miden; el unico
   molde que cambia es el pantalon cuando se le pide un largo, que antes se ignoraba.
+
+## D110 - Cada borde cosido lleva un pique en su medio (25-dic-2026)
+
+- **Contexto:** el molde traia dos piques (la cadera de la pollera, la rodilla del pantalon) y
+  nada mas. Un taller que corta y cose no tiene donde casar las dos piezas de una costura: el
+  hombro, la sisa, la cintura y el bajo se cosen adivinando y la costura se corre. Una ficha
+  tecnica sin piques tampoco se puede usar.
+- **Decision:** `engine/corte/piques.py` agrega, en cada pieza, un pique en el medio de cada borde
+  cosido (agrupando los segmentos consecutivos con el mismo borde y el mismo estado, cosido o
+  libre). Como el borde de una pieza y el de su companera se cosen enteros, los dos medios se
+  encuentran al coser. Ademas, cada pieza con dobladillo lleva un pique en el medio del bajo. Los
+  piques del trazado (cadera, rodilla) se conservan y no se duplican a menos de 0,3 cm. Las
+  costuras de una pieza contra su espejo no llevan pique: los dos lados son el mismo borde.
+- **Por que en el medio del borde y no en fracciones de la costura:** la costura de la cintura, por
+  ejemplo, tiene dos tramos (trasera y delantera) y el medio de la costura cae justo en el borde
+  entre los dos, que es un vertice y no una marca util. El medio de cada borde es lo que se marca en
+  un molde real y lo que el que cose usa para repartir el largo.
+- **Alternativas:** (a) piques por fraccion del recorrido de cada costura (1/4, 1/2, 3/4): en las
+  costuras de dos tramos la marca cae en el vertice; (b) piques solo en los extremos: los extremos
+  son esquinas y ya se ven; (c) dejarlo para la ficha tecnica: el molde se imprime y se corta sin
+  ficha a mano.
+- **Consecuencia:** la pollera pasa de 2 piques a 14 (7 por panel mas la cinturilla), el pantalon a
+  17, la remera a 16, el vestido a 32 y el buzo a 16; el dibujo (SVG, PDF y plotter) los traza como
+  marcas que cruzan el margen. Tests en `tests/test_corte_piques.py`: cada pique cae sobre el
+  contorno, cada borde cosido tiene el suyo en el medio (medido desde las dos puntas del borde, sin
+  repetir la cuenta del motor), las dos piezas de cada costura llevan marca y el bajo tiene la suya.
+  El test de margenes se actualizo: ahora hay un pique dibujado por cada pique del molde.

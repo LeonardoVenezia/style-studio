@@ -147,8 +147,9 @@ def test_piques_cruzan_el_margen() -> None:
     params = ParametrosCorte()
     trasera = draft_pollera(m).piece("trasera")
     ticks = piques_corte(trasera, params)
-    assert len(ticks) == 1
-    afuera, adentro = ticks[0]
+    # Un pique dibujado por cada pique del molde: el de la cadera y los de empalme (D110).
+    assert len(ticks) == len(trasera.notches) > 1
+    afuera, adentro = ticks[0]  # el de la cadera, sobre el costado
     largo = ((afuera[0] - adentro[0]) ** 2 + (afuera[1] - adentro[1]) ** 2) ** 0.5
     # Cruza el margen del costado (1,5) con un poco de exceso a cada lado.
     assert largo == pytest.approx(1.5 + 0.05 + 0.2, abs=0.1)
