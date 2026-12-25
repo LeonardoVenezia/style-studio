@@ -6,6 +6,7 @@ import {
   PRENDAS,
   TALLES,
   armarCorte,
+  bajarFicha,
   bajarPdf,
   type CorteRequest,
   type CorteResumen,
@@ -206,6 +207,7 @@ export default function Formulario() {
     });
   const bajar = () => run(() => bajarPdf(pedido()));
   const bajarPlotter = () => run(() => bajarPdf(pedido(), "plotter"));
+  const bajarFichaTec = () => run(() => bajarFicha(pedido()));
 
   const campo = "w-full rounded-lg border border-sage/50 bg-white p-2";
   const llevaBolsillos = familia === "pollera" || familia === "pantalon" || familia === "short";
@@ -492,6 +494,14 @@ export default function Formulario() {
               </ul>
             )}
             <div className="space-y-3">
+              <div>
+                <button className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40" disabled={busy} onClick={bajarFichaTec}>
+                  Ficha técnica (para el taller)
+                </button>
+                <p className="mt-1 text-sm text-ink/70">
+                  Medidas por talle, plan de corte, materiales, costuras con código y control por paso.
+                </p>
+              </div>
               <div>
                 <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={bajar}>
                   PDF A4

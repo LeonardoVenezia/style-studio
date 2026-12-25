@@ -154,6 +154,19 @@ export async function bajarPdf(
   URL.revokeObjectURL(url);
 }
 
+/** La ficha tecnica del mismo molde: el documento que lee el taller. */
+export async function bajarFicha(body: CorteRequest): Promise<void> {
+  const blob = await (await pedir("/corte/ficha", body)).blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ficha_${body.familia}_${body.talle}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export type Brief = Record<string, unknown>;
 
 export type ChatRespuesta = {

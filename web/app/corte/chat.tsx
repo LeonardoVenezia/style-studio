@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  bajarFicha,
   bajarPdf,
   chatCorte,
   guardarClave,
@@ -104,12 +105,19 @@ export default function Chat() {
     enviar(partes.join(", "));
   }
 
-  async function bajar(formato: "a4" | "plotter" = "a4") {
+  async function bajar(formato: "a4" | "plotter" | "ficha" = "a4") {
     if (!pedido) return;
     setBusy(true);
     setError("");
     setAvisoDescarga("");
     try {
+      if (formato === "ficha") {
+        await bajarFicha(pedido);
+        setAvisoDescarga(
+          "Se descargó la ficha técnica: es lo que lee el taller (medidas por talle, materiales, costuras y control). Los pendientes están en la última página.",
+        );
+        return;
+      }
       await bajarPdf(pedido, formato);
       setAvisoDescarga(
         formato === "plotter"
@@ -264,6 +272,15 @@ export default function Chat() {
               dangerouslySetInnerHTML={{ __html: svg }}
             />
             <div className="space-y-3">
+              <div>
+                <button className="w-full rounded-lg border border-sage px-4 py-3 font-medium text-sage disabled:opacity-40" disabled={busy} onClick={() => bajar("ficha")}>
+                  Descargar la ficha técnica (para el taller)
+                </button>
+                <p className="mt-1 text-sm text-ink/70">
+                  El documento que lee quien cose: medidas por talle, plan de corte, materiales, costuras con código
+                  y control por paso. Va con el molde.
+                </p>
+              </div>
               <div>
                 <button className="w-full rounded-lg bg-sage px-4 py-3 font-medium text-white disabled:opacity-40" disabled={busy} onClick={() => bajar()}>
                   Descargar PDF (molde + cómo armarla)
