@@ -788,7 +788,11 @@ class Ficha:
         filas = []
         for m in d["materiales"]:
             bajo = m.lower()
-            if "tela" in bajo and ("ancho" in bajo or "cm" in bajo):
+            if "entretela" in bajo:
+                nombre = "Entretela"
+            elif "elástico" in bajo or "elastico" in bajo:
+                nombre = "Elástico de cintura"
+            elif "tela" in bajo and ("ancho" in bajo or "cm" in bajo):
                 nombre = "Tela principal"
             elif "rib" in bajo or "cuello" in bajo:
                 nombre = "Rib de cuello"
@@ -799,7 +803,7 @@ class Ficha:
             elif "hilo" in bajo:
                 nombre = "Hilo de confección"
             else:
-                nombre = m.split(",")[0][:30]
+                nombre = m.split(",")[0][:30] or "Avío"
             filas.append((nombre, m, "a definir"))
         filas.append(("Etiqueta de marca", "Tejida o impresa, 3 x 3 cm aprox., en el cuello.", "la marca"))
         filas.append(("Etiqueta de composición", "Composición y cuidado, según normativa del país de venta.", "la marca"))
@@ -933,7 +937,8 @@ class Ficha:
         y = fila(c, y, ["Costura", "Une", "Embebido"], MARGEN, anchos, size=7, alto=14, negrita=True, fondo=CLARO)
         for k, cs in enumerate(d["costuras"]):
             une = COSTURA_UNE.get(cs["name"], cs["name"].replace("_", " ").capitalize())
-            y = fila(c, y, [cs["name"].replace("_", " ").capitalize(), une, f"{n(cs['ease'])} cm"], MARGEN, anchos, size=7,
+            embebido = f"{n(cs['ease'])} cm" if cs["ease"] else "—"
+            y = fila(c, y, [cs["name"].replace("_", " ").capitalize(), une, embebido], MARGEN, anchos, size=7,
                      alto=12, fondo=None if k % 2 else Color(0.965, 0.965, 0.965))
         y -= 10
         y = titulo(c, "Advertencias del molde", y)
