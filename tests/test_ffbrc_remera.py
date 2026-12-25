@@ -45,19 +45,19 @@ def test_las_costuras_de_la_remera_son_trece() -> None:
     ratios = sorted((s["largo_a_mm"], s["largo_b_mm"]) for s in g["seams"])
     assert ratios == sorted(
         [
-            (126.2, 126.2),  # hombro
-            (126.2, 126.2),
-            (384.0, 384.0),  # costado
-            (384.0, 384.0),
-            (213.0, 213.0),  # copa contra sisa de la espalda
-            (213.0, 213.0),
-            (217.0, 217.0),  # copa contra sisa de la delantera
-            (217.0, 217.0),
-            (77.4, 77.4),  # tubo de la manga
-            (77.4, 77.4),
+            (125.0, 125.0),  # hombro
+            (125.0, 125.0),
+            (386.0, 386.0),  # costado
+            (386.0, 386.0),
+            (210.7, 210.7),  # copa contra sisa de la espalda
+            (210.7, 210.7),
+            (214.9, 214.9),  # copa contra sisa de la delantera
+            (214.9, 214.9),
+            (78.5, 78.5),  # tubo de la manga
+            (78.5, 78.5),
             (35.0, 35.0),  # anillo del rib
-            (222.3, 189.0),  # rib contra escote: media banda por lado, al 85 %
-            (222.3, 189.0),
+            (219.8, 186.9),  # rib contra escote: media banda por lado, al 85 %
+            (219.8, 186.9),
         ]
     )
 
@@ -65,8 +65,8 @@ def test_las_costuras_de_la_remera_son_trece() -> None:
 def test_el_largo_de_cada_costura_es_el_de_la_tabla_de_referencia() -> None:
     """Los mismos numeros que `docs/costuras-referencia.md` para el talle M."""
     g = _remera("M")
-    copas = [s for s in g["seams"] if s["largo_a_mm"] in (213.0, 217.0)]
-    assert [s["largo_b_mm"] for s in copas] == [213.0, 213.0, 217.0, 217.0]
+    copas = [s for s in g["seams"] if s["largo_a_mm"] in (210.7, 214.9)]
+    assert [s["largo_b_mm"] for s in copas] == [210.7, 210.7, 214.9, 214.9]
     assert all(s["ratio"] == 1.0 for s in copas)  # la copa mide igual que su sisa
 
 
@@ -87,7 +87,7 @@ def test_el_ratio_dice_que_lados_no_miden_lo_mismo() -> None:
     rib = [s for s in g["seams"] if s["ratio"] != 1.0]
     assert len(rib) == 2
     for seam in rib:
-        assert seam["ratio"] == pytest.approx(222.3 / 189.0, abs=1e-3)
+        assert seam["ratio"] == pytest.approx(219.8 / 186.9, abs=1e-3)
 
 
 def test_la_ida_y_vuelta_lee_lo_mismo_que_se_escribio(tmp_path: Path) -> None:

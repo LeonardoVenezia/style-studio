@@ -56,7 +56,8 @@ def test_pollera_corta_usa_el_criterio_y_lo_explica() -> None:
 
 def test_manga_larga_usa_el_brazo_del_talle() -> None:
     d = disenar(Brief(prenda="remera", talle="L", manga="larga"))
-    assert d.largo_manga == 59.0
+    # El largo de manga sale del talle, que ahora viene de la curva comercial (D111).
+    assert d.largo_manga == BODY_SIZES["L"].sleeve_length_cm
 
 
 def test_pantalon_largo_va_a_cintura_al_suelo() -> None:

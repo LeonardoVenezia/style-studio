@@ -14,143 +14,128 @@ python scripts/tabla_costuras.py buzo --talles XS,M,3XL
 
 Cada costura se resuelve contra las piezas trazadas y se suma el largo de sus
 tramos, descontando el embebido declarado (`ease_cm`). Milímetros, molde sin
-márgenes de corte. Medición al commit b83a1a7.
+márgenes de corte. Medición con la curva de talles comercial (EN 13402-3, D111), al commit e02c8ba.
 
 ## Remera (punto), talles XS a 3XL
 
 
-
-
 | talle | costura | lado A (mm) | lado B (mm) | dif (mm) | dif % |
 |---|---|---|---|---|---|
-| XS | hombro | 113.8 | 113.8 | +0.0 | +0.0% |
-| XS | costado | 404.0 | 404.0 | +0.0 | +0.0% |
-| XS | copa_sisa_espalda | 191.8 | 191.8 | +0.0 | +0.0% |
-| XS | copa_sisa_delantera | 197.4 | 197.4 | +0.0 | +0.0% |
-| XS | manga_tubo | 88.6 | 88.6 | +0.0 | +0.0% |
+| XS | hombro | 120.0 | 120.0 | +0.0 | +0.0% |
+| XS | costado | 394.0 | 394.0 | +0.0 | +0.0% |
+| XS | copa_sisa_espalda | 202.0 | 202.0 | +0.0 | +0.0% |
+| XS | copa_sisa_delantera | 206.8 | 206.8 | +0.0 | +0.0% |
+| XS | manga_tubo | 83.0 | 83.0 | +0.0 | +0.0% |
 | XS | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| XS | cuello_escote | 395.1 | 335.9 | +0.0 | +17.6% |
-| S | hombro | 120.0 | 120.0 | +0.0 | +0.0% |
-| S | costado | 394.0 | 394.0 | +0.0 | +0.0% |
-| S | copa_sisa_espalda | 202.0 | 202.0 | +0.0 | +0.0% |
-| S | copa_sisa_delantera | 206.8 | 206.8 | +0.0 | +0.0% |
-| S | manga_tubo | 83.0 | 83.0 | +0.0 | +0.0% |
+| XS | cuello_escote | 419.9 | 356.9 | +0.0 | +17.6% |
+| S | hombro | 122.5 | 122.5 | +0.0 | +0.0% |
+| S | costado | 390.0 | 390.0 | +0.0 | +0.0% |
+| S | copa_sisa_espalda | 206.3 | 206.3 | +0.0 | +0.0% |
+| S | copa_sisa_delantera | 210.8 | 210.8 | +0.0 | +0.0% |
+| S | manga_tubo | 80.7 | 80.7 | +0.0 | +0.0% |
 | S | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| S | cuello_escote | 419.9 | 356.9 | +0.0 | +17.6% |
-| M | hombro | 126.2 | 126.2 | +0.0 | +0.0% |
-| M | costado | 384.0 | 384.0 | +0.0 | +0.0% |
-| M | copa_sisa_espalda | 213.0 | 213.0 | +0.0 | +0.0% |
-| M | copa_sisa_delantera | 217.0 | 217.0 | +0.0 | +0.0% |
-| M | manga_tubo | 77.4 | 77.4 | +0.0 | +0.0% |
+| S | cuello_escote | 429.8 | 365.3 | +0.0 | +17.6% |
+| M | hombro | 125.0 | 125.0 | +0.0 | +0.0% |
+| M | costado | 386.0 | 386.0 | +0.0 | +0.0% |
+| M | copa_sisa_espalda | 210.7 | 210.7 | +0.0 | +0.0% |
+| M | copa_sisa_delantera | 214.9 | 214.9 | +0.0 | +0.0% |
+| M | manga_tubo | 78.5 | 78.5 | +0.0 | +0.0% |
 | M | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| M | cuello_escote | 444.6 | 377.9 | +0.0 | +17.6% |
-| L | hombro | 132.5 | 132.5 | +0.0 | +0.0% |
-| L | costado | 374.0 | 374.0 | +0.0 | +0.0% |
-| L | copa_sisa_espalda | 224.6 | 224.6 | +0.0 | +0.0% |
-| L | copa_sisa_delantera | 227.8 | 227.8 | +0.0 | +0.0% |
-| L | manga_tubo | 71.8 | 71.8 | +0.0 | +0.0% |
+| M | cuello_escote | 439.7 | 373.7 | +0.0 | +17.6% |
+| L | hombro | 127.5 | 127.5 | +0.0 | +0.0% |
+| L | costado | 382.0 | 382.0 | +0.0 | +0.0% |
+| L | copa_sisa_espalda | 215.3 | 215.3 | +0.0 | +0.0% |
+| L | copa_sisa_delantera | 219.1 | 219.1 | +0.0 | +0.0% |
+| L | manga_tubo | 76.2 | 76.2 | +0.0 | +0.0% |
 | L | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| L | cuello_escote | 469.5 | 399.0 | +0.0 | +17.6% |
-| XL | hombro | 138.8 | 138.8 | +0.0 | +0.0% |
-| XL | costado | 364.0 | 364.0 | +0.0 | +0.0% |
-| XL | copa_sisa_espalda | 236.7 | 236.7 | +0.0 | +0.0% |
-| XL | copa_sisa_delantera | 239.2 | 239.2 | +0.0 | +0.0% |
-| XL | manga_tubo | 66.2 | 66.2 | +0.0 | +0.0% |
+| L | cuello_escote | 449.6 | 382.2 | +0.0 | +17.6% |
+| XL | hombro | 130.0 | 130.0 | +0.0 | +0.0% |
+| XL | costado | 378.0 | 378.0 | +0.0 | +0.0% |
+| XL | copa_sisa_espalda | 219.9 | 219.9 | +0.0 | +0.0% |
+| XL | copa_sisa_delantera | 223.4 | 223.4 | +0.0 | +0.0% |
+| XL | manga_tubo | 74.0 | 74.0 | +0.0 | +0.0% |
 | XL | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| XL | cuello_escote | 494.3 | 420.2 | +0.0 | +17.6% |
-| 3XL | hombro | 151.2 | 151.2 | +0.0 | +0.0% |
-| 3XL | costado | 344.0 | 344.0 | +0.0 | +0.0% |
-| 3XL | copa_sisa_espalda | 262.2 | 262.2 | +0.0 | +0.0% |
-| 3XL | copa_sisa_delantera | 263.5 | 263.5 | +0.0 | +0.0% |
-| 3XL | manga_tubo | 55.3 | 55.3 | +0.0 | +0.0% |
+| XL | cuello_escote | 459.5 | 390.6 | +0.0 | +17.6% |
+| 3XL | hombro | 136.2 | 136.3 | +0.0 | +0.0% |
+| 3XL | costado | 368.0 | 368.0 | +0.0 | +0.0% |
+| 3XL | copa_sisa_espalda | 231.8 | 231.8 | +0.0 | +0.0% |
+| 3XL | copa_sisa_delantera | 234.6 | 234.6 | +0.0 | +0.0% |
+| 3XL | manga_tubo | 68.4 | 68.4 | +0.0 | +0.0% |
 | 3XL | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| 3XL | cuello_escote | 544.1 | 462.5 | +0.0 | +17.6% |
-
-Lo que la tabla dice del diseño:
-
-- Copa contra sisa: cada mitad de la copa mide exactamente su sisa, diferencia
-  0,0 mm en todos los talles. No es tolerancia: el ancho de bíceps y la forma de
-  cada mitad se resuelven por bisección para que dé igual (D074). La copa no
-  lleva holgura declarada.
-- La única holgura de la remera es el rib, al 85 % del escote entero: la costura
-  declara el lado del escote con `factor=2.0` y el embebido es el 15 % restante (D103).
-- Hombro, costado y tubo de manga: los dos lados iguales por construcción.
-- La altura de copa es 0,58 × la profundidad de sisa (tejido de punto, copa
-  baja), así que la copa se acorta en proporción a la sisa.
+| 3XL | cuello_escote | 484.4 | 411.7 | +0.0 | +17.6% |
 
 ## Buzo
 
 
-
-
 | talle | costura | lado A (mm) | lado B (mm) | dif (mm) | dif % |
 |---|---|---|---|---|---|
-| XS | hombro | 113.8 | 113.8 | +0.0 | +0.0% |
-| XS | costado | 444.0 | 444.0 | +0.0 | +0.0% |
-| XS | copa_sisa_espalda | 194.6 | 194.6 | +0.0 | +0.0% |
-| XS | copa_sisa_delantera | 199.6 | 199.6 | +0.0 | +0.0% |
-| XS | manga_tubo | 468.0 | 468.0 | +0.0 | +0.0% |
+| XS | hombro | 120.0 | 120.0 | +0.0 | +0.0% |
+| XS | costado | 434.0 | 434.0 | +0.0 | +0.0% |
+| XS | copa_sisa_espalda | 205.7 | 205.7 | +0.0 | +0.0% |
+| XS | copa_sisa_delantera | 209.8 | 209.8 | +0.0 | +0.0% |
+| XS | manga_tubo | 462.6 | 462.6 | +0.0 | +0.0% |
 | XS | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| XS | cuello_escote | 395.1 | 335.9 | +0.0 | +17.6% |
-| XS | puno_manga | 189.0 | 210.0 | +0.0 | -10.0% |
+| XS | cuello_escote | 419.9 | 356.9 | +0.0 | +17.6% |
+| XS | puno_manga | 196.2 | 218.0 | +0.0 | -10.0% |
 | XS | puno_anillo | 70.0 | 70.0 | +0.0 | +0.0% |
 | XS | cinturilla_anillo | 80.0 | 80.0 | +0.0 | +0.0% |
-| XS | cinturilla_cuerpo | 880.0 | 792.0 | +0.0 | +11.1% |
-| S | hombro | 120.0 | 120.0 | +0.0 | +0.0% |
-| S | costado | 434.0 | 434.0 | +0.0 | +0.0% |
-| S | copa_sisa_espalda | 205.7 | 205.7 | +0.0 | +0.0% |
-| S | copa_sisa_delantera | 209.8 | 209.8 | +0.0 | +0.0% |
-| S | manga_tubo | 462.5 | 462.5 | +0.0 | +0.0% |
+| XS | cinturilla_cuerpo | 980.0 | 882.0 | +0.0 | +11.1% |
+| S | hombro | 122.5 | 122.5 | +0.0 | +0.0% |
+| S | costado | 430.0 | 430.0 | +0.0 | +0.0% |
+| S | copa_sisa_espalda | 210.3 | 210.3 | +0.0 | +0.0% |
+| S | copa_sisa_delantera | 214.1 | 214.1 | +0.0 | +0.0% |
+| S | manga_tubo | 460.5 | 460.5 | +0.0 | +0.0% |
 | S | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| S | cuello_escote | 419.9 | 356.9 | +0.0 | +17.6% |
-| S | puno_manga | 198.0 | 220.0 | +0.0 | -10.0% |
+| S | cuello_escote | 429.8 | 365.3 | +0.0 | +17.6% |
+| S | puno_manga | 199.8 | 222.0 | +0.0 | -10.0% |
 | S | puno_anillo | 70.0 | 70.0 | +0.0 | +0.0% |
 | S | cinturilla_anillo | 80.0 | 80.0 | +0.0 | +0.0% |
-| S | cinturilla_cuerpo | 980.0 | 882.0 | +0.0 | +11.1% |
-| M | hombro | 126.2 | 126.2 | +0.0 | +0.0% |
-| M | costado | 424.0 | 424.0 | +0.0 | +0.0% |
-| M | copa_sisa_espalda | 217.4 | 217.4 | +0.0 | +0.0% |
-| M | copa_sisa_delantera | 220.7 | 220.7 | +0.0 | +0.0% |
-| M | manga_tubo | 457.4 | 457.4 | +0.0 | +0.0% |
+| S | cinturilla_cuerpo | 1020.0 | 918.0 | +0.0 | +11.1% |
+| M | hombro | 125.0 | 125.0 | +0.0 | +0.0% |
+| M | costado | 426.0 | 426.0 | +0.0 | +0.0% |
+| M | copa_sisa_espalda | 215.1 | 215.1 | +0.0 | +0.0% |
+| M | copa_sisa_delantera | 218.5 | 218.5 | +0.0 | +0.0% |
+| M | manga_tubo | 458.4 | 458.4 | +0.0 | +0.0% |
 | M | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| M | cuello_escote | 444.6 | 377.9 | +0.0 | +17.6% |
+| M | cuello_escote | 439.7 | 373.7 | +0.0 | +17.6% |
 | M | puno_manga | 202.5 | 225.0 | +0.0 | -10.0% |
 | M | puno_anillo | 70.0 | 70.0 | +0.0 | +0.0% |
 | M | cinturilla_anillo | 80.0 | 80.0 | +0.0 | +0.0% |
-| M | cinturilla_cuerpo | 1080.0 | 972.0 | +0.0 | +11.1% |
-| L | hombro | 132.5 | 132.5 | +0.0 | +0.0% |
-| L | costado | 414.0 | 414.0 | +0.0 | +0.0% |
-| L | copa_sisa_espalda | 229.7 | 229.7 | +0.0 | +0.0% |
-| L | copa_sisa_delantera | 232.3 | 232.3 | +0.0 | +0.0% |
-| L | manga_tubo | 452.5 | 452.5 | +0.0 | +0.0% |
+| M | cinturilla_cuerpo | 1060.0 | 954.0 | +0.0 | +11.1% |
+| L | hombro | 127.5 | 127.5 | +0.0 | +0.0% |
+| L | costado | 422.0 | 422.0 | +0.0 | +0.0% |
+| L | copa_sisa_espalda | 219.9 | 219.9 | +0.0 | +0.0% |
+| L | copa_sisa_delantera | 223.0 | 223.0 | +0.0 | +0.0% |
+| L | manga_tubo | 456.3 | 456.3 | +0.0 | +0.0% |
 | L | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| L | cuello_escote | 469.5 | 399.0 | +0.0 | +17.6% |
-| L | puno_manga | 207.0 | 230.0 | +0.0 | -10.0% |
+| L | cuello_escote | 449.6 | 382.2 | +0.0 | +17.6% |
+| L | puno_manga | 205.2 | 228.0 | +0.0 | -10.0% |
 | L | puno_anillo | 70.0 | 70.0 | +0.0 | +0.0% |
 | L | cinturilla_anillo | 80.0 | 80.0 | +0.0 | +0.0% |
-| L | cinturilla_cuerpo | 1180.0 | 1062.0 | +0.0 | +11.1% |
-| XL | hombro | 138.8 | 138.8 | +0.0 | +0.0% |
-| XL | costado | 404.0 | 404.0 | +0.0 | +0.0% |
-| XL | copa_sisa_espalda | 242.4 | 242.4 | +0.0 | +0.0% |
-| XL | copa_sisa_delantera | 244.3 | 244.3 | +0.0 | +0.0% |
-| XL | manga_tubo | 447.4 | 447.4 | +0.0 | +0.0% |
+| L | cinturilla_cuerpo | 1100.0 | 990.0 | +0.0 | +11.1% |
+| XL | hombro | 130.0 | 130.0 | +0.0 | +0.0% |
+| XL | costado | 418.0 | 418.0 | +0.0 | +0.0% |
+| XL | copa_sisa_espalda | 224.7 | 224.7 | +0.0 | +0.0% |
+| XL | copa_sisa_delantera | 227.6 | 227.6 | +0.0 | +0.0% |
+| XL | manga_tubo | 454.2 | 454.2 | +0.0 | +0.0% |
 | XL | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| XL | cuello_escote | 494.3 | 420.2 | +0.0 | +17.6% |
-| XL | puno_manga | 216.0 | 240.0 | +0.0 | -10.0% |
+| XL | cuello_escote | 459.5 | 390.6 | +0.0 | +17.6% |
+| XL | puno_manga | 208.8 | 232.0 | +0.0 | -10.0% |
 | XL | puno_anillo | 70.0 | 70.0 | +0.0 | +0.0% |
 | XL | cinturilla_anillo | 80.0 | 80.0 | +0.0 | +0.0% |
-| XL | cinturilla_cuerpo | 1280.0 | 1152.0 | +0.0 | +11.1% |
-| 3XL | hombro | 151.2 | 151.2 | +0.0 | +0.0% |
-| 3XL | costado | 384.0 | 384.0 | +0.0 | +0.0% |
-| 3XL | copa_sisa_espalda | 269.0 | 269.0 | +0.0 | +0.0% |
-| 3XL | copa_sisa_delantera | 269.7 | 269.7 | +0.0 | +0.0% |
-| 3XL | manga_tubo | 437.8 | 437.8 | +0.0 | +0.0% |
+| XL | cinturilla_cuerpo | 1140.0 | 1026.0 | +0.0 | +11.1% |
+| 3XL | hombro | 136.2 | 136.3 | +0.0 | +0.0% |
+| 3XL | costado | 408.0 | 408.0 | +0.0 | +0.0% |
+| 3XL | copa_sisa_espalda | 237.3 | 237.3 | +0.0 | +0.0% |
+| 3XL | copa_sisa_delantera | 239.4 | 239.4 | +0.0 | +0.0% |
+| 3XL | manga_tubo | 449.2 | 449.2 | +0.0 | +0.0% |
 | 3XL | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
-| 3XL | cuello_escote | 544.1 | 462.5 | +0.0 | +17.6% |
-| 3XL | puno_manga | 234.0 | 260.0 | +0.0 | -10.0% |
+| 3XL | cuello_escote | 484.4 | 411.7 | +0.0 | +17.6% |
+| 3XL | puno_manga | 216.0 | 240.0 | +0.0 | -10.0% |
 | 3XL | puno_anillo | 70.0 | 70.0 | +0.0 | +0.0% |
 | 3XL | cinturilla_anillo | 80.0 | 80.0 | +0.0 | +0.0% |
-| 3XL | cinturilla_cuerpo | 1480.0 | 1332.0 | +0.0 | +11.1% |
+| 3XL | cinturilla_cuerpo | 1240.0 | 1116.0 | +0.0 | +11.1% |
+
 
 ## Medición del carril 3D (23-dic-2026)
 
