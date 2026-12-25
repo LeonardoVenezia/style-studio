@@ -172,6 +172,14 @@ CONTROL = {
 }
 
 
+def _nombres(items: list[str], maximo: int = 4) -> str:
+    """Lista corta en castellano: 'a, b, c y 3 más'."""
+    nombres = [i.replace("_", " ") for i in items]
+    if len(nombres) <= maximo:
+        return ", ".join(nombres[:-1]) + f" y {nombres[-1]}" if len(nombres) > 1 else nombres[0]
+    return ", ".join(nombres[:maximo]) + f" y {len(nombres) - maximo} más"
+
+
 def n(v: float, dec: int = 1) -> str:
     return f"{v:.{dec}f}".replace(".", ",")
 
@@ -943,9 +951,12 @@ class Ficha:
         y -= 10
         y = titulo(c, "Advertencias del molde", y)
         notas = list(d["notas"]) or ["Sin advertencias."]
-        if d["notches"] < 4:
-            _np = "El molde no trae piques" if d['notches'] == 0 else f"El molde trae {d['notches']} piques"
-            notas.append(f"{_np}: faltan piques de empalme en {texto_familia(d['familia'])['piques']}.")
+        sin_pique = d.get("empalmes_sin_pique") or []
+        if sin_pique:
+            notas.append(
+                f"El molde marca {d['notches']} piques y quedan {len(sin_pique)} costuras sin pique de empalme: "
+                f"{_nombres(sin_pique)}."
+            )
         for txt in notas:
             c.setFillColor(GRIS)
             c.setFont("Helvetica", 7.5)
@@ -987,8 +998,12 @@ class Ficha:
                         "Vigente"], MARGEN, anchos, size=7, alto=20, wrap=(2,), alinea=["c", "c", "l", "c"])
         y -= 22
         y = titulo(c, "Pendientes antes de mandarla a un taller", y)
-        pend = [
-            ("Piques", f"{'El molde no trae piques' if d['notches'] == 0 else f"El molde trae {d['notches']} piques"}. Un taller necesita piques en {texto_familia(d['familia'])['piques']} para casar costuras sin adivinar. Es del motor."),
+        sin_pique = d.get("empalmes_sin_pique") or []
+        pend = []
+        if sin_pique:
+            pend.append(("Piques", f"{len(sin_pique)} costuras no tienen pique de empalme en el molde: {_nombres(sin_pique)}. "
+                                   "Sin pique, quien cose casa esas costuras a ojo. Es del motor."))
+        pend += [
             ("Avíos y color", "Etiquetas, arte, empaque, composición, gramaje y color: los define la marca con su proveedor."),
             ("Tolerancias y SPI", "Los de esta ficha son propuesta; se acuerdan con el taller antes de la muestra."),
             ("Marcado", "El plan de corte es de verificación: el marcado del taller manda y define el consumo final."),

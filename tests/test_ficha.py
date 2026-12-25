@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -12,6 +14,7 @@ from engine.corte.diseno import disenar
 from engine.corte.interprete import interpretar
 from engine.corte.pdf import armar_plano
 from engine.ficha import datos_ficha
+from engine.ficha.datos import empalmes_sin_pique
 from render.ficha import ficha_pdf
 
 TEXTOS = {
@@ -91,3 +94,26 @@ def test_ficha_y_molde_del_mismo_patron() -> None:
     assert [p["key"] for p in d["piezas"]] == [p.key for p in patron.pieces]
     assert d["paginas_a4"] == armar_plano(patron, params).paginas
     assert ficha_de(patron, params, pedido).startswith(b"%PDF")
+
+
+def test_el_aviso_de_piques_sale_del_molde() -> None:
+    """El aviso de piques se calcula sobre el patron: si el motor los agrega, desaparece."""
+    pedido = pedido_desde_diseno(disenar(interpretar(TEXTOS["pantalon"])))
+    patron, _ = armar_corte(pedido)
+    faltan = empalmes_sin_pique(patron)
+    assert set(faltan) <= {s.name for s in patron.seams}
+    assert faltan, "con el motor de hoy hay costuras sin pique: el aviso tiene que salir"
+
+    piezas = []
+    for pieza in patron.pieces:
+        segs = pieza.outline.closed().segments
+        puntos = set(pieza.notches)
+        for seam in patron.seams:
+            for lado in (seam.lado_a, seam.lado_b):
+                for key, (i, j) in lado:
+                    if key == pieza.key:
+                        for idx in range(i, min(j + 1, len(segs))):
+                            puntos.add((segs[idx].a[0], segs[idx].a[1]))
+        piezas.append(replace(pieza, notches=tuple(puntos)))
+    tapado = replace(patron, pieces=tuple(piezas))
+    assert empalmes_sin_pique(tapado) == []

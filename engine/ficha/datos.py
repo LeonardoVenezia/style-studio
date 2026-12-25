@@ -8,6 +8,7 @@ nombra cada operacion; los valores los calcula el motor en cada talle.
 from __future__ import annotations
 
 import itertools
+import math
 from typing import TYPE_CHECKING, Any
 
 from engine.corte.armado import instrucciones, tela_estimada_cm
@@ -330,6 +331,38 @@ def plan_desde_piezas(piezas: list[dict[str, Any]]) -> dict[str, Any]:
             "sobrante": round(ANCHO_TELA * largo - area, 0)}
 
 
+
+def empalmes_sin_pique(patron: CortePattern, tol_cm: float = 0.6) -> list[str]:
+    """Costuras que el molde no marca con pique en los dos lados.
+
+    Se mide sobre el patron: un pique cubre una costura si cae sobre alguno de los
+    tramos que esa costura une. Si el motor agrega los piques, la lista se vacia sola.
+    """
+    faltan: list[str] = []
+    for seam in patron.seams:
+        lados = [seam.lado_a] if seam.espejo else [seam.lado_a, seam.lado_b]
+        if all(_lado_con_pique(patron, lado, tol_cm) for lado in lados):
+            continue
+        faltan.append(seam.name)
+    return faltan
+
+
+def _lado_con_pique(
+    patron: CortePattern, lado: tuple[tuple[str, tuple[int, int]], ...], tol_cm: float
+) -> bool:
+    for key, (i, j) in lado:
+        pieza = patron.piece(key)
+        if not pieza.notches:
+            continue
+        segs = pieza.outline.closed().segments
+        for idx in range(i, min(j + 1, len(segs))):
+            pts = seg_points(segs[idx], 16)
+            for nx, ny in pieza.notches:
+                if any(math.hypot(nx - px, ny - py) <= tol_cm for px, py in pts):
+                    return True
+    return False
+
+
 # ------------------------------------------------------------------ armado
 def datos_ficha(
     patron: CortePattern,
@@ -405,6 +438,7 @@ def datos_ficha(
         "notches": sum(len(p.notches) for p in patron.pieces),
         "darts": sum(len(p.darts) for p in patron.pieces),
         "curva": _curva(talles, fam, poms_def),
+        "empalmes_sin_pique": empalmes_sin_pique(patron),
         "margenes_param": {"costura": params.margen_costura, "curva": params.margen_curva, "dobladillo": params.margen_dobladillo},
     }
     return out
