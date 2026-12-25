@@ -9,7 +9,10 @@ difiere.
 
 from __future__ import annotations
 
+import json
+import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from engine.spec import Fit
 
@@ -31,7 +34,7 @@ class BodySize:
 
 # Medidas en cm. `body_length_cm` es de nuca a cadera; `sleeve_length_cm` de
 # hombro a muneca. ASUNCION: valores intermedios para tejido con holgura.
-BODY_SIZES: dict[str, BodySize] = {
+BODY_SIZES_MOTOR: dict[str, BodySize] = {
     "XS": BodySize("XS", 74, 58, 84, 54, 56, 26, 35, 36, 19, 15),
     "S": BodySize("S", 84, 68, 92, 56, 57, 28, 36, 38, 20, 16),
     "M": BodySize("M", 94, 76, 100, 58, 58, 30, 37, 40, 21, 16.5),
@@ -40,6 +43,76 @@ BODY_SIZES: dict[str, BodySize] = {
     "2XL": BodySize("2XL", 124, 100, 124, 63, 61, 37, 40, 46, 24, 19),
     "3XL": BodySize("3XL", 134, 108, 132, 64, 62, 40, 41, 48, 25, 20),
 }
+
+# Curva comercial por defecto: un archivo de datos, no codigo, para que la marca
+# pueda poner la suya sin tocar nada. Ver `engine/curvas/` y `_tabla_activa`.
+CURVA_POR_DEFECTO = Path(__file__).with_name("curvas") / "talles-en-13402-3-mujer.json"
+
+ORDEN_TALLES: tuple[str, ...] = ("XS", "S", "M", "L", "XL", "2XL", "3XL")
+
+
+def cargar_curva(ruta: Path) -> dict[str, BodySize]:
+    """Lee una curva de talles de un archivo JSON y la valida.
+
+    El archivo trae, por talle, la etiqueta y las medidas del cuerpo en cm. La
+    progresion tiene que crecer (busto, cintura y cadera) y las etiquetas tienen
+    que ser las del motor, de la mas chica a la mas grande: un archivo con un
+    talle salteado o una medida que baja es un error de carga, no una curva.
+    """
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    talles = datos["talles"]
+    etiquetas = [str(t["etiqueta"]) for t in talles]
+    if etiquetas != list(ORDEN_TALLES[: len(etiquetas)]):
+        raise ValueError(
+            f"curva {ruta.name}: las etiquetas tienen que ser "
+            f"{list(ORDEN_TALLES[: len(etiquetas)])}"
+        )
+    if len(talles) < 2:
+        raise ValueError(f"curva {ruta.name}: hacen falta al menos dos talles")
+    out: dict[str, BodySize] = {}
+    anterior: dict[str, float] = {}
+    for t in talles:
+        fila = {
+            "busto": float(t["busto"]),
+            "cintura": float(t["cintura"]),
+            "cadera": float(t["cadera"]),
+        }
+        for clave, valor in anterior.items():
+            if fila[clave] <= valor:
+                raise ValueError(f"curva {ruta.name}: {clave} no crece en {t['etiqueta']}")
+        anterior = fila
+        out[str(t["etiqueta"])] = BodySize(
+            str(t["etiqueta"]),
+            fila["busto"],
+            fila["cintura"],
+            fila["cadera"],
+            float(t["largo_cuerpo"]),
+            float(t["largo_manga"]),
+            float(t["brazo"]),
+            float(t["cuello"]),
+            float(t["espalda"]),
+            float(t["sisa"]),
+            float(t["muneca"]),
+        )
+    return out
+
+
+def _tabla_activa() -> dict[str, BodySize]:
+    """La curva que usan el motor de corte y el de tejido.
+
+    `CURVA_TALLES` elige: vacio o "comercial" usa el archivo por defecto,
+    "motor" usa la tabla vieja (paso 10 cm), y cualquier otra cosa es la ruta de
+    un archivo de curva propio (D111).
+    """
+    elegida = os.environ.get("CURVA_TALLES", "").strip()
+    if elegida == "motor":
+        return BODY_SIZES_MOTOR
+    if elegida in ("", "comercial"):
+        return cargar_curva(CURVA_POR_DEFECTO)
+    return cargar_curva(Path(elegida))
+
+
+BODY_SIZES: dict[str, BodySize] = _tabla_activa()
 
 # Holgura positiva por ajuste (cm sobre el contorno del cuerpo).
 # ASUNCION basada en convenciones habituales de patronaje de punto.

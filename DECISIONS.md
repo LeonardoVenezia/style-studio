@@ -2197,3 +2197,32 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   contorno, cada borde cosido tiene el suyo en el medio (medido desde las dos puntas del borde, sin
   repetir la cuenta del motor), las dos piezas de cada costura llevan marca y el bajo tiene la suya.
   El test de margenes se actualizo: ahora hay un pique dibujado por cada pique del molde.
+
+## D111 - La curva de talles pasa a ser comercial y va como dato (25-dic-2026)
+
+- **Contexto:** la tabla del motor subia 10 cm de busto por talle (Craft Yarn Council: 74 a 134 en
+  siete talles, 60 cm de recorrido). Una curva comercial sube 4 a 6. Leo eligio la comercial: siete
+  etiquetas, XS a 3XL, con una ventana mas angosta.
+- **Decision:** la curva vive en un archivo de datos, `engine/curvas/talles-en-13402-3-mujer.json`
+  (etiqueta, medidas del cuerpo en cm, incrementos y fuente), y `CURVA_TALLES` elige cual se usa:
+  vacio o `comercial` = el archivo por defecto, `motor` = la tabla vieja intacta
+  (`BODY_SIZES_MOTOR`, para las fichas y los moldes ya generados), cualquier otra cosa = la ruta de
+  un archivo propio de la marca. `cargar_curva` valida que las etiquetas sean las del motor y que
+  busto, cintura y cadera crezcan: un archivo con un talle salteado no carga.
+- **La tabla:** siete tallas consecutivas de la EN 13402-3 (mujer, drop -16) desde busto 84: XS 84,
+  S 88, M 92, L 96, XL 100, 2XL 104, 3XL 110, con cintura 68 a 94 y cadera 92 a 117 (paso 4 hasta
+  104 de busto y 6 en el ultimo salto, como la norma lo define). OJO: la tabla se leyo de una
+  transcripcion secundaria que cita la norma (la entrada de Wikipedia sobre la EN 13402, consultada
+  el 25-dic-2026), no del texto publicado, que es de pago. Queda escrito al lado de la tabla.
+- **Que cambia en la M:** busto 94 a 92, cintura 76 y cadera 100 iguales. O sea que en la M cambian
+  remera, buzo y vestido (el ancho de pecho, la sisa y el hombro bajan con el busto) y no cambian
+  pollera ni pantalon. En los extremos cambia todo: la XS pasa de busto 74 a 84 y la 3XL de 134 a
+  110.
+- **Alternativas:** (a) la ventana desde 80 (M en 88): movia la M 6 cm sin ganar rango comercial;
+  (b) mantener el rango 74-134 con la curva de la norma: hacen falta 13 a 16 etiquetas y cambia el
+  vocabulario de talles de la web y del chat; (c) cambiar solo el paso dejando el rango: la norma
+  fija las dos cosas juntas.
+- **Consecuencia:** los moldes por talle salen con otro cuerpo y los golden que fijan numeros de la
+  M del motor hay que actualizarlos con banco. Pendiente en esta rama: `test_remera_golden_m`,
+  `test_la_remera_con_mapa_mide_lo_mismo` y los dos de `test_ffbrc_remera` que comparan contra
+  `docs/costuras-referencia.md` (esa tabla tambien hay que regenerarla con la curva nueva).
