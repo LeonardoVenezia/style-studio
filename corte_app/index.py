@@ -13,7 +13,6 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from api.ficha import ficha_de
 from api.corte import (
     ChatRequest,
     CorteRequest,
@@ -24,6 +23,7 @@ from api.corte import (
     pdf_plotter,
     resumen_corte,
 )
+from api.ficha import ficha_de
 from engine import ENGINE_VERSION
 from engine.corte.svg import pattern_svg
 
