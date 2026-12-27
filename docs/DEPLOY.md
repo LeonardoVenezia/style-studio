@@ -38,3 +38,20 @@ una funcion serverless sin las dependencias pesadas del resto de la API.
   dispara un deploy desde la raiz del repo y pisa la API liviana con la
   API completa (rompe CORS). Los dos proyectos quedaron DESCONECTADOS de git
   (`vercel git disconnect`); se deployan a mano.
+
+### Publicar de verdad: el alias no se mueve solo (27-dic-2026)
+
+`vercel deploy --prod` crea el deploy y lo deja READY, pero el dominio
+(`style-studio-web-delta.vercel.app`, `style-studio-corte-api.vercel.app`)
+sigue apuntando al deploy anterior: los dos proyectos estan sin git, y el
+alias queda clavado. Despues de deployar hay que asignarlo a mano:
+
+```
+curl -X POST -H "Authorization: Bearer $VERCEL_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"alias":"<dominio>"}' \
+  https://api.vercel.com/v2/deployments/<deployment-id>/aliases
+```
+
+Sin ese paso la pagina sigue sirviendo el build viejo y parece que el deploy
+no anduvo. El deployment id sale de `GET /v6/deployments?projectId=<id>&limit=1`.
