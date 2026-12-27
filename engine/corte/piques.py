@@ -96,6 +96,57 @@ def piques_de_costuras(patron: CortePattern) -> dict[str, list[P]]:
     return out
 
 
+def piques_con_id(patron: CortePattern) -> dict[str, list[tuple[P, int]]]:
+    """Los piques de cada pieza con un id que empareja los dos lados de la costura.
+
+    El id es el mismo en el pique del lado A y en el del lado B de una costura, que es
+    lo que necesita el motor de 3D para casarlos. Los piques que no salen de una costura
+    (la cadera, la rodilla, el medio del bajo) llevan un id propio a partir de 1000.
+    """
+    out: dict[str, list[tuple[P, int]]] = {}
+    siguiente = 1
+    for seam in patron.seams:
+        lados = (seam.lado_a,) if seam.espejo else (seam.lado_a, seam.lado_b)
+        # Un id por posicion dentro del lado: la primera marca de A con la primera de B.
+        marcas: list[list[tuple[str, P]]] = []
+        for lado in lados:
+            propias: list[tuple[str, P]] = []
+            for pieza, (i, j) in lado:
+                segmentos = patron.piece(pieza).outline.closed().segments
+                indices = [s for s in range(i, min(j, len(segmentos)))]
+                if not indices:
+                    continue
+                punto = _medio(segmentos, indices)
+                if punto is not None:
+                    propias.append((pieza, punto))
+            marcas.append(propias)
+        for posicion in range(max((len(m) for m in marcas), default=0)):
+            ident = siguiente
+            siguiente += 1
+            for propias in marcas:
+                if posicion < len(propias):
+                    pieza, punto = propias[posicion]
+                    out.setdefault(pieza, []).append((punto, ident))
+    # Los piques que no vienen de una costura (la cadera, la rodilla, el medio del bajo)
+    # llevan id en otra centena: los de abajo de 1000 emparejan los dos lados de una
+    # costura, los de 1000 para arriba marcan un punto suelto.
+    suelto = 1000
+    for clave, puntos in piques_de_bajo(patron).items():
+        for punto in puntos:
+            out.setdefault(clave, []).append((punto, suelto))
+            suelto += 1
+    # Los piques que ya traia el molde y no salen de una costura (la cadera, la rodilla,
+    # el medio de un borde) llevan id propio: ninguno queda sin id.
+    for pza in patron.pieces:
+        cubiertos = [punto for punto, _ in out.get(pza.key, [])]
+        for notch in pza.notches:
+            if all(p_dist(notch, otro) > TOLERANCIA_DUPLICADO_CM for otro in cubiertos):
+                out.setdefault(pza.key, []).append((notch, suelto))
+                cubiertos.append(notch)
+                suelto += 1
+    return out
+
+
 def con_piques(patron: CortePattern) -> CortePattern:
     """El molde con los piques de empalme agregados a cada pieza."""
     nuevos = piques_de_bordes(patron)
