@@ -204,6 +204,15 @@ def n(v: float, dec: int = 1) -> str:
     return f"{v:.{dec}f}".replace(".", ",")
 
 
+def nombre_prenda(d: dict[str, Any]) -> str:
+    """Nombre de la prenda para mostrar: el de la familia, con acento, si el motor
+    devuelve el nombre pelado ('pantalon')."""
+    t = str(d["titulo"])
+    if t.strip().lower() == d["familia"]:
+        return FAMILIA_NOMBRE.get(d["familia"], t)
+    return t
+
+
 def titulo(c: canvas.Canvas, txt: str, y: float, size: float = 12.5) -> float:
     c.setFillColor(ACENTO)
     c.setFont("Helvetica-Bold", fs(size))
@@ -418,11 +427,11 @@ class Ficha:
         c.setFont("Helvetica", fs(10.5))
         c.setFillColor(GRIS)
         tejido = "punto (jersey elástico)" if d["tejido"] == "punto" else "tejido plano (sarga, drill)"
-        c.drawString(MARGEN, y - 16, f"{d['titulo']} · {tejido} · talle base {d['talle']}")
+        c.drawString(MARGEN, y - 16, f"{nombre_prenda(d)} · {tejido} · talle base {d['talle']}")
         y -= 38
         datos = [
             ("Marca", d.get("marca") or "A definir", "Estilo", d["estilo"]),
-            ("Prenda", d["titulo"], "Temporada", "Demo"),
+            ("Prenda", nombre_prenda(d), "Temporada", "Demo"),
             ("Talle base", d["talle"], "Curva de talles", "XS a 3XL (7 talles)"),
             ("Fecha", HOY, "Versión", "Rev 1"),
             ("Diseñada en", "chat de style-studio", "Molde", "motor de corte (verificado)"),
