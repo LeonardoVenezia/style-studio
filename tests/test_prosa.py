@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -66,7 +67,9 @@ def test_apply_replaces_only_matching_blocks_with_same_figures() -> None:
     first, second = (doc.blocks[i].text for i in unit.bloques[:2])
     glos = glosario(doc)
     good = "REESCRITO " + first
-    bad = second.replace("76", "77")
+    # Se cambia una cifra del propio texto: si se busca un numero fijo ("76"), el test
+    # se cae cuando el molde cambia de conteo y el texto ya no lo dice.
+    bad = re.sub(r"\d", lambda m: str((int(m.group()) + 1) % 10), second, count=1)
     out = aplicar_prosa(doc, {clave(first): good, clave(second): bad, "000000000000": "huerfano"})
     texts = [b.text for b in out.blocks]
     assert good in texts and bad not in texts and second in texts

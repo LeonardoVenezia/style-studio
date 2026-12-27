@@ -77,7 +77,8 @@ def test_cada_tramo_apunta_a_un_panel_que_existe() -> None:
         for lado in ("a", "b"):
             for tramo in seam[lado]:
                 assert tramo["panel"] in paneles
-                assert 0 <= tramo["segment"] < paneles[tramo["panel"]]
+                # 1-based, igual que los piques: lo fija la muestra del formato.
+                assert 1 <= tramo["segment"] <= paneles[tramo["panel"]]
                 assert 0.0 <= tramo["t0"] < tramo["t1"] <= 1.0
 
 

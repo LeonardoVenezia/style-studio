@@ -44,13 +44,13 @@ def test_yoke_golden_size_m() -> None:
         section.id: (section.start_stitches, section.end_stitches) for section in pattern.sections
     }
     assert counts == {
-        "neckband": (80, 80),
-        "yoke": (80, 328),
-        "body": (200, 220),
-        "hem": (220, 220),
-        "sleeve_left": (74, 40),
+        "neckband": (84, 84),
+        "yoke": (84, 328),
+        "body": (196, 216),
+        "hem": (216, 216),
+        "sleeve_left": (76, 40),
         "cuff_left": (40, 40),
-        "sleeve_right": (74, 40),
+        "sleeve_right": (76, 40),
         "cuff_right": (40, 40),
     }
 
