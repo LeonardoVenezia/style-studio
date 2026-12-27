@@ -30,6 +30,7 @@ from api.corte import (
     pdf_plotter,
     resumen_corte,
 )
+from api.ficha import ficha_de
 from api.proyectos import pedidos_router
 from api.proyectos import router as proyectos_router
 from api.ratelimit import limiter_from_env
@@ -463,6 +464,19 @@ async def create_corte_pdf(
     plotter = formato == "plotter"
     contenido = pdf_plotter(patron, params) if plotter else pdf_corte(patron, params)
     nombre = f"corte_{patron.familia}_{patron.talle}{'_plotter' if plotter else ''}.pdf"
+    return Response(
+        content=contenido,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
+    )
+
+
+@app.post("/corte/ficha")
+async def create_corte_ficha(request: Request, payload: CorteRequest) -> Response:
+    """La ficha tecnica del mismo molde: lo que lee el taller para producirlo."""
+    patron, params = _corte(request, payload)
+    contenido = ficha_de(patron, params, payload)
+    nombre = f"ficha_{patron.familia}_{patron.talle}.pdf"
     return Response(
         content=contenido,
         media_type="application/pdf",

@@ -2124,3 +2124,105 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   ultima rodilla que fallo y la que cerro, de a 0.1 cm, quedandose con la mas chica que cierra.
   Asi dos bocas parecidas dan moldes parecidos: en el talle M la rodilla va 1,0 con la boca de la
   formula, 1,8 con boca 32, 2,8 con 40, 3,1 con 50 y 3,2 con 60, en vez de saltar de 1 a 3.
+
+## D109 - La cadera y los largos se declaran como objetivos y se miden sobre el molde (24-dic-2026)
+
+- **Contexto:** D107 dejo anotado lo que la matriz no controlaba: la cadera de pollera, pantalon y
+  short y los largos de prenda, "porque ningun molde los declara como objetivo". La cadera vivia en
+  `meta`, que no controla nadie, y el largo no existia. Un molde con la cadera mal trazada o con el
+  bajo en otro lado se entregaba igual.
+- **Decision:** `MedidaObjetivo` gana tres modos de medir, todos sobre la geometria dibujada y no
+  sobre la formula que la trazo (`engine/corte/objetivos.py`, una sola medicion para el verificador y
+  la matriz): `tramo` (lo que ya habia), `ancho` (a la altura de la cadera, de la linea central de
+  cada pieza a su costado, por el factor de media prenda) y `largo` (de la cintura al bajo sobre el
+  centro). Pollera, pantalon, short y vestido declaran cintura, cadera y largo; la pollera de volados
+  declara ademas cintura y largo. `matriz.OBJETIVOS_OBLIGATORIOS` hace que la matriz falle si una
+  familia deja de declararlos, y las columnas `cadera` y `largo` de la tabla son lo que mide cada
+  molde. Banco antes/despues en `docs/banco-cadera-largos-2026-12-24.md`: los 121 casos de la matriz
+  miden lo que declaran, desvio 0,00.
+- **Por que la cadera se mide desde la linea central y no desde el borde mas salido:** la curva del
+  tiro de la espalda del pantalon sobresale hacia adentro de la pieza a la altura de la cadera; el
+  contorno entero de la espalda mide 27,8 cm en el talle M contra los 26,5 que le tocan, y sumarlo
+  daba 106,6 cm de cadera en vez de 104. La tela que da la vuelta al cuerpo se mide del centro al
+  costado, que es como se traza el bloque.
+- **Hallazgo que el objetivo dejo a la vista (short):** el short dibuja el bajo a `tiro + largo`, no
+  a `largo`. Un short pedido con largo 45 mide 71,7 cm de cintura al bajo en el talle M, cuando el
+  chat dice "45 cm de cintura al bajo" (D079 dice lo mismo). No se arregla moviendo el bajo: con el
+  bajo a 45 el bloque del pantalon no cierra en ninguno de los siete talles (la entrepierna queda
+  hasta 3,3 cm mas larga atras y el costado hasta 1,2, y ninguna rodilla de espalda lo arregla,
+  probado con rodilla de espalda de -4 a +4 y con la linea de rodilla de 1 a 10 cm bajo el tiro). El
+  short necesita su propio trazado de pierna corta; queda como deuda, con el numero medido en el
+  banco y el objetivo declarando lo que el molde dibuja, no lo que el chat promete.
+- **Hallazgo del pantalon:** el `largo` del pedido se ignoraba en la API (solo lo usaba el chat,
+  convirtiendolo en `cintura_al_suelo`), asi que un pedido de 95 cm devolvia el largo del talle. Ahora
+  manda sobre la medida del cuerpo, y el caso "pantalon largo 95" de la matriz cambia el molde de
+  verdad.
+- **Alternativas:** (a) medir el contorno entero de cada pieza a la altura de la cadera: cuenta la
+  curva del tiro y da 2,6 cm de mas; (b) dejar la cadera en `meta` y controlarla solo en un test por
+  familia: no cubre las 121 combinaciones y no dice nada de los moldes que arma el chat; (c) mover el
+  bajo del short a `largo` sin tocar el trazado: deja los siete talles sin molde cortable.
+- **El aviso del vestido decia un numero que no se sostiene:** "Largo midi: 65 cm" cuando los 65 son
+  de la falda y el vestido entero mide 106,6 cm en el talle M. Ahora dice "Falda midi: 65 cm de
+  cintura al bajo", y lo mismo el largo pedido en cm. La pollera conserva "Largo", que ahi si es la
+  prenda entera.
+- **Consecuencia:** tests en `tests/test_corte_objetivos.py` (los tres modos, los siete talles por
+  familia, el pantalon con largo pedido, el short declarando lo que dibuja, la matriz exigiendo los
+  objetivos) y el del chat del vestido actualizado. La tabla de `docs/matriz-cortabilidad.md` suma las
+  dos columnas. Nada cambia de forma: los objetivos no tocan la geometria, solo la miden; el unico
+  molde que cambia es el pantalon cuando se le pide un largo, que antes se ignoraba.
+
+## D110 - Cada borde cosido lleva un pique en su medio (25-dic-2026)
+
+- **Contexto:** el molde traia dos piques (la cadera de la pollera, la rodilla del pantalon) y
+  nada mas. Un taller que corta y cose no tiene donde casar las dos piezas de una costura: el
+  hombro, la sisa, la cintura y el bajo se cosen adivinando y la costura se corre. Una ficha
+  tecnica sin piques tampoco se puede usar.
+- **Decision:** `engine/corte/piques.py` agrega, en cada pieza, un pique en el medio de cada borde
+  cosido (agrupando los segmentos consecutivos con el mismo borde y el mismo estado, cosido o
+  libre). Como el borde de una pieza y el de su companera se cosen enteros, los dos medios se
+  encuentran al coser. Ademas, cada pieza con dobladillo lleva un pique en el medio del bajo. Los
+  piques del trazado (cadera, rodilla) se conservan y no se duplican a menos de 0,3 cm. Las
+  costuras de una pieza contra su espejo no llevan pique: los dos lados son el mismo borde.
+- **Por que en el medio del borde y no en fracciones de la costura:** la costura de la cintura, por
+  ejemplo, tiene dos tramos (trasera y delantera) y el medio de la costura cae justo en el borde
+  entre los dos, que es un vertice y no una marca util. El medio de cada borde es lo que se marca en
+  un molde real y lo que el que cose usa para repartir el largo.
+- **Alternativas:** (a) piques por fraccion del recorrido de cada costura (1/4, 1/2, 3/4): en las
+  costuras de dos tramos la marca cae en el vertice; (b) piques solo en los extremos: los extremos
+  son esquinas y ya se ven; (c) dejarlo para la ficha tecnica: el molde se imprime y se corta sin
+  ficha a mano.
+- **Consecuencia:** la pollera pasa de 2 piques a 14 (7 por panel mas la cinturilla), el pantalon a
+  17, la remera a 16, el vestido a 32 y el buzo a 16; el dibujo (SVG, PDF y plotter) los traza como
+  marcas que cruzan el margen. Tests en `tests/test_corte_piques.py`: cada pique cae sobre el
+  contorno, cada borde cosido tiene el suyo en el medio (medido desde las dos puntas del borde, sin
+  repetir la cuenta del motor), las dos piezas de cada costura llevan marca y el bajo tiene la suya.
+  El test de margenes se actualizo: ahora hay un pique dibujado por cada pique del molde.
+
+## D111 - La curva de talles pasa a ser comercial y va como dato (25-dic-2026)
+
+- **Contexto:** la tabla del motor subia 10 cm de busto por talle (Craft Yarn Council: 74 a 134 en
+  siete talles, 60 cm de recorrido). Una curva comercial sube 4 a 6. Leo eligio la comercial: siete
+  etiquetas, XS a 3XL, con una ventana mas angosta.
+- **Decision:** la curva vive en un archivo de datos, `engine/curvas/talles-en-13402-3-mujer.json`
+  (etiqueta, medidas del cuerpo en cm, incrementos y fuente), y `CURVA_TALLES` elige cual se usa:
+  vacio o `comercial` = el archivo por defecto, `motor` = la tabla vieja intacta
+  (`BODY_SIZES_MOTOR`, para las fichas y los moldes ya generados), cualquier otra cosa = la ruta de
+  un archivo propio de la marca. `cargar_curva` valida que las etiquetas sean las del motor y que
+  busto, cintura y cadera crezcan: un archivo con un talle salteado no carga.
+- **La tabla:** siete tallas consecutivas de la EN 13402-3 (mujer, drop -16) desde busto 84: XS 84,
+  S 88, M 92, L 96, XL 100, 2XL 104, 3XL 110, con cintura 68 a 94 y cadera 92 a 117 (paso 4 hasta
+  104 de busto y 6 en el ultimo salto, como la norma lo define). OJO: la tabla se leyo de una
+  transcripcion secundaria que cita la norma (la entrada de Wikipedia sobre la EN 13402, consultada
+  el 25-dic-2026), no del texto publicado, que es de pago. Queda escrito al lado de la tabla.
+- **Que cambia en la M:** busto 94 a 92, cintura 76 y cadera 100 iguales. O sea que en la M cambian
+  remera, buzo y vestido (el ancho de pecho, la sisa y el hombro bajan con el busto) y no cambian
+  pollera ni pantalon. En los extremos cambia todo: la XS pasa de busto 74 a 84 y la 3XL de 134 a
+  110.
+- **Alternativas:** (a) la ventana desde 80 (M en 88): movia la M 6 cm sin ganar rango comercial;
+  (b) mantener el rango 74-134 con la curva de la norma: hacen falta 13 a 16 etiquetas y cambia el
+  vocabulario de talles de la web y del chat; (c) cambiar solo el paso dejando el rango: la norma
+  fija las dos cosas juntas.
+- **Consecuencia:** los moldes por talle salen con otro cuerpo y los golden que fijan numeros de la
+  M del motor hay que actualizarlos con banco. Pendiente en esta rama: `test_remera_golden_m`,
+  `test_la_remera_con_mapa_mide_lo_mismo` y los dos de `test_ffbrc_remera` que comparan contra
+  `docs/costuras-referencia.md` (esa tabla tambien hay que regenerarla con la curva nueva).

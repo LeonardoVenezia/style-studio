@@ -22,6 +22,7 @@ from engine.corte import (
 from engine.corte.prendas import remera as controles_remera
 from engine.corte.svg import pattern_svg
 from engine.corte.verificar import CorteReport
+from engine.sizes import BODY_SIZES
 
 TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]
 
@@ -93,7 +94,7 @@ def test_remera_golden_m() -> None:
     # Ancho de cuarto de patron: (busto + holgura) / 4.
     delantera = pat.piece("delantera")
     hem = delantera.outline.segments[4]
-    assert abs(hem.b[0] - hem.a[0]) == pytest.approx((94 + 8) / 4)
+    assert abs(hem.b[0] - hem.a[0]) == pytest.approx((BODY_SIZES["M"].bust_cm + 8) / 4)
     # Escote delantero mas profundo que el trasero.
     assert pat.meta["escote"] > 2 * 7.5
 
@@ -446,27 +447,27 @@ def test_el_ancho_de_la_cinturilla_es_parametro() -> None:
 # tiene que moverse: si cambia, el guard de abajo tapo una medida real.
 METRICAS_REMERA_M = {
     "ancho_dif": 0.0,
-    "copa_altura": 12.528,
-    "copa_mitad_delantera": 21.699079,
-    "copa_mitad_espalda": 21.298897,
-    "copa_sobre_sisa": 0.627027,
+    "copa_altura": 12.412,
+    "copa_mitad_delantera": 21.490362,
+    "copa_mitad_espalda": 21.074681,
+    "copa_sobre_sisa": 0.626236,
     "copa_sube_y_baja": 1.0,
-    "escote_ancho": 8.2,
+    "escote_ancho": 8.1,
     "escote_ancho_dif": 0.7,
     "escote_angulo_doblez": 0.0,
-    "escote_caida_delantera": 10.7,
+    "escote_caida_delantera": 10.6,
     "escote_caida_espalda": 1.5,
     "escote_curvo": 1.0,
     "escote_hombro_angulo": 90.0,
     "escote_tramos": 1.0,
-    "hombro_largo": 12.625,
-    "hombro_pendiente": 16.662447,
+    "hombro_largo": 12.5,
+    "hombro_pendiente": 16.642551,
     "largo_dif": 0.0,
-    "manga_biceps": 31.401429,
+    "manga_biceps": 31.067057,
     "sisa_dif_espalda_delantera": 0.0,
-    "sisa_flecha": 2.903102,
+    "sisa_flecha": 2.911509,
     "sisa_monotona": 1.0,
-    "sisa_profundidad": 19.98,
+    "sisa_profundidad": 19.82,
 }
 
 

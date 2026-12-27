@@ -100,11 +100,21 @@ class SeamPair:
 
 @dataclass(frozen=True)
 class MedidaObjetivo:
-    """Circunferencia o largo que el patron debe cumplir.
+    """Medida del cuerpo que el patron promete cumplir (cintura, cadera, largo).
 
-    `segs` son tramos (pieza, (i, j)) cuya suma de largos, menos el ancho
-    de las pinzas que caen dentro, debe dar `objetivo_cm` dentro de
-    `tolerancia_cm`.
+    `modo` elige como se mide sobre la geometria (ver `objetivos.py`):
+
+    - "tramo": `tramos` son tramos (pieza, (i, j)) cuya suma de largos, menos el
+      ancho de las pinzas que caen dentro, da `objetivo_cm`.
+    - "ancho": `tramos` son piezas (el rango no se usa); a la altura
+      `altura_cm`, cada una mide desde su linea central hasta la costura del
+      costado.
+    - "largo": una sola pieza; la distancia vertical entre el borde
+      `desde_borde` y el `hasta_borde`, sobre su linea central.
+
+    `factor` es 2 cuando lo dibujado es media prenda (los paneles van a la
+    mitad). `constante_cm` se suma al final: el cruce del cierre de una
+    cinturilla o su ancho terminado.
     """
 
     name: str
@@ -113,6 +123,11 @@ class MedidaObjetivo:
     pinzas: tuple[tuple[str, int], ...] = ()  # (piece key, dart index)
     factor: float = 1.0  # 2 si el tramo dibujado es media prenda
     tolerancia_cm: float = 0.5
+    modo: str = "tramo"  # "tramo" | "ancho" | "largo"
+    altura_cm: float = 0.0  # para "ancho": a que altura se mide
+    desde_borde: str = "cintura"  # para "largo": borde de arriba
+    hasta_borde: str = "dobladillo"  # para "largo": borde de abajo
+    constante_cm: float = 0.0  # lo que la pieza mide de mas por construccion
 
 
 @dataclass(frozen=True)
