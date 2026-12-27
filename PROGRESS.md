@@ -1491,3 +1491,18 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [ ] Ajeno a este carril, ya roto en la punta de la rama: cinco goldens de punto fallan
   (`test_raglan` x2, `test_set_in`, `test_yoke`, `test_flat`) desde D111. Verificado con y sin
   estos cambios.
+
+## Hito 113 — Piques y segmentos 1-based en el `.ffbrc`
+
+Verificado con `pytest` (suite completa, seis tandas), `ruff` y `mypy engine` en verde,
+salvo los seis tests rojos que ya venian rojos de D111 (`test_raglan` x2, `test_set_in`,
+`test_yoke`, `test_flat`, `test_prosa`).
+
+- [x] `piques_con_id`: un `id` por costura que empareja los dos lados; los piques sueltos
+      van desde 1000.
+- [x] El `.ffbrc` escribe `{"p", "id", "segment", "t", "kind", "depth", "width", "angle"}`
+      por pique, anclado al contorno del panel ya exportado (espejado incluido).
+- [x] Costuras y piques en el mismo espacio: 1-based sobre los tramos entre nodos.
+- [x] `segment_base: 1` en `garment.json`; `leer()` convierte los archivos viejos (sin el
+      campo, 0-based) y rechaza una base desconocida.
+- [x] Tests de formato, de ancla y de ids emparejados por costura.

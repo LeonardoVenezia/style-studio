@@ -5,6 +5,12 @@ El contenedor es un ZIP con `manifest.json` (`format: formfabric`, `schema: 1`) 
 punto a punto y los manejadores de las curvas: `h_out` es el manejador que sale
 del punto hacia el siguiente y `h_in` el que entra desde el anterior.
 
+Los `segment` de las costuras y de los piques van **1-based** sobre los tramos entre
+nodos consecutivos del contorno del panel, y el archivo lo declara en
+`garment.json` con `segment_base: 1`. Un lector no puede adivinarlo: un archivo que no
+trae el campo se rechaza en vez de leerse corrido una arista (`leer`). Los `.ffbrc` del
+generador viejo son 0-based y no traen el campo: hay que regenerarlos con este motor.
+
 Las costuras salen del mismo motor que verifica el molde: los costados de
 `orden_de_costura_con_sentido` (que ademas dice si hay que invertir un lado), las
 pinzas como el par de tramos que se cosen entre si, los centros contra el espejo
@@ -35,6 +41,10 @@ from engine.corte.verificar import orden_de_costura_con_sentido
 from engine.corte.vestido import draft_vestido
 
 MANIFEST = {"app_version": "0.32.0", "format": "formfabric", "schema": 1}
+
+# Base de los `segment` de costuras y piques: 1-based sobre los tramos entre nodos
+# consecutivos. Va escrito en el archivo para que el lector no tenga que adivinar.
+SEGMENT_BASE = 1
 
 # Costuras que se exportan tramo contra tramo, como las resuelve el motor.
 COSTURAS_PAR: tuple[str, ...] = ("costado", "entrepierna")
@@ -535,6 +545,7 @@ def _construir_generico(patron: CortePattern) -> dict[str, Any]:
 
     return {
         "units": "mm",
+        "segment_base": SEGMENT_BASE,
         "panels": paneles,
         "selection": {},
         "fabrics": [FABRIC],
@@ -702,6 +713,7 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
 
     return {
         "units": "mm",
+        "segment_base": SEGMENT_BASE,
         "panels": paneles,
         "selection": {},
         "fabrics": [FABRIC],
@@ -751,6 +763,49 @@ TRAZADORES = {
     "buzo": draft_buzo,
     "vestido": draft_vestido,
 }
+
+
+class FormatoDesconocido(ValueError):
+    """El archivo declara una base de segmentos que este motor no sabe leer."""
+
+
+def leer(ruta: str) -> dict[str, Any]:
+    """Lee un `.ffbrc` y devuelve el `garment` con los segmentos en base 1.
+
+    La base viene declarada en `segment_base`. Si el campo falta, el archivo es de la
+    generacion vieja y sus tramos cuentan desde 0 (asi estan la muestra del formato y los
+    `vestido_v1..v8` del carril 3D): se leen y se convierten al entrar, sin tocarlos. Si
+    el campo dice otra cosa que 0 o 1, no se adivina: se rechaza.
+    """
+    with zipfile.ZipFile(ruta) as z:
+        garment: dict[str, Any] = json.loads(z.read("garment.json"))
+    base = garment.get("segment_base", 0)
+    if base not in (0, SEGMENT_BASE):
+        raise FormatoDesconocido(
+            f"{ruta}: `segment_base` es {base!r} y este motor solo entiende 0 (archivos "
+            f"viejos, sin el campo) o {SEGMENT_BASE}. No se convierte a ciegas."
+        )
+    if base == SEGMENT_BASE:
+        return garment
+    # Base 0: cada tramo declarado sube uno, tanto en las costuras como en los piques.
+    salida = dict(garment)
+    salida["segment_base"] = SEGMENT_BASE
+    salida["seams"] = [
+        {
+            **costura,
+            "a": [{**tramo, "segment": tramo["segment"] + 1} for tramo in costura["a"]],
+            "b": [{**tramo, "segment": tramo["segment"] + 1} for tramo in costura["b"]],
+        }
+        for costura in garment.get("seams", [])
+    ]
+    salida["panels"] = [
+        {
+            **panel,
+            "notches": [{**pique, "segment": pique["segment"] + 1} for pique in panel.get("notches", [])],
+        }
+        for panel in garment.get("panels", [])
+    ]
+    return salida
 
 
 def main(argv: list[str] | None = None) -> int:

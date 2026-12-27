@@ -10,7 +10,7 @@ import pytest
 
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.pollera import draft_pollera
-from scripts.ffbrc import construir, escribir
+from scripts.ffbrc import SEGMENT_BASE, FormatoDesconocido, construir, escribir, leer
 
 
 @pytest.fixture(scope="module")
@@ -66,7 +66,9 @@ def test_las_costuras_apuntan_a_tramos_que_existen(garment) -> None:
         for lado in ("a", "b"):
             for tramo in seam[lado]:
                 assert tramo["panel"] in paneles
-                assert 0 <= tramo["segment"] < paneles[tramo["panel"]]
+                # El tramo va 1-based sobre los tramos entre nodos consecutivos, el
+                # mismo espacio que los piques: asi lo declara la muestra del formato.
+                assert 1 <= tramo["segment"] <= paneles[tramo["panel"]]
     # costados, pinzas, centros y cinturilla: las mismas trece del molde
     assert len(g["seams"]) == 13
     cinturilla = [s for s in g["seams"] if len(s["b"]) > 1]
@@ -134,3 +136,51 @@ def test_el_alto_de_la_prenda_armada_sale_del_molde() -> None:
     assert alto["alto_centro_mm"] == pytest.approx(640.0, abs=0.1)
     assert alto["alto_costado_mm"] == pytest.approx(652.5, abs=0.1)
     assert alto["alto_costado_mm"] - alto["alto_centro_mm"] == pytest.approx(12.5, abs=0.1)
+
+
+def test_el_archivo_declara_la_base_de_los_segmentos(garment) -> None:
+    """Sin `segment_base` no se sabe si un tramo cuenta desde 0 o desde 1, y el
+    corrimiento no falla: el pique cae una arista corrido y el motor no avisa."""
+    g, _ = garment
+    assert g["segment_base"] == SEGMENT_BASE == 1
+
+
+def test_el_archivo_viejo_se_lee_y_se_convierte_a_la_base_nueva(garment, tmp_path: Path) -> None:
+    """Sin `segment_base` el archivo es de la generacion vieja: los tramos cuentan desde
+    0. Se leen asi y se convierten al entrar, sin tocar el archivo."""
+    g, _ = garment
+    viejo = {k: v for k, v in g.items() if k != "segment_base"}
+    viejo["seams"] = [
+        {**s, "a": [{**t, "segment": t["segment"] - 1} for t in s["a"]],
+         "b": [{**t, "segment": t["segment"] - 1} for t in s["b"]]}
+        for s in g["seams"]
+    ]
+    viejo["panels"] = [
+        {**p, "notches": [{**n, "segment": n["segment"] - 1} for n in p["notches"]]}
+        for p in g["panels"]
+    ]
+    ruta = tmp_path / "viejo.ffbrc"
+    escribir(viejo, str(ruta))
+    leido = leer(str(ruta))
+    assert leido["segment_base"] == 1
+    assert [t["segment"] for s in leido["seams"] for t in s["a"]] == [
+        t["segment"] for s in g["seams"] for t in s["a"]
+    ]
+    assert [n["segment"] for p in leido["panels"] for n in p["notches"]] == [
+        n["segment"] for p in g["panels"] for n in p["notches"]
+    ]
+
+
+def test_el_lector_rechaza_una_base_que_no_conoce(garment, tmp_path: Path) -> None:
+    g, _ = garment
+    ruta = tmp_path / "raro.ffbrc"
+    escribir({**g, "segment_base": 7}, str(ruta))
+    with pytest.raises(FormatoDesconocido, match="segment_base"):
+        leer(str(ruta))
+
+
+def test_el_lector_acepta_lo_que_escribe_este_motor(garment, tmp_path: Path) -> None:
+    g, _ = garment
+    ruta = tmp_path / "pollera.ffbrc"
+    escribir(g, str(ruta))
+    assert leer(str(ruta)) == g

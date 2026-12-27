@@ -2251,3 +2251,25 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   verifica `tests/test_piques_ffbrc.py`, el mismo criterio que usa la ficha) y el archivo
   lleva los piques en el marco de cada panel (remera 26, buzo 38, vestido 55, pollera 27,
   pantalon 33, short 32 en el talle M). En el PDF se ven como marcas que cruzan el margen.
+
+## D113 - Los piques y las costuras del `.ffbrc` van 1-based y el archivo lo declara (27-dic-2026)
+
+- **Contexto:** el motor de 3D pide los piques anclados por tramo y fraccion para poder
+  casar los dos lados de una costura, con un `id` comun. La muestra del formato traia un
+  desacuerdo de base: la lectura geometrica de la muestra (los dos lados de una costura
+  tienen que medir lo mismo) da 2,3 mm de diferencia mediana leyendola 0-based y 274 mm
+  leyendola 1-based. La muestra, entonces, es 0-based, y no sirve como referencia de 1-based.
+- **Decision:** el motor escribe **1-based** sobre los tramos entre nodos consecutivos del
+  contorno del panel, para las costuras y para los piques, y lo declara en `garment.json`
+  con `segment_base: 1`. La ausencia del campo significa 0: los archivos viejos (la muestra y
+  los `vestido_v1..v8` del carril 3D) se leen asi y `leer()` los convierte al entrar, sin
+  tocarlos. Una base que no sea 0 ni 1 se rechaza (`FormatoDesconocido`), no se adivina.
+- **Por que:** un corrimiento de una arista no falla nada: el pique o la costura caen al lado
+  y el motor lo cose igual. El campo es lo unico que hace visible la diferencia.
+- **Alternativas:** (a) seguir en 0-based como la muestra: el carril 3D ya escribio su malla
+  0-based, pero su docstring dice 1-based, asi que el desacuerdo seguiria; (b) que el lector
+  adivine por rango de indices: hay archivos donde los dos rangos son validos.
+- **Consecuencia:** `id` por costura empareja los dos lados; los piques que no vienen de una
+  costura (cadera, rodilla, medio del bajo) llevan id desde 1000, asi un pique suelto se
+  distingue de uno de costura. Los dos tests de `.ffbrc` que asumian tramos 0-based pasan a
+  la convencion nueva con el comentario del por que.
