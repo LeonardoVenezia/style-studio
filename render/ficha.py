@@ -24,7 +24,6 @@ CLARO = Color(0.92, 0.92, 0.92)
 ACENTO = Color(0.09, 0.09, 0.09)
 CM = 28.3465
 TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]
-BASE = "M"
 PAGINAS = 9
 HOY = datetime.date.today().strftime("%d/%m/%Y")
 
@@ -371,7 +370,7 @@ class Ficha:
         self.d = d
         self.fam = d["familia"]
         self.poms = d["poms"]
-        self.valor = {p["cod"]: d["talles"][BASE][p["cod"]] for p in self.poms}
+        self.valor = {p["cod"]: d["talles"][d["talle"]][p["cod"]] for p in self.poms}
 
     def marco(self, c, seccion, pag):
         c.setStrokeColor(Color(0.75, 0.75, 0.75))
@@ -397,12 +396,12 @@ class Ficha:
         c.setFont("Helvetica", 10.5)
         c.setFillColor(GRIS)
         tejido = "punto (jersey elástico)" if d["tejido"] == "punto" else "tejido plano (sarga, drill)"
-        c.drawString(MARGEN, y - 16, f"{d['titulo']} · {tejido} · talle base {BASE}")
+        c.drawString(MARGEN, y - 16, f"{d['titulo']} · {tejido} · talle base {d['talle']}")
         y -= 38
         datos = [
             ("Marca", d.get("marca") or "A definir", "Estilo", d["estilo"]),
             ("Prenda", d["titulo"], "Temporada", "Demo"),
-            ("Talle base", BASE, "Curva de talles", "XS a 3XL (7 talles)"),
+            ("Talle base", d["talle"], "Curva de talles", "XS a 3XL (7 talles)"),
             ("Fecha", HOY, "Versión", "Rev 1"),
             ("Diseñada en", "chat de style-studio", "Molde", "motor de corte (verificado)"),
             ("Tejido", "140 cm de ancho", "Consumo", f"{n(d['plan']['largo']/100,2)} m (plan de corte)"),
@@ -460,7 +459,7 @@ class Ficha:
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
         c.setFont("Helvetica-Bold", 12.5)
-        c.drawString(MARGEN, y, "Vista acotada (talle base M)")
+        c.drawString(MARGEN, y, f"Vista acotada (talle base {d['talle']})")
         y -= 13
         y = parrafo(c, "Vista plana del frente, armada con las piezas del molde espejadas sobre el centro. Las letras remiten a la tabla de puntos de "
                        "medida de la página 5: el dibujo ubica cada punto, los números están en la tabla. Contornos completos, prenda extendida y sin "

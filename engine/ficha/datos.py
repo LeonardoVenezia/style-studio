@@ -427,9 +427,11 @@ def datos_ficha(
              for k, v in sorted(zonas.items(), key=lambda kv: (-kv[1]["margen"], kv[0]))]
 
     plano = armar_plano(patron, params)
+    _titulo = titulo_patron(patron, "es")
+    _titulo = _titulo[:1].upper() + _titulo[1:]
     out = {
         "texto": texto, "estilo": estilo, "familia": fam, "tejido": tejido,
-        "titulo": titulo_patron(patron, "es"), "talle": patron.talle, "nombre_talle": patron.nombre_talle,
+        "titulo": _titulo, "talle": patron.talle, "nombre_talle": patron.nombre_talle,
         "diseno": {k: v for k, v in pedido.model_dump(exclude_none=True).items() if k not in ("medidas", "avisos")},
         "piezas": piezas, "zonas": zonas_lista,
         "poms": [{"cod": c, "nombre": n_, "metodo": m_, "tol": t_} for c, n_, m_, _, t_ in poms_def],
