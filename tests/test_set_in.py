@@ -40,25 +40,28 @@ def test_set_in_golden_size_m() -> None:
     counts = {
         section.id: (section.start_stitches, section.end_stitches) for section in pattern.sections
     }
-    # Talle M, DK 22 x 30: 112 pts por pieza (100 cm de contorno), sisa hasta
-    # el ancho de espalda de la tabla (40 cm = 88 pts), copa que termina en
-    # 24 pts. Antes la sisa bajaba a 48 pts (forma de raglan, sin hombros).
-    # Delantero con escote redondo: se cierran 24 pts centrales y cada hombro
-    # disminuye 8 pts hasta los 24 de la espalda ((88 - 40) / 2).
+    # Talle M de la curva comercial de D111 (engine/curvas/talles-en-13402-3-mujer.json):
+    # busto 92 de cuerpo, sisa 21,4, espalda 35,4 y cuello 38. Con DK 22 x 30 eso da
+    # 78 pts de espalda (35,4 cm), copa que termina en 20 pts, y el delantero con escote
+    # redondo: 16 pts centrales y cada hombro con 18 pts ((78 - 42) / 2). El cuello se
+    # teje aparte: 100 pts de banda.
     assert counts == {
-        "back": (0, 88),
-        "front": (0, 64),
-        "neck_right": (32, 24),
-        "neck_left": (32, 24),
+        "back": (0, 78),
+        "front": (0, 52),
+        "neck_right": (26, 18),
+        "neck_left": (26, 18),
         "cuff_left": (0, 40),
-        "sleeve_left": (40, 24),
+        "sleeve_left": (40, 20),
         "cuff_right": (0, 40),
-        "sleeve_right": (40, 24),
-        "neck_band": (0, 96),
+        "sleeve_right": (40, 20),
+        "neck_band": (0, 100),
     }
+    # El ancho de espalda no lo fija la norma (que da busto, cintura y cadera): sale de
+    # la formula del motor, espalda = 34,4 + 0,25 * (busto - 88) = 35,4 en la M, y la
+    # sisa de la misma tabla es 21,4. Ver docs/fuentes.md y D111.
     measures = {m.key: m.value_cm for m in pattern.measurements}
-    assert measures["cross_back"] == pytest.approx(40.0, abs=1.0)
-    assert measures["armhole"] == pytest.approx(21.0, abs=1.0)
+    assert measures["cross_back"] == pytest.approx(35.4, abs=0.3)
+    assert measures["armhole"] == pytest.approx(21.4, abs=0.5)
 
 
 @pytest.mark.parametrize(

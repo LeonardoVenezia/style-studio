@@ -58,20 +58,26 @@ def measurement(pattern: Pattern, key: str) -> float:
 def test_golden_size_m() -> None:
     pattern = generate(base_spec(), PatternParams(talla="M"))
     assert simulate(pattern).ok
+    # Conteos de la curva comercial de D111: la M tiene busto 92 de cuerpo (no 94),
+    # sisa 21,4 y espalda 35,4 (engine/curvas/talles-en-13402-3-mujer.json). El canesu
+    # reparte esos puntos y por eso el cuerpo arranca en 196 y no en 200.
     assert counts(pattern) == {
-        "neckband": (80, 80),
-        "yoke": (80, 328),
-        "body": (200, 220),
-        "hem": (220, 220),
-        "sleeve_left": (74, 40),
+        "neckband": (84, 84),
+        "yoke": (84, 328),
+        "body": (196, 216),
+        "hem": (216, 216),
+        "sleeve_left": (76, 40),
         "cuff_left": (40, 40),
-        "sleeve_right": (74, 40),
+        "sleeve_right": (76, 40),
         "cuff_right": (40, 40),
     }
-    assert measurement(pattern, "yoke_depth") == pytest.approx(25.0)
-    assert measurement(pattern, "bust") == pytest.approx(100.0)
-    assert measurement(pattern, "body_length") == pytest.approx(58.0)
-    assert measurement(pattern, "sleeve_length") == pytest.approx(58.0)
+    # Profundidad de canesu = sisa de la tabla (21,4) + 4 cm (docs/fuentes.md); 25,33
+    # es el redondeo a vueltas. Contorno terminado = 92 de cuerpo + la holgura del
+    # talle, y el largo de cuerpo es el de la curva (57,0).
+    assert measurement(pattern, "yoke_depth") == pytest.approx(25.4, abs=0.3)
+    assert measurement(pattern, "bust") == pytest.approx(98.2, abs=0.5)
+    assert measurement(pattern, "body_length") == pytest.approx(57.0, abs=0.1)
+    assert measurement(pattern, "sleeve_length") == pytest.approx(57.8, abs=0.3)
     assert pattern.materials.grams is not None
     assert pattern.materials.grams > 100
     assert pattern.materials.needle_mm == pytest.approx(4.0)
@@ -161,7 +167,7 @@ def test_text_svg_and_pdf_are_generated() -> None:
     text_es = render_pattern_text(pattern)
     text_en = render_pattern_text(pattern, lang="en")
     assert "M" in text_es
-    assert "220" in text_es
+    assert "216" in text_es
     assert "Sleeve" in text_en or "sleeve" in text_en
     assert "Canesú" in text_es
 
