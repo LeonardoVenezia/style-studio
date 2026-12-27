@@ -77,6 +77,27 @@ def test_pdf_de_la_ficha(familia: str) -> None:
     assert pdf.count(b"/Type /Page") >= 9, "la ficha son 9 paginas"
 
 
+@pytest.mark.parametrize("familia", sorted(TEXTOS))
+@pytest.mark.parametrize("layout", ["A", "B"])
+def test_ningun_texto_desborda_su_columna(familia: str, layout: str) -> None:
+    """Al dibujar, cada texto tiene que entrar en el ancho que le deja su columna."""
+    from render import ficha as R
+
+    R.ficha_pdf(_datos(familia), layout_medidas=layout)
+    assert not R.DESBORDES, R.DESBORDES
+
+
+@pytest.mark.parametrize("familia", sorted(TEXTOS))
+def test_ningun_texto_cruza_su_columna_en_el_pdf(familia: str) -> None:
+    """Lo mismo, medido sobre el PDF: el bounding box de cada palabra dentro de su celda."""
+    pytest.importorskip("pymupdf")
+    from render.chequeo import auditar
+
+    pdf, problemas = auditar(_datos(familia), "B")
+    assert pdf.startswith(b"%PDF")
+    assert not problemas, problemas
+
+
 def test_endpoint_ficha() -> None:
     client = TestClient(app)
     r = client.post("/corte/ficha", json={"familia": "pantalon", "talle": "M"})

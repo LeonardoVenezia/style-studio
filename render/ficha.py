@@ -22,6 +22,12 @@ MARGEN = 1.4 * 28.35
 GRIS = Color(0.36, 0.36, 0.36)
 CLARO = Color(0.92, 0.92, 0.92)
 ACENTO = Color(0.09, 0.09, 0.09)
+
+# Registro de lo que se dibuja, para poder auditar el PDF despues de generarlo:
+# cada celda de tabla y cada texto que no entra en su columna.
+_PAGINA = [1]
+CELDAS: list[tuple[int, float, float, float, float]] = []
+DESBORDES: list[str] = []
 CM = 28.3465
 TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]
 PAGINAS = 9
@@ -255,6 +261,11 @@ def parrafo(
     return y
 
 
+def franja(x0: float, x1: float, ytop: float, ybot: float) -> None:
+    """Registra un texto que ocupa el ancho entero de la tabla (una descripcion)."""
+    CELDAS.append((_PAGINA[0], x0, x1, ytop, ybot))
+
+
 def fila(
     c: canvas.Canvas,
     y: float,
@@ -269,6 +280,8 @@ def fila(
     wrap: tuple[int, ...] = (),
     pad_der: float = 4,
     extra_abajo: float = 0,
+    banda_tope: float | None = None,
+    achicar: tuple[int, ...] = (),
 ) -> float:
     """Dibuja una fila de tabla y devuelve la y de la fila siguiente.
 
@@ -299,7 +312,9 @@ def fila(
         nlin = max(nlin, len(ls))
     alto_total = alto * nlin
     paso = alto_total + extra_abajo
-    tope = y + size * 0.745  # borde de arriba de la fila: la altura de las mayusculas
+    # Borde de arriba de la fila. Por defecto, la altura de las mayusculas sobre la
+    # linea base; el que necesita centrar el bloque de texto lo pasa explicito.
+    tope = banda_tope if banda_tope is not None else y + size * 0.745
     if fondo is not None:
         c.setFillColor(fondo)
         c.rect(x0, tope - paso, sum(anchos), paso, stroke=0, fill=1)
@@ -309,6 +324,18 @@ def fila(
     # una columna cae en la misma vertical, aunque el entero tenga 1, 2 o 3 cifras.
     ancho_dec = c.stringWidth(",0", fuente, size)
     x = x0
+
+    def anota(ancho_celda: float, textos: list[str], alin: str, tam: float | None = None) -> None:
+        """Registra la celda y avisa si algun texto no entra en su columna."""
+        CELDAS.append((_PAGINA[0], x, x + ancho_celda, tope, tope - paso))
+        margen_lado = pad_der + 2 if alin in ("r", "d") else 5
+        disponible = ancho_celda - margen_lado
+        for txt in textos:
+            ancho_txt = c.stringWidth(txt, fuente, tam or size)
+            if ancho_txt > disponible:
+                DESBORDES.append(
+                    f"pag {_PAGINA[0]}: '{txt}' mide {ancho_txt:.1f}pt y la columna deja {disponible:.1f}pt")
+
     for i, (celda, ancho) in enumerate(zip(celdas, anchos, strict=False)):
         t = str(celda)
         alin = alinea[i] if i < len(alinea) else "l"
@@ -319,11 +346,23 @@ def fila(
             else:
                 ent, dec = t, ""
             derecha = x + ancho - pad_der
-            c.drawRightString(derecha - ancho_dec, y, ent)
             if dec:
+                # numero con coma: la parte entera se corre para que la coma caiga siempre igual
+                c.drawRightString(derecha - ancho_dec, y, ent)
                 c.drawString(derecha - ancho_dec, y, dec)
+            else:
+                # texto sin coma (un encabezado): se alinea al borde derecho del numero
+                c.drawRightString(derecha, y, ent)
+            anota(ancho, [ent + dec], "d")
             x += ancho
             continue
+        tam = size
+        if i in achicar and i not in lineas:
+            w0 = c.stringWidth(t, fuente, size)
+            disponible = ancho - 5
+            if w0 > disponible:
+                tam = max(5.4, size * disponible / w0)
+                c.setFont(fuente, tam)
         if i in lineas:
             for k, ln in enumerate(lineas[i]):
                 yy = y - k * (size + 1.8)
@@ -333,12 +372,18 @@ def fila(
                     c.drawCentredString(x + ancho / 2, yy, ln)
                 else:
                     c.drawString(x + 3, yy, ln)
+            anota(ancho, lineas[i], alin)
         elif alin == "r":
             c.drawRightString(x + ancho - pad_der, y, t)
+            anota(ancho, [t], alin, tam)
         elif alin == "c":
             c.drawCentredString(x + ancho / 2, y, t)
+            anota(ancho, [t], alin, tam)
         else:
             c.drawString(x + 3, y, t)
+            anota(ancho, [t], alin, tam)
+        if tam != size:
+            c.setFont(fuente, size)
         x += ancho
     c.setStrokeColor(Color(0.82, 0.82, 0.82))
     c.setLineWidth(0.4)
@@ -423,13 +468,15 @@ def poligono(
 
 
 class Ficha:
-    def __init__(self, d: dict[str, Any]) -> None:
+    def __init__(self, d: dict[str, Any], layout_medidas: str = "B") -> None:
         self.d = d
+        self.layout_medidas = layout_medidas
         self.fam = d["familia"]
         self.poms = d["poms"]
         self.valor = {p["cod"]: d["talles"][d["talle"]][p["cod"]] for p in self.poms}
 
     def marco(self, c, seccion, pag):
+        _PAGINA[0] = pag
         c.setStrokeColor(Color(0.75, 0.75, 0.75))
         c.setLineWidth(0.5)
         c.line(MARGEN, H - MARGEN - 12, W - MARGEN, H - MARGEN - 12)
@@ -698,7 +745,7 @@ class Ficha:
             fila(c, yn, [NOMBRE_ZONA.get(z["zona"], z["zona"]), f"{n(z['margen'])} cm",
                          ", ".join(NOMBRE_PIEZA.get(p, p) for p in z["piezas"]), z["tramos"]],
                  MARGEN, anchos, size=6.8, alto=alto_fila, fondo=None if k % 2 else Color(0.965, 0.965, 0.965),
-                 alinea=["l", "r", "l", "r"], pad_der=8)
+                 alinea=["l", "r", "l", "r"], pad_der=8, achicar=(2,))
             yn -= alto_fila
         c.setFont("Helvetica", fs(7))
         c.setFillColor(GRIS)
@@ -752,7 +799,7 @@ class Ficha:
         c.setFont("Helvetica-Bold", fs(9))
         c.drawString(MARGEN, yn, "Comprobación del consumo")
         yn -= 14
-        fila(c, yn, ["Concepto", "Valor"], MARGEN, [200, 90], size=7, alto=13, negrita=True, fondo=CLARO)
+        fila(c, yn, ["Concepto", "Valor"], MARGEN, [200, 110], size=7, alto=13, negrita=True, fondo=CLARO)
         yn -= 13
         filas = [
             ("Largo que ocupa este plan", f"{n(pl['largo'])} cm"),
@@ -767,7 +814,7 @@ class Ficha:
             ("Piezas colocadas", f"{len(pl['piezas'])}"),
         ]
         for k, (a, b) in enumerate(filas):
-            fila(c, yn, [a, b], MARGEN, [200, 90], size=7, alto=12, fondo=None if k % 2 else Color(0.965, 0.965, 0.965),
+            fila(c, yn, [a, b], MARGEN, [200, 110], size=7, alto=12, fondo=None if k % 2 else Color(0.965, 0.965, 0.965),
                  alinea=["l", "r"], pad_der=8)
             yn -= 12
         yn -= 12
@@ -789,6 +836,62 @@ class Ficha:
         c.showPage()
 
     # ---------------------------------------------------------------- 5
+    def _filas_medida(self, c, y, anchos, alineacion):
+        """Los numeros de una fila de la tabla de medidas, ya calculados."""
+        d = self.d
+        out = []
+        for p in self.poms:
+            vals = [d["talles"][t][p["cod"]] for t in TALLES]
+            esc = (vals[-1] - vals[0]) / (len(vals) - 1)
+            out.append((p, [p["cod"], p["nombre"], p["tol"]] + [n(v) for v in vals] + ["", n(esc)]))
+        return out
+
+    def _medidas_en_la_fila(self, c, y, anchos, alineacion):
+        """Version A: nombre y descripcion en la misma fila, bloque centrado.
+
+        El bloque se centra en la fila y el interlineado va mas cerrado que el de
+        un parrafo, para que se lea como una unidad y no como dos renglones.
+        """
+        paso = 27
+        st, sd = fs(6.9), fs(6.3)
+        lead = round(st * 1.05, 2)
+        asc = st * 0.745
+        bloque = asc + lead + sd * 0.21
+        for k, (p, celdas) in enumerate(self._filas_medida(c, y, anchos, alineacion)):
+            tope = y
+            y_tit = tope - (paso - bloque) / 2 - asc
+            fila(c, y_tit, celdas, MARGEN, anchos, size=6.9, alto=paso,
+                 fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=alineacion, pad_der=6, banda_tope=tope)
+            c.setFillColor(GRIS)
+            c.setFont("Helvetica-Oblique", sd)
+            c.drawString(MARGEN + 16, y_tit - lead, p["metodo"])
+            franja(MARGEN + 12, MARGEN + sum(anchos) - 4, y_tit - lead + sd * 0.745, y_tit - lead - sd * 0.25)
+            y = tope - paso
+        return y - 6
+
+    def _medidas_con_leyenda(self, c, y, anchos, alineacion):
+        """Version B: una linea por punto de medida y las descripciones en leyenda."""
+        paso = 16
+        for k, (_p, celdas) in enumerate(self._filas_medida(c, y, anchos, alineacion)):
+            fila(c, y, celdas, MARGEN, anchos, size=6.9, alto=paso,
+                 fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=alineacion, pad_der=6)
+            y -= paso
+        y -= 12
+        c.setFillColor(ACENTO)
+        c.setFont("Helvetica-Bold", fs(8.5))
+        c.drawString(MARGEN, y, "Cómo se mide cada punto")
+        y -= 4
+        c.setStrokeColor(ACENTO)
+        c.setLineWidth(0.5)
+        c.line(MARGEN, y, W - MARGEN, y)
+        y -= 10
+        for p, _ in self._filas_medida(c, y, anchos, alineacion):
+            c.setFillColor(ACENTO)
+            c.setFont("Helvetica-Bold", fs(7.2))
+            c.drawString(MARGEN + 2, y, p["cod"] + ".")
+            y = parrafo(c, p["metodo"], y, size=7.2, leading=9.4, x=MARGEN + 16, ancho=W - 2 * MARGEN - 16)
+        return y
+
     def medidas(self, c: canvas.Canvas) -> None:
         d = self.d
         self.marco(c, "Tabla de medidas", 5)
@@ -800,21 +903,15 @@ class Ficha:
         y = parrafo(c, "Medidas de la prenda terminada, no del cuerpo. La tolerancia es la propuesta de esta revisión y se acuerda con el taller antes de la "
                        "muestra. El escalado es la diferencia entre talles consecutivos, calculada sobre esta misma curva.", y)
         y -= 10
-        anchos = [18, 140, 30] + [34] * 7 + [14] + [40]
+        anchos = [18, 140, 30] + [35] * 7 + [14] + [46]
         alineacion = ["c", "l", "d"] + ["d"] * 7 + ["c", "d"]
         fila(c, y, ["", "Punto de medida", "Tol.", *TALLES, "", "Escalado"], MARGEN, anchos, size=6.6, alto=18, negrita=True,
              fondo=CLARO, alinea=alineacion, pad_der=6)
         y -= 18
-        for k, p in enumerate(self.poms):
-            vals = [d["talles"][t][p["cod"]] for t in TALLES]
-            esc = (vals[-1] - vals[0]) / (len(vals) - 1)
-            fila(c, y, [p["cod"], p["nombre"], p["tol"]] + [n(v) for v in vals] + ["", n(esc)], MARGEN, anchos, size=6.9,
-                 alto=15, fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=alineacion, pad_der=6, extra_abajo=12)
-            y -= 15
-            c.setFillColor(GRIS)
-            c.setFont("Helvetica-Oblique", fs(6.3))
-            c.drawString(MARGEN + 22, y + 1, p["metodo"])
-            y -= 12
+        if self.layout_medidas == "A":
+            y = self._medidas_en_la_fila(c, y, anchos, alineacion)
+        else:
+            y = self._medidas_con_leyenda(c, y, anchos, alineacion)
         y -= 12
         c.setFillColor(ACENTO)
         c.setFont("Helvetica-Bold", fs(8.5))
@@ -834,7 +931,7 @@ class Ficha:
         y = titulo(c, "Medidas del cuerpo de la curva (referencia)", y)
         y = parrafo(c, "No se miden en la prenda: son las del cuerpo con el que el motor trazó cada talle, y explican el escalado de arriba.", y)
         y -= 6
-        anchos3 = [120] + [31] * 7
+        anchos3 = [120] + [33] * 7
         fila(c, y, ["Medida del cuerpo", *TALLES], MARGEN, anchos3, size=6.8, alto=14, negrita=True, fondo=CLARO,
              alinea=["l"] + ["d"] * 7, pad_der=8)
         y -= 14
@@ -941,7 +1038,7 @@ class Ficha:
         y = parrafo(c, "Una línea por unión: la costura dice cómo se apoyan las telas (ISO 4916) y la puntada cómo se cruza el hilo (ISO 4915). Van juntas porque "
                        "una sin la otra deja la operación a interpretación. SPI es puntadas por pulgada.", y)
         y -= 8
-        anchos = [50, 86, 42, 38, 90, 38, 42, 128]
+        anchos = [50, 86, 42, 38, 86, 42, 42, 128]
         fila(c, y, ["Área", "Operación", "Costura", "Puntada", "Máquina", "SPI", "Margen", "Control"], MARGEN, anchos, size=6.6,
              alto=16, negrita=True, fondo=CLARO, alinea=["l", "l", "c", "c", "l", "r", "d", "l"], pad_der=6)
         y -= 16
@@ -950,7 +1047,7 @@ class Ficha:
             y = fila(c, y, [area, op["operacion"], op["costura"], op["puntada"], op["maquina"],
                             op["spi"], n(op["margen"]), CONTROL.get(op["operacion"], "")], MARGEN, anchos, size=6.5, alto=15,
                      fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l", "l", "c", "c", "l", "r", "d", "l"], pad_der=6,
-                     wrap=(4, 7), extra_abajo=3)
+                     wrap=(0, 1, 4, 5, 7), extra_abajo=3)
             y -= 3
         y -= 14
         c.setFillColor(ACENTO)
@@ -1102,9 +1199,17 @@ class Ficha:
         c.showPage()
 
 
-def ficha_pdf(datos: dict[str, Any]) -> bytes:
-    """El PDF de la ficha, en memoria. No toca disco ni red."""
-    f = Ficha(datos)
+def ficha_pdf(datos: dict[str, Any], layout_medidas: str = "B") -> bytes:
+    """El PDF de la ficha, en memoria. No toca disco ni red.
+
+    `layout_medidas`: "A" deja el nombre y la descripcion en la misma fila, con el
+    bloque centrado; "B" deja una linea por punto y manda las descripciones a una
+    leyenda con la letra de cada fila.
+    """
+    CELDAS.clear()
+    DESBORDES.clear()
+    _PAGINA[0] = 1
+    f = Ficha(datos, layout_medidas)
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
     c.setTitle(f"Ficha tecnica - {datos['titulo']} - {datos['estilo']}")
