@@ -268,10 +268,17 @@ def fila(
     alinea: list[str] | None = None,
     wrap: tuple[int, ...] = (),
     pad_der: float = 4,
+    extra_abajo: float = 0,
 ) -> float:
+    """Dibuja una fila de tabla y devuelve la y de la fila siguiente.
+
+    `alto` es el paso de la fila (lo que el que llama resta despues); `extra_abajo`
+    es el aire que se agrega debajo (por ejemplo la linea de descripcion). La franja
+    de fondo cubre la fila entera, de borde a borde, para que las filas alternadas
+    se toquen sin dejar sobrante ni cortar la descripcion.
+    """
     alinea = alinea or ["l"] * len(celdas)
     size = fs(size)
-    alto = alto * 1.12
     fuente = "Helvetica-Bold" if negrita else "Helvetica"
     lineas = {}
     nlin = 1
@@ -291,9 +298,11 @@ def fila(
         lineas[i] = ls or [""]
         nlin = max(nlin, len(ls))
     alto_total = alto * nlin
+    paso = alto_total + extra_abajo
+    tope = y + size * 0.745  # borde de arriba de la fila: la altura de las mayusculas
     if fondo is not None:
         c.setFillColor(fondo)
-        c.rect(x0, y - alto_total + 4, sum(anchos), alto_total, stroke=0, fill=1)
+        c.rect(x0, tope - paso, sum(anchos), paso, stroke=0, fill=1)
     c.setFillColor(ACENTO)
     c.setFont(fuente, size)
     # Ancho de la parte decimal (",0"): con esto la coma de todos los numeros de
@@ -333,7 +342,7 @@ def fila(
         x += ancho
     c.setStrokeColor(Color(0.82, 0.82, 0.82))
     c.setLineWidth(0.4)
-    c.line(x0, y - alto_total + 4, x0 + sum(anchos), y - alto_total + 4)
+    c.line(x0, tope - paso, x0 + sum(anchos), tope - paso)
     return y - alto_total
 
 
@@ -800,7 +809,7 @@ class Ficha:
             vals = [d["talles"][t][p["cod"]] for t in TALLES]
             esc = (vals[-1] - vals[0]) / (len(vals) - 1)
             fila(c, y, [p["cod"], p["nombre"], p["tol"]] + [n(v) for v in vals] + ["", n(esc)], MARGEN, anchos, size=6.9,
-                 alto=15, fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=alineacion, pad_der=6)
+                 alto=15, fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=alineacion, pad_der=6, extra_abajo=12)
             y -= 15
             c.setFillColor(GRIS)
             c.setFont("Helvetica-Oblique", fs(6.3))
@@ -941,7 +950,7 @@ class Ficha:
             y = fila(c, y, [area, op["operacion"], op["costura"], op["puntada"], op["maquina"],
                             op["spi"], n(op["margen"]), CONTROL.get(op["operacion"], "")], MARGEN, anchos, size=6.5, alto=15,
                      fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l", "l", "c", "c", "l", "r", "d", "l"], pad_der=6,
-                     wrap=(4, 7))
+                     wrap=(4, 7), extra_abajo=3)
             y -= 3
         y -= 14
         c.setFillColor(ACENTO)
