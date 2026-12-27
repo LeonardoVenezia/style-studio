@@ -13,6 +13,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
+from api.ficha import ficha_de
 from api.corte import (
     ChatRequest,
     CorteRequest,
@@ -62,6 +63,19 @@ async def corte_pdf(payload: CorteRequest, formato: str = "a4") -> Response:
     contenido = pdf_plotter(patron, params) if plotter else pdf_corte(patron, params)
     sufijo = "_plotter" if plotter else ""
     nombre = f"corte_{patron.familia}_{patron.talle}{sufijo}.pdf"
+    return Response(
+        content=contenido,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
+    )
+
+
+@app.post("/corte/ficha")
+async def corte_ficha(payload: CorteRequest) -> Response:
+    """La ficha tecnica del mismo molde: lo que lee el taller para producirlo."""
+    patron, params = _armar(payload)
+    contenido = ficha_de(patron, params, payload)
+    nombre = f"ficha_{patron.familia}_{patron.talle}.pdf"
     return Response(
         content=contenido,
         media_type="application/pdf",
