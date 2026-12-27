@@ -271,7 +271,7 @@ ALTURA_MINUS = 0.523   # alto de minuscula sin ascendente, en em
 ALTURA_ASCENDENTE = 0.73  # ascendente de minuscula (b, d, l): pasa la mayuscula
 ALTURA_ACENTO = 0.78      # letra acentuada (a con tilde)
 ALTURA_ACENTO_MAYUS = 0.78  # mayuscula acentuada: el acento sube mas que la mayuscula
-ALTURA_MAYUS_BOLD = 0.754  # la negrita de Helvetica es un pelo mas alta
+ALTURA_MAYUS_BOLD = 0.728  # la negrita de Helvetica es un pelo mas alta
 DESCENSO = {"g": 0.21, "j": 0.21, "p": 0.21, "q": 0.21, "y": 0.21,
             ",": 0.14, ";": 0.14, "(": 0.20, ")": 0.20}
 
