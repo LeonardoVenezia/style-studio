@@ -7,14 +7,14 @@ from dataclasses import replace
 import pytest
 from fastapi.testclient import TestClient
 
-from api.corte import armar_corte, pedido_desde_diseno
+from api.corte import CorteRequest, armar_corte, pedido_desde_diseno
 from api.ficha import codigo_estilo, ficha_de
 from api.main import app
 from engine.corte.diseno import disenar
 from engine.corte.interprete import interpretar
 from engine.corte.pdf import armar_plano
 from engine.ficha import datos_ficha
-from engine.ficha.datos import empalmes_sin_pique
+from engine.ficha.datos import _lado_con_pique, empalmes_sin_pique
 from render.ficha import ficha_pdf
 
 TEXTOS = {
@@ -117,6 +117,24 @@ def test_el_aviso_de_piques_sale_del_molde() -> None:
             piezas.append(replace(pieza, notches=tuple(puntos)))
         tapado = replace(patron, pieces=tuple(piezas))
         assert empalmes_sin_pique(tapado) == [], familia
+
+
+def test_un_pique_fuera_del_medio_del_tramo_cuenta() -> None:
+    """El pique de la cinturilla no cae justo en el medio del lado largo.
+
+    Se mira el molde del short: la cinturilla es una tira de 77 cm y el pique del
+    lado que se cose a la cintura esta en 42,5, no en 38,5. Antes se muestreaba el
+    tramo en 16 puntos y ese pique quedaba entre dos muestras, asi que la ficha
+    avisaba "sin pique" sobre una costura que el molde si marca.
+    """
+    patron, _ = armar_corte(CorteRequest(familia="short", talle="M"))
+    cinturilla = patron.piece("cinturilla")
+    segs = cinturilla.outline.closed().segments
+    medio = ((segs[0].a[0] + segs[0].b[0]) / 2, (segs[0].a[1] + segs[0].b[1]) / 2)
+    en_el_lado = [n for n in cinturilla.notches if abs(n[1] - segs[0].a[1]) < 0.1]
+    assert en_el_lado, "el molde tiene que marcar el lado largo de la cinturilla"
+    assert abs(en_el_lado[0][0] - medio[0]) > 1.0, "el caso pierde sentido si cae justo en el medio"
+    assert _lado_con_pique(patron, (("cinturilla", (0, 1)),), 0.6)
 
 
 def test_la_curva_de_talles_sale_del_motor() -> None:

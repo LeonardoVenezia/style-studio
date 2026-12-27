@@ -361,7 +361,10 @@ def _lado_con_pique(
             continue
         segs = pieza.outline.closed().segments
         for idx in range(i, min(j + 1, len(segs))):
-            pts = seg_points(segs[idx], 16)
+            # Un punto cada 2 mm: con menos, un pique que cae entre dos muestras
+            # (no siempre esta justo en el medio del tramo) se lee como ausente.
+            muestras = max(16, int(seg_length(segs[idx]) / 0.2))
+            pts = seg_points(segs[idx], muestras)
             for nx, ny in pieza.notches:
                 if any(math.hypot(nx - px, ny - py) <= tol_cm for px, py in pts):
                     return True
