@@ -210,14 +210,14 @@ estructurales, no de largo.
 ### Actualización 21-dic-2026: el mapa creció y la métrica se parte en dos
 
 La tabla de arriba se midió en `e3d5047` (antes del merge del carril). En el head
-`1605c6e` el mismo corpus declara **270** componentes en vez de 225: los hitos
-posteriores sumaron 45 costuras (escotes con tipo, copa de manga mitad por mitad,
-cinturas elásticas, centros contra el espejo). Con el mismo medidor, el número se
-lee en dos niveles, porque mezclarlos hacía parecer una regresión lo que fue un
-mapa más grande:
+actual (`81925f5`) el mismo corpus declara **270** componentes en vez de 225: los
+hitos posteriores sumaron 45 costuras (escotes con tipo, copa de manga mitad por
+mitad, cinturas elásticas, centros contra el espejo, cadera y largos como
+objetivos declarados). Con el mismo medidor, el número se lee en dos niveles,
+porque mezclarlos hacía parecer una regresión lo que fue un mapa más grande:
 
-**1. Cobertura por componente (comparable entre versiones).** 175 de 270
-recuperadas exactas = **65 %** (antes 154/225 = 68 %). Las 95 que faltan, por
+**1. Cobertura por componente (comparable entre versiones).** 176 de 270
+recuperadas exactas = **65,2 %** (antes 154/225 = 68 %). Las 94 que faltan, por
 costura declarada:
 
 | costura | faltan |
@@ -226,16 +226,16 @@ costura declarada:
 | cuello_escote | 21 |
 | fruncido_1_2 | 9 |
 | cintura | 9 |
-| costado_cuerpo | 7 |
-| fruncido_2_3 | 6 |
-| costado | 4 |
-| fruncido_3_4 / entrepierna / manga_tubo / pinza_manga / hombro | 3 cada una |
+| fruncido_2_3 / hombro | 6 cada una |
+| costado / entrepierna | 4 cada una |
+| fruncido_3_4 / manga_tubo / pinza_manga | 3 cada una |
+| costado_cuerpo | 2 |
 
-**2. Estado por molde, con motivo.** 0 completos, 35 parciales, 19 fallan. Con el
+**2. Estado por molde, con motivo.** 0 completos, 37 parciales, 17 fallan. Con el
 mapa recuperado **52/54** moldes buenos verifican y **54/54** rotos se detectan
 (igual que antes). Por familia: remera 12 parciales, pollera 15 parciales,
 pollera de volados 3 parciales + 6 fallan, pantalón 5 parciales + 4 fallan,
-vestido 9 fallan.
+vestido 2 parciales + 7 fallan.
 
 Un molde parcial no es un molde roto: recupera parte de su mapa, verifica y
 detecta el roto, pero no está completo. El caso típico es la remera, 6 de 7
@@ -249,6 +249,11 @@ todo-o-nada, así que con 45 componentes más casi ningún molde puede quedar
 completo aunque el recuperador acierte lo mismo por componente. Lo que se compara
 entre versiones es el 65 % por componente; el estado por molde sirve para ver qué
 le falta a cada uno, no como serie histórica.
+
+Los números de esta sección son los del head `81925f5`. La corrida anterior (175
+de 270, 35 parciales y 19 fallan) era de `24912c8`; el cambio lo trajo `444059e`
+(cadera y largos como objetivos declarados), que movió contra qué compara el
+medidor: un componente más recuperado y dos moldes que pasan de falla a parcial.
 
 El medidor no corría en main entre `a042bcd` y `1605c6e`: con el mapa oculto, el
 control de forma de la remera buscaba el escote por nombre y tiraba IndexError en
