@@ -72,11 +72,36 @@ def piques_de_bajo(patron: CortePattern) -> dict[str, list[P]]:
     return out
 
 
+def piques_de_costuras(patron: CortePattern) -> dict[str, list[P]]:
+    """Un pique en el medio de cada lado declarado de cada costura.
+
+    La regla de arriba agrupa por borde, y un borde puede estar cosido en parte: el
+    lado largo de una banda (que se cose a la cintura) y su punta de 8 cm (que se
+    cose al otro extremo de la misma banda) son el mismo borde con dos costuras
+    distintas, y el medio del grupo cae donde no va. Aca se recorre la declaracion:
+    cada tramo que una costura cose lleva su pique en el medio, asi ninguna costura
+    queda con marca de un solo lado.
+    """
+    out: dict[str, list[P]] = {}
+    for seam in patron.seams:
+        for lado in (seam.lado_a, seam.lado_b):
+            for pieza, (i, j) in lado:
+                segmentos = patron.piece(pieza).outline.closed().segments
+                indices = [s for s in range(i, min(j, len(segmentos)))]
+                if not indices:
+                    continue
+                punto = _medio(segmentos, indices)
+                if punto is not None:
+                    out.setdefault(pieza, []).append(punto)
+    return out
+
+
 def con_piques(patron: CortePattern) -> CortePattern:
     """El molde con los piques de empalme agregados a cada pieza."""
     nuevos = piques_de_bordes(patron)
-    for clave, puntos in piques_de_bajo(patron).items():
-        nuevos.setdefault(clave, []).extend(puntos)
+    for origen in (piques_de_costuras(patron), piques_de_bajo(patron)):
+        for clave, puntos in origen.items():
+            nuevos.setdefault(clave, []).extend(puntos)
     piezas: list[Piece] = []
     for pieza in patron.pieces:
         agregados: list[P] = []

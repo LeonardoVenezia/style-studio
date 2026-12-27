@@ -2226,3 +2226,28 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   M del motor hay que actualizarlos con banco. Pendiente en esta rama: `test_remera_golden_m`,
   `test_la_remera_con_mapa_mide_lo_mismo` y los dos de `test_ffbrc_remera` que comparan contra
   `docs/costuras-referencia.md` (esa tabla tambien hay que regenerarla con la curva nueva).
+
+## D112 - Los piques cubren las dos caras de cada costura y viajan al `.ffbrc` (27-dic-2026)
+
+- **Contexto:** D110 dejo un pique en el medio de cada borde cosido, pero agrupando por
+  etiqueta de borde. En las bandas (cinturilla, rib, puno) el lado largo que se cose a la
+  cintura y la punta de 8 cm que se cose al otro extremo de la misma banda son el mismo
+  borde con dos costuras distintas: el medio del grupo caia sobre la punta y el lado largo
+  quedaba sin marca. La ficha tecnica lo detecto como costura sin pique de un lado. Ademas
+  el `.ffbrc` escribia `notches: []` en todos los paneles aunque el molde los tuviera.
+- **Decision:** ademas de la regla de D110, cada tramo que una costura declara lleva su
+  pique en el medio (`piques_de_costuras`), y `con_piques` se aplica al final del armado
+  del molde en `_armar_corte`, cuando ya estan todas las costuras (el short agrega el centro
+  despues de trazar sobre el pantalon). El `.ffbrc` ubica cada pique en el panel leyendo su
+  tramo y fraccion en el molde y evaluando el contorno del panel en ese punto, asi vale igual
+  para el panel espejado que para el al pieza al doblez.
+- **Por que:** una costura con pique de un solo lado se sigue casando a ojo, que es lo que el
+  pique viene a evitar. Y un molde que marca piques que el archivo no lleva deja al taller en
+  la misma situacion.
+- **Alternativas:** (a) poner los piques a mano por familia: se desincroniza en cuanto cambia
+  un trazado; (b) exportar los piques en el marco de la pieza sin mirar el panel: en el panel
+  espejado y en el del doblez caen fuera del contorno (medido: hasta 318 mm de error).
+- **Consecuencia:** las seis familias quedan con pique en los dos lados de cada costura (lo
+  verifica `tests/test_piques_ffbrc.py`, el mismo criterio que usa la ficha) y el archivo
+  lleva los piques en el marco de cada panel (remera 26, buzo 38, vestido 55, pollera 27,
+  pantalon 33, short 32 en el talle M). En el PDF se ven como marcas que cruzan el margen.

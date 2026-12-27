@@ -32,6 +32,7 @@ from engine.corte.medidas import boca_pierna_desde_cintura
 from engine.corte.modelo import interpretar_con_modelo
 from engine.corte.pantalon import RODILLAS_ESPALDA_CM
 from engine.corte.pdf import pattern_pdf
+from engine.corte.piques import con_piques
 from engine.corte.plotter import armar_hoja, plotter_pdf
 from engine.corte.short import boca_short, draft_short
 from engine.corte.svg import pattern_svg, titulo_patron
@@ -247,6 +248,9 @@ def _armar_exacto(
                 escote_cm=req.escote_cm,
             ),
         )
+    # Ultimo paso antes de verificar: los piques de empalme, ya con todas las costuras
+    # del molde final (el short agrega el centro despues de trazar sobre el pantalon).
+    patron = con_piques(patron)
     if req.medidas:
         # El molde sale de las medidas de la persona, no de un talle: la prenda lo dice.
         patron = replace(patron, etiqueta=_etiqueta_medidas(req.medidas))

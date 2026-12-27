@@ -181,7 +181,62 @@ def _espejo(puntos: list[dict[str, Any]], ancho_mm: float) -> list[dict[str, Any
     return out
 
 
-def _panel(pid: int, nombre: str, puntos: list[dict[str, Any]], pos: list[float]) -> dict[str, Any]:
+def _punto_en_panel(puntos: list[dict[str, Any]], indice: int, t: float) -> list[float]:
+    """Punto del contorno del panel en el tramo `indice`, fraccion `t`, en mm."""
+    n = len(puntos)
+    a = puntos[indice % n]
+    b = puntos[(indice + 1) % n]
+    p0 = a["p"]
+    c1 = [p0[0] + a["h_out"][0], p0[1] + a["h_out"][1]]
+    c2 = [b["p"][0] + b["h_in"][0], b["p"][1] + b["h_in"][1]]
+    p3 = b["p"]
+    mt = 1.0 - t
+    x = mt**3 * p0[0] + 3 * mt * mt * t * c1[0] + 3 * mt * t * t * c2[0] + t**3 * p3[0]
+    y = mt**3 * p0[1] + 3 * mt * mt * t * c1[1] + 3 * mt * t * t * c2[1] + t**3 * p3[1]
+    return [round(x, 3), round(y, 3)]
+
+
+def _notch_en_el_molde(pieza: Piece, notch: P) -> tuple[int, float]:
+    """Tramo y fraccion del contorno de la pieza donde cae el pique."""
+    segmentos = pieza.outline.closed().segments
+    mejor = (0, 0.0)
+    menor = float("inf")
+    for i, seg in enumerate(segmentos):
+        for k in range(101):
+            t = k / 100.0
+            punto = seg.point_at(t)
+            d = (punto[0] - notch[0]) ** 2 + (punto[1] - notch[1]) ** 2
+            if d < menor:
+                menor, mejor = d, (i, t)
+    return mejor
+
+
+def _piques_mm(
+    pieza: Piece, puntos: list[dict[str, Any]], espejado: bool
+) -> list[dict[str, Any]]:
+    """Los piques de la pieza ubicados sobre el contorno del panel, en mm.
+
+    El pique se ubica primero en el molde (tramo y fraccion) y despues se lee en el
+    panel: asi vale igual para el panel espejado, donde el orden se invierte, que para
+    el panel al doblez, que es media pieza mas su espejo.
+    """
+    n = len(pieza.outline.closed().segments)
+    out: list[dict[str, Any]] = []
+    for notch in pieza.notches:
+        indice, t = _notch_en_el_molde(pieza, notch)
+        if espejado:
+            indice, t = (n - 2 - indice) % n, 1.0 - t
+        out.append({"p": _punto_en_panel(puntos, indice, t)})
+    return out
+
+
+def _panel(
+    pid: int,
+    nombre: str,
+    puntos: list[dict[str, Any]],
+    pos: list[float],
+    notches: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     return {
         "id": pid,
         "name": nombre,
@@ -194,7 +249,7 @@ def _panel(pid: int, nombre: str, puntos: list[dict[str, Any]], pos: list[float]
         "particle_distance": 22.0,
         "layer": 0,
         "seam_allowance": None,
-        "notches": [],
+        "notches": notches or [],
         "grain_line": None,
         "link": None,
         "fabric": None,
@@ -314,7 +369,9 @@ def _construir_generico(patron: CortePattern) -> dict[str, Any]:
             medio = Outline([segmentos[k] for k in seq])
             contorno = [*medio.segments, *medio.mirrored_x(0.0).segments]
             puntos, _ = _outline_puntos(Outline(contorno))
-            paneles.append(_panel(pid, nombre, puntos, [0.0, -600.0]))
+            paneles.append(
+                _panel(pid, nombre, puntos, [0.0, -600.0], _piques_mm(pieza, puntos, False))
+            )
             segs_panel[pid] = contorno
             paneles_de[pieza.key] = [
                 (pid, {k: pos for pos, k in enumerate(seq)}),
@@ -324,19 +381,31 @@ def _construir_generico(patron: CortePattern) -> dict[str, Any]:
         elif pieza.cut == 2:
             ancho_cm = _ancho_mm(pieza) / 10.0
             puntos, _ = _outline_puntos(pieza.outline)
-            paneles.append(_panel(pid, f"{nombre} L", puntos, [0.0, -600.0]))
+            paneles.append(
+                _panel(pid, f"{nombre} L", puntos, [0.0, -600.0], _piques_mm(pieza, puntos, False))
+            )
             segs_panel[pid] = list(segmentos)
             paneles_de[pieza.key] = [(pid, {k: k for k in range(n)})]
             pid += 1
             espejo = Outline(segmentos).mirrored_x(ancho_cm)
             puntos_r, _ = _outline_puntos(espejo)
-            paneles.append(_panel(pid, f"{nombre} R", puntos_r, [-ancho_cm * 10.0, -600.0]))
+            paneles.append(
+                _panel(
+                    pid,
+                    f"{nombre} R",
+                    puntos_r,
+                    [-ancho_cm * 10.0, -600.0],
+                    _piques_mm(pieza, puntos_r, True),
+                )
+            )
             segs_panel[pid] = list(espejo.segments)
             paneles_de[pieza.key].append((pid, {k: (n - 1 - k) % n for k in range(n)}))
             pid += 1
         else:
             puntos, _ = _outline_puntos(pieza.outline)
-            paneles.append(_panel(pid, nombre, puntos, [0.0, -80.0]))
+            paneles.append(
+                _panel(pid, nombre, puntos, [0.0, -80.0], _piques_mm(pieza, puntos, False))
+            )
             segs_panel[pid] = list(segmentos)
             paneles_de[pieza.key] = [(pid, {k: k for k in range(n)})]
             pid += 1
@@ -463,7 +532,7 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
         puntos, _ = _contorno(pieza)
         ancho = _ancho_mm(pieza)
         if pieza.cut == 1:
-            paneles.append(_panel(pid, nombre, puntos, [0.0, -80.0]))
+            paneles.append(_panel(pid, nombre, puntos, [0.0, -80.0], _piques_mm(pieza, puntos, False)))
             indices[(key, "L")] = pid
             pid += 1
             continue
@@ -473,13 +542,21 @@ def _construir_pollera_pantalon(patron: CortePattern) -> dict[str, Any]:
         n = len(puntos)
         for copia in range((pieza.cut + 1) // 2):
             sufijo = "" if copia == 0 else f" ({copia + 1})"
-            paneles.append(_panel(pid, f"{nombre} L{sufijo}", puntos, [0.0, -600.0]))
+            paneles.append(
+                _panel(pid, f"{nombre} L{sufijo}", puntos, [0.0, -600.0], _piques_mm(pieza, puntos, False))
+            )
             indices[(key, f"L{sufijo}")] = pid
             pid += 1
             if copia * 2 + 2 > pieza.cut:
                 break
             paneles.append(
-                _panel(pid, f"{nombre} R{sufijo}", _espejo(puntos, ancho), [-ancho, -600.0])
+                _panel(
+                    pid,
+                    f"{nombre} R{sufijo}",
+                    _espejo(puntos, ancho),
+                    [-ancho, -600.0],
+                    _piques_mm(pieza, _espejo(puntos, ancho), True),
+                )
             )
             indices[(key, f"R{sufijo}")] = pid
             pid += 1

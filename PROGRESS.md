@@ -1481,3 +1481,13 @@ Tres cosas que pasaban cada una su test pero no cerraban entre si:
 - [x] La rodilla se busca con paso fino (0,1 cm) despues del paso grueso, y se queda con la mas
   chica que cierra: en el talle M va 1,0 con la boca de la formula, 1,8 con boca 32, 2,8 con 40,
   3,1 con 50 y 3,2 con 60. Banco regenerado con esos valores.
+
+- [x] Los piques cubren las dos caras de cada costura (D112): ademas de la regla de D110, cada
+  tramo que una costura declara lleva su pique en el medio, y `con_piques` corre al final del
+  armado del molde. Las seis familias quedan con pique en los dos lados de cada costura.
+- [x] El `.ffbrc` lleva los piques: cada uno ubicado sobre el contorno del panel (tramo y fraccion
+  leidos del molde), asi vale para el panel espejado y para la pieza al doblez. Tests en
+  `tests/test_piques_ffbrc.py`; en el PDF se ven como marcas que cruzan el margen.
+- [ ] Ajeno a este carril, ya roto en la punta de la rama: cinco goldens de punto fallan
+  (`test_raglan` x2, `test_set_in`, `test_yoke`, `test_flat`) desde D111. Verificado con y sin
+  estos cambios.
