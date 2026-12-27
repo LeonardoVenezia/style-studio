@@ -340,6 +340,11 @@ def empalmes_sin_pique(patron: CortePattern, tol_cm: float = 0.6) -> list[str]:
     """
     faltan: list[str] = []
     for seam in patron.seams:
+        piezas = {k for lado in (seam.lado_a, seam.lado_b) for k, _ in lado}
+        if len(piezas) == 1:
+            # Costura de una pieza consigo misma (centro al espejo, anillo de una tira):
+            # los dos lados son el mismo borde, el molde no marca pique y no hace falta.
+            continue
         lados = [seam.lado_a] if seam.espejo else [seam.lado_a, seam.lado_b]
         if all(_lado_con_pique(patron, lado, tol_cm) for lado in lados):
             continue

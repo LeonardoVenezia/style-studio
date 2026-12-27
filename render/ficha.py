@@ -172,6 +172,11 @@ CONTROL = {
 }
 
 
+def _costuras(n: int) -> str:
+    """'1 costura' / '3 costuras'."""
+    return f"{n} costura" if n == 1 else f"{n} costuras"
+
+
 def _nombres(items: list[str], maximo: int = 4) -> str:
     """Lista corta en castellano: 'a, b, c y 3 más'."""
     nombres = [i.replace("_", " ") for i in items]
@@ -954,7 +959,8 @@ class Ficha:
         sin_pique = d.get("empalmes_sin_pique") or []
         if sin_pique:
             notas.append(
-                f"El molde marca {d['notches']} piques y quedan {len(sin_pique)} costuras sin pique de empalme: "
+                f"El molde marca {d['notches']} piques y queda{'n' if len(sin_pique) > 1 else ''} "
+                f"{_costuras(len(sin_pique))} sin pique de empalme: "
                 f"{_nombres(sin_pique)}."
             )
         for txt in notas:
@@ -1001,8 +1007,10 @@ class Ficha:
         sin_pique = d.get("empalmes_sin_pique") or []
         pend = []
         if sin_pique:
-            pend.append(("Piques", f"{len(sin_pique)} costuras no tienen pique de empalme en el molde: {_nombres(sin_pique)}. "
-                                   "Sin pique, quien cose casa esas costuras a ojo. Es del motor."))
+            verbo = "no tienen" if len(sin_pique) > 1 else "no tiene"
+            esas = "esas costuras" if len(sin_pique) > 1 else "esa costura"
+            pend.append(("Piques", f"{_costuras(len(sin_pique))} {verbo} pique de empalme en el molde: "
+                                   f"{_nombres(sin_pique)}. Sin pique, quien cose casa {esas} a ojo. Es del motor."))
         pend += [
             ("Avíos y color", "Etiquetas, arte, empaque, composición, gramaje y color: los define la marca con su proveedor."),
             ("Tolerancias y SPI", "Los de esta ficha son propuesta; se acuerdan con el taller antes de la muestra."),

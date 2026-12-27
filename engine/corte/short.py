@@ -47,6 +47,11 @@ def draft_short(
 ) -> CortePattern:
     """Traza el short sobre el pantalon, con tiro y boca propios y cintura elastica."""
     tiro = medidas.tiro - TIRO_MAS_BAJO
+    # El bajo se dibuja a `tiro + largo`, no a `largo`: el bloque del pantalon solo
+    # cierra con una pierna larga (probado con el bajo a 45 cm en los siete talles:
+    # la entrepierna queda hasta 3,3 cm mas larga atras y el costado hasta 1,2, y
+    # ninguna rodilla lo arregla). Asi, un short pedido con largo 45 mide 71,7 cm de
+    # cintura al bajo en el talle M. Queda declarado como deuda de trazado en D109.
     base = medidas.con_medidas({"tiro": tiro, "cintura_al_suelo": tiro + largo})
     patron = draft_pantalon(
         base,

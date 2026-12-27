@@ -29,7 +29,9 @@ def test_pantalon_piernas_verifican_en_todos_los_talles(
 
 
 def test_pitillo_angosto_avisa_cuando_corrige() -> None:
-    d = disenar(Brief(prenda="pantalon", talle="3XL", pierna="pitillo"))
+    # Con la curva comercial (D111) el 3XL largo ya cierra con la boca del pitillo;
+    # el que no cierra es el capri, que lleva el mismo bajo a media pierna.
+    d = disenar(Brief(prenda="pantalon", talle="3XL", pierna="pitillo", largo="corto"))
     assert d.boca_extra is not None and d.boca_extra > PIERNAS["pitillo"]
     assert any("no cierra" in a for a in d.no_soportado)
 

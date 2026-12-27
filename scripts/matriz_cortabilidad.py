@@ -30,14 +30,19 @@ def main(argv: list[str] | None = None) -> int:
             fallas.append((caso.etiqueta, problemas))
 
     if not args.fallas:
-        print("| caso | piezas | hojas A4 | plotter | entra | paneles .ffbrc | desvio |")
-        print("|---|---|---|---|---|---|---|")
+        print(
+            "| caso | piezas | hojas A4 | plotter | entra | paneles .ffbrc | cadera "
+            "| largo | desvio |"
+        )
+        print("|---|---|---|---|---|---|---|---|---|")
         for f in filas:
             entra = "si" if f.plotter_entra else "no"
+            cadera = "-" if f.cadera_cm is None else f"{f.cadera_cm:.1f}"
+            largo = "-" if f.largo_cm is None else f"{f.largo_cm:.1f}"
             print(
                 f"| {f.etiqueta} | {f.piezas} | {f.paginas_a4} | "
                 f"{f.plotter_ancho_cm:.1f} x {f.plotter_alto_cm:.1f} cm | {entra} | "
-                f"{f.paneles_ffbrc} | {f.desvio_max_cm:.2f} cm |"
+                f"{f.paneles_ffbrc} | {cadera} | {largo} | {f.desvio_max_cm:.2f} cm |"
             )
         print()
 

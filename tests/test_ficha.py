@@ -97,23 +97,32 @@ def test_ficha_y_molde_del_mismo_patron() -> None:
 
 
 def test_el_aviso_de_piques_sale_del_molde() -> None:
-    """El aviso de piques se calcula sobre el patron: si el motor los agrega, desaparece."""
-    pedido = pedido_desde_diseno(disenar(interpretar(TEXTOS["pantalon"])))
-    patron, _ = armar_corte(pedido)
-    faltan = empalmes_sin_pique(patron)
-    assert set(faltan) <= {s.name for s in patron.seams}
-    assert faltan, "con el motor de hoy hay costuras sin pique: el aviso tiene que salir"
+    """El aviso se calcula sobre el patron: si el molde cubre las costuras, no aparece."""
+    for familia in sorted(TEXTOS):
+        pedido = pedido_desde_diseno(disenar(interpretar(TEXTOS[familia])))
+        patron, _ = armar_corte(pedido)
+        faltan = empalmes_sin_pique(patron)
+        assert set(faltan) <= {s.name for s in patron.seams}
 
-    piezas = []
-    for pieza in patron.pieces:
-        segs = pieza.outline.closed().segments
-        puntos = set(pieza.notches)
-        for seam in patron.seams:
-            for lado in (seam.lado_a, seam.lado_b):
-                for key, (i, j) in lado:
-                    if key == pieza.key:
-                        for idx in range(i, min(j + 1, len(segs))):
-                            puntos.add((segs[idx].a[0], segs[idx].a[1]))
-        piezas.append(replace(pieza, notches=tuple(puntos)))
-    tapado = replace(patron, pieces=tuple(piezas))
-    assert empalmes_sin_pique(tapado) == []
+        piezas = []
+        for pieza in patron.pieces:
+            segs = pieza.outline.closed().segments
+            puntos = set(pieza.notches)
+            for seam in patron.seams:
+                for lado in (seam.lado_a, seam.lado_b):
+                    for key, (i, j) in lado:
+                        if key == pieza.key:
+                            for idx in range(i, min(j + 1, len(segs))):
+                                puntos.add((segs[idx].a[0], segs[idx].a[1]))
+            piezas.append(replace(pieza, notches=tuple(puntos)))
+        tapado = replace(patron, pieces=tuple(piezas))
+        assert empalmes_sin_pique(tapado) == [], familia
+
+
+def test_la_curva_de_talles_sale_del_motor() -> None:
+    """Con la curva comercial del motor, el pendiente de la curva ya no corresponde."""
+    for familia in sorted(TEXTOS):
+        d = _datos(familia)
+        paso = d["curva"]["paso"]
+        assert paso is not None
+        assert 3.5 <= paso <= 6.5, f"{familia}: el motor sube {paso} cm por talle"

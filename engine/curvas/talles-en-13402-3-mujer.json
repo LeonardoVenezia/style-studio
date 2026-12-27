@@ -1,0 +1,104 @@
+{
+  "id": "en-13402-3-mujer",
+  "nombre": "EN 13402-3, mujer, drop -16 (curva comercial, siete tallas desde busto 84)",
+  "fuente": "EN 13402-3:2017, Size designation of clothes - Part 3: Size labelling based on body measurements and intervals, tabla de tallas de mujer con drop -16. OJO: la tabla se leyo de una transcripcion secundaria que cita la norma (la entrada de Wikipedia https://en.wikipedia.org/wiki/Joint_European_standard_for_size_labelling_of_clothes, consultada el 2026-12-25), no del texto publicado de la norma, que es de pago. Antes de usarla como referencia de marca, contrastar con el texto publicado.",
+  "incrementos": {
+    "busto": "4 cm por talla hasta 104, despues 6 cm (norma)",
+    "cintura": "4 cm por talla hasta 88, despues 6 cm (norma)",
+    "cadera": "4 cm por talla hasta 112, despues 5 cm (norma)",
+    "secundarias": "cuello, espalda, sisa, brazo, muneca y largos se derivan del busto con las formulas de docs/fuentes.md (ASUNCION del motor, no de la norma)"
+  },
+  "talles": [
+    {
+      "etiqueta": "XS",
+      "busto": 84,
+      "cintura": 68,
+      "cadera": 92,
+      "cuello": 36.0,
+      "espalda": 33.4,
+      "sisa": 20.6,
+      "brazo": 28.3,
+      "muneca": 15.8,
+      "largo_manga": 57.0,
+      "largo_cuerpo": 55.7
+    },
+    {
+      "etiqueta": "S",
+      "busto": 88,
+      "cintura": 72,
+      "cadera": 96,
+      "cuello": 37.0,
+      "espalda": 34.4,
+      "sisa": 21.0,
+      "brazo": 29.3,
+      "muneca": 16.2,
+      "largo_manga": 57.4,
+      "largo_cuerpo": 56.3
+    },
+    {
+      "etiqueta": "M",
+      "busto": 92,
+      "cintura": 76,
+      "cadera": 100,
+      "cuello": 38.0,
+      "espalda": 35.4,
+      "sisa": 21.4,
+      "brazo": 30.2,
+      "muneca": 16.5,
+      "largo_manga": 57.8,
+      "largo_cuerpo": 57.0
+    },
+    {
+      "etiqueta": "L",
+      "busto": 96,
+      "cintura": 80,
+      "cadera": 104,
+      "cuello": 39.0,
+      "espalda": 36.4,
+      "sisa": 21.8,
+      "brazo": 31.1,
+      "muneca": 16.8,
+      "largo_manga": 58.2,
+      "largo_cuerpo": 57.7
+    },
+    {
+      "etiqueta": "XL",
+      "busto": 100,
+      "cintura": 84,
+      "cadera": 108,
+      "cuello": 40.0,
+      "espalda": 37.4,
+      "sisa": 22.2,
+      "brazo": 32.1,
+      "muneca": 17.2,
+      "largo_manga": 58.6,
+      "largo_cuerpo": 58.3
+    },
+    {
+      "etiqueta": "2XL",
+      "busto": 104,
+      "cintura": 88,
+      "cadera": 112,
+      "cuello": 41.0,
+      "espalda": 38.4,
+      "sisa": 22.6,
+      "brazo": 33.0,
+      "muneca": 17.5,
+      "largo_manga": 59.0,
+      "largo_cuerpo": 59.0
+    },
+    {
+      "etiqueta": "3XL",
+      "busto": 110,
+      "cintura": 94,
+      "cadera": 117,
+      "cuello": 42.5,
+      "espalda": 39.9,
+      "sisa": 23.2,
+      "brazo": 34.4,
+      "muneca": 18.0,
+      "largo_manga": 59.6,
+      "largo_cuerpo": 60.0
+    }
+  ]
+}

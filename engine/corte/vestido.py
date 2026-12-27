@@ -30,6 +30,7 @@ from engine.corte.costuras.vestido import LIBRES, declaraciones
 from engine.corte.geometry import Cubic, Line, Outline, P, p_add, p_lerp, p_scale, p_unit
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, Dart, MedidaObjetivo, Piece, SeamPair
+from engine.corte.piques import con_piques
 from engine.corte.pollera import (
     DESVIO_CINTURA,
     PINZA_ANCHO,
@@ -245,6 +246,26 @@ def draft_vestido(
             factor=2.0,
             tolerancia_cm=0.75,
         ),
+        # Cadera: la de la falda, que es la pollera recta dibujada a la mitad (D109).
+        MedidaObjetivo(
+            name="cadera",
+            objetivo_cm=medidas.cadera + holgura_cadera,
+            tramos=(("falda_trasera", (0, 0)), ("falda_delantera", (0, 0))),
+            factor=2.0,
+            modo="ancho",
+            altura_cm=medidas.cintura_a_cadera,
+            tolerancia_cm=0.5,
+        ),
+        # Largo: el de la falda, de la cintura al bajo. El vestido entero mide
+        # ademas el cuerpo (nuca a cintura); ese largo lo fija el bloque de
+        # corpiño y no se pide.
+        MedidaObjetivo(
+            name="largo",
+            objetivo_cm=largo,
+            tramos=(("falda_delantera", (0, 0)),),
+            modo="largo",
+            tolerancia_cm=0.5,
+        ),
     )
     patron = CortePattern(
         familia="vestido",
@@ -269,8 +290,10 @@ def draft_vestido(
             "boca_manga": boca if boca is not None else 2.0 * sleeve.biceps - 4.0,
         },
     )
-    return replace(
-        patron,
-        seams=resolver(declaraciones(patron), patron),
-        libres=resolver_libres(LIBRES, patron),
+    return con_piques(
+        replace(
+            patron,
+            seams=resolver(declaraciones(patron), patron),
+            libres=resolver_libres(LIBRES, patron),
+        )
     )
