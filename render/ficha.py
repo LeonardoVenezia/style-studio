@@ -25,6 +25,20 @@ ACENTO = Color(0.09, 0.09, 0.09)
 CM = 28.3465
 TALLES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]
 PAGINAS = 9
+
+# La ficha se imprime y se lee en la mesa del taller: los cuerpos de texto y de
+# tabla suben respecto del diseno original (6,5 a 8,5 pt), que en papel y en el
+# celular quedaba chico. Los titulos casi no cambian.
+ESCALA_PUNTOS = {
+    5.2: 7.2, 6.0: 7.4, 6.2: 7.6, 6.3: 7.6, 6.5: 8.2, 6.8: 8.4, 6.9: 8.4,
+    7.0: 8.6, 7.4: 9.0, 7.5: 9.0, 7.6: 9.0, 8.0: 9.4, 8.5: 10.0, 9.0: 10.0,
+    10.5: 11.5, 12.5: 13.5, 20.0: 24.0,
+}
+
+
+def fs(size: float) -> float:
+    """Tamano de fuente en la ficha: mas grande que el original, misma jerarquia."""
+    return ESCALA_PUNTOS.get(round(size, 1), round(size * 1.25, 2))
 HOY = datetime.date.today().strftime("%d/%m/%Y")
 
 FAMILIA_NOMBRE = {"vestido": "Vestido", "remera": "Remera", "pantalon": "Pantalón", "buzo": "Buzo", "short": "Short",
@@ -35,6 +49,8 @@ NOMBRE_PIEZA = {
     "manga": "Manga", "cuello": "Tira de cuello (rib)", "delantera": "Delantera", "espalda": "Espalda",
     "cinturilla": "Cinturilla", "bolsillo": "Bolsillo", "puno": "Puño",
 }
+NOMBRE_CORTO = {"cuello": "Cuello", "cinturilla": "Cinturilla", "puno": "Puño", "manga": "Manga",
+                "cuerpo_delantera": "Delantera", "cuerpo_espalda": "Espalda", "bolsillo": "Bolsillo"}
 NOMBRE_ZONA = {
     "costado": "Costados", "hombro": "Hombros", "cintura": "Cintura", "centro": "Centro",
     "centro_doblado": "Centro al doblez", "copa": "Copa de manga", "sisa": "Sisa", "cuello": "Escote",
@@ -190,7 +206,7 @@ def n(v: float, dec: int = 1) -> str:
 
 def titulo(c: canvas.Canvas, txt: str, y: float, size: float = 12.5) -> float:
     c.setFillColor(ACENTO)
-    c.setFont("Helvetica-Bold", size)
+    c.setFont("Helvetica-Bold", fs(size))
     c.drawString(MARGEN, y, txt)
     c.setStrokeColor(ACENTO)
     c.setLineWidth(0.8)
@@ -211,6 +227,8 @@ def parrafo(
 ) -> float:
     x = MARGEN if x is None else x
     ancho = (W - 2 * MARGEN) if ancho is None else ancho
+    size = fs(size)
+    leading = max(leading, size * 1.32)
     c.setFillColor(color)
     c.setFont(font, size)
     linea = ""
@@ -242,6 +260,8 @@ def fila(
     wrap: tuple[int, ...] = (),
 ) -> float:
     alinea = alinea or ["l"] * len(celdas)
+    size = fs(size)
+    alto = alto * 1.12
     fuente = "Helvetica-Bold" if negrita else "Helvetica"
     lineas = {}
     nlin = 1
@@ -308,6 +328,7 @@ def dim_h(
         c.line(x, y, x + 1.8 * s, y + 1.1)
         c.line(x, y, x + 1.8 * s, y - 1.1)
     c.setFillColor(ACENTO)
+    size = fs(size)
     c.setFont("Helvetica", size)
     if alinea == "der":
         c.drawRightString(x2 - 1, y + (2.6 if arriba else -5.6), label)
@@ -326,6 +347,7 @@ def dim_v(c: canvas.Canvas, x: float, y1: float, y2: float, label: str, size: fl
     c.translate(x - 2.6, (y1 + y2) / 2)
     c.rotate(90)
     c.setFillColor(ACENTO)
+    size = fs(size)
     c.setFont("Helvetica", size)
     c.drawCentredString(0, 0, label)
     c.restoreState()
@@ -337,7 +359,7 @@ def globo(c: canvas.Canvas, x: float, y: float, letra: str, r: float = 6.0) -> N
     c.setLineWidth(0.7)
     c.circle(x, y, r, stroke=1, fill=1)
     c.setFillColor(ACENTO)
-    c.setFont("Helvetica-Bold", 6.0)
+    c.setFont("Helvetica-Bold", fs(6.0))
     c.drawCentredString(x, y - 2.0, letra)
 
 
@@ -376,7 +398,7 @@ class Ficha:
         c.setStrokeColor(Color(0.75, 0.75, 0.75))
         c.setLineWidth(0.5)
         c.line(MARGEN, H - MARGEN - 12, W - MARGEN, H - MARGEN - 12)
-        c.setFont("Helvetica", 7.5)
+        c.setFont("Helvetica", fs(7.5))
         c.setFillColor(GRIS)
         c.drawString(MARGEN, H - MARGEN - 9,
                      f"{self.d.get('marca') or 'Marca a definir'}  ·  {self.d['estilo']}  ·  {FAMILIA_NOMBRE.get(self.fam, self.fam)}  ·  Rev 1")
@@ -391,9 +413,9 @@ class Ficha:
         self.marco(c, "Portada y resumen", 1)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 20)
+        c.setFont("Helvetica-Bold", fs(20))
         c.drawString(MARGEN, y, "FICHA TÉCNICA")
-        c.setFont("Helvetica", 10.5)
+        c.setFont("Helvetica", fs(10.5))
         c.setFillColor(GRIS)
         tejido = "punto (jersey elástico)" if d["tejido"] == "punto" else "tejido plano (sarga, drill)"
         c.drawString(MARGEN, y - 16, f"{d['titulo']} · {tejido} · talle base {d['talle']}")
@@ -406,11 +428,11 @@ class Ficha:
             ("Diseñada en", "chat de style-studio", "Molde", "motor de corte (verificado)"),
             ("Tejido", "140 cm de ancho", "Consumo", f"{n(d['plan']['largo']/100,2)} m (plan de corte)"),
         ]
-        anchos = [58, 165, 62, 190]
+        anchos = [62, 148, 96, 208]
         yt = y
         for k, f in enumerate(datos):
-            fila(c, yt, list(f), MARGEN, anchos, size=8, alto=15, fondo=CLARO if k % 2 == 0 else None)
-            yt -= 15
+            fila(c, yt, list(f), MARGEN, anchos, size=8, alto=16, fondo=CLARO if k % 2 == 0 else None)
+            yt -= 16
         y = yt - 24
         y = titulo(c, "Qué es esta ficha", y)
         y = parrafo(c, "El documento que el taller lee para producir: el plano acotado, la tabla de medidas por talle con su tolerancia, los "
@@ -425,7 +447,7 @@ class Ficha:
         lineas.append(f"{len(d['piezas'])} piezas, {len(d['costuras'])} costuras verificadas, {d['darts']} pinzas.")
         for linea in lineas:
             c.setFillColor(ACENTO)
-            c.setFont("Helvetica", 8.5)
+            c.setFont("Helvetica", fs(8.5))
             c.drawString(MARGEN + 2, y, "·")
             y = parrafo(c, linea, y, x=MARGEN + 10, ancho=W - 2 * MARGEN - 10)
         y -= 8
@@ -443,10 +465,10 @@ class Ficha:
         ]
         for num, tit, det in items:
             c.setFillColor(ACENTO)
-            c.setFont("Helvetica-Bold", 8)
+            c.setFont("Helvetica-Bold", fs(8))
             c.drawString(MARGEN + 2, y, num)
             c.drawString(MARGEN + 16, y, tit)
-            c.setFont("Helvetica", 8)
+            c.setFont("Helvetica", fs(8))
             c.setFillColor(GRIS)
             c.drawString(MARGEN + 165, y, det)
             y -= 12.5
@@ -458,7 +480,7 @@ class Ficha:
         self.marco(c, "Vistas y puntos de medida", 2)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
+        c.setFont("Helvetica-Bold", fs(12.5))
         c.drawString(MARGEN, y, f"Vista acotada (talle base {d['talle']})")
         y -= 13
         y = parrafo(c, "Vista plana del frente, armada con las piezas del molde espejadas sobre el centro. Las letras remiten a la tabla de puntos de "
@@ -466,7 +488,7 @@ class Ficha:
                        "estirar.", y)
         spec = VISTAS.get(self.fam)
         if spec is None:
-            c.setFont("Helvetica", 9)
+            c.setFont("Helvetica", fs(9))
             c.drawString(MARGEN, y - 20, "Sin vista declarada para esta familia.")
             c.showPage()
             return
@@ -522,9 +544,9 @@ class Ficha:
                     continue
                 dim_h(c, x0 - ancho_max * esc, x0 + ancho_max * esc, y0 - yy * esc - 8, f"{cod}  {n(val)}", alinea="der")
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 9)
+        c.setFont("Helvetica-Bold", fs(9))
         c.drawCentredString(x0, y0 - total * esc - 26, "FRENTE")
-        c.setFont("Helvetica", 7)
+        c.setFont("Helvetica", fs(7))
         c.setFillColor(GRIS)
         c.drawCentredString(x0, y0 - total * esc - 36, f"escala 1:{round(CM/esc)}")
 
@@ -543,9 +565,9 @@ class Ficha:
             poligono(c, pts, ox, oy, esc2)
             cx = ox + w_p * esc2 / 2
             c.setFillColor(ACENTO)
-            c.setFont("Helvetica-Bold", 9)
+            c.setFont("Helvetica-Bold", fs(9))
             c.drawCentredString(cx, oy - h_p * esc2 - 13, NOMBRE_PIEZA.get(otra, otra).upper())
-            c.setFont("Helvetica", 7)
+            c.setFont("Helvetica", fs(7))
             c.setFillColor(GRIS)
             c.drawCentredString(cx, oy - h_p * esc2 - 22,
                                 ("1 pieza" if p["cut"] == 1 else f"{p['cut']} piezas")
@@ -554,21 +576,21 @@ class Ficha:
         lx = max(W - MARGEN - (330 if len(self.poms) > 8 else 165), x0 + ancho_max * esc + 16)
         ly = y - 6
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 8.5)
+        c.setFont("Helvetica-Bold", fs(8.5))
         c.drawString(lx, ly, "Letras de la tabla de medidas")
         yy = ly - 14
         for k, p in enumerate(self.poms):
             col = k // 8
             y2 = yy - (k % 8) * 12
-            c.setFont("Helvetica-Bold", 7.4)
+            c.setFont("Helvetica-Bold", fs(7.4))
             c.setFillColor(ACENTO)
             c.drawString(lx + col * 148, y2, p["cod"])
-            c.setFont("Helvetica", 7.4)
+            c.setFont("Helvetica", fs(7.4))
             c.setFillColor(GRIS)
             c.drawString(lx + 14 + col * 148, y2, p["nombre"])
         yn = 200
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 8.5)
+        c.setFont("Helvetica-Bold", fs(8.5))
         c.drawString(MARGEN, yn, "Convenciones de medición")
         yn -= 14
         for txt in [
@@ -577,7 +599,7 @@ class Ficha:
             texto_familia(self.fam)["largos"],
             "Regla rígida o cinta metálica, siempre la misma. Se anota con un decimal.",
         ]:
-            c.setFont("Helvetica", 7.6)
+            c.setFont("Helvetica", fs(7.6))
             c.setFillColor(GRIS)
             c.drawString(MARGEN + 2, yn, "·")
             yn = parrafo(c, txt, yn, size=7.6, leading=10.5, x=MARGEN + 8, ancho=W - 2 * MARGEN - 8)
@@ -589,8 +611,8 @@ class Ficha:
         self.marco(c, "Despiece y márgenes", 3)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
-        c.drawString(MARGEN, y, "Despiece del molde (talle M)")
+        c.setFont("Helvetica-Bold", fs(12.5))
+        c.drawString(MARGEN, y, f"Despiece del molde (talle {d['talle']})")
         y -= 13
         y = parrafo(c, f"Piezas a escala 1:9, con la línea de corte (gris) y la de costura (negro). El molde imprimible va aparte: {d['paginas_a4']} "
                        "hojas A4 a escala real más una hoja de armado.", y)
@@ -608,13 +630,13 @@ class Ficha:
             ox = col_x[col] - min(xs) * esc
             oy = row_top[row] - min(ys) * esc
             c.setFillColor(ACENTO)
-            c.setFont("Helvetica-Bold", 8)
+            c.setFont("Helvetica-Bold", fs(8))
             c.drawString(col_x[col], row_top[row] + 26, NOMBRE_PIEZA.get(p["key"], p["key"]))
-            c.setFont("Helvetica", 7)
+            c.setFont("Helvetica", fs(6.2))
             c.setFillColor(GRIS)
             corte_txt = "1 al doblez" if p["fold"] else ("1 pieza" if p["cut"] == 1 else f"{p['cut']} piezas")
             c.drawString(col_x[col], row_top[row] + 16,
-                         f"{corte_txt} · {n(p['bbox'][2]-p['bbox'][0])} x {n(p['bbox'][3]-p['bbox'][1])} cm · margen "
+                         f"{corte_txt} · {n(p['bbox'][2]-p['bbox'][0])} x {n(p['bbox'][3]-p['bbox'][1])} cm · m "
                          + "/".join(n(m) for m in p["margenes"]))
             poligono(c, p["costura"], ox, oy, esc, grosor=0.9)
             poligono(c, p["corte"], ox, oy, esc, grosor=0.55, color=Color(0.62, 0.62, 0.62))
@@ -630,7 +652,7 @@ class Ficha:
         libre = yn - (MARGEN + 46)
         alto_fila = max(9.0, min(12.0, (libre - 27) / max(len(d["zonas"]), 1)))
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 9)
+        c.setFont("Helvetica-Bold", fs(9))
         c.drawString(MARGEN, yn, "Margen por zona (no hay un margen único)")
         yn -= 14
         anchos = [110, 55, 250, 55]
@@ -643,7 +665,7 @@ class Ficha:
                  MARGEN, anchos, size=6.8, alto=alto_fila, fondo=None if k % 2 else Color(0.965, 0.965, 0.965),
                  alinea=["l", "r", "l", "r"])
             yn -= alto_fila
-        c.setFont("Helvetica", 7)
+        c.setFont("Helvetica", fs(7))
         c.setFillColor(GRIS)
         c.drawString(MARGEN, yn - 4, f"Costura {n(d['margenes_param']['costura'])} · curva {n(d['margenes_param']['curva'])} · "
                                      f"dobladillo {n(d['margenes_param']['dobladillo'])} · doblez 0 (se corta con la tela doblada).")
@@ -656,7 +678,7 @@ class Ficha:
         self.marco(c, "Plan de corte", 4)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
+        c.setFont("Helvetica-Bold", fs(12.5))
         c.drawString(MARGEN, y, "Plan de corte y comprobación del consumo")
         y -= 13
         y = parrafo(c, "Acomodo propuesto de las piezas sobre tela abierta de 140 cm, sin rotarlas (todas al hilo), con 1 cm entre piezas. Las piezas al "
@@ -678,15 +700,21 @@ class Ficha:
             if b["fold"]:
                 poligono(c, [(2 * b["x"] + w - a, yy) for a, yy in pts], ox, oy, esc, grosor=0.6)
             c.setFillColor(GRIS)
-            c.setFont("Helvetica", 5.2)
-            c.drawCentredString(ox + (b["x"] + w / 2.0) * esc, oy - (b["y"] + h / 2.0) * esc - 2,
-                                NOMBRE_PIEZA.get(b["key"], b["key"])[:16])
+            # La etiqueta tiene que entrar en la pieza: si es angosta (la tira de
+            # cuello, el puno), se acorta el nombre y se achica la letra.
+            etiqueta = NOMBRE_CORTO.get(b["key"], NOMBRE_PIEZA.get(b["key"], b["key"]))
+            ancho_pieza = w * esc
+            tam = fs(5.2)
+            while tam > 4.0 and c.stringWidth(etiqueta, "Helvetica", tam) > ancho_pieza - 2:
+                tam -= 0.3
+            c.setFont("Helvetica", tam)
+            c.drawCentredString(ox + (b["x"] + w / 2.0) * esc, oy - (b["y"] + h / 2.0) * esc - 2, etiqueta)
         dim_v(c, ox - 16, oy, oy - pl["largo"] * esc, f"{n(pl['largo'])} cm")
         dim_h(c, ox, ox + pl["ancho"] * esc, oy + 8, "140 cm de ancho")
         # números
         yn = MARGEN + 232
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 9)
+        c.setFont("Helvetica-Bold", fs(9))
         c.drawString(MARGEN, yn, "Comprobación del consumo")
         yn -= 14
         fila(c, yn, ["Concepto", "Valor"], MARGEN, [200, 90], size=7, alto=13, negrita=True, fondo=CLARO)
@@ -708,7 +736,7 @@ class Ficha:
                  alinea=["l", "r"])
             yn -= 12
         yn -= 12
-        c.setFont("Helvetica", 7.4)
+        c.setFont("Helvetica", fs(7.4))
         c.setFillColor(GRIS)
         aviso_plan = (
             "El plan no supera la estimación del motor: el consumo de la ficha queda cubierto con el número del motor."
@@ -731,29 +759,29 @@ class Ficha:
         self.marco(c, "Tabla de medidas", 5)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
+        c.setFont("Helvetica-Bold", fs(12.5))
         c.drawString(MARGEN, y, "Puntos de medida por talle (cm)")
         y -= 13
         y = parrafo(c, "Medidas de la prenda terminada, no del cuerpo. La tolerancia es la propuesta de esta revisión y se acuerda con el taller antes de la "
                        "muestra. El escalado es la diferencia entre talles consecutivos, calculada sobre esta misma curva.", y)
         y -= 10
-        anchos = [16, 92, 24] + [25] * 7 + [34]
-        fila(c, y, ["", "Punto de medida", "Tol.", *TALLES, "Escalado"], MARGEN, anchos, size=6.6, alto=16, negrita=True, fondo=CLARO,
+        anchos = [18, 158, 26] + [31] * 7 + [42]
+        fila(c, y, ["", "Punto de medida", "Tol.", *TALLES, "Escalado"], MARGEN, anchos, size=6.6, alto=18, negrita=True, fondo=CLARO,
              alinea=["c", "l", "c"] + ["r"] * 8)
-        y -= 16
+        y -= 18
         for k, p in enumerate(self.poms):
             vals = [d["talles"][t][p["cod"]] for t in TALLES]
             esc = (vals[-1] - vals[0]) / (len(vals) - 1)
-            fila(c, y, [p["cod"], p["nombre"], p["tol"]] + [n(v) for v in vals] + [n(esc)], MARGEN, anchos, size=6.9, alto=13,
+            fila(c, y, [p["cod"], p["nombre"], p["tol"]] + [n(v) for v in vals] + [n(esc)], MARGEN, anchos, size=6.9, alto=15,
                  fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["c", "l", "c"] + ["r"] * 8)
-            y -= 13
+            y -= 15
             c.setFillColor(GRIS)
-            c.setFont("Helvetica-Oblique", 6.3)
-            c.drawString(MARGEN + 20, y + 1, p["metodo"])
-            y -= 11
+            c.setFont("Helvetica-Oblique", fs(6.3))
+            c.drawString(MARGEN + 22, y + 1, p["metodo"])
+            y -= 12
         y -= 12
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 8.5)
+        c.setFont("Helvetica-Bold", fs(8.5))
         c.drawString(MARGEN, y, "Cómo leer la tabla")
         y -= 13
         for txt in [
@@ -762,7 +790,7 @@ class Ficha:
             "El largo de manga de los talles sale del largo de brazo de cada talle; el talle base coincide con el que se diseñó en el chat.",
             "Los puntos con objetivo declarado (los que el motor verifica contra el cuerpo) están calculados y verificados; el resto se mide sobre las piezas.",
         ]:
-            c.setFont("Helvetica", 7.4)
+            c.setFont("Helvetica", fs(7.4))
             c.setFillColor(GRIS)
             c.drawString(MARGEN + 2, y, "·")
             y = parrafo(c, txt, y, size=7.4, leading=10, x=MARGEN + 8, ancho=W - 2 * MARGEN - 8)
@@ -787,7 +815,7 @@ class Ficha:
         self.marco(c, "Materiales y avíos", 6)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
+        c.setFont("Helvetica-Bold", fs(12.5))
         c.drawString(MARGEN, y, "Materiales y avíos (BOM)")
         y -= 13
         y = parrafo(c, "Lo que el molde fija (ancho y consumo de tela, avíos que pide el trazado) sale del motor. Lo que elige la marca (composición, color, "
@@ -850,7 +878,7 @@ class Ficha:
             "El consumo se confirma con el marcado del taller: el motor no calcula marcado.",
         ]:
             c.setFillColor(GRIS)
-            c.setFont("Helvetica", 7.5)
+            c.setFont("Helvetica", fs(7.5))
             c.drawString(MARGEN + 2, y, "·")
             y = parrafo(c, txt, y, size=7.5, leading=10, x=MARGEN + 8, ancho=W - 2 * MARGEN - 150)
         bx, by, bs = W - MARGEN - 104, 300, 88
@@ -860,7 +888,7 @@ class Ficha:
         c.rect(bx, by, bs, bs, stroke=1, fill=0)
         c.setDash()
         c.setFillColor(GRIS)
-        c.setFont("Helvetica", 6.8)
+        c.setFont("Helvetica", fs(6.8))
         c.drawCentredString(bx + bs / 2, by + bs / 2 - 2, "muestra de color")
         c.drawCentredString(bx + bs / 2, by + bs / 2 - 11, "(pegar aquí)")
         c.showPage()
@@ -871,24 +899,25 @@ class Ficha:
         self.marco(c, "Operaciones de costura", 7)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
+        c.setFont("Helvetica-Bold", fs(12.5))
         c.drawString(MARGEN, y, "Operaciones de costura (ISO 4916 / ISO 4915)")
         y -= 13
         y = parrafo(c, "Una línea por unión: la costura dice cómo se apoyan las telas (ISO 4916) y la puntada cómo se cruza el hilo (ISO 4915). Van juntas porque "
                        "una sin la otra deja la operación a interpretación. SPI es puntadas por pulgada.", y)
         y -= 8
-        anchos = [60, 98, 46, 42, 86, 38, 34, 111]
+        anchos = [54, 92, 44, 40, 80, 34, 34, 137]
         fila(c, y, ["Área", "Operación", "Costura", "Puntada", "Máquina", "SPI", "Margen", "Control"], MARGEN, anchos, size=6.6,
              alto=16, negrita=True, fondo=CLARO, alinea=["l", "l", "c", "c", "l", "c", "r", "l"])
         y -= 16
         for k, op in enumerate(d["operaciones"]):
-            fila(c, y, [NOMBRE_PIEZA.get(op["area"], op["area"]), op["operacion"], op["costura"], op["puntada"], op["maquina"],
-                        op["spi"], n(op["margen"]), CONTROL.get(op["operacion"], "")], MARGEN, anchos, size=6.5, alto=15,
-                 fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l", "l", "c", "c", "l", "c", "r", "l"])
-            y -= 15
+            y = fila(c, y, [NOMBRE_PIEZA.get(op["area"], op["area"]), op["operacion"], op["costura"], op["puntada"], op["maquina"],
+                            op["spi"], n(op["margen"]), CONTROL.get(op["operacion"], "")], MARGEN, anchos, size=6.5, alto=15,
+                     fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l", "l", "c", "c", "l", "c", "r", "l"],
+                     wrap=(7,))
+            y -= 3
         y -= 14
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 8.5)
+        c.setFont("Helvetica-Bold", fs(8.5))
         c.drawString(MARGEN, y, "Qué significa cada columna")
         y -= 13
         for txt in [
@@ -899,12 +928,12 @@ class Ficha:
             "Aguja: punta de bola 80/12 en punto (no corta la malla); 80/12 o 90/14 punta normal en tejido plano.",
             "Hilo: poliéster texturizado en los loops de remalladora y recubridora; el mismo color de la tela.",
         ]:
-            c.setFont("Helvetica", 7.3)
+            c.setFont("Helvetica", fs(7.3))
             c.setFillColor(GRIS)
             c.drawString(MARGEN + 2, y, "·")
             y = parrafo(c, txt, y, size=7.3, leading=9.6, x=MARGEN + 8, ancho=W - 2 * MARGEN - 8)
         y -= 10
-        c.setFont("Helvetica-Bold", 8)
+        c.setFont("Helvetica-Bold", fs(8))
         c.setFillColor(ACENTO)
         c.drawString(MARGEN, y, "De dónde salen los códigos")
         y -= 12
@@ -915,9 +944,9 @@ class Ficha:
         if self.d.get("tejido") == "punto":
             y -= 4
             c.setFillColor(ACENTO)
-            c.setFont("Helvetica-Bold", 7.6)
+            c.setFont("Helvetica-Bold", fs(7.6))
             c.drawString(MARGEN, y, "Prenda de punto:")
-            c.setFont("Helvetica", 7.6)
+            c.setFont("Helvetica", fs(7.6))
             c.setFillColor(GRIS)
             y = parrafo(c, "el molde declara costura 1.01.01 (puntada 301) en hombros y costados. En jersey, el taller suele cerrar esas uniones con "
                            "remalladora 514 y cubrir el ruedo con 602; conviene definirlo con la muestra, porque cambia la máquina y el margen.", y,
@@ -930,7 +959,7 @@ class Ficha:
         self.marco(c, "Confección", 8)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
+        c.setFont("Helvetica-Bold", fs(12.5))
         c.drawString(MARGEN, y, "Notas de confección")
         y -= 13
         y = parrafo(c, "Los pasos salen del molde (piezas, pinzas y bordes que tiene el patrón), no de una receta genérica. Las operaciones y sus códigos están en "
@@ -939,7 +968,7 @@ class Ficha:
         y = titulo(c, "Paso a paso", y)
         for k, paso in enumerate(d["pasos"], start=1):
             c.setFillColor(ACENTO)
-            c.setFont("Helvetica-Bold", 7.8)
+            c.setFont("Helvetica-Bold", fs(7.8))
             c.drawString(MARGEN, y, f"{k}.")
             y = parrafo(c, paso, y, size=7.8, leading=10, x=MARGEN + 14, ancho=W - 2 * MARGEN - 14)
             y -= 3
@@ -964,7 +993,7 @@ class Ficha:
             )
         for txt in notas:
             c.setFillColor(GRIS)
-            c.setFont("Helvetica", 7.5)
+            c.setFont("Helvetica", fs(7.5))
             c.drawString(MARGEN + 2, y, "·")
             y = parrafo(c, txt, y, size=7.5, leading=10, x=MARGEN + 8, ancho=W - 2 * MARGEN - 8)
         c.showPage()
@@ -975,7 +1004,7 @@ class Ficha:
         self.marco(c, "Control, revisiones y pendientes", 9)
         y = H - MARGEN - 34
         c.setFillColor(ACENTO)
-        c.setFont("Helvetica-Bold", 12.5)
+        c.setFont("Helvetica-Bold", fs(12.5))
         c.drawString(MARGEN, y, "Etiquetas, control y pendientes")
         y -= 20
         y = titulo(c, "Puntos críticos y muestreo", y)
@@ -992,7 +1021,7 @@ class Ficha:
             "Empaque: pendiente de definir por la marca. El molde no condiciona el empaque.",
         ]:
             c.setFillColor(GRIS)
-            c.setFont("Helvetica", 7.5)
+            c.setFont("Helvetica", fs(7.5))
             c.drawString(MARGEN + 2, y, "·")
             y = parrafo(c, txt, y, size=7.5, leading=10, x=MARGEN + 8, ancho=W - 2 * MARGEN - 8)
         y -= 8
@@ -1023,7 +1052,7 @@ class Ficha:
                                                 "una curva comercial (EN 13402-3, ASTM) sube 4 a 6 cm. Hay que elegir."))
         for k, (t, d_) in enumerate(pend, start=1):
             c.setFillColor(ACENTO)
-            c.setFont("Helvetica-Bold", 7.6)
+            c.setFont("Helvetica-Bold", fs(7.6))
             c.drawString(MARGEN, y, f"{k}.")
             c.drawString(MARGEN + 12, y, t)
             y -= 9.5
