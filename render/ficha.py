@@ -266,6 +266,39 @@ def franja(x0: float, x1: float, ytop: float, ybot: float) -> None:
     CELDAS.append((_PAGINA[0], x0, x1, ytop, ybot))
 
 
+ALTURA_MAYUS = 0.717   # alto de mayusculas y digitos, en em (Helvetica)
+ALTURA_MINUS = 0.523   # alto de minuscula sin ascendente, en em
+ALTURA_ASCENDENTE = 0.73  # ascendente de minuscula (b, d, l): pasa la mayuscula
+ALTURA_ACENTO = 0.78      # letra acentuada (a con tilde)
+ALTURA_ACENTO_MAYUS = 0.78  # mayuscula acentuada: el acento sube mas que la mayuscula
+ALTURA_MAYUS_BOLD = 0.728  # la negrita de Helvetica es un pelo mas alta
+DESCENSO = {"g": 0.21, "j": 0.21, "p": 0.21, "q": 0.21, "y": 0.21,
+            ",": 0.14, ";": 0.14, "(": 0.20, ")": 0.20}
+
+
+def tinta(t: str, size: float, negrita: bool = False) -> tuple[float, float]:
+    """Alto y bajo de la tinta de un texto, medidos desde la linea base.
+
+    No es la caja de la fuente: es lo que se ve. Sirve para centrar una fila por
+    lo que ocupa el texto de verdad, sin que quede aire de mas arriba o de abajo.
+    """
+    if not t:
+        return 0.0, 0.0
+    tope = ALTURA_MAYUS_BOLD if negrita else ALTURA_MAYUS
+    alto = ALTURA_MINUS
+    for ch in t:
+        if ch in "ÁÉÍÓÚÑ":
+            alto = max(alto, ALTURA_ACENTO_MAYUS)
+        elif ch in "áéíóúñ":
+            alto = max(alto, ALTURA_ACENTO)
+        elif ch in "bdfhkl":
+            alto = max(alto, ALTURA_ASCENDENTE)
+        elif ch.isupper() or ch.isdigit() or ch in "±#%&$@":
+            alto = max(alto, tope)
+    bajo = min([-DESCENSO[ch] for ch in t if ch in DESCENSO] or [0.0])
+    return alto * size, bajo * size
+
+
 def fila(
     c: canvas.Canvas,
     y: float,
@@ -282,6 +315,7 @@ def fila(
     extra_abajo: float = 0,
     banda_tope: float | None = None,
     achicar: tuple[int, ...] = (),
+    centrar: bool | None = None,
 ) -> float:
     """Dibuja una fila de tabla y devuelve la y de la fila siguiente.
 
@@ -318,6 +352,22 @@ def fila(
     if fondo is not None:
         c.setFillColor(fondo)
         c.rect(x0, tope - paso, sum(anchos), paso, stroke=0, fill=1)
+    if centrar is None:
+        # Todas las filas se centran; la unica excepcion es la que trae su propio
+        # borde de arriba porque arma el bloque a mano.
+        centrar = banda_tope is None
+    if centrar:
+        # Centrado vertical por tinta: se mide el alto real del texto que se dibuja
+        # (no la caja de la fuente) y se deja el mismo aire arriba que abajo.
+        ymin, ymax = 0.0, 0.0
+        for i, celda in enumerate(celdas):
+            textos = lineas.get(i, [str(celda)])
+            for k, ln in enumerate(textos):
+                alto_t, bajo_t = tinta(ln, size, negrita)
+                dy = k * (size + 1.8)
+                ymax = max(ymax, alto_t - dy)
+                ymin = min(ymin, bajo_t - dy)
+        y = (tope - paso) + (paso - (ymax - ymin)) / 2 - ymin
     c.setFillColor(ACENTO)
     c.setFont(fuente, size)
     # Ancho de la parte decimal (",0"): con esto la coma de todos los numeros de
@@ -889,7 +939,7 @@ class Ficha:
             c.setFillColor(ACENTO)
             c.setFont("Helvetica-Bold", fs(7.2))
             c.drawString(MARGEN + 2, y, p["cod"] + ".")
-            y = parrafo(c, p["metodo"], y, size=7.2, leading=9.4, x=MARGEN + 16, ancho=W - 2 * MARGEN - 16)
+            y = parrafo(c, p["metodo"], y, size=7.2, leading=9.4, x=MARGEN + 18, ancho=W - 2 * MARGEN - 18)
         return y
 
     def medidas(self, c: canvas.Canvas) -> None:
