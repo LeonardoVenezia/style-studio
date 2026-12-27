@@ -267,6 +267,7 @@ def fila(
     fondo: Color | None = None,
     alinea: list[str] | None = None,
     wrap: tuple[int, ...] = (),
+    pad_der: float = 4,
 ) -> float:
     alinea = alinea or ["l"] * len(celdas)
     size = fs(size)
@@ -295,21 +296,37 @@ def fila(
         c.rect(x0, y - alto_total + 4, sum(anchos), alto_total, stroke=0, fill=1)
     c.setFillColor(ACENTO)
     c.setFont(fuente, size)
+    # Ancho de la parte decimal (",0"): con esto la coma de todos los numeros de
+    # una columna cae en la misma vertical, aunque el entero tenga 1, 2 o 3 cifras.
+    ancho_dec = c.stringWidth(",0", fuente, size)
     x = x0
     for i, (celda, ancho) in enumerate(zip(celdas, anchos, strict=False)):
         t = str(celda)
+        alin = alinea[i] if i < len(alinea) else "l"
+        if alin == "d" and i not in lineas:
+            ent, _, dec = t.rpartition(",")
+            if ent:
+                dec = "," + dec
+            else:
+                ent, dec = t, ""
+            derecha = x + ancho - pad_der
+            c.drawRightString(derecha - ancho_dec, y, ent)
+            if dec:
+                c.drawString(derecha - ancho_dec, y, dec)
+            x += ancho
+            continue
         if i in lineas:
             for k, ln in enumerate(lineas[i]):
                 yy = y - k * (size + 1.8)
-                if alinea[i] == "r":
-                    c.drawRightString(x + ancho - 4, yy, ln)
-                elif alinea[i] == "c":
+                if alin == "r":
+                    c.drawRightString(x + ancho - pad_der, yy, ln)
+                elif alin == "c":
                     c.drawCentredString(x + ancho / 2, yy, ln)
                 else:
                     c.drawString(x + 3, yy, ln)
-        elif alinea[i] == "r":
-            c.drawRightString(x + ancho - 4, y, t)
-        elif alinea[i] == "c":
+        elif alin == "r":
+            c.drawRightString(x + ancho - pad_der, y, t)
+        elif alin == "c":
             c.drawCentredString(x + ancho / 2, y, t)
         else:
             c.drawString(x + 3, y, t)
@@ -666,13 +683,13 @@ class Ficha:
         yn -= 14
         anchos = [110, 55, 250, 55]
         fila(c, yn, ["Zona", "Margen", "Piezas donde aplica", "Tramos"], MARGEN, anchos, size=7, alto=13, negrita=True, fondo=CLARO,
-             alinea=["l", "r", "l", "r"])
+             alinea=["l", "r", "l", "r"], pad_der=8)
         yn -= 13
         for k, z in enumerate(d["zonas"]):
             fila(c, yn, [NOMBRE_ZONA.get(z["zona"], z["zona"]), f"{n(z['margen'])} cm",
                          ", ".join(NOMBRE_PIEZA.get(p, p) for p in z["piezas"]), z["tramos"]],
                  MARGEN, anchos, size=6.8, alto=alto_fila, fondo=None if k % 2 else Color(0.965, 0.965, 0.965),
-                 alinea=["l", "r", "l", "r"])
+                 alinea=["l", "r", "l", "r"], pad_der=8)
             yn -= alto_fila
         c.setFont("Helvetica", fs(7))
         c.setFillColor(GRIS)
@@ -742,7 +759,7 @@ class Ficha:
         ]
         for k, (a, b) in enumerate(filas):
             fila(c, yn, [a, b], MARGEN, [200, 90], size=7, alto=12, fondo=None if k % 2 else Color(0.965, 0.965, 0.965),
-                 alinea=["l", "r"])
+                 alinea=["l", "r"], pad_der=8)
             yn -= 12
         yn -= 12
         c.setFont("Helvetica", fs(7.4))
@@ -774,15 +791,16 @@ class Ficha:
         y = parrafo(c, "Medidas de la prenda terminada, no del cuerpo. La tolerancia es la propuesta de esta revisión y se acuerda con el taller antes de la "
                        "muestra. El escalado es la diferencia entre talles consecutivos, calculada sobre esta misma curva.", y)
         y -= 10
-        anchos = [18, 158, 26] + [31] * 7 + [42]
-        fila(c, y, ["", "Punto de medida", "Tol.", *TALLES, "Escalado"], MARGEN, anchos, size=6.6, alto=18, negrita=True, fondo=CLARO,
-             alinea=["c", "l", "c"] + ["r"] * 8)
+        anchos = [18, 140, 30] + [34] * 7 + [14] + [40]
+        alineacion = ["c", "l", "d"] + ["d"] * 7 + ["c", "d"]
+        fila(c, y, ["", "Punto de medida", "Tol.", *TALLES, "", "Escalado"], MARGEN, anchos, size=6.6, alto=18, negrita=True,
+             fondo=CLARO, alinea=alineacion, pad_der=6)
         y -= 18
         for k, p in enumerate(self.poms):
             vals = [d["talles"][t][p["cod"]] for t in TALLES]
             esc = (vals[-1] - vals[0]) / (len(vals) - 1)
-            fila(c, y, [p["cod"], p["nombre"], p["tol"]] + [n(v) for v in vals] + [n(esc)], MARGEN, anchos, size=6.9, alto=15,
-                 fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["c", "l", "c"] + ["r"] * 8)
+            fila(c, y, [p["cod"], p["nombre"], p["tol"]] + [n(v) for v in vals] + ["", n(esc)], MARGEN, anchos, size=6.9,
+                 alto=15, fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=alineacion, pad_der=6)
             y -= 15
             c.setFillColor(GRIS)
             c.setFont("Helvetica-Oblique", fs(6.3))
@@ -809,12 +827,12 @@ class Ficha:
         y -= 6
         anchos3 = [120] + [31] * 7
         fila(c, y, ["Medida del cuerpo", *TALLES], MARGEN, anchos3, size=6.8, alto=14, negrita=True, fondo=CLARO,
-             alinea=["l"] + ["r"] * 7)
+             alinea=["l"] + ["d"] * 7, pad_der=8)
         y -= 14
         campos = CUERPO_FAMILIA.get(self.d["familia"], [])
         for k, (nombre, campo) in enumerate(campos):
             fila(c, y, [nombre] + [n(d["talles"][t]["_cuerpo"].get(campo, 0)) for t in TALLES], MARGEN, anchos3, size=6.8, alto=12,
-                 fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l"] + ["r"] * 7)
+                 fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l"] + ["d"] * 7, pad_der=8)
             y -= 12
         c.showPage()
 
@@ -914,15 +932,16 @@ class Ficha:
         y = parrafo(c, "Una línea por unión: la costura dice cómo se apoyan las telas (ISO 4916) y la puntada cómo se cruza el hilo (ISO 4915). Van juntas porque "
                        "una sin la otra deja la operación a interpretación. SPI es puntadas por pulgada.", y)
         y -= 8
-        anchos = [54, 92, 44, 40, 80, 34, 34, 137]
+        anchos = [50, 86, 42, 38, 90, 38, 42, 128]
         fila(c, y, ["Área", "Operación", "Costura", "Puntada", "Máquina", "SPI", "Margen", "Control"], MARGEN, anchos, size=6.6,
-             alto=16, negrita=True, fondo=CLARO, alinea=["l", "l", "c", "c", "l", "c", "r", "l"])
+             alto=16, negrita=True, fondo=CLARO, alinea=["l", "l", "c", "c", "l", "r", "d", "l"], pad_der=6)
         y -= 16
         for k, op in enumerate(d["operaciones"]):
-            y = fila(c, y, [NOMBRE_PIEZA.get(op["area"], op["area"]), op["operacion"], op["costura"], op["puntada"], op["maquina"],
+            area = NOMBRE_PIEZA.get(op["area"]) or NOMBRE_ZONA.get(op["area"]) or str(op["area"]).capitalize()
+            y = fila(c, y, [area, op["operacion"], op["costura"], op["puntada"], op["maquina"],
                             op["spi"], n(op["margen"]), CONTROL.get(op["operacion"], "")], MARGEN, anchos, size=6.5, alto=15,
-                     fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l", "l", "c", "c", "l", "c", "r", "l"],
-                     wrap=(7,))
+                     fondo=None if k % 2 else Color(0.965, 0.965, 0.965), alinea=["l", "l", "c", "c", "l", "r", "d", "l"], pad_der=6,
+                     wrap=(4, 7))
             y -= 3
         y -= 14
         c.setFillColor(ACENTO)
