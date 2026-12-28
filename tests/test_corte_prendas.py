@@ -491,8 +491,12 @@ def test_la_remera_sin_mapa_declara_el_control_no_aplicable() -> None:
 def test_la_remera_sin_mapa_no_revienta_al_verificar() -> None:
     # Antes el control buscaba el escote por nombre y tiraba IndexError con el mapa oculto.
     report = verificar(_remera_sin_mapa(), cobertura=False, forma=False)
-    assert [i.code for i in report.no_aplicables] == ["forma_remera"]
-    assert not [i for i in report.issues if i.code == "forma_remera"]
+    codigos = [i.code for i in report.no_aplicables]
+    assert "forma_remera" in codigos
+    # Sin etiquetas de borde tampoco se puede calcular el contorno de corte: se declara
+    # no aplicable en vez de inventar un cruce (mismo limite conocido).
+    assert "linea_cruzada" in codigos
+    assert not [i for i in report.issues if i.code in ("forma_remera", "linea_cruzada")]
 
 
 def test_la_remera_con_mapa_mide_lo_mismo() -> None:

@@ -37,7 +37,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from corpus import Caso, ciego
 from corpus import casos as casos_corpus
-from recuperar import recuperar
+from recuperar import DESCARTES, recuperar
 
 from api.corte import armar_corte
 from engine.corte.geometry import Cubic, Line, Outline
@@ -203,7 +203,9 @@ def evaluar(caso: Caso, params: object) -> dict[str, object]:
     # Con el mapa declarado disponible (molde propio) las costuras con ease se
     # consultan, no se buscan: el par lo dice el mapa y solo se comprueba que sus
     # largos entren en la ease declarada.
+    DESCARTES.clear()
     rec_decl = recuperar(oculto, CONFIGS["fruncido"], declaradas=patron.seams)
+    fila["declaradas_descartes"] = dict(DESCARTES)
     fila["configs"][CON_DECLARACION] = _medir(  # type: ignore[index]
         patron, oculto, roto, comp_decl, nodos_decl, rec_decl, params
     )
@@ -290,6 +292,14 @@ def main() -> None:
             },
             "extras": sum(f["configs"][nombre]["extras"] for f in filas),  # type: ignore[index]
             "fusiones": sum(f["configs"][nombre]["fusiones"] for f in filas),  # type: ignore[index]
+            # Por que se cayo una declarada: no cierra contra lo medido, o el tramo
+            # no existe con esos indices. Se cuentan por separado.
+            "declaradas_descartes": dict(
+                sum(
+                    (Counter(f.get("declaradas_descartes", {})) for f in filas),  # type: ignore[arg-type]
+                    Counter(),
+                )
+            ),
         }
 
     salida = pathlib.Path(__file__).resolve().parent / "resultados.json"

@@ -34,6 +34,7 @@ Lo que el recuperador NO ve: nombres de costura, etiquetas de borde
 from __future__ import annotations
 
 import itertools
+from collections import Counter
 from dataclasses import dataclass
 
 from engine.corte.geometry import P
@@ -47,6 +48,11 @@ RATIOS = {"embebido": (0.84, 0.86), "fruncido": (0.655, 0.680)}
 # `lado_a` y sobra hasta EASE_MAX. Una ventana simetrica aceptaria una copa mas
 # corta que su sisa, que es lo contrario de lo que la costura declara.
 EASE_MAX = 1.0
+# Por que se cae una costura declarada, contado por separado: `no_cierra` es que sus
+# largos no entran en la ease declarada; `tramo_inexistente` es que el borde no
+# aparece con esos indices. Sin separarlos, las dos se leen como "la geometria no la
+# encontro", que es otra cosa.
+DESCARTES: Counter[str] = Counter()
 UMBRAL = 0.55  # puntaje minimo para aceptar un par
 
 
@@ -169,9 +175,10 @@ def clase_de(a: Tramo, b: Tramo, clases: tuple[str, ...]) -> str | None:
         if nombre == "igual":
             continue
         if nombre == "ease":
-            # Diferencia chica y en una sola direccion: el lado que sobra puede
-            # sobrar hasta EASE_MAX, nunca faltar.
-            if TOL < hi - lo <= EASE_MAX:
+            # Diferencia chica y en una sola direccion: `a` es el lado que sobra y
+            # sobra hasta EASE_MAX. Nunca se admite un `a` mas corto que `b`, que
+            # seria declarar una copa mas corta que su sisa.
+            if TOL < a.largo - b.largo <= EASE_MAX:
                 return nombre
             continue
         r0, r1 = RATIOS[nombre]
@@ -232,6 +239,9 @@ def _candidatos(ts: list[Tramo], clases: tuple[str, ...]) -> list[tuple[float, T
             continue
         if not _misma_pieza_plausible(a, b):
             continue
+        if "ease" in clases and a.largo < b.largo:
+            # El lado que sobra tiene que quedar en `a`: la ease se declara positiva.
+            a, b = b, a
         clase = clase_de(a, b, clases)
         if clase is None:
             continue
@@ -346,16 +356,25 @@ def _pares_declarados(
     indice = {(t.pieza, t.i, t.j): t for t in ts}
     fijos: list[tuple[Tramo, Tramo, float]] = []
     for s in declaradas or ():
-        if s.ease_cm <= TOL or len(s.lado_a) != 1 or len(s.lado_b) != 1:
+        if s.ease_cm <= TOL:
+            continue
+        if len(s.lado_a) != 1 or len(s.lado_b) != 1:
+            # La costura declarada tiene varios tramos de un lado (escote contra rib,
+            # volado fruncido): no es un par de tramos y no se consulta aca.
+            DESCARTES["varios_tramos"] += 1
             continue
         (ka, ra), (kb, rb) = s.lado_a[0], s.lado_b[0]
         a = indice.get((ka, ra[0], ra[1]))
         b = indice.get((kb, rb[0], rb[1]))
         if a is None or b is None:
+            # El tramo declarado no existe con esos indices: el borde se partio
+            # distinto al construir el tramo.
+            DESCARTES["tramo_inexistente"] += 1
             continue
         # No se busca: se consulta. El par lo dice el mapa; lo unico que se
         # comprueba es que sus largos entren en la ease declarada.
         if abs(a.largo - b.largo - s.ease_cm) > TOL:
+            DESCARTES["no_cierra"] += 1
             continue
         fijos.append((a, b, s.ease_cm))
     return fijos

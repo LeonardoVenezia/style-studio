@@ -74,17 +74,27 @@ def _dist_borde(p: P, poly: list[P]) -> float:
 
 def _controles_pieza(piece: Piece, params: ParametrosCorte, report: CorteReport) -> None:
     costura = piece.outline.closed().points(n=16)
-    corte = outline_corte(piece, params).points(n=1)[:-1] or []
     if autointersecciones(costura):
         report.add("linea_cruzada", f"{piece.key}: la linea de costura se cruza consigo misma")
-    if autointersecciones(corte):
-        report.add("linea_cruzada", f"{piece.key}: el contorno de corte se cruza consigo mismo")
-    # La linea de costura debe quedar adentro de la de corte (margen >= 0).
-    afuera = [p for p in costura if not _dentro(p, corte) and _dist_borde(p, corte) > EPS]
-    if afuera:
-        report.add(
-            "costura_fuera_del_corte", f"{piece.key}: {len(afuera)} puntos de costura afuera"
+    # El contorno de corte sale de las etiquetas de borde: sin ellas no hay forma de
+    # saber que tramo lleva margen y cual no. Ese control se declara no aplicable en
+    # vez de inventar un contorno de corte que se cruza solo. Lo que sigue (pinzas,
+    # hilo) se mide contra la linea de costura y se controla igual.
+    if not piece.edges:
+        report.no_aplica(
+            "linea_cruzada",
+            f"{piece.key}: sin mapa de costuras no se controla el contorno de corte (limite conocido)",
         )
+    else:
+        corte = outline_corte(piece, params).points(n=1)[:-1] or []
+        if autointersecciones(corte):
+            report.add("linea_cruzada", f"{piece.key}: el contorno de corte se cruza consigo mismo")
+        # La linea de costura debe quedar adentro de la de corte (margen >= 0).
+        afuera = [p for p in costura if not _dentro(p, corte) and _dist_borde(p, corte) > EPS]
+        if afuera:
+            report.add(
+                "costura_fuera_del_corte", f"{piece.key}: {len(afuera)} puntos de costura afuera"
+            )
     # Pinzas, hilo y piques dentro de la pieza (en la linea de costura).
     for k, d in enumerate(piece.darts):
         for nombre, pt in (("punta", d.apex), ("borde 1", d.p1), ("borde 2", d.p2)):

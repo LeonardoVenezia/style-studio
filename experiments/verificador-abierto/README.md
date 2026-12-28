@@ -232,8 +232,9 @@ costura declarada:
 | costado_cuerpo | 2 |
 
 **2. Estado por molde, con motivo.** 0 completos, 37 parciales, 17 fallan. Con el
-mapa recuperado **52/54** moldes buenos verifican y **54/54** rotos se detectan
-(igual que antes). Por familia: remera 12 parciales, pollera 15 parciales,
+mapa recuperado **54/54** moldes buenos verifican y **54/54** rotos se detectan
+(eran 52/54 antes de arreglar el control del contorno de corte, ver la
+actualización del 28-dic). Por familia: remera 12 parciales, pollera 15 parciales,
 pollera de volados 3 parciales + 6 fallan, pantalón 5 parciales + 4 fallan,
 vestido 2 parciales + 7 fallan.
 
@@ -259,6 +260,59 @@ El medidor no corría en main entre `a042bcd` y `1605c6e`: con el mapa oculto, e
 control de forma de la remera buscaba el escote por nombre y tiraba IndexError en
 12 de los 54 moldes. Ese commit lo declara no aplicable (límite conocido) y desde
 ahí el medidor vuelve a correr.
+
+### Actualización 28-dic-2026: la ease de la copa y los dos números
+
+D115 hace que cada mitad de la copa mida su sisa + 1 cm de ease. Eso rompe la
+igualdad exacta de largos, que era la única señal que hacía único el
+emparejamiento copa-sisa. Los dos números, medidos en `782b14f`:
+
+| | componentes | % | moldes que verifican | detectan el roto | fusiones |
+|---|---|---|---|---|---|
+| **sin declaración** (prenda ajena) | 122/270 | **45,2 %** | 54/54 | 54/54 | 50 |
+| **con el mapa declarado** (molde propio) | 176/270 | **65,2 %** | 54/54 | 54/54 | 27 |
+
+El 45,2 % es el piso para prendas ajenas. El 65,2 % es el número de nuestros
+moldes: con el mapa disponible, emparejar no es una búsqueda, es una consulta.
+`recuperar(..., declaradas=...)` toma el par que el mapa declara, comprueba que
+sus largos entren en la ease declarada (|a − b − ease| ≤ 0,5 cm) y sigue con
+geometría para el resto. Si el par declarado no cierra, no se toma: no se
+reemplaza por el mejor candidato.
+
+**Qué sale por declaración y qué por geometría.** De las 270 componentes, las 42
+de `copa_sisa` (21 de espalda + 21 de delantera) salen por declaración y ninguna
+por puntaje: los pares forzados se llaman `d*_declarada` y los 42 son de esos, uno
+a uno, sin un segmento repetido. Los otros 134 componentes que sí se recuperan
+siguen saliendo de `emparejar`, por geometría. El mapa no se volvió declarativo:
+sólo la ease se consulta.
+
+**Las declaradas que no se consultan, contadas por motivo** (`resumen.por_config
+.<cfg>.declaradas_descartes`): 42 con `varios_tramos` (el rib contra el escote, los
+fruncidos, la manga: no son pares de tramo contra tramo), 0 con `no_cierra`
+(los largos no entran en la ease declarada) y 0 con `tramo_inexistente` (el borde
+no aparece con esos índices). Antes las tres se veían igual, como "la geometría no
+la encontró".
+
+**El molde que cambió de veredicto.** `vestido/XL/manga=42.0` marcaba
+`linea_cruzada` en la pieza `manga` con el mapa recuperado, y bajaba el conteo a
+51/54. No era un defecto del molde ni de la costura forzada
+(`d00_declarada`: manga (0,1) contra cuerpo_espalda (2,3), ease 1,0;
+`d01_declarada`: manga (1,2) contra cuerpo_delantera (2,3), ease 1,0): era el
+verificador leyendo un molde **sin etiquetas de borde**. El contorno de corte se
+calcula con esas etiquetas; sin ellas el control inventaba un contorno que se
+cruzaba solo. Aislado: el molde ciego sin ninguna costura ya marcaba el mismo
+cruce, y el molde declarado con el mismo mapa recuperado verificaba. Ahora
+`controles.py` declara ese control no aplicable cuando la pieza no trae etiquetas,
+y los 54 moldes verifican con el mapa recuperado, en las dos configuraciones.
+
+**La clase `ease` geométrica queda apagada.** Con la ventana de 1 cm y sin
+declaración, el par cruzado (copa de la espalda contra sisa delantera, diferencia
+0,553) puntúa 0,893 y el par bueno (diferencia 1,000) 0,882: la geometría no tiene
+con qué separarlos. Prendida, la cobertura sube de 122 a 123 de 270 y mete 38
+pares que no existen en el mapa. La ventana es de una sola mano (`TOL < a − b ≤
+EASE_MAX`, con el lado que sobra en `a`): una copa más corta que su sisa no se
+puede declarar. El medidor la corre aparte (configuración `ease`) para que el
+número quede a la vista.
 
 ---
 

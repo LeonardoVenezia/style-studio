@@ -57,3 +57,30 @@ def test_forma_remera_estandar_en_talle_m() -> None:
     assert 0.45 <= m["copa_sobre_sisa"] <= 0.70
     assert m["sisa_monotona"] == 1.0
     assert m["ancho_dif"] == 0.0 and m["largo_dif"] == 0.0
+
+def test_pieza_sin_etiquetas_sigue_controlando_pinza_e_hilo() -> None:
+    # Sin etiquetas de borde no se puede calcular el contorno de corte, y ese control
+    # se declara no aplicable. La pinza y el hilo se miden contra la linea de costura,
+    # asi que se siguen controlando: un return temprano los dejaba sin cobertura.
+    pat = draft_pollera(MedidasCuerpo.desde_talle("M"), "M")
+    trasera = pat.piece("trasera")
+    d = trasera.darts[0]
+    ciega = replace(
+        trasera,
+        edges=(),
+        darts=(replace(d, apex=(d.apex[0], -30.0)), *trasera.darts[1:]),
+        grainline=((200.0, 0.0), (200.0, 60.0)),
+    )
+    pat2 = replace(
+        pat,
+        pieces=tuple(ciega if p.key == "trasera" else replace(p, edges=()) for p in pat.pieces),
+        # Los objetivos se miden sobre bordes con nombre (costado a tal altura): sin
+        # etiquetas no aplican, y aca se esta midiendo el control de la pieza.
+        objetivos=(),
+    )
+    rep = verificar(pat2)
+    codigos = {i.code for i in rep.issues}
+    assert "pinza_fuera" in codigos
+    assert "hilo_fuera" in codigos
+    assert "linea_cruzada" not in codigos
+    assert "linea_cruzada" in {i.code for i in rep.no_aplicables}
