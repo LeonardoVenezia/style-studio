@@ -55,6 +55,10 @@ FRACCION_CODO = 0.45
 # Pinza de codo: boca de 2,5 cm y 8 cm de largo desde el borde de la espalda.
 # ASUNCION: es la medida clasica para que el codo doble sin tirar; ver
 # docs/fuentes.md.
+# Holgura de manga sobre el contorno de brazo (D116): el ancho del tubo sale del brazo,
+# no del largo de copa. 3 cm de contorno es lo habitual en manga encajada de punto
+# (2 a 4 cm); el ancho ya no se mueve si cambia la copa.
+HOLGURA_MANGA = 3.0
 PINZA_CODO_ANCHO = 2.5
 PINZA_CODO_LARGO = 8.0
 # Forma del escote delantero. La espalda queda redonda y baja como en la fuente: lo que
@@ -293,7 +297,7 @@ def cap_con_holgura(armhole_e: float, armhole_d: float) -> tuple[float, float, f
 
 
 def _draft_sleeve(
-    target_cap: float,
+    brazo: float,
     sisa: float,
     largo_manga: float,
     boca: float | None = None,
@@ -303,8 +307,12 @@ def _draft_sleeve(
     target_espalda: float | None = None,
     target_delantera: float | None = None,
 ) -> MangaTrazo:
-    """Manga cuya copa mide `target_cap`. Resuelve el biceps por biseccion
-    (determinista, 60 iteraciones ~ exactitud 1e-12).
+    """Manga encajada: el ancho del tubo sale del brazo y la copa de la sisa.
+
+    El biceps es `(brazo + HOLGURA_MANGA) / 2`: la manga se mide contra el brazo, no
+    contra el largo de copa, asi una copa mas larga no infla la manga (D116). La forma
+    de cada mitad de copa se resuelve por biseccion sobre `k` para que mida su sisa mas
+    la holgura de copa.
 
     `boca` es el ancho total del puno: si no viene, el clasico de manga corta
     (biceps - 4 cm, o sea 2 cm menos por lado). Para manga larga se pasa el
@@ -320,31 +328,47 @@ def _draft_sleeve(
     altura = sisa * 0.58  # ASUNCION: copa de tejido de punto (algo mas baja que en tejido plano)
 
     def media_copa(
-        w: float, izquierda: bool, k: float = 1.0
+        w: float, izquierda: bool, k: float = 1.0, h: float | None = None
     ) -> Cubic:
         """Media copa en S. `k` escala la altura de los puntos de control: con k=0 la
-        media copa es la cuerda recta (lo mas corta posible) y crece con k."""
+        media copa es la mas larga y se acorta al crecer k."""
+        alto = altura if h is None else h
         top: P = (0.0, 0.0)
-        axila: P = (-w, altura) if izquierda else (w, altura)
+        axila: P = (-w, alto) if izquierda else (w, alto)
         if izquierda:
             # Espalda: sube empinada desde la axila y se aplana arriba.
-            return Cubic(axila, (-w * 0.9, altura * 0.38 * k), (-w * 0.45, 0.0), top)
+            return Cubic(axila, (-w * 0.9, alto * 0.38 * k), (-w * 0.45, 0.0), top)
         # Delantera: algo mas profunda que la de la espalda.
-        return Cubic(top, (w * 0.4, 0.0), (w * 0.85, altura * 0.45 * k), axila)
+        return Cubic(top, (w * 0.4, 0.0), (w * 0.85, alto * 0.45 * k), axila)
 
-    def cap_outline(w: float) -> Outline:
-        # Copa en S: sube empinada desde la axila y se aplana arriba. El lado de la
-        # delantera (derecha) es algo mas profundo que el de la espalda (izquierda).
-        return Outline([media_copa(w, True), media_copa(w, False)])
+    w = (brazo + HOLGURA_MANGA) / 2.0
 
-    lo, hi = 4.0, 40.0
-    for _ in range(60):
-        mid = (lo + hi) / 2.0
-        if cap_outline(mid).length() < target_cap:
-            lo = mid
-        else:
-            hi = mid
-    w = (lo + hi) / 2.0
+    # El ancho sale del brazo, asi que el largo de copa lo resuelve la altura de copa:
+    # con un tubo ancho y una copa alta, la copa se pasa de largo y no entra en la sisa.
+    # Se mantiene la altura de la regla (0,58 de la sisa) mientras alcance y, si no, se
+    # mueve lo justo hasta que cada mitad llegue a su sisa mas la holgura (D116).
+    def _alcanza(h: float, objetivo: float, izquierda: bool) -> bool:
+        largo_max = seg_length(media_copa(w, izquierda, 0.0, h))
+        largo_min = seg_length(media_copa(w, izquierda, 2.0, h))
+        return largo_min - 1e-9 <= objetivo <= largo_max + 1e-9
+
+    objetivos = [
+        (objetivo, izquierda)
+        for objetivo, izquierda in ((target_espalda, True), (target_delantera, False))
+        if objetivo is not None
+    ]
+    if objetivos and not all(_alcanza(altura, obj, izq) for obj, izq in objetivos):
+        base = altura
+        for paso in range(1, 121):
+            for h in (base - 0.25 * paso, base + 0.25 * paso):
+                if h <= 0.0:
+                    continue
+                if all(_alcanza(h, obj, izq) for obj, izq in objetivos):
+                    altura = h
+                    break
+            else:
+                continue
+            break
 
     # Cada mitad de la copa tiene que medir lo que SU sisa, no solo la suma: si la
     # copa se ajusta nada mas que al total, la mitad de la espalda puede caer en la
@@ -461,9 +485,9 @@ def draft_remera(
 
     armhole_e = espalda_half.sisa.length()
     armhole_d = delantera_half.sisa.length()
-    copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
+    _copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
     sleeve = _draft_sleeve(
-        copa_total,
+        medidas.brazo,
         medidas.sisa,
         largo_manga,
         target_espalda=copa_espalda,

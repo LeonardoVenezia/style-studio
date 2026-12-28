@@ -13,6 +13,7 @@ from dataclasses import dataclass, fields, replace
 
 from engine.estimaciones import (
     boca_pierna_desde_cintura,
+    brazo_desde_busto,
     cuello_desde_busto,
     espalda_desde_busto,
     hombro_desde_busto,
@@ -70,6 +71,9 @@ class MedidasCuerpo:
     hombro: float
     espalda: float
     sisa: float
+    # Contorno de brazo relajado: es lo que ancla el ancho de la manga (D116). No sale
+    # de una formula del busto: viene de la tabla del cuerpo o de la medida real.
+    brazo: float
     muneca: float
     largo_manga: float
     # Altura de la persona (cm). Si viene, escala las verticales estimadas
@@ -99,6 +103,7 @@ class MedidasCuerpo:
             hombro=hombro_desde_busto(s.bust_cm),
             espalda=espalda_desde_busto(s.bust_cm),
             sisa=sisa_desde_busto(s.bust_cm),
+            brazo=s.upper_arm_cm,
             muneca=s.wrist_cm,
             largo_manga=s.sleeve_length_cm,
             alto=alto,
@@ -127,6 +132,7 @@ class MedidasCuerpo:
                 "espalda": espalda_desde_busto(busto),
                 "sisa": sisa_desde_busto(busto),
                 "nuca_a_cintura": nuca_a_cintura(busto),
+                "brazo": brazo_desde_busto(busto),
             }
             for clave, valor in derivadas.items():
                 if clave not in medidas:

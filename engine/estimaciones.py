@@ -29,6 +29,16 @@ def hombro_desde_busto(busto: float) -> float:
     return 12.25 + 0.0625 * (busto - 88.0)
 
 
+def brazo_desde_busto(busto: float) -> float:
+    """Contorno de brazo relajado: ajuste lineal de la propia tabla del cuerpo.
+
+    La tabla da 28,3 cm en busto 84 y 34,4 en 110; la recta que pasa por esos dos
+    puntos es 28,3 + 0,2346 * (busto - 84) y reproduce los siete talles dentro de
+    0,1 cm. Se usa cuando la persona da su busto y no su brazo (D116).
+    """
+    return 28.3 + 0.2346 * (busto - 84.0)
+
+
 def espalda_desde_busto(busto: float) -> float:
     """Ancho de espalda: 34,4 cm en busto 88, +/-1 cm por 4 cm de busto.
 

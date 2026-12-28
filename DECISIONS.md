@@ -2313,3 +2313,23 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
 - **Consecuencia:** `cap_con_holgura` reparte la holgura y la usan los tres moldes. El
   verificador controla `copa_menos_sisa` entre 1,5 y 3 cm, y un test lo fija por familia y
   talle.
+
+## D116 - El ancho de la manga sale del brazo, no del largo de copa (28-dic-2026)
+
+- **Contexto:** al agregar la holgura de copa (D115), el ancho del tubo se movio 1,24 cm por
+  mitad. La causa: `_draft_sleeve` resolvia el ancho por biseccion sobre el largo de copa, o
+  sea que la manga se medía contra la copa y no contra el brazo. Ademas `MedidasCuerpo` no
+  llevaba el contorno de brazo, asi que el trazado no podia verlo.
+- **Decision:** el contorno del tubo es el contorno de brazo mas 3 cm de holgura. El largo de
+  copa lo resuelve la altura de copa: se mantiene 0,58 de la sisa mientras alcance y, si el
+  tubo es ancho, la altura baja lo justo para que la copa entre en la sisa con su holgura.
+- **Por que:** una manga se mide contra el brazo. Si el ancho sale de la copa, cualquier
+  cambio en la sisa o en la holgura de copa ensancha la manga sin que nadie lo haya pedido, y
+  el error crece con el talle (daba 3,98 cm de holgura en la XS y 2,37 en la 3XL).
+- **Alternativas:** (a) dejar el ancho derivado de la copa: la manga cambia de ancho por un
+  motivo que no es el brazo; (b) bajar la altura de copa para disimular el ensanche: es tapar
+  el numero en vez de arreglar la construccion.
+- **Consecuencia:** `MedidasCuerpo` lleva `brazo` (tabla o medida real) y, si la persona da
+  su busto, se deriva del busto con la recta de la tabla. La holgura de copa queda en 2 cm
+  exactos en todos los talles y la manga mide brazo + 3 cm. Un test fija las dos cosas por
+  familia y talle.

@@ -196,9 +196,9 @@ def draft_vestido(
     manga_larga = largo_manga >= MANGA_LARGA_MIN
     if boca is None and manga_larga:
         boca = medidas.muneca + HOLGURA_PUNO
-    copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
+    _copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
     sleeve = _draft_sleeve(
-        copa_total,
+        medidas.brazo,
         medidas.sisa,
         largo_manga,
         boca,

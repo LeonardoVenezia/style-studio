@@ -465,7 +465,7 @@ METRICAS_REMERA_M = {
     "hombro_largo": 12.5,
     "hombro_pendiente": 16.642551,
     "largo_dif": 0.0,
-    "manga_biceps": 33.549126,
+    "manga_biceps": 33.2,
     "sisa_dif_espalda_delantera": 0.0,
     "sisa_flecha": 2.911509,
     "sisa_monotona": 1.0,
@@ -532,3 +532,27 @@ def test_la_copa_va_mas_larga_que_la_sisa(familia: str, talle: str) -> None:
     )
     holgura = copa - sisa
     assert 1.5 <= holgura <= 3.0, f"{familia} {talle}: la copa mide {copa:.2f} y la sisa {sisa:.2f}"
+
+
+@pytest.mark.parametrize("familia", ["remera", "buzo", "vestido"])
+@pytest.mark.parametrize("talle", ["XS", "S", "M", "L", "XL"])
+def test_el_ancho_de_manga_sale_del_brazo(familia: str, talle: str) -> None:
+    """D116: el tubo de la manga se mide contra el brazo, no contra la copa.
+
+    Si el ancho saliera del largo de copa, una copa mas larga ensancharia la manga. Se
+    fija que el contorno del tubo sea el del brazo mas su holgura, en todos los talles,
+    y que la copa siga entrando en la sisa con la holgura de copa.
+    """
+    from api.corte import CorteRequest, armar_corte
+    from engine.corte.costuras import HOLGURA_COPA
+    from engine.corte.medidas import MedidasCuerpo
+    from engine.corte.remera import HOLGURA_MANGA
+
+    patron, _params = armar_corte(CorteRequest(familia=familia, talle=talle))
+    brazo = MedidasCuerpo.desde_talle(talle).brazo
+    manga = patron.piece("manga")
+    puntos = manga.outline.closed().points(n=64)
+    ancho = max(p[0] for p in puntos) - min(p[0] for p in puntos)
+    assert ancho == pytest.approx(brazo + HOLGURA_MANGA, abs=0.02)
+    sisa = patron.meta["sisa_espalda"] + patron.meta["sisa_delantera"]
+    assert patron.meta["copa"] == pytest.approx(sisa + HOLGURA_COPA, abs=0.05)

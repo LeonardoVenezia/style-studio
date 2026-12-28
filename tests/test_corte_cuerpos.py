@@ -95,9 +95,10 @@ def test_molde_remera_sobre_el_cuerpo_fbal() -> None:
     assert patron.meta["copa"] == pytest.approx(
         patron.meta["sisa_espalda"] + patron.meta["sisa_delantera"] + HOLGURA_COPA, abs=0.02
     )
-    # El ancho de manga lo resuelve la biseccion sobre el largo de copa: con la copa
-    # mas larga el tubo queda algo mas ancho (16,41 contra 15,17 de antes de D115).
-    assert patron.meta["biceps"] == pytest.approx(16.41, abs=0.02)
+    # El ancho de manga sale del brazo, no del largo de copa (D116): este cuerpo tiene
+    # busto 87,5, asi que el brazo se re-deriva del busto (29,12) y el tubo queda en
+    # (29,12 + 3,0) / 2 = 16,06 de media manga.
+    assert patron.meta["biceps"] == pytest.approx(16.06, abs=0.02)
 
 
 def test_molde_pollera_sobre_el_cuerpo_fbal() -> None:

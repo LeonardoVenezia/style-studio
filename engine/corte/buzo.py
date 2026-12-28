@@ -93,9 +93,9 @@ def draft_buzo(
     armhole_e = espalda_half.sisa.length()
     armhole_d = delantera_half.sisa.length()
     boca_manga = medidas.muneca + HOLGURA_BOCA_MANGA
-    copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
+    _copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
     sleeve = _draft_sleeve(
-        copa_total,
+        medidas.brazo,
         medidas.sisa,
         largo_manga,
         boca_manga,

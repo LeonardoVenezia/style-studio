@@ -298,6 +298,14 @@ Seccion agregada el 2026-12-06 con el motor de corte (`engine/corte/`).
   segun la fuente (pasos 1, 6, 7 y 15).
 - Pantalon: +4 cm en cadera (+0,5 delantero, +1,5 espalda por lado) y
   +1 cm en cintura, segun la fuente (pasos 9, 12, 17 y 20).
+- **Ancho de manga (D116):** el contorno del tubo es el contorno de brazo de la tabla
+  mas 3 cm de holgura (2 a 4 cm es lo habitual en manga encajada de punto). El ancho
+  sale del brazo y no del largo de copa: si saliera de la copa, una copa mas larga
+  ensancharia la manga. Cuando la persona da su busto y no su brazo, el brazo se deriva
+  del busto con la recta que pasa por los dos extremos de la tabla
+  (`brazo = 28,3 + 0,2346 * (busto - 84)`), que reproduce los siete talles dentro de
+  0,1 cm. El largo de copa lo resuelve la altura de copa: se mantiene 0,58 de la sisa
+  mientras alcance y, si el tubo es ancho, baja lo justo para que la copa entre.
 - **Holgura de copa (D115):** la copa de la manga va 2 cm mas larga que la sisa
   entera, 1 cm por lado, para tejido de punto; en tejido plano serian 3 a 4 cm. Esa
   diferencia es la que se reparte al coser. Si la copa mide igual que la sisa, la manga
