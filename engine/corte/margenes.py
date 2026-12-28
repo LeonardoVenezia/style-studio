@@ -179,19 +179,49 @@ def _cruce(a: P, b: P, c: P, d: P) -> P | None:
     return None
 
 
+def _largo_arco(pts: list[P], desde: int, hasta: int) -> float:
+    """Largo de la polilinea de `desde` a `hasta` avanzando, en indices ciclicos."""
+    n = len(pts)
+    total = 0.0
+    k = desde
+    while True:
+        total += p_dist(pts[k % n], pts[(k + 1) % n])
+        k += 1
+        if k % n == hasta % n or k - desde > n:
+            break
+    return total
+
+
 def _quitar_lazos(pts: list[P]) -> list[P]:
-    """Saca los lazos chicos que el offset deja en las esquinas de curvas:
-    reemplaza el tramo del lazo por el punto de cruce."""
-    for _ in range(20):
+    """Saca los lazos que el offset deja en las esquinas: reemplaza el tramo del
+    lazo por el punto de cruce.
+
+    El lazo se mide por LARGO, no por distancia de indices: cuando el cruce cae
+    junto al cierre del poligono (por ejemplo en la axila, donde el borde de la
+    copa lleva margen y el costado de la manga no), los dos indices estan a media
+    vuelta y el lazo quedaba. Se saca el arco mas corto de los dos.
+    """
+    for _ in range(40):
         n = len(pts)
+        if n < 4:
+            return pts
         for i in range(n):
             for j in range(i + 2, n):
                 if i == 0 and j == n - 1:
                     continue
                 x = _cruce(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])
-                if x is not None and j - i < n // 2:
+                if x is None:
+                    continue
+                adelante = _largo_arco(pts, i, j)
+                atras = _largo_arco(pts, j, i)
+                if adelante <= atras:
+                    # El lazo es el tramo de i a j: queda x en su lugar.
                     pts = [*pts[: i + 1], x, *pts[j + 1 :]]
-                    break
+                else:
+                    # El lazo cruza el cierre del poligono: se saca el tramo de
+                    # j a i (que pasa por el indice 0) y x cierra el resto.
+                    pts = [*pts[i + 1 : j + 1], x]
+                break
             else:
                 continue
             break

@@ -227,3 +227,34 @@ def test_el_margen_no_se_confunde_con_una_medida() -> None:
     # Un margen fuera de rango se ignora en vez de romper el pedido.
     fuera = interpretar("pollera con margen de costura 9")
     assert fuera.margen_costura is None
+
+
+def test_el_margen_cero_no_rompe_el_contorno_de_corte() -> None:
+    """Un pedido con margen de costura 0 tiene que dar un molde valido (D117).
+
+    Con margen 0 en los costados y margen de curva y dobladillo en los otros bordes,
+    el offset dejaba un lazo de 0,07 cm en la axila, pegado al cierre del poligono. El
+    control de auto-interseccion lo leia como un cruce y el pedido entero se caia con
+    `linea_cruzada`. El lazo se mide por largo y se saca, sin perder el contorno.
+    """
+    from api.corte import CorteRequest, armar_corte
+    from engine.corte.controles import autointersecciones
+
+    patron, params = armar_corte(CorteRequest(familia="remera", talle="M", margen_costura=0.0))
+    for pieza in patron.pieces:
+        corte = outline_corte(pieza, params).points(n=16)[:-1]
+        assert autointersecciones(corte) == 0, f"{pieza.key}: el contorno de corte se cruza"
+        costura = pieza.outline.closed().points(n=16)
+        assert len(corte) > 0.9 * len(costura), f"{pieza.key}: el contorno de corte se comio puntos"
+
+    manga = patron.piece("manga")
+    corte = outline_corte(manga, params).points(n=16)[:-1]
+    costura = manga.outline.closed().points(n=16)
+
+    def _dist(punto: tuple[float, float]) -> float:
+        return min(
+            distancia_minima([punto], costura[i], costura[(i + 1) % len(costura)])
+            for i in range(len(costura))
+        )
+
+    assert max(_dist(p) for p in corte) == pytest.approx(3.0, abs=0.1)

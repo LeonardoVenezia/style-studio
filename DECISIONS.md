@@ -2333,3 +2333,23 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   su busto, se deriva del busto con la recta de la tabla. La holgura de copa queda en 2 cm
   exactos en todos los talles y la manga mide brazo + 3 cm. Un test fija las dos cosas por
   familia y talle.
+
+## D117 - El lazo del margen cero se mide por largo y se saca (28-dic-2026)
+
+- **Contexto:** un pedido con `margen_costura=0.0` (remera M) se caia con
+  `linea_cruzada: manga: el contorno de corte se cruza consigo mismo`. No era el control
+  leyendo mal un contorno coincidente: el contorno de corte no coincide con el de costura
+  (desvio medio 1,04 cm, maximo 3,0 del dobladillo), y tenia un cruce real de 0,07 cm en la
+  axila, donde el borde de la copa lleva margen de curva y el costado de la manga va a cero.
+- **Decision:** `_quitar_lazos` decide que tramo es el lazo por LARGO de arco y no por
+  distancia de indices, y cuando el lazo cruza el cierre del poligono saca el tramo que pasa
+  por el indice 0. Antes, con el lazo en la axila, los dos indices estaban a media vuelta del
+  poligono (18 y 1279) y el lazo quedaba.
+- **Por que:** el defecto era del motor, no del control: un contorno de corte con un lazo de
+  0,07 cm es un contorno que se cruza consigo mismo, y el control hacia bien en rechazarlo.
+- **Alternativas:** (a) tolerar cruces menores a 1 mm en el control: tapa el sintoma y deja
+  el lazo en el PDF y en el corte; (b) no permitir margen 0 en los bordes de costura: le saca
+  al usuario un pedido razonable (cortar sin margen en un costado).
+- **Consecuencia:** las seis familias por XS, M y 3XL arman con margen 0 sin error, el
+  contorno conserva sus puntos (no se colapsa) y el margen sigue donde corresponde (3 cm de
+  dobladillo en la manga). Test en `tests/test_corte_margenes.py`.
