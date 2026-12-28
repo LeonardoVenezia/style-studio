@@ -55,3 +55,25 @@ curl -X POST -H "Authorization: Bearer $VERCEL_TOKEN" \
 
 Sin ese paso la pagina sigue sirviendo el build viejo y parece que el deploy
 no anduvo. El deployment id sale de `GET /v6/deployments?projectId=<id>&limit=1`.
+
+### Publicar la web: `scripts/deploy_web.sh` (28-dic-2026)
+
+Para no depender de que alguien se acuerde del paso del alias:
+
+```
+VERCEL_TOKEN=... bash scripts/deploy_web.sh
+```
+
+El script hace las cuatro cosas en orden y **falla ruidoso** si alguna no cierra:
+1. Fija el proyecto por nombre (`vercel link --project style-studio-web`) y deploya
+   desde `web/` con `vercel deploy --prod`. No conecta el repo: la fuente de deploy
+   del proyecto no se toca.
+2. Lee el deployment nuevo por la API y exige que este `READY`. Si no lo esta, no
+   mueve el alias.
+3. Asigna el alias `style-studio-web-delta.vercel.app` a ese deployment y lo vuelve
+   a leer: si el dominio no apunta al deployment nuevo, sale con error y dice a cual
+   quedo apuntando.
+4. Pide `https://<dominio>/corte` hasta seis veces; si no responde, sale con error.
+
+La API del corte tiene su propio script, `scripts/deploy_corte_api.sh`, que si mueve
+el alias solo (`vercel deploy --prod` lo asigna en ese proyecto).
