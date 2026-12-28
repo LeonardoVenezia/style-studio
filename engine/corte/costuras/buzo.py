@@ -8,7 +8,7 @@ va declarado como embebido: es una decision de diseno, no un parecido.
 
 from __future__ import annotations
 
-from engine.corte.costuras import Borde, DeclaracionCostura, largo_borde
+from engine.corte.costuras import HOLGURA_COPA, Borde, DeclaracionCostura, largo_borde
 from engine.corte.patron import CortePattern
 
 # ASUNCION: el punto del puno y de la cinturilla se estira al 90 % (ver docs/fuentes.md).
@@ -45,12 +45,18 @@ DECLARACION = (
         (Borde("manga", "copa", 0),),
         (Borde("espalda", "sisa"),),
         sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
+        # La copa va mas larga que la sisa: la diferencia es la holgura que se reparte
+        # al coser (D115). Si no se declara, el verificador la lee como costura desigual.
+        ease_cm=HOLGURA_COPA / 2.0,
     ),
     DeclaracionCostura(
         "copa_sisa_delantera",
         (Borde("manga", "copa", 1),),
         (Borde("delantera", "sisa"),),
         sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
+        # La copa va mas larga que la sisa: la diferencia es la holgura que se reparte
+        # al coser (D115). Si no se declara, el verificador la lee como costura desigual.
+        ease_cm=HOLGURA_COPA / 2.0,
     ),
     DeclaracionCostura(
         "manga_tubo", (Borde("manga", "lado_manga", 0),), (Borde("manga", "lado_manga", 1),)

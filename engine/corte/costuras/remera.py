@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from engine.corte.costuras import Borde, DeclaracionCostura, largo_borde
+from engine.corte.costuras import HOLGURA_COPA, Borde, DeclaracionCostura, largo_borde
 from engine.corte.patron import CortePattern
 
 # ASUNCION: el rib se cose al 85 % del escote (ver docs/fuentes.md).
@@ -32,12 +32,18 @@ DECLARACION = (
         (Borde("manga", "copa", 0),),
         (Borde("espalda", "sisa"),),
         sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
+        # La copa va mas larga que la sisa: la diferencia es la holgura que se reparte
+        # al coser (D115). Si no se declara, el verificador la lee como costura desigual.
+        ease_cm=HOLGURA_COPA / 2.0,
     ),
     DeclaracionCostura(
         "copa_sisa_delantera",
         (Borde("manga", "copa", 1),),
         (Borde("delantera", "sisa"),),
         sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
+        # La copa va mas larga que la sisa: la diferencia es la holgura que se reparte
+        # al coser (D115). Si no se declara, el verificador la lee como costura desigual.
+        ease_cm=HOLGURA_COPA / 2.0,
     ),
     # Tubo de la manga: los dos bordes bajo la copa se cosen entre si (sobaco).
     DeclaracionCostura(

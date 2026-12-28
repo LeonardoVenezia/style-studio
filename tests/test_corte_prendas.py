@@ -87,9 +87,10 @@ def test_pantalon_golden_m() -> None:
 def test_remera_golden_m() -> None:
     m = MedidasCuerpo.desde_talle("M")
     pat = draft_remera(m, talle="M")
-    # La copa mide exactamente la suma de sisas (resuelto por biseccion).
+    # La copa mide la suma de sisas MAS la holgura de copa (2 cm, 1 por lado): es la
+    # diferencia que se reparte al coser. Igual que la sisa dejaba la manga corta (D115).
     assert pat.meta["copa"] == pytest.approx(
-        pat.meta["sisa_espalda"] + pat.meta["sisa_delantera"], abs=0.05
+        pat.meta["sisa_espalda"] + pat.meta["sisa_delantera"] + 2.0, abs=0.05
     )
     # Ancho de cuarto de patron: (busto + holgura) / 4.
     delantera = pat.piece("delantera")
@@ -448,8 +449,9 @@ def test_el_ancho_de_la_cinturilla_es_parametro() -> None:
 METRICAS_REMERA_M = {
     "ancho_dif": 0.0,
     "copa_altura": 12.412,
-    "copa_mitad_delantera": 21.490362,
-    "copa_mitad_espalda": 21.074681,
+    "copa_menos_sisa": 2.0,
+    "copa_mitad_delantera": 22.490362,
+    "copa_mitad_espalda": 22.074681,
     "copa_sobre_sisa": 0.626236,
     "copa_sube_y_baja": 1.0,
     "escote_ancho": 8.1,
@@ -463,7 +465,7 @@ METRICAS_REMERA_M = {
     "hombro_largo": 12.5,
     "hombro_pendiente": 16.642551,
     "largo_dif": 0.0,
-    "manga_biceps": 31.067057,
+    "manga_biceps": 33.549126,
     "sisa_dif_espalda_delantera": 0.0,
     "sisa_flecha": 2.911509,
     "sisa_monotona": 1.0,
@@ -502,3 +504,31 @@ def test_la_remera_con_mapa_mide_lo_mismo() -> None:
     report = CorteReport()
     controles_remera.controlar(patron, report)
     assert report.issues == [] and report.no_aplicables == []
+
+
+@pytest.mark.parametrize("familia", ["remera", "buzo", "vestido"])
+@pytest.mark.parametrize("talle", ["XS", "S", "M", "L", "XL"])
+def test_la_copa_va_mas_larga_que_la_sisa(familia: str, talle: str) -> None:
+    """D115: la copa tiene que cubrir la sisa con holgura, no medir lo mismo.
+
+    Se mide sobre el molde armado, con los bordes etiquetados: la copa (los dos tramos
+    de arriba de la manga) contra la sisa de la espalda mas la delantera.
+    """
+    from api.corte import CorteRequest, armar_corte
+    from engine.corte.costuras import rangos_borde
+
+    patron, _params = armar_corte(CorteRequest(familia=familia, talle=talle))
+    claves = {pieza.key for pieza in patron.pieces}
+    espalda = "espalda" if "espalda" in claves else "cuerpo_espalda"
+    delantera = "delantera" if "delantera" in claves else "cuerpo_delantera"
+    sisa = sum(
+        patron.piece(pieza).outline.sub_outline(i, j).length()
+        for pieza in (espalda, delantera)
+        for _, (i, j) in rangos_borde(patron.piece(pieza), "sisa")
+    )
+    manga = patron.piece("manga")
+    copa = sum(
+        manga.outline.sub_outline(i, j).length() for _, (i, j) in rangos_borde(manga, "copa")
+    )
+    holgura = copa - sisa
+    assert 1.5 <= holgura <= 3.0, f"{familia} {talle}: la copa mide {copa:.2f} y la sisa {sisa:.2f}"

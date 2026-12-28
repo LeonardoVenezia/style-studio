@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from engine.corte.costuras import (
+    HOLGURA_COPA,
     Borde,
     DeclaracionCostura,
     ancho_pinza,
@@ -61,12 +62,18 @@ _BASE = (
         (Borde("manga", "copa", 0),),
         (Borde("cuerpo_espalda", "sisa"),),
         sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
+        # La copa va mas larga que la sisa: la diferencia es la holgura que se reparte
+        # al coser (D115). Si no se declara, el verificador la lee como costura desigual.
+        ease_cm=HOLGURA_COPA / 2.0,
     ),
     DeclaracionCostura(
         "copa_sisa_delantera",
         (Borde("manga", "copa", 1),),
         (Borde("cuerpo_delantera", "sisa"),),
         sin_direccion="marcos distintos: el grano de la manga no es el del cuerpo",
+        # La copa va mas larga que la sisa: la diferencia es la holgura que se reparte
+        # al coser (D115). Si no se declara, el verificador la lee como costura desigual.
+        ease_cm=HOLGURA_COPA / 2.0,
     ),
     # El tubo de la manga cose el lado derecho con el izquierdo completo (con pinza de
     # codo el izquierdo viene en dos tramos: ocurrencias 1 y 2 del borde).

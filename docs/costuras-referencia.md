@@ -37,8 +37,8 @@ márgenes de corte. Medición con la curva de talles comercial (EN 13402-3, D111
 | S | cuello_escote | 429.8 | 365.3 | +0.0 | +17.6% |
 | M | hombro | 125.0 | 125.0 | +0.0 | +0.0% |
 | M | costado | 386.0 | 386.0 | +0.0 | +0.0% |
-| M | copa_sisa_espalda | 210.7 | 210.7 | +0.0 | +0.0% |
-| M | copa_sisa_delantera | 214.9 | 214.9 | +0.0 | +0.0% |
+| M | copa_sisa_espalda | 220.7 | 210.7 | +10.0 | +4.7% |
+| M | copa_sisa_delantera | 224.9 | 214.9 | +10.0 | +4.7% |
 | M | manga_tubo | 78.5 | 78.5 | +0.0 | +0.0% |
 | M | cuello_anillo | 35.0 | 35.0 | +0.0 | +0.0% |
 | M | cuello_escote | 439.7 | 373.7 | +0.0 | +17.6% |

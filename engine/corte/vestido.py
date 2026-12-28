@@ -42,7 +42,12 @@ from engine.corte.pollera import (
     UMBRAL_CADERA_CINTURA,
     draft_pollera,
 )
-from engine.corte.remera import PINZA_CODO_ANCHO, _bodice_half, _draft_sleeve
+from engine.corte.remera import (
+    PINZA_CODO_ANCHO,
+    _bodice_half,
+    _draft_sleeve,
+    cap_con_holgura,
+)
 from engine.corte.trazado import curve_side, curve_up
 
 DESVIO_COSTADO = 0.5
@@ -191,15 +196,16 @@ def draft_vestido(
     manga_larga = largo_manga >= MANGA_LARGA_MIN
     if boca is None and manga_larga:
         boca = medidas.muneca + HOLGURA_PUNO
+    copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
     sleeve = _draft_sleeve(
-        armhole_e + armhole_d,
+        copa_total,
         medidas.sisa,
         largo_manga,
         boca,
         codo=CODO_CM if manga_larga else 0.0,
         pinza_codo=PINZA_CODO_ANCHO if manga_larga else 0.0,
-        target_espalda=armhole_e,
-        target_delantera=armhole_d,
+        target_espalda=copa_espalda,
+        target_delantera=copa_delantera,
     )
     manga = Piece(
         key="manga",

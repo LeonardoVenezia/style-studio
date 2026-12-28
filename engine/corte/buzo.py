@@ -17,7 +17,7 @@ from engine.corte.geometry import Line, Outline, seg_length
 from engine.corte.medidas import MedidasCuerpo
 from engine.corte.patron import CortePattern, MedidaObjetivo, Piece
 from engine.corte.piques import con_piques
-from engine.corte.remera import _bodice_half, _draft_sleeve
+from engine.corte.remera import _bodice_half, _draft_sleeve, cap_con_holgura
 
 # ASUNCION: buzo de punto holgado (ver docs/fuentes.md).
 HOLGURA_BUSTO = 14.0
@@ -93,13 +93,14 @@ def draft_buzo(
     armhole_e = espalda_half.sisa.length()
     armhole_d = delantera_half.sisa.length()
     boca_manga = medidas.muneca + HOLGURA_BOCA_MANGA
+    copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
     sleeve = _draft_sleeve(
-        armhole_e + armhole_d,
+        copa_total,
         medidas.sisa,
         largo_manga,
         boca_manga,
-        target_espalda=armhole_e,
-        target_delantera=armhole_d,
+        target_espalda=copa_espalda,
+        target_delantera=copa_delantera,
     )
     manga = Piece(
         key="manga",

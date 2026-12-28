@@ -75,6 +75,13 @@ def largo_borde(patron: CortePattern, pieza: str, borde: str) -> float:
     return total
 
 
+# Holgura de copa: la copa va MAS LARGA que la sisa, y esa diferencia es la que se
+# reparte al coser. En tejido de punto son 2 cm en total (1 por lado), que es lo que
+# entra sin fruncir; en tejido plano serian 3 a 4. Sin esta holgura la copa mide
+# exactamente la sisa y la manga no cubre la sisa sin estirar (D115).
+HOLGURA_COPA = 2.0
+
+
 def rangos_borde(pieza: Piece, borde: str) -> tuple[tuple[str, tuple[int, int]], ...]:
     """Rangos de segmentos contiguos de un borde de la pieza (por nombre)."""
     indices = [i for i, etiqueta in enumerate(pieza.edges) if etiqueta == borde]

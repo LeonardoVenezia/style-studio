@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from engine.corte.costuras import rangos_borde, resolver, resolver_libres
+from engine.corte.costuras import HOLGURA_COPA, rangos_borde, resolver, resolver_libres
 from engine.corte.costuras.remera import DECLARACION, LIBRES
 from engine.corte.geometry import (
     Cubic,
@@ -286,6 +286,12 @@ def _lado_con_pinza(
     return [bajo, Line(p1, apex), Line(apex, p2), alto], Dart(p1=p1, p2=p2, apex=apex)
 
 
+def cap_con_holgura(armhole_e: float, armhole_d: float) -> tuple[float, float, float]:
+    """Largo de copa y de cada mitad, con la holgura de copa repartida mitad y mitad."""
+    media = HOLGURA_COPA / 2.0
+    return armhole_e + armhole_d + HOLGURA_COPA, armhole_e + media, armhole_d + media
+
+
 def _draft_sleeve(
     target_cap: float,
     sisa: float,
@@ -455,12 +461,13 @@ def draft_remera(
 
     armhole_e = espalda_half.sisa.length()
     armhole_d = delantera_half.sisa.length()
+    copa_total, copa_espalda, copa_delantera = cap_con_holgura(armhole_e, armhole_d)
     sleeve = _draft_sleeve(
-        armhole_e + armhole_d,
+        copa_total,
         medidas.sisa,
         largo_manga,
-        target_espalda=armhole_e,
-        target_delantera=armhole_d,
+        target_espalda=copa_espalda,
+        target_delantera=copa_delantera,
     )
     manga = Piece(
         key="manga",

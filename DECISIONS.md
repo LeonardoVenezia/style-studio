@@ -2294,3 +2294,22 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   el motor de corte y el de tejido. La curva por defecto ya no trae `cuello`, `espalda` ni
   `sisa`. Los valores de la M no se movieron con este cambio (35,4 / 38 / 21,4): es la misma
   cuenta, ahora en un solo lugar.
+
+## D115 - La copa de la manga va mas larga que la sisa (28-dic-2026)
+
+- **Contexto:** medido sobre los moldes, la copa de la manga medía exactamente lo mismo que la
+  sisa de la espalda mas la delantera, en los tres moldes con manga encajada (remera, buzo,
+  vestido) y en todos los talles: diferencia 0,00 cm. En una prenda real es al reves: la copa
+  va mas larga y esa diferencia es la holgura que se reparte al coser. Con la copa igual a la
+  sisa, la manga no cubre la sisa sin estirar la tela.
+- **Decision:** la copa se traza 2 cm mas larga que la sisa entera (1 cm por lado) en tejido
+  de punto, repartidos mitad y mitad entre la mitad de espalda y la de delantera. En tejido
+  plano serian 3 a 4 cm.
+- **Por que:** la holgura de copa no es un adorno: es lo que permite coser una copa curva en
+  una sisa curva sin fruncir ni estirar. Ponerla en cero deja la manga corta por construccion.
+- **Alternativas:** (a) dejar la copa igual a la sisa y compensar estirando al coser: la tela
+  no da 2 cm en una sisa; (b) dar la holgura solo al total y no por lado: la mitad de la
+  espalda se iba a la sisa delantera (el problema que arreglo D074).
+- **Consecuencia:** `cap_con_holgura` reparte la holgura y la usan los tres moldes. El
+  verificador controla `copa_menos_sisa` entre 1,5 y 3 cm, y un test lo fija por familia y
+  talle.

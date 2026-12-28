@@ -298,6 +298,11 @@ Seccion agregada el 2026-12-06 con el motor de corte (`engine/corte/`).
   segun la fuente (pasos 1, 6, 7 y 15).
 - Pantalon: +4 cm en cadera (+0,5 delantero, +1,5 espalda por lado) y
   +1 cm en cintura, segun la fuente (pasos 9, 12, 17 y 20).
+- **Holgura de copa (D115):** la copa de la manga va 2 cm mas larga que la sisa
+  entera, 1 cm por lado, para tejido de punto; en tejido plano serian 3 a 4 cm. Esa
+  diferencia es la que se reparte al coser. Si la copa mide igual que la sisa, la manga
+  no cubre la sisa sin estirar la tela. Se controla con `copa_menos_sisa` en el
+  verificador (rango 1,5 a 3 cm).
 - **ASUNCION:** remera de punto: +8 cm en busto (horma clasica de
   camiseta); la fuente del corpino es para tela plana con pinzas y la
   remera las elimina.

@@ -10,7 +10,8 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
-from engine.corte.geometry import Cubic, P, Segment, p_dist, seg_points
+from engine.corte.costuras import rangos_borde
+from engine.corte.geometry import Cubic, P, Segment, p_dist, seg_length, seg_points
 
 if TYPE_CHECKING:
     from engine.corte.patron import CortePattern, Piece
@@ -81,12 +82,19 @@ def metricas_remera(pattern: CortePattern) -> dict[str, float]:
     ys = [p[1] for p in _pts(cap)]
     m["copa_sube_y_baja"] = float(min(ys) >= top[1] - 1e-9)
     # Delantera mas profunda que espalda en la copa: largos de cada mitad.
-    from engine.corte.geometry import seg_length
-
     esp_largo = seg_length(manga[0])
     del_largo = seg_length(manga[1])
     m["copa_mitad_espalda"] = esp_largo
     m["copa_mitad_delantera"] = del_largo
+    # Copa contra sisa: la copa tiene que ir MAS larga, y esa diferencia es la
+    # holgura que se reparte al coser (D115). Si la sisa es mas larga, la manga no
+    # cubre la sisa sin estirar la tela.
+    sisa = sum(
+        pieza.outline.sub_outline(i, j).length()
+        for pieza in (pieza_esp, pieza_del)
+        for _, (i, j) in rangos_borde(pieza, "sisa")
+    )
+    m["copa_menos_sisa"] = esp_largo + del_largo - sisa
     return m
 
 
@@ -167,6 +175,7 @@ RANGOS_REMERA: dict[str, tuple[float, float]] = {
     "ancho_dif": (0.0, 0.01),
     "largo_dif": (0.0, 0.01),
     "copa_sobre_sisa": (0.45, 0.70),
+    "copa_menos_sisa": (1.5, 3.0),
     "sisa_profundidad": (16.0, 26.0),
 }
 

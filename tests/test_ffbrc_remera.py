@@ -49,10 +49,10 @@ def test_las_costuras_de_la_remera_son_trece() -> None:
             (125.0, 125.0),
             (386.0, 386.0),  # costado
             (386.0, 386.0),
-            (210.7, 210.7),  # copa contra sisa de la espalda
-            (210.7, 210.7),
-            (214.9, 214.9),  # copa contra sisa de la delantera
-            (214.9, 214.9),
+            (220.7, 210.7),  # copa contra sisa de la espalda: 1 cm de holgura por lado
+            (220.7, 210.7),
+            (224.9, 214.9),  # copa contra sisa de la delantera
+            (224.9, 214.9),
             (78.5, 78.5),  # tubo de la manga
             (78.5, 78.5),
             (35.0, 35.0),  # anillo del rib
@@ -65,9 +65,11 @@ def test_las_costuras_de_la_remera_son_trece() -> None:
 def test_el_largo_de_cada_costura_es_el_de_la_tabla_de_referencia() -> None:
     """Los mismos numeros que `docs/costuras-referencia.md` para el talle M."""
     g = _remera("M")
-    copas = [s for s in g["seams"] if s["largo_a_mm"] in (210.7, 214.9)]
+    copas = [s for s in g["seams"] if s["largo_a_mm"] in (220.7, 224.9)]
     assert [s["largo_b_mm"] for s in copas] == [210.7, 210.7, 214.9, 214.9]
-    assert all(s["ratio"] == 1.0 for s in copas)  # la copa mide igual que su sisa
+    # La copa va 1 cm mas larga que su sisa: esa diferencia es la holgura que se
+    # reparte al coser (D115). Con la copa igual a la sisa la manga no la cubre.
+    assert all(s["ratio"] == pytest.approx(220.7 / 210.7, abs=1e-3) for s in copas)
 
 
 def test_cada_tramo_apunta_a_un_panel_que_existe() -> None:
@@ -83,12 +85,18 @@ def test_cada_tramo_apunta_a_un_panel_que_existe() -> None:
 
 
 def test_el_ratio_dice_que_lados_no_miden_lo_mismo() -> None:
-    """El rib se cose estirado: su lado es mas corto y el archivo lo declara."""
+    """El rib se cose estirado y la copa va mas larga que la sisa: el archivo lo declara."""
     g = _remera()
-    rib = [s for s in g["seams"] if s["ratio"] != 1.0]
+    rib = [s for s in g["seams"] if s["ratio"] > 1.1]
     assert len(rib) == 2
     for seam in rib:
         assert seam["ratio"] == pytest.approx(219.8 / 186.9, abs=1e-3)
+    # Las cuatro copas: la copa mas larga que su sisa, por la holgura de copa.
+    copas = [s for s in g["seams"] if 1.0 < s["ratio"] <= 1.1]
+    assert len(copas) == 4
+    for seam in copas:
+        assert seam["ratio"] == pytest.approx(seam["largo_a_mm"] / seam["largo_b_mm"], abs=1e-4)
+        assert 1.03 <= seam["ratio"] <= 1.06
 
 
 def test_la_ida_y_vuelta_lee_lo_mismo_que_se_escribio(tmp_path: Path) -> None:
