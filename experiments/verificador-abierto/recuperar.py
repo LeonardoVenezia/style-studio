@@ -8,9 +8,19 @@ direccion y posicion relativa dentro de la pieza.
 Tres pasos:
 1. Candidatos: dos segmentos (o tramos) son candidatos si sus largos
    coinciden dentro de la tolerancia del verificador (0,5 cm) o si caen en
-   una clase de costura que admite diferencia de largo: `embebido` (el rib
-   mide ~85 % del escote) o `fruncido` (el volado mide ~1,5 veces el tramo
-   contra el que se frunce).
+   una clase de costura que admite diferencia de largo: `ease` (una costura
+   declarada con embebido chico: la copa de la manga mide hasta 1 cm mas que
+   su sisa), `embebido` (el rib mide ~85 % del escote) o `fruncido` (el volado
+   mide ~1,5 veces el tramo contra el que se frunce).
+
+   La clase `ease` esta medida y NO se usa por defecto: cuando la copa pasa a
+   medir sisa + 1 cm (D115), la ventana de 1 cm deja de distinguir la sisa de la
+   espalda de la delantera. La copa de la espalda prefiere la sisa delantera
+   (puntaje 0,893) antes que la suya (0,882), y el par cruzado esta a 0,58 cm,
+   adentro de la ventana. Con la ventana prendida la cobertura sube de 122 a 123
+   de 270 componentes (una sola) y las fusiones de 50 a 53: no recupera las 42 de
+   copa_sisa y ensucia el resto. Recuperarlas pide saber cual de los dos bordes
+   lleva la ease, que es conocimiento de la prenda, no geometria.
 2. Emparejamiento: cada segmento se cose a lo sumo una vez. Se elige por
    puntaje (largo, forma, direccion, altura en la pieza).
 3. Uniones: los segmentos que quedaron sueltos se explican juntando 2 o 3
@@ -33,6 +43,10 @@ TOL = 0.5  # la misma tolerancia que usa `verificar`
 MAX_SEGMENTOS = 3  # rango maximo de un tramo, como los que usa el motor hoy
 MUESTRAS = 9
 RATIOS = {"embebido": (0.84, 0.86), "fruncido": (0.655, 0.680)}
+# La ease es una diferencia absoluta y de una sola mano: el lado que sobra va en
+# `lado_a` y sobra hasta EASE_MAX. Una ventana simetrica aceptaria una copa mas
+# corta que su sisa, que es lo contrario de lo que la costura declara.
+EASE_MAX = 1.0
 UMBRAL = 0.55  # puntaje minimo para aceptar un par
 
 
@@ -153,6 +167,12 @@ def clase_de(a: Tramo, b: Tramo, clases: tuple[str, ...]) -> str | None:
     ratio = lo / hi
     for nombre in clases:
         if nombre == "igual":
+            continue
+        if nombre == "ease":
+            # Diferencia chica y en una sola direccion: el lado que sobra puede
+            # sobrar hasta EASE_MAX, nunca faltar.
+            if TOL < hi - lo <= EASE_MAX:
+                return nombre
             continue
         r0, r1 = RATIOS[nombre]
         if r0 <= ratio <= r1:
@@ -320,6 +340,10 @@ def recuperar(
     elegidos = emparejar(_candidatos(ts, clases))
     costuras: list[SeamPair] = []
     for k, (_, a, b, clase) in enumerate(elegidos):
+        if clase == "ease" and a.largo < b.largo:
+            # El que sobra va en `lado_a`: la ease se declara positiva, del lado
+            # que sobra, no repartida para los dos lados.
+            a, b = b, a
         ease = 0.0 if clase == "igual" else a.largo - b.largo
         costuras.append(
             SeamPair(
