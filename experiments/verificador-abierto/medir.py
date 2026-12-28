@@ -44,10 +44,15 @@ from engine.corte.geometry import Cubic, Line, Outline
 from engine.corte.patron import CortePattern, SeamPair
 from engine.corte.verificar import verificar
 
+# La clase `ease` se mide pero no entra en las configuraciones de referencia: con
+# la copa 1 cm mas larga que su sisa (D115) la ventana de ease no distingue la sisa
+# de la espalda de la delantera, y el par cruzado puntua mas alto que el bueno
+# (0,893 contra 0,882 en la remera M). Los numeros estan en el README.
 CONFIGS: dict[str, tuple[str, ...]] = {
     "estricto": ("igual",),
     "embebido": ("igual", "embebido"),
     "fruncido": ("igual", "embebido", "fruncido"),
+    "ease": ("igual", "ease"),
 }
 
 
