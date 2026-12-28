@@ -279,6 +279,14 @@ Seccion agregada el 2026-12-06 con el motor de corte (`engine/corte/`).
   cuello = 37 + 0,25*(busto - 88); hombro = 12,25 + 0,0625*(busto - 88);
   espalda = 34,4 + 0,25*(busto - 88); tiro = 0,175*cintura + 15,4;
   boca de pierna = 0,125*cintura + 13.
+- **DECISION (D114, 28-dic-2026):** el ancho de espalda sale de la formula, no de un
+  valor puesto a mano. La M de la curva comercial (busto 92) da **35,4 cm**:
+  `34,4 + 0,25 * (92 - 88)`. Antes la tabla del motor traia 40 cm para la M, un numero de
+  trabajo sin fuente; entre un valor sin origen y una formula citable, en una herramienta
+  que vende moldes va la formula. La curva de una marca puede traer su propia `espalda`
+  (y `cuello` y `sisa`) en su archivo: si el campo esta, se usa; si no, se deriva del
+  busto. Lo mismo vale para el motor de tejido, que antes leia los tres valores de la
+  tabla y ahora los deriva con las mismas formulas (`engine/estimaciones.py`).
 - **ASUNCION:** cintura-cadera = 20 cm y cintura-suelo = 104 cm en todos
   los talles (gedwoods no publica estimacion; el PDF del pantalon dice
   explicitamente que cintura-suelo no conviene estimarla). Editables por

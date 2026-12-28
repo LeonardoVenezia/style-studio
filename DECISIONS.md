@@ -2273,3 +2273,24 @@ costuras con embebido: 42 de 225), cada uno con su número al lado.
   costura (cadera, rodilla, medio del bajo) llevan id desde 1000, asi un pique suelto se
   distingue de uno de costura. Los dos tests de `.ffbrc` que asumian tramos 0-based pasan a
   la convencion nueva con el comentario del por que.
+
+## D114 - El ancho de espalda sale de la formula, y la marca puede pisarlo (28-dic-2026)
+
+- **Contexto:** D111 cambio la curva de talles y con ella el ancho de espalda de la M paso de
+  40 a 35,4 cm. La revision pregunto de donde salia cada numero. El 40 era un valor de trabajo
+  puesto a mano en `BODY_SIZES_MOTOR`, sin fuente publicada; el 35,4 sale de la formula de
+  estimacion de gedwoods que ya estaba en `docs/fuentes.md`: `espalda = 34,4 + 0,25*(busto-88)`,
+  con busto 92. La EN 13402-3 solo fija busto, cintura y cadera.
+- **Decision:** va la formula. Un valor con origen citable le gana a un valor sin origen en una
+  herramienta que vende moldes. El ancho de espalda, el cuello y la sisa no se guardan como
+  numeros sueltos en la curva por defecto: se derivan del busto. Si una marca quiere su propia
+  medida, la pone en su archivo de curva y esa manda.
+- **Por que:** dos copias del mismo numero (una en la tabla, otra en la formula) se separan con
+  el tiempo, y la que queda escondida es la que nadie puede explicar. Con la formula sola, el
+  dia que alguien pregunte por que la M tiene 35,4 la respuesta esta escrita.
+- **Alternativas:** (a) dejar el 40: no hay con que defenderlo; (b) guardar los tres valores en
+  la curva y no derivar nunca: la marca no puede pisar uno sin editar siete filas a mano.
+- **Consecuencia:** las formulas viven en `engine/estimaciones.py`, sin dependencias, y las usan
+  el motor de corte y el de tejido. La curva por defecto ya no trae `cuello`, `espalda` ni
+  `sisa`. Los valores de la M no se movieron con este cambio (35,4 / 38 / 21,4): es la misma
+  cuenta, ahora en un solo lugar.

@@ -11,64 +11,27 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields, replace
 
+from engine.estimaciones import (
+    boca_pierna_desde_cintura,
+    cuello_desde_busto,
+    espalda_desde_busto,
+    hombro_desde_busto,
+    nuca_a_cintura,
+    sisa_desde_busto,
+    tiro_desde_cintura,
+)
 from engine.sizes import BODY_SIZES
 
-
-def sisa_desde_busto(busto: float) -> float:
-    """Profundidad de sisa (armscye depth): +0,4 cm por cada 4 cm de busto.
-
-    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 3 (tabla 76->19,8
-    con incremento 0,4 por 4 cm).
-    """
-    return 19.8 + 0.1 * (busto - 76.0)
-
-
-def nuca_a_cintura(busto: float) -> float:
-    """Nuca a cintura: 41 cm en busto 88, +/-0,4 cm por 4 cm de busto.
-
-    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 6.
-    """
-    return 41.0 + 0.1 * (busto - 88.0)
-
-
-def cuello_desde_busto(busto: float) -> float:
-    """Contorno de cuello: 37 cm en busto 88, +/-1 cm por 4 cm de busto.
-
-    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 8.
-    """
-    return 37.0 + 0.25 * (busto - 88.0)
-
-
-def hombro_desde_busto(busto: float) -> float:
-    """Largo de hombro: 12,25 cm en busto 88, +/-0,25 cm por 4 cm de busto.
-
-    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 11.
-    """
-    return 12.25 + 0.0625 * (busto - 88.0)
-
-
-def espalda_desde_busto(busto: float) -> float:
-    """Ancho de espalda: 34,4 cm en busto 88, +/-1 cm por 4 cm de busto.
-
-    Fuente: gedwoods/BurdaStyle, bloque de corpiño, paso 14.
-    """
-    return 34.4 + 0.25 * (busto - 88.0)
-
-
-def tiro_desde_cintura(cintura: float) -> float:
-    """Profundidad de tiro (body rise): 0,175 * cintura + 15,4 cm.
-
-    Fuente: gedwoods/BurdaStyle, bloque de pantalon, paso 2.
-    """
-    return 0.175 * cintura + 15.4
-
-
-def boca_pierna_desde_cintura(cintura: float) -> float:
-    """Ancho de boca de pierna: 0,125 * cintura + 13 cm.
-
-    Fuente: gedwoods/BurdaStyle, bloque de pantalon, paso 13.
-    """
-    return 0.125 * cintura + 13.0
+# Las formulas viven en `engine/estimaciones`: las usa tambien el motor de tejido.
+__all__ = [
+    "boca_pierna_desde_cintura",
+    "cuello_desde_busto",
+    "espalda_desde_busto",
+    "hombro_desde_busto",
+    "nuca_a_cintura",
+    "sisa_desde_busto",
+    "tiro_desde_cintura",
+]
 
 
 def _escala_alto(alto: float) -> float:

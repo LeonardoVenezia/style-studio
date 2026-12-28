@@ -114,3 +114,43 @@ def test_split_ignores_abbreviation_digits() -> None:
     shape, numbers = split_numbers("m1l, 20 d, 2pj, 1 d [84 p]")
     assert numbers == ("20", "1", "84")
     assert "m1l" in shape and "2pj" in shape
+
+
+def test_la_espalda_sale_de_la_formula_y_la_marca_la_puede_pisar(tmp_path) -> None:
+    """D114: la espalda no es un numero escondido en la tabla.
+
+    Sin `espalda` en la curva se deriva del busto (34,4 + 0,25 * (busto - 88)); si la
+    marca trae la suya, manda la de ella.
+    """
+    import json
+
+    from engine.sizes import cargar_curva
+
+    datos = {
+        "id": "prueba",
+        "nombre": "prueba",
+        "fuente": "prueba",
+        "incrementos": {},
+        "talles": [
+            {"etiqueta": "XS", "busto": 84, "cintura": 68, "cadera": 92,
+             "largo_cuerpo": 55.7, "largo_manga": 57.0, "brazo": 28.3, "muneca": 15.8},
+            {"etiqueta": "S", "busto": 88, "cintura": 72, "cadera": 96,
+             "largo_cuerpo": 56.3, "largo_manga": 57.4, "brazo": 29.3, "muneca": 16.2},
+            {"etiqueta": "M", "busto": 92, "cintura": 76, "cadera": 100,
+             "largo_cuerpo": 57.0, "largo_manga": 57.8, "brazo": 30.2, "muneca": 16.5},
+        ],
+    }
+    ruta = tmp_path / "curva.json"
+    ruta.write_text(json.dumps(datos), encoding="utf-8")
+    derivada = cargar_curva(ruta)
+    assert derivada["M"].cross_back_cm == pytest.approx(35.4)
+    assert derivada["XS"].cross_back_cm == pytest.approx(33.4)
+    assert derivada["M"].neck_cm == pytest.approx(38.0)
+    assert derivada["M"].armhole_cm == pytest.approx(21.4)
+
+    for talle in datos["talles"]:
+        if talle["etiqueta"] == "M":
+            talle["espalda"] = 40.0
+    ruta.write_text(json.dumps(datos), encoding="utf-8")
+    propia = cargar_curva(ruta)
+    assert propia["M"].cross_back_cm == pytest.approx(40.0)

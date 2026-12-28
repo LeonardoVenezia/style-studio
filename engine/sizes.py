@@ -14,6 +14,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from engine.estimaciones import cuello_desde_busto, espalda_desde_busto, sisa_desde_busto
 from engine.spec import Fit
 
 
@@ -81,17 +82,21 @@ def cargar_curva(ruta: Path) -> dict[str, BodySize]:
             if fila[clave] <= valor:
                 raise ValueError(f"curva {ruta.name}: {clave} no crece en {t['etiqueta']}")
         anterior = fila
+        busto = fila["busto"]
+        # Espalda, cuello y sisa no son medidas de la norma: son estimaciones con
+        # formula (docs/fuentes.md). La curva las trae solo si la marca quiere una
+        # medida propia; si no estan, se derivan del busto. Ver D114.
         out[str(t["etiqueta"])] = BodySize(
             str(t["etiqueta"]),
-            fila["busto"],
+            busto,
             fila["cintura"],
             fila["cadera"],
             float(t["largo_cuerpo"]),
             float(t["largo_manga"]),
             float(t["brazo"]),
-            float(t["cuello"]),
-            float(t["espalda"]),
-            float(t["sisa"]),
+            float(t["cuello"]) if "cuello" in t else cuello_desde_busto(busto),
+            float(t["espalda"]) if "espalda" in t else espalda_desde_busto(busto),
+            float(t["sisa"]) if "sisa" in t else sisa_desde_busto(busto),
             float(t["muneca"]),
         )
     return out
