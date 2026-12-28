@@ -124,7 +124,14 @@ def test_la_copa_se_cose_contra_su_sisa_y_no_contra_la_otra() -> None:
             for seg, etiqueta in zip(manga.outline.closed().segments, manga.edges, strict=True)
             if etiqueta == "copa"
         ]
-        from engine.corte.costuras import largo_borde
+        from engine.corte.costuras import HOLGURA_COPA, largo_borde
 
-        assert copa[0] == pytest.approx(largo_borde(patron, "espalda", "sisa"), abs=1e-6)
-        assert copa[1] == pytest.approx(largo_borde(patron, "delantera", "sisa"), abs=1e-6)
+        holgura = HOLGURA_COPA / 2.0
+        sisa_e = largo_borde(patron, "espalda", "sisa")
+        sisa_d = largo_borde(patron, "delantera", "sisa")
+        # Cada mitad de la copa mide SU sisa mas la mitad de la holgura de copa (D115).
+        # Lo que el test cuida sigue siendo el cruce: si la mitad de la espalda midiera
+        # la sisa de la delantera, la manga se coseria torcida.
+        assert copa[0] == pytest.approx(sisa_e + holgura, abs=1e-6)
+        assert copa[1] == pytest.approx(sisa_d + holgura, abs=1e-6)
+        assert copa[0] != pytest.approx(sisa_d + holgura, abs=1e-6)

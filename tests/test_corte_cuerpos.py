@@ -12,6 +12,7 @@ from __future__ import annotations
 import pytest
 
 from engine.corte import MedidasCuerpo, draft_pollera, draft_remera, verificar
+from engine.corte.costuras import HOLGURA_COPA
 from engine.corte.medidas import (
     cuello_desde_busto,
     espalda_desde_busto,
@@ -87,8 +88,16 @@ def test_molde_remera_sobre_el_cuerpo_fbal() -> None:
     m = MedidasCuerpo.desde_talle("M").con_medidas(FBAL)
     patron = draft_remera(m, "M")
     assert patron.meta["escote"] == pytest.approx(21.43, abs=0.02)
-    assert patron.meta["copa"] == pytest.approx(41.61, abs=0.02)
-    assert patron.meta["biceps"] == pytest.approx(15.17, abs=0.02)
+    # La copa se compara contra la sisa MAS la holgura de copa declarada en las
+    # costuras, no contra la sisa a secas: la copa tiene que ir mas larga que la sisa,
+    # y esa diferencia es la que se reparte al coser (D115). Compararla contra la sisa
+    # sola dejaba el test pidiendo una manga sin holgura.
+    assert patron.meta["copa"] == pytest.approx(
+        patron.meta["sisa_espalda"] + patron.meta["sisa_delantera"] + HOLGURA_COPA, abs=0.02
+    )
+    # El ancho de manga lo resuelve la biseccion sobre el largo de copa: con la copa
+    # mas larga el tubo queda algo mas ancho (16,41 contra 15,17 de antes de D115).
+    assert patron.meta["biceps"] == pytest.approx(16.41, abs=0.02)
 
 
 def test_molde_pollera_sobre_el_cuerpo_fbal() -> None:
