@@ -246,14 +246,16 @@ def _claves(t: Tramo) -> set[tuple[str, int]]:
     return {(t.pieza, s) for s in t.segmentos}
 
 
-def emparejar(pares: list[tuple[float, Tramo, Tramo, str]]) -> list[tuple[float, Tramo, Tramo, str]]:
+def emparejar(
+    pares: list[tuple[float, Tramo, Tramo, str]], ya_usados: set[tuple[str, int]] | None = None
+) -> list[tuple[float, Tramo, Tramo, str]]:
     """Emparejamiento por "mejor mutuo": un par se acepta solo si cada lado es
     el mejor candidato del otro entre los segmentos que quedan libres.
 
     Es mas conservador que tomar el puntaje mas alto de la lista: corta las
     coincidencias de largo entre bordes rectos que no tienen nada que ver.
     """
-    usados: set[tuple[str, int]] = set()
+    usados: set[tuple[str, int]] = set(ya_usados or ())
     elegidos: list[tuple[float, Tramo, Tramo, str]] = []
     while True:
         libres = [p for p in pares if not (_claves(p[1]) & usados or _claves(p[2]) & usados)]
@@ -332,13 +334,59 @@ def juntar(
     return uniones
 
 
+def _pares_declarados(
+    ts: list[Tramo], declaradas: tuple[SeamPair, ...] | None
+) -> list[tuple[Tramo, Tramo, float]]:
+    """Pares que fija la declaracion: las costuras que declaran ease.
+
+    Cuando el molde es nuestro, el motor ya sabe cual de los dos bordes lleva la
+    ease (la copa, no la sisa). Eso es lo que la geometria sola no puede ver: en
+    un molde ajeno, la ventana que admite el par bueno admite tambien el cruzado.
+    """
+    indice = {(t.pieza, t.i, t.j): t for t in ts}
+    fijos: list[tuple[Tramo, Tramo, float]] = []
+    for s in declaradas or ():
+        if s.ease_cm <= TOL or len(s.lado_a) != 1 or len(s.lado_b) != 1:
+            continue
+        (ka, ra), (kb, rb) = s.lado_a[0], s.lado_b[0]
+        a = indice.get((ka, ra[0], ra[1]))
+        b = indice.get((kb, rb[0], rb[1]))
+        if a is None or b is None:
+            continue
+        # No se busca: se consulta. El par lo dice el mapa; lo unico que se
+        # comprueba es que sus largos entren en la ease declarada.
+        if abs(a.largo - b.largo - s.ease_cm) > TOL:
+            continue
+        fijos.append((a, b, s.ease_cm))
+    return fijos
+
+
 def recuperar(
-    patron: CortePattern, clases: tuple[str, ...] = ("igual", "embebido", "fruncido")
+    patron: CortePattern,
+    clases: tuple[str, ...] = ("igual", "embebido", "fruncido"),
+    declaradas: tuple[SeamPair, ...] | None = None,
 ) -> tuple[SeamPair, ...]:
-    """Mapa de costuras reconstruido solo por geometria."""
+    """Mapa de costuras reconstruido por geometria.
+
+    Con `declaradas`, las costuras que declaran ease se fijan por declaracion y el
+    resto se sigue recuperando por geometria. Sin `declaradas` es geometria pura.
+    """
     ts = tramos(patron)
-    elegidos = emparejar(_candidatos(ts, clases))
+    fijos = _pares_declarados(ts, declaradas)
+    ya_usados: set[tuple[str, int]] = set()
+    for a, b, _ in fijos:
+        ya_usados |= _claves(a) | _claves(b)
+    elegidos = emparejar(_candidatos(ts, clases), ya_usados)
     costuras: list[SeamPair] = []
+    for k, (a, b, ease) in enumerate(fijos):
+        costuras.append(
+            SeamPair(
+                name=f"d{k:02d}_declarada",
+                lado_a=((a.pieza, (a.i, a.j)),),
+                lado_b=((b.pieza, (b.i, b.j)),),
+                ease_cm=ease,
+            )
+        )
     for k, (_, a, b, clase) in enumerate(elegidos):
         if clase == "ease" and a.largo < b.largo:
             # El que sobra va en `lado_a`: la ease se declara positiva, del lado

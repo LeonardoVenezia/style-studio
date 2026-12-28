@@ -54,6 +54,9 @@ CONFIGS: dict[str, tuple[str, ...]] = {
     "fruncido": ("igual", "embebido", "fruncido"),
     "ease": ("igual", "ease"),
 }
+# Configuracion que ademas recibe el mapa declarado: las costuras con ease se
+# consultan en el mapa en vez de buscarse por geometria (molde propio).
+CON_DECLARACION = "con_declaracion"
 
 
 def componentes(costuras: tuple[SeamPair, ...]) -> set[frozenset[tuple[str, int]]]:
@@ -114,6 +117,64 @@ def _nombres_de(patron: CortePattern, comp: frozenset[tuple[str, int]]) -> list[
     return nombres
 
 
+def _medir(
+    patron: CortePattern,
+    oculto: CortePattern,
+    roto: CortePattern,
+    comp_decl: set[frozenset[tuple[str, int]]],
+    nodos_decl: dict[tuple[str, int], frozenset[tuple[str, int]]],
+    rec: tuple[SeamPair, ...],
+    params: object,
+) -> dict[str, object]:
+    """Mide un mapa recuperado contra el declarado, por componente y por molde."""
+    comp_rec = componentes(rec)
+    # Una componente declarada queda cubierta si el recuperador cosio todos
+    # sus segmentos sin sacarlos de ella (vale partirla en pedazos: es la
+    # misma costura, comparada mas fina).
+    cubiertas = set()
+    for d in comp_decl:
+        dentro = [g for g in comp_rec if g <= d]
+        if dentro and set().union(*dentro) == set(d):
+            cubiertas.add(d)
+    faltan = comp_decl - cubiertas
+    fusiones = [g for g in comp_rec if len({nodos_decl[n] for n in g if n in nodos_decl}) > 1]
+    extras = [g for g in comp_rec if not any(n in nodos_decl for n in g)]
+    recall = len(cubiertas) / len(comp_decl) if comp_decl else 1.0
+    # El mapa recuperado no declara bordes libres ni pasa el control de
+    # forma: se mide solo con los controles que existian antes de este
+    # carril, para comparar contra el mapa declarado.
+    verif = verificar(
+        replace(oculto, seams=rec), params=params, cobertura=False, forma=False  # type: ignore[arg-type]
+    )
+    det_rec = not verificar(
+        replace(roto, seams=rec), params=params, cobertura=False, forma=False  # type: ignore[arg-type]
+    ).ok
+    if fusiones or not verif.ok:
+        clase = "falla"
+    elif recall == 1.0 and not extras:
+        clase = "completo"
+    elif recall == 1.0:
+        clase = "completo_con_ruido"
+    elif recall == 0.0:
+        clase = "no_recupera"
+    else:
+        clase = "parcial"
+    return {
+        "costuras_recuperadas": len(rec),
+        "componentes_recuperadas": len(comp_rec),
+        "cubiertas": len(cubiertas),
+        "faltan": len(faltan),
+        "extras": len(extras),
+        "fusiones": len(fusiones),
+        "recall": round(recall, 3),
+        "clase": clase,
+        "verifica": verif.ok,
+        "issues": [i.code for i in verif.issues][:4],
+        "detecta_roto": det_rec,
+        "faltan_nombres": sorted({n for f in faltan for n in _nombres_de(patron, f)}),
+    }
+
+
 def evaluar(caso: Caso, params: object) -> dict[str, object]:
     assert caso.patron is not None
     patron = caso.patron
@@ -136,52 +197,16 @@ def evaluar(caso: Caso, params: object) -> dict[str, object]:
     fila["detecta_declarado"] = not verificar(roto, params=params).ok  # type: ignore[arg-type]
     for nombre, clases in CONFIGS.items():
         rec = recuperar(oculto, clases)
-        comp_rec = componentes(rec)
-        # Una componente declarada queda cubierta si el recuperador cosio todos
-        # sus segmentos sin sacarlos de ella (vale partirla en pedazos: es la
-        # misma costura, comparada mas fina).
-        cubiertas = set()
-        for d in comp_decl:
-            dentro = [g for g in comp_rec if g <= d]
-            if dentro and set().union(*dentro) == set(d):
-                cubiertas.add(d)
-        faltan = comp_decl - cubiertas
-        fusiones = [g for g in comp_rec if len({nodos_decl[n] for n in g if n in nodos_decl}) > 1]
-        extras = [g for g in comp_rec if not any(n in nodos_decl for n in g)]
-        recall = len(cubiertas) / len(comp_decl) if comp_decl else 1.0
-        # El mapa recuperado no declara bordes libres ni pasa el control de
-        # forma: se mide solo con los controles que existian antes de este
-        # carril, para comparar contra el mapa declarado.
-        verif = verificar(
-            replace(oculto, seams=rec), params=params, cobertura=False, forma=False  # type: ignore[arg-type]
+        fila["configs"][nombre] = _medir(  # type: ignore[index]
+            patron, oculto, roto, comp_decl, nodos_decl, rec, params
         )
-        det_rec = not verificar(
-            replace(roto, seams=rec), params=params, cobertura=False, forma=False  # type: ignore[arg-type]
-        ).ok
-        if fusiones or not verif.ok:
-            clase = "falla"
-        elif recall == 1.0 and not extras:
-            clase = "completo"
-        elif recall == 1.0:
-            clase = "completo_con_ruido"
-        elif recall == 0.0:
-            clase = "no_recupera"
-        else:
-            clase = "parcial"
-        fila["configs"][nombre] = {
-            "costuras_recuperadas": len(rec),
-            "componentes_recuperadas": len(comp_rec),
-            "cubiertas": len(cubiertas),
-            "faltan": len(faltan),
-            "extras": len(extras),
-            "fusiones": len(fusiones),
-            "recall": round(recall, 3),
-            "clase": clase,
-            "verifica": verif.ok,
-            "issues": [i.code for i in verif.issues][:4],
-            "detecta_roto": det_rec,
-            "faltan_nombres": sorted({n for f in faltan for n in _nombres_de(patron, f)}),
-        }
+    # Con el mapa declarado disponible (molde propio) las costuras con ease se
+    # consultan, no se buscan: el par lo dice el mapa y solo se comprueba que sus
+    # largos entren en la ease declarada.
+    rec_decl = recuperar(oculto, CONFIGS["fruncido"], declaradas=patron.seams)
+    fila["configs"][CON_DECLARACION] = _medir(  # type: ignore[index]
+        patron, oculto, roto, comp_decl, nodos_decl, rec_decl, params
+    )
     return fila
 
 
@@ -221,7 +246,7 @@ def main() -> None:
         "detecta_declarado": sum(1 for f in filas if f["detecta_declarado"]),
         "por_config": {},
     }
-    for nombre in CONFIGS:
+    for nombre in (*CONFIGS, CON_DECLARACION):
         declaradas = sum(f["componentes_declaradas"] for f in filas)  # type: ignore[misc]
         cubiertas = sum(f["configs"][nombre]["cubiertas"] for f in filas)  # type: ignore[index]
         clases = Counter(f["configs"][nombre]["clase"] for f in filas)  # type: ignore[index]
