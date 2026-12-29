@@ -308,8 +308,10 @@ y los 54 moldes verifican con el mapa recuperado, en las dos configuraciones.
 **La clase `ease` geométrica queda apagada.** Con la ventana de 1 cm y sin
 declaración, el par cruzado (copa de la espalda contra sisa delantera, diferencia
 0,553) puntúa 0,893 y el par bueno (diferencia 1,000) 0,882: la geometría no tiene
-con qué separarlos. Prendida, la cobertura sube de 122 a 123 de 270 y mete 38
-pares que no existen en el mapa. La ventana es de una sola mano (`TOL < a − b ≤
+con qué separarlos. Prendida, la cobertura sube de 122 a 130 de 270 (48,1 %, con
+27 fallan y 27 parciales en el head `cba5f0d`; era 123 antes de D116, que cambió
+los largos de manga) y mete pares que no existen en el mapa. No es la vía buena:
+sigue sin recuperar `copa_sisa`. La ventana es de una sola mano (`TOL < a − b ≤
 EASE_MAX`, con el lado que sobra en `a`): una copa más corta que su sisa no se
 puede declarar. El medidor la corre aparte (configuración `ease`) para que el
 número quede a la vista.

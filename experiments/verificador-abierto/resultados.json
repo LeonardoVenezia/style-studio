@@ -17,9 +17,9 @@
             "hombro": 10,
             "fruncido_1_2": 9,
             "cintura": 9,
-            "manga_tubo": 7,
+            "manga_tubo": 8,
             "fruncido_2_3": 6,
-            "costado_cuerpo": 6,
+            "costado_cuerpo": 5,
             "costado": 4,
             "entrepierna": 4,
             "fruncido_3_4": 3,
@@ -56,14 +56,15 @@
             {
               "caso": "remera/S/manga=20.0",
               "clase": "falla",
-              "cubiertas": 4,
+              "cubiertas": 3,
               "declaradas": 7,
               "faltan": [
                 "copa_sisa_delantera",
                 "copa_sisa_espalda",
-                "cuello_escote"
+                "cuello_escote",
+                "manga_tubo"
               ],
-              "fusiones": 1,
+              "fusiones": 2,
               "verifica": true
             },
             {
@@ -82,6 +83,19 @@
             {
               "caso": "remera/S/manga=42.0",
               "clase": "falla",
+              "cubiertas": 4,
+              "declaradas": 7,
+              "faltan": [
+                "copa_sisa_delantera",
+                "copa_sisa_espalda",
+                "cuello_escote"
+              ],
+              "fusiones": 1,
+              "verifica": true
+            },
+            {
+              "caso": "remera/S/manga=None",
+              "clase": "falla",
               "cubiertas": 3,
               "declaradas": 7,
               "faltan": [
@@ -91,19 +105,6 @@
                 "manga_tubo"
               ],
               "fusiones": 2,
-              "verifica": true
-            },
-            {
-              "caso": "remera/S/manga=None",
-              "clase": "falla",
-              "cubiertas": 4,
-              "declaradas": 7,
-              "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
-                "cuello_escote"
-              ],
-              "fusiones": 1,
               "verifica": true
             },
             {
@@ -264,7 +265,7 @@
                 "manga_tubo",
                 "pinza_manga"
               ],
-              "fusiones": 4,
+              "fusiones": 3,
               "verifica": true
             },
             {
@@ -712,13 +713,12 @@
             {
               "caso": "vestido/XL/manga=42.0",
               "clase": "falla",
-              "cubiertas": 3,
+              "cubiertas": 4,
               "declaradas": 10,
               "faltan": [
                 "cintura",
                 "copa_sisa_delantera",
                 "copa_sisa_espalda",
-                "costado_cuerpo",
                 "cuello_escote",
                 "manga_tubo",
                 "pinza_manga"
@@ -762,9 +762,9 @@
             "hombro": 10,
             "fruncido_1_2": 9,
             "cintura": 9,
-            "manga_tubo": 7,
+            "manga_tubo": 8,
             "fruncido_2_3": 6,
-            "costado_cuerpo": 6,
+            "costado_cuerpo": 5,
             "costado": 4,
             "entrepierna": 4,
             "fruncido_3_4": 3,
@@ -801,14 +801,15 @@
             {
               "caso": "remera/S/manga=20.0",
               "clase": "falla",
-              "cubiertas": 4,
+              "cubiertas": 3,
               "declaradas": 7,
               "faltan": [
                 "copa_sisa_delantera",
                 "copa_sisa_espalda",
-                "cuello_escote"
+                "cuello_escote",
+                "manga_tubo"
               ],
-              "fusiones": 1,
+              "fusiones": 2,
               "verifica": true
             },
             {
@@ -827,6 +828,19 @@
             {
               "caso": "remera/S/manga=42.0",
               "clase": "falla",
+              "cubiertas": 4,
+              "declaradas": 7,
+              "faltan": [
+                "copa_sisa_delantera",
+                "copa_sisa_espalda",
+                "cuello_escote"
+              ],
+              "fusiones": 1,
+              "verifica": true
+            },
+            {
+              "caso": "remera/S/manga=None",
+              "clase": "falla",
               "cubiertas": 3,
               "declaradas": 7,
               "faltan": [
@@ -836,19 +850,6 @@
                 "manga_tubo"
               ],
               "fusiones": 2,
-              "verifica": true
-            },
-            {
-              "caso": "remera/S/manga=None",
-              "clase": "falla",
-              "cubiertas": 4,
-              "declaradas": 7,
-              "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
-                "cuello_escote"
-              ],
-              "fusiones": 1,
               "verifica": true
             },
             {
@@ -1457,13 +1458,12 @@
             {
               "caso": "vestido/XL/manga=42.0",
               "clase": "falla",
-              "cubiertas": 3,
+              "cubiertas": 4,
               "declaradas": 10,
               "faltan": [
                 "cintura",
                 "copa_sisa_delantera",
                 "copa_sisa_espalda",
-                "costado_cuerpo",
                 "cuello_escote",
                 "manga_tubo",
                 "pinza_manga"
@@ -1488,8 +1488,8 @@
             }
           ]
         },
-        "extras": 132,
-        "fusiones": 52,
+        "extras": 133,
+        "fusiones": 53,
         "declaradas_descartes": {
           "varios_tramos": 42
         }
@@ -1507,9 +1507,9 @@
             "hombro": 10,
             "fruncido_1_2": 9,
             "cintura": 9,
-            "manga_tubo": 7,
+            "manga_tubo": 8,
             "fruncido_2_3": 6,
-            "costado_cuerpo": 6,
+            "costado_cuerpo": 5,
             "costado": 4,
             "entrepierna": 4,
             "fruncido_3_4": 3,
@@ -1546,14 +1546,15 @@
             {
               "caso": "remera/S/manga=20.0",
               "clase": "falla",
-              "cubiertas": 4,
+              "cubiertas": 3,
               "declaradas": 7,
               "faltan": [
                 "copa_sisa_delantera",
                 "copa_sisa_espalda",
-                "cuello_escote"
+                "cuello_escote",
+                "manga_tubo"
               ],
-              "fusiones": 1,
+              "fusiones": 2,
               "verifica": true
             },
             {
@@ -1572,6 +1573,19 @@
             {
               "caso": "remera/S/manga=42.0",
               "clase": "falla",
+              "cubiertas": 4,
+              "declaradas": 7,
+              "faltan": [
+                "copa_sisa_delantera",
+                "copa_sisa_espalda",
+                "cuello_escote"
+              ],
+              "fusiones": 1,
+              "verifica": true
+            },
+            {
+              "caso": "remera/S/manga=None",
+              "clase": "falla",
               "cubiertas": 3,
               "declaradas": 7,
               "faltan": [
@@ -1581,19 +1595,6 @@
                 "manga_tubo"
               ],
               "fusiones": 2,
-              "verifica": true
-            },
-            {
-              "caso": "remera/S/manga=None",
-              "clase": "falla",
-              "cubiertas": 4,
-              "declaradas": 7,
-              "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
-                "cuello_escote"
-              ],
-              "fusiones": 1,
               "verifica": true
             },
             {
@@ -1737,7 +1738,7 @@
                 "hombro",
                 "manga_tubo"
               ],
-              "fusiones": 4,
+              "fusiones": 5,
               "verifica": true
             },
             {
@@ -1770,7 +1771,7 @@
                 "hombro",
                 "manga_tubo"
               ],
-              "fusiones": 4,
+              "fusiones": 5,
               "verifica": true
             },
             {
@@ -2202,13 +2203,12 @@
             {
               "caso": "vestido/XL/manga=42.0",
               "clase": "falla",
-              "cubiertas": 3,
+              "cubiertas": 4,
               "declaradas": 10,
               "faltan": [
                 "cintura",
                 "copa_sisa_delantera",
                 "copa_sisa_espalda",
-                "costado_cuerpo",
                 "cuello_escote",
                 "manga_tubo",
                 "pinza_manga"
@@ -2233,8 +2233,8 @@
             }
           ]
         },
-        "extras": 139,
-        "fusiones": 53,
+        "extras": 140,
+        "fusiones": 56,
         "declaradas_descartes": {
           "varios_tramos": 42
         }
@@ -2242,17 +2242,17 @@
       "ease": {
         "componentes": {
           "declaradas": 270,
-          "cubiertas": 123,
-          "recall": 0.456,
+          "cubiertas": 130,
+          "recall": 0.481,
           "faltan_por_nombre": {
             "cintura_cinturilla": 24,
-            "copa_sisa_espalda": 21,
             "cuello_escote": 21,
-            "copa_sisa_delantera": 20,
+            "copa_sisa_espalda": 17,
+            "copa_sisa_delantera": 16,
             "hombro": 10,
             "fruncido_1_2": 9,
             "cintura": 9,
-            "manga_tubo": 7,
+            "manga_tubo": 8,
             "fruncido_2_3": 6,
             "costado_cuerpo": 6,
             "costado": 4,
@@ -2263,12 +2263,13 @@
         },
         "por_molde": {
           "clases": {
-            "falla": 31,
-            "parcial": 23
+            "falla": 27,
+            "parcial": 27
           },
           "por_familia": {
             "remera": {
-              "falla": 12
+              "falla": 8,
+              "parcial": 4
             },
             "pollera": {
               "parcial": 15
@@ -2291,14 +2292,15 @@
             {
               "caso": "remera/S/manga=20.0",
               "clase": "falla",
-              "cubiertas": 4,
+              "cubiertas": 3,
               "declaradas": 7,
               "faltan": [
                 "copa_sisa_delantera",
                 "copa_sisa_espalda",
-                "cuello_escote"
+                "cuello_escote",
+                "manga_tubo"
               ],
-              "fusiones": 1,
+              "fusiones": 3,
               "verifica": true
             },
             {
@@ -2317,20 +2319,6 @@
             {
               "caso": "remera/S/manga=42.0",
               "clase": "falla",
-              "cubiertas": 3,
-              "declaradas": 7,
-              "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
-                "cuello_escote",
-                "manga_tubo"
-              ],
-              "fusiones": 2,
-              "verifica": true
-            },
-            {
-              "caso": "remera/S/manga=None",
-              "clase": "falla",
               "cubiertas": 4,
               "declaradas": 7,
               "faltan": [
@@ -2339,6 +2327,20 @@
                 "cuello_escote"
               ],
               "fusiones": 1,
+              "verifica": true
+            },
+            {
+              "caso": "remera/S/manga=None",
+              "clase": "falla",
+              "cubiertas": 3,
+              "declaradas": 7,
+              "faltan": [
+                "copa_sisa_delantera",
+                "copa_sisa_espalda",
+                "cuello_escote",
+                "manga_tubo"
+              ],
+              "fusiones": 3,
               "verifica": true
             },
             {
@@ -2750,55 +2752,47 @@
             },
             {
               "caso": "remera/XL/manga=20.0",
-              "clase": "falla",
-              "cubiertas": 4,
+              "clase": "parcial",
+              "cubiertas": 6,
               "declaradas": 7,
               "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
                 "cuello_escote"
               ],
-              "fusiones": 1,
+              "fusiones": 0,
               "verifica": true
             },
             {
               "caso": "remera/XL/manga=30.0",
-              "clase": "falla",
-              "cubiertas": 4,
+              "clase": "parcial",
+              "cubiertas": 6,
               "declaradas": 7,
               "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
                 "cuello_escote"
               ],
-              "fusiones": 1,
+              "fusiones": 0,
               "verifica": true
             },
             {
               "caso": "remera/XL/manga=42.0",
-              "clase": "falla",
-              "cubiertas": 3,
+              "clase": "parcial",
+              "cubiertas": 5,
               "declaradas": 7,
               "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
                 "cuello_escote",
                 "manga_tubo"
               ],
-              "fusiones": 1,
+              "fusiones": 0,
               "verifica": true
             },
             {
               "caso": "remera/XL/manga=None",
-              "clase": "falla",
-              "cubiertas": 4,
+              "clase": "parcial",
+              "cubiertas": 6,
               "declaradas": 7,
               "faltan": [
-                "copa_sisa_delantera",
-                "copa_sisa_espalda",
                 "cuello_escote"
               ],
-              "fusiones": 1,
+              "fusiones": 0,
               "verifica": true
             },
             {
@@ -2978,7 +2972,7 @@
           ]
         },
         "extras": 124,
-        "fusiones": 53,
+        "fusiones": 52,
         "declaradas_descartes": {
           "varios_tramos": 42
         }
@@ -3667,7 +3661,7 @@
             }
           ]
         },
-        "extras": 139,
+        "extras": 141,
         "fusiones": 27,
         "declaradas_descartes": {
           "varios_tramos": 42
@@ -3700,11 +3694,11 @@
         "estricto": {
           "costuras_recuperadas": 7,
           "componentes_recuperadas": 7,
-          "cubiertas": 4,
-          "faltan": 3,
+          "cubiertas": 3,
+          "faltan": 4,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.571,
+          "fusiones": 2,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3712,17 +3706,18 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "embebido": {
-          "costuras_recuperadas": 8,
-          "componentes_recuperadas": 8,
-          "cubiertas": 4,
-          "faltan": 3,
-          "extras": 2,
-          "fusiones": 1,
-          "recall": 0.571,
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 3,
+          "faltan": 4,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3730,17 +3725,18 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "fruncido": {
-          "costuras_recuperadas": 8,
-          "componentes_recuperadas": 8,
-          "cubiertas": 4,
-          "faltan": 3,
-          "extras": 2,
-          "fusiones": 1,
-          "recall": 0.571,
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 3,
+          "faltan": 4,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3748,17 +3744,18 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "ease": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 4,
-          "faltan": 3,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 4,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.571,
+          "fusiones": 3,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3766,7 +3763,8 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "con_declaracion": {
@@ -3930,11 +3928,11 @@
         "estricto": {
           "costuras_recuperadas": 7,
           "componentes_recuperadas": 7,
-          "cubiertas": 3,
-          "faltan": 4,
+          "cubiertas": 4,
+          "faltan": 3,
           "extras": 1,
-          "fusiones": 2,
-          "recall": 0.429,
+          "fusiones": 1,
+          "recall": 0.571,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3942,18 +3940,17 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote",
-            "manga_tubo"
+            "cuello_escote"
           ]
         },
         "embebido": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 3,
-          "faltan": 4,
-          "extras": 1,
-          "fusiones": 2,
-          "recall": 0.429,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.571,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3961,18 +3958,17 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote",
-            "manga_tubo"
+            "cuello_escote"
           ]
         },
         "fruncido": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 3,
-          "faltan": 4,
-          "extras": 1,
-          "fusiones": 2,
-          "recall": 0.429,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 4,
+          "faltan": 3,
+          "extras": 2,
+          "fusiones": 1,
+          "recall": 0.571,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3980,18 +3976,17 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote",
-            "manga_tubo"
+            "cuello_escote"
           ]
         },
         "ease": {
           "costuras_recuperadas": 7,
           "componentes_recuperadas": 7,
-          "cubiertas": 3,
-          "faltan": 4,
+          "cubiertas": 4,
+          "faltan": 3,
           "extras": 1,
-          "fusiones": 2,
-          "recall": 0.429,
+          "fusiones": 1,
+          "recall": 0.571,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -3999,8 +3994,7 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote",
-            "manga_tubo"
+            "cuello_escote"
           ]
         },
         "con_declaracion": {
@@ -4049,11 +4043,11 @@
         "estricto": {
           "costuras_recuperadas": 7,
           "componentes_recuperadas": 7,
-          "cubiertas": 4,
-          "faltan": 3,
+          "cubiertas": 3,
+          "faltan": 4,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.571,
+          "fusiones": 2,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -4061,17 +4055,18 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "embebido": {
-          "costuras_recuperadas": 8,
-          "componentes_recuperadas": 8,
-          "cubiertas": 4,
-          "faltan": 3,
-          "extras": 2,
-          "fusiones": 1,
-          "recall": 0.571,
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 3,
+          "faltan": 4,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -4079,17 +4074,18 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "fruncido": {
-          "costuras_recuperadas": 8,
-          "componentes_recuperadas": 8,
-          "cubiertas": 4,
-          "faltan": 3,
-          "extras": 2,
-          "fusiones": 1,
-          "recall": 0.571,
+          "costuras_recuperadas": 7,
+          "componentes_recuperadas": 7,
+          "cubiertas": 3,
+          "faltan": 4,
+          "extras": 1,
+          "fusiones": 2,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -4097,17 +4093,18 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "ease": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 4,
-          "faltan": 3,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 3,
+          "faltan": 4,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.571,
+          "fusiones": 3,
+          "recall": 0.429,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -4115,7 +4112,8 @@
           "faltan_nombres": [
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "cuello_escote"
+            "cuello_escote",
+            "manga_tubo"
           ]
         },
         "con_declaracion": {
@@ -5353,11 +5351,11 @@
           ]
         },
         "embebido": {
-          "costuras_recuperadas": 18,
-          "componentes_recuperadas": 18,
+          "costuras_recuperadas": 19,
+          "componentes_recuperadas": 19,
           "cubiertas": 3,
           "faltan": 6,
-          "extras": 4,
+          "extras": 5,
           "fusiones": 4,
           "recall": 0.333,
           "clase": "falla",
@@ -5374,12 +5372,12 @@
           ]
         },
         "fruncido": {
-          "costuras_recuperadas": 18,
-          "componentes_recuperadas": 18,
+          "costuras_recuperadas": 20,
+          "componentes_recuperadas": 20,
           "cubiertas": 3,
           "faltan": 6,
-          "extras": 4,
-          "fusiones": 4,
+          "extras": 5,
+          "fusiones": 5,
           "recall": 0.333,
           "clase": "falla",
           "verifica": true,
@@ -5420,7 +5418,7 @@
           "componentes_recuperadas": 20,
           "cubiertas": 6,
           "faltan": 3,
-          "extras": 4,
+          "extras": 5,
           "fusiones": 1,
           "recall": 0.667,
           "clase": "falla",
@@ -5473,7 +5471,7 @@
           "cubiertas": 3,
           "faltan": 7,
           "extras": 4,
-          "fusiones": 4,
+          "fusiones": 3,
           "recall": 0.3,
           "clase": "falla",
           "verifica": true,
@@ -5490,8 +5488,8 @@
           ]
         },
         "embebido": {
-          "costuras_recuperadas": 19,
-          "componentes_recuperadas": 19,
+          "costuras_recuperadas": 20,
+          "componentes_recuperadas": 20,
           "cubiertas": 3,
           "faltan": 7,
           "extras": 4,
@@ -5534,8 +5532,8 @@
           ]
         },
         "ease": {
-          "costuras_recuperadas": 18,
-          "componentes_recuperadas": 18,
+          "costuras_recuperadas": 19,
+          "componentes_recuperadas": 19,
           "cubiertas": 3,
           "faltan": 7,
           "extras": 4,
@@ -5630,11 +5628,11 @@
           ]
         },
         "embebido": {
-          "costuras_recuperadas": 18,
-          "componentes_recuperadas": 18,
+          "costuras_recuperadas": 19,
+          "componentes_recuperadas": 19,
           "cubiertas": 3,
           "faltan": 6,
-          "extras": 4,
+          "extras": 5,
           "fusiones": 4,
           "recall": 0.333,
           "clase": "falla",
@@ -5651,12 +5649,12 @@
           ]
         },
         "fruncido": {
-          "costuras_recuperadas": 18,
-          "componentes_recuperadas": 18,
+          "costuras_recuperadas": 20,
+          "componentes_recuperadas": 20,
           "cubiertas": 3,
           "faltan": 6,
-          "extras": 4,
-          "fusiones": 4,
+          "extras": 5,
+          "fusiones": 5,
           "recall": 0.333,
           "clase": "falla",
           "verifica": true,
@@ -5697,7 +5695,7 @@
           "componentes_recuperadas": 20,
           "cubiertas": 6,
           "faltan": 3,
-          "extras": 4,
+          "extras": 5,
           "fusiones": 1,
           "recall": 0.667,
           "clase": "falla",
@@ -7833,20 +7831,18 @@
           ]
         },
         "ease": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 4,
-          "faltan": 3,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 6,
+          "faltan": 1,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.571,
-          "clase": "falla",
+          "fusiones": 0,
+          "recall": 0.857,
+          "clase": "parcial",
           "verifica": true,
           "issues": [],
           "detecta_roto": true,
           "faltan_nombres": [
-            "copa_sisa_delantera",
-            "copa_sisa_espalda",
             "cuello_escote"
           ]
         },
@@ -7948,20 +7944,18 @@
           ]
         },
         "ease": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 4,
-          "faltan": 3,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 6,
+          "faltan": 1,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.571,
-          "clase": "falla",
+          "fusiones": 0,
+          "recall": 0.857,
+          "clase": "parcial",
           "verifica": true,
           "issues": [],
           "detecta_roto": true,
           "faltan_nombres": [
-            "copa_sisa_delantera",
-            "copa_sisa_espalda",
             "cuello_escote"
           ]
         },
@@ -8066,20 +8060,18 @@
           ]
         },
         "ease": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 3,
-          "faltan": 4,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 5,
+          "faltan": 2,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.429,
-          "clase": "falla",
+          "fusiones": 0,
+          "recall": 0.714,
+          "clase": "parcial",
           "verifica": true,
           "issues": [],
           "detecta_roto": true,
           "faltan_nombres": [
-            "copa_sisa_delantera",
-            "copa_sisa_espalda",
             "cuello_escote",
             "manga_tubo"
           ]
@@ -8183,20 +8175,18 @@
           ]
         },
         "ease": {
-          "costuras_recuperadas": 7,
-          "componentes_recuperadas": 7,
-          "cubiertas": 4,
-          "faltan": 3,
+          "costuras_recuperadas": 8,
+          "componentes_recuperadas": 8,
+          "cubiertas": 6,
+          "faltan": 1,
           "extras": 1,
-          "fusiones": 1,
-          "recall": 0.571,
-          "clase": "falla",
+          "fusiones": 0,
+          "recall": 0.857,
+          "clase": "parcial",
           "verifica": true,
           "issues": [],
           "detecta_roto": true,
           "faltan_nombres": [
-            "copa_sisa_delantera",
-            "copa_sisa_espalda",
             "cuello_escote"
           ]
         },
@@ -9540,13 +9530,13 @@
       "componentes_declaradas": 10,
       "configs": {
         "estricto": {
-          "costuras_recuperadas": 14,
-          "componentes_recuperadas": 14,
-          "cubiertas": 3,
-          "faltan": 7,
+          "costuras_recuperadas": 16,
+          "componentes_recuperadas": 16,
+          "cubiertas": 4,
+          "faltan": 6,
           "extras": 2,
           "fusiones": 2,
-          "recall": 0.3,
+          "recall": 0.4,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -9555,20 +9545,19 @@
             "cintura",
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "costado_cuerpo",
             "cuello_escote",
             "manga_tubo",
             "pinza_manga"
           ]
         },
         "embebido": {
-          "costuras_recuperadas": 16,
-          "componentes_recuperadas": 16,
-          "cubiertas": 3,
-          "faltan": 7,
+          "costuras_recuperadas": 18,
+          "componentes_recuperadas": 18,
+          "cubiertas": 4,
+          "faltan": 6,
           "extras": 2,
           "fusiones": 2,
-          "recall": 0.3,
+          "recall": 0.4,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -9577,20 +9566,19 @@
             "cintura",
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "costado_cuerpo",
             "cuello_escote",
             "manga_tubo",
             "pinza_manga"
           ]
         },
         "fruncido": {
-          "costuras_recuperadas": 17,
-          "componentes_recuperadas": 17,
-          "cubiertas": 3,
-          "faltan": 7,
+          "costuras_recuperadas": 19,
+          "componentes_recuperadas": 19,
+          "cubiertas": 4,
+          "faltan": 6,
           "extras": 4,
           "fusiones": 2,
-          "recall": 0.3,
+          "recall": 0.4,
           "clase": "falla",
           "verifica": true,
           "issues": [],
@@ -9599,7 +9587,6 @@
             "cintura",
             "copa_sisa_delantera",
             "copa_sisa_espalda",
-            "costado_cuerpo",
             "cuello_escote",
             "manga_tubo",
             "pinza_manga"
